@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "company_count": 54,
- "role_count": 480,
- "local_role_count": 222,
- "roles_scanned": 3738,
+ "role_count": 481,
+ "local_role_count": 221,
+ "roles_scanned": 3744,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -37,8 +37,8 @@
   {
    "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 44,
-   "total": 44,
+   "eligible": 46,
+   "total": 46,
    "locations": [
     "Worldwide"
    ]
@@ -62,24 +62,6 @@
    ]
   },
   {
-   "company": "Featherless AI",
-   "platform": "himalayas",
-   "eligible": 10,
-   "total": 10,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Banco Plata, S.A., Instituci\u00f3n de Banca M\u00faltiple",
-   "platform": "himalayas",
-   "eligible": 10,
-   "total": 12,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "ConsenSys",
    "platform": "greenhouse",
    "eligible": 9,
@@ -91,6 +73,15 @@
     "UNITED STATES - Remote, EMEA - Remote",
     "EMEA - Remote, UNITED STATES - Remote",
     "United States - Remote, EMEA - Remote"
+   ]
+  },
+  {
+   "company": "Featherless AI",
+   "platform": "himalayas",
+   "eligible": 9,
+   "total": 9,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -114,6 +105,15 @@
    "total": 7,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Banco Plata, S.A., Instituci\u00f3n de Banca M\u00faltiple",
+   "platform": "himalayas",
+   "eligible": 6,
+   "total": 9,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -164,6 +164,33 @@
    ]
   },
   {
+   "company": "Scopic",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "EMCD",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "ProudZone",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Invisible Technologies",
    "platform": "himalayas",
    "eligible": 2,
@@ -209,6 +236,15 @@
    ]
   },
   {
+   "company": "RevenueCat",
+   "platform": "jobicy",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "EMEA,  LATAM,  Canada,  USA"
+   ]
+  },
+  {
    "company": "Cockroach Labs",
    "platform": "greenhouse",
    "eligible": 1,
@@ -248,7 +284,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 188,
+   "total": 186,
    "locations": [
     "Global"
    ]
@@ -264,15 +300,6 @@
   },
   {
    "company": "RevenueBase Inc",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "ProudZone",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -416,25 +443,7 @@
    ]
   },
   {
-   "company": "Scopic",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Opinov8",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "EMCD",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -494,15 +503,6 @@
    "total": 1,
    "locations": [
     "EMEA,  LATAM,  Canada,  Europe"
-   ]
-  },
-  {
-   "company": "RevenueCat",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "APAC,  EMEA,  LATAM,  Canada,  USA"
    ]
   },
   {

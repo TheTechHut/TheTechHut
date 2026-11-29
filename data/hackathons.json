@@ -1,176 +1,48 @@
 {
- "updated": "2026-11-28T11:54:55.274Z",
+ "updated": "2026-11-29T12:03:38.667Z",
  "count": 95,
  "hackathons": [
   {
-   "id": "devpost-31826",
-   "title": "Global AI Builder’s Challenge",
-   "host": "Refactor The World",
-   "url": "https://global-ai-builders-challenge.devpost.com/",
+   "id": "devpost-31789",
+   "title": "STEM2Connect AI Hackathon",
+   "host": "STEM2Connect",
+   "url": "https://stem2connect-online-hackathon.devpost.com/",
    "mode": "Online",
    "place": "Online",
-   "starts": "2026-11-21",
-   "ends": "2026-11-28",
-   "deadline": "2026-11-28",
+   "starts": "2026-10-17",
+   "ends": "2026-11-29",
+   "deadline": "2026-11-29",
    "themes": [
-    "Machine Learning/AI"
+    "Beginner Friendly",
+    "Education",
+    "Web"
    ],
-   "joined": 608,
+   "joined": 857,
    "source": "Devpost",
-   "excerpt": "Build something that uses AI to help people learn, create, or make an everyday task easier.",
+   "excerpt": "Build AI-powered solutions to real-world challenges in education, healthcare, sustainability, scientific research, and community impact.",
    "prizes": [
     {
-     "title": "1st Place Overall",
+     "title": "1st Place (Gold)",
      "winners": "1 winner",
-     "desc": "Awarded to the project finishing 1st in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Each eligible member aged 16 or older…"
+     "desc": "STEM2Connect Gold Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post and story on STEM2Connect's social media channels. Plus 3 additional .xyz…"
     },
     {
-     "title": "2nd Place Overall",
+     "title": "2nd Place (Silver)",
      "winners": "1 winner",
-     "desc": "Awarded to the project finishing 2nd in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Each eligible member aged 16 or older…"
+     "desc": "STEM2Connect Silver Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post on STEM2Connect's social media channels. Plus 2 additional .xyz domains, free…"
     },
     {
-     "title": "3rd Place Overall",
+     "title": "3rd Place (Bronze)",
      "winners": "1 winner",
-     "desc": "Awarded to the project finishing 3rd in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Each eligible member aged 16 or older…"
+     "desc": "STEM2Connect Bronze Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post on STEM2Connect's social media channels. Plus 1 additional .xyz domain, free…"
     },
     {
-     "title": "4th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 4th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "5th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 5th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "6th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 6th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "7th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 7th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "8th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 8th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "9th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 9th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "10th Place Overall",
-     "winners": "1 winner",
-     "desc": "Awarded to the project finishing 10th in the overall ranking under the published weighted judging rubric. Team members receive winner certificates recognizing this placement. Additional sponsor benefits will be listed…"
-    },
-    {
-     "title": "Best AI Agent",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that carries out a meaningful sequence of actions toward a user’s goal. Judges will consider the agent’s decision process, tool use, and demonstrated ability to complete its intended…"
-    },
-    {
-     "title": "Best Multimodal AI Project",
-     "winners": "1 winner",
-     "desc": "Recognizes a project that meaningfully combines at least two types of information, such as text, images, audio, or video, within an AI-powered experience. Judges will consider how effectively those inputs or outputs…"
-    },
-    {
-     "title": "Best Conversational AI Experience",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered experience in which conversation is central to completing a useful task. Judges will consider how well the interaction supports context, understandable exchanges, and progress toward the user’s…"
-    },
-    {
-     "title": "Best AI Knowledge & Research Tool",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that helps users find, organize, understand, or investigate information. Judges will consider the usefulness of its research workflow and how clearly it connects findings to supporting…"
-    },
-    {
-     "title": "Best AI Data & Prediction Project",
-     "winners": "1 winner",
-     "desc": "Recognizes a project that uses AI to identify patterns, analyze data, or make predictions. Judges will consider the suitability of the approach, demonstrated results, and the team’s explanation of limitations. Team…"
-    },
-    {
-     "title": "Best Creative AI Tool",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that helps people create or transform content, such as writing, art, music, video, or design. Judges will consider its creative usefulness and the control it gives the person using it.…"
-    },
-    {
-     "title": "Best AI for Education",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that supports learning, teaching, practice, or educational access. Judges will consider how clearly it addresses a learning need and how effectively the demonstrated experience supports…"
-    },
-    {
-     "title": "Best AI for Health & Wellness",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project supporting health understanding, wellness, or everyday wellbeing. Judges will consider its practical usefulness, the evidence behind its claims, and how clearly it communicates its…"
-    },
-    {
-     "title": "Best AI for Accessibility",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that reduces a specific barrier to accessing information, completing a task, or participating in an experience. Judges will consider how directly its design addresses the needs of its…"
-    },
-    {
-     "title": "Best AI for Productivity & Automation",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project that improves a workflow or reduces repetitive effort. Judges will consider the clarity of the task being improved, demonstrated time or effort savings, and the usefulness of the…"
-    },
-    {
-     "title": "Best AI for Community Impact",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project addressing a clearly identified community need. Judges will consider the strength of the connection to that community and the practicality of the proposed benefit. Team members receive…"
-    },
-    {
-     "title": "Best AI for Sustainability",
-     "winners": "1 winner",
-     "desc": "Recognizes an AI-powered project supporting environmental understanding, resource efficiency, waste reduction, or another concrete sustainability goal. Judges will consider the connection between the implementation and…"
-    },
-    {
-     "title": "Best AI Game",
-     "winners": "1 winner",
-     "desc": "Recognizes a game in which integrated AI contributes meaningfully to play. Judges will consider how the AI affects the player’s experience and how well the demonstrated game delivers on that idea. Team members receive…"
-    },
-    {
-     "title": "Best AI Hardware & Robotics Project",
-     "winners": "1 winner",
-     "desc": "Recognizes a project integrating AI with a physical device, robot, or hardware system. Judges will consider the relationship between the AI and physical behavior and the demonstrated operation of the system. Team…"
-    },
-    {
-     "title": "Best AI Engineering",
-     "winners": "1 winner",
-     "desc": "Recognizes thoughtful implementation of AI within a working project. Judges consider the AI choice, implementation decisions, and evaluation of the project’s integrated AI (A1–A3), together with Functionality &…"
-    },
-    {
-     "title": "Best Design & User Experience",
-     "winners": "1 winner",
-     "desc": "Recognizes the project with the strongest design and user experience under the Design Quality & User Experience rubric. Judges consider the project’s experience and results as shown in the submitted materials. AI…"
-    },
-    {
-     "title": "Originality Award",
-     "winners": "1 winner",
-     "desc": "Recognizes a distinctive project idea or implementation that meaningfully differs from obvious alternatives. For existing projects, judges will pay particular attention to the original contribution made during this…"
-    },
-    {
-     "title": "Best Developer Tool",
-     "winners": "1 winner",
-     "desc": "Recognizes the project that most effectively helps developers build, test, debug, deploy, or maintain software. Judges will consider its practical value for a clearly defined developer task, functionality and…"
-    },
-    {
-     "title": "People’s Choice Award",
-     "winners": "1 winner",
-     "desc": "Awarded to the eligible project receiving the highest number of valid votes through Devpost during the public voting period. Voting runs from November 28, 2026, at 3:00 p.m. PST through December 1, 2026, at 3:00 p.m.…"
-    },
-    {
-     "title": "Honorable Mention",
-     "winners": "5 winners",
-     "desc": "Awarded to the five highest-scoring eligible projects under the published overall judging rubric that do not receive an overall placement or another category award. Each member of a recognized team will receive an…"
+     "title": ".xyz Domain for Eligible Submitting Teams",
+     "winners": "44 winners",
+     "desc": "One free .xyz domain for the first year per eligible team that submits a project before the deadline, on a first-come, first-served basis and subject to availability and terms. Boilerplate or bare-minimum code is not…"
     }
    ],
-   "page": "global-ai-builder-s-challenge-31826"
+   "page": "stem2connect-ai-hackathon-31789"
   },
   {
    "id": "devpost-32133",
@@ -180,14 +52,14 @@
    "mode": "Online",
    "place": "Online",
    "starts": "2026-11-19",
-   "ends": "2026-11-28",
-   "deadline": "2026-11-28",
+   "ends": "2026-11-29",
+   "deadline": "2026-11-29",
    "themes": [
     "Enterprise",
     "Fintech",
     "Productivity"
    ],
-   "joined": 133,
+   "joined": 145,
    "source": "Devpost",
    "excerpt": "Create , Build , Inspire !!",
    "prizes": [
@@ -226,74 +98,6 @@
    "page": "creators-ai-winter-challenge-32133"
   },
   {
-   "id": "at-686",
-   "title": "THE FUTURE OF HOSPITALITY AND TOURISM : Hackathon - Kampala-Uganda",
-   "host": "Africa’s Talking",
-   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-the-future-of-hospitality-and-tourism-hackathon-kampala-uganda/",
-   "mode": "In person",
-   "place": "kampala, Uganda",
-   "starts": "2026-11-28",
-   "ends": "2026-11-28",
-   "deadline": "2026-11-28",
-   "source": "Africa’s Talking",
-   "page": "the-future-of-hospitality-and-tourism-hackathon-kampala-ugan-686"
-  },
-  {
-   "id": "at-701",
-   "title": "AT Open Hackathon: Hospitality & Tourism Solutions - Kano, Nigeria",
-   "host": "Africa’s Talking",
-   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-west-africa-hub-presents-at-open-hackathon-hospitality-amp-tourism-solutions-kano-nigeria/",
-   "mode": "In person",
-   "place": "Kano, Nigeria",
-   "starts": "2026-11-28",
-   "ends": "2026-11-28",
-   "deadline": "2026-11-28",
-   "source": "Africa’s Talking",
-   "page": "at-open-hackathon-hospitality-tourism-solutions-kano-nigeria-701"
-  },
-  {
-   "id": "devpost-31789",
-   "title": "STEM2Connect AI Hackathon",
-   "host": "STEM2Connect",
-   "url": "https://stem2connect-online-hackathon.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-10-17",
-   "ends": "2026-11-29",
-   "deadline": "2026-11-29",
-   "themes": [
-    "Beginner Friendly",
-    "Education",
-    "Web"
-   ],
-   "joined": 815,
-   "source": "Devpost",
-   "excerpt": "Build AI-powered solutions to real-world challenges in education, healthcare, sustainability, scientific research, and community impact.",
-   "prizes": [
-    {
-     "title": "1st Place (Gold)",
-     "winners": "1 winner",
-     "desc": "STEM2Connect Gold Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post and story on STEM2Connect's social media channels. Plus 3 additional .xyz…"
-    },
-    {
-     "title": "2nd Place (Silver)",
-     "winners": "1 winner",
-     "desc": "STEM2Connect Silver Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post on STEM2Connect's social media channels. Plus 2 additional .xyz domains, free…"
-    },
-    {
-     "title": "3rd Place (Bronze)",
-     "winners": "1 winner",
-     "desc": "STEM2Connect Bronze Certificate of Achievement, connection to other AI programs and mentorship opportunities, and a featured spotlight post on STEM2Connect's social media channels. Plus 1 additional .xyz domain, free…"
-    },
-    {
-     "title": ".xyz Domain for Eligible Submitting Teams",
-     "winners": "44 winners",
-     "desc": "One free .xyz domain for the first year per eligible team that submits a project before the deadline, on a first-come, first-served basis and subject to availability and terms. Boilerplate or bare-minimum code is not…"
-    }
-   ],
-   "page": "stem2connect-ai-hackathon-31789"
-  },
-  {
    "id": "devpost-31808",
    "title": "#BuildHybridAI 2026",
    "host": "Google",
@@ -309,7 +113,7 @@
     "Mobile",
     "Web"
    ],
-   "joined": 5977,
+   "joined": 6163,
    "source": "Devpost",
    "excerpt": "Build AI apps that run on-device and in the cloud with Firebase AI Logic.",
    "prizes": [
@@ -368,7 +172,7 @@
     "Open Ended",
     "Social Good"
    ],
-   "joined": 353,
+   "joined": 374,
    "source": "Devpost",
    "excerpt": "Build technology that brings people together or helps people support one another",
    "prizes": [
@@ -414,7 +218,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 192,
+   "joined": 201,
    "source": "Devpost",
    "excerpt": "Observing Blocked Satellite Columns Using Remote-sensing and Auxiliary data",
    "prizes": [
@@ -456,7 +260,7 @@
     "Design",
     "Open Ended"
    ],
-   "joined": 137,
+   "joined": 147,
    "source": "Devpost",
    "excerpt": "A place for your next what-if. Build any idea into an app, game, tool, or creative prototype.",
    "prizes": [
@@ -484,6 +288,38 @@
    "page": "idealab-hacks-31993"
   },
   {
+   "id": "devpost-32222",
+   "title": "National Hackathon 2026: AWS Student Builder Group COMSATS Sahiwal × ILC×Devsinc",
+   "host": "AWS SBG COMSATS Sahiwal",
+   "url": "https://aws-sbg-cui-sahiwal-hack-2026.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-11-26",
+   "ends": "2026-11-30",
+   "deadline": "2026-11-30",
+   "themes": [
+    "Machine Learning/AI",
+    "Open Ended",
+    "Productivity"
+   ],
+   "joined": 121,
+   "source": "Devpost",
+   "excerpt": "Spot an everyday problem? Team up, build a working tech solution, and bring your boldest idea to life, all skill levels welcome!",
+   "prizes": [
+    {
+     "title": "Exclusive AWS Swag",
+     "winners": "2 winners",
+     "desc": "What Winning Teams Receive: • Exclusive AWS-branded swag packs for team members • Official Winner Certificates from Devsinc, AWS Student Builder Group CUI Sahiwal, and ILC • Live on-stage recognition at the Devsinc…"
+    },
+    {
+     "title": "Grand Finale Finalists — AWS and Devsinc Official Certificate",
+     "winners": "20 winners",
+     "desc": "Awarded to all shortlisted finalist teams selected from Round 1 Devpost evaluations and invited to compete on-site at Devsinc on Friday, December 4. Each finalist receives an official certificate from Devsinc and…"
+    }
+   ],
+   "page": "national-hackathon-2026-aws-student-builder-group-comsats-sa-32222"
+  },
+  {
    "id": "devpost-32215",
    "title": "Acodemic X KeebsforWater Global SDG Hackathon",
    "host": "Hack Club",
@@ -499,7 +335,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 78,
+   "joined": 100,
    "source": "Devpost",
    "excerpt": "Create a project aligned to any SDG. Be creative and make it count!",
    "prizes": [
@@ -536,7 +372,7 @@
     "Cybersecurity",
     "Education"
    ],
-   "joined": 71,
+   "joined": 76,
    "source": "Devpost",
    "excerpt": "305 Veterans Hackathon Edition November 2026",
    "prizes": [
@@ -574,38 +410,6 @@
    "page": "305-veterans-hackathon-edition-november-2026-305hackathons-v-31733"
   },
   {
-   "id": "devpost-32222",
-   "title": "National Hackathon 2026: AWS Student Builder Group COMSATS Sahiwal × ILC×Devsinc",
-   "host": "AWS SBG COMSATS Sahiwal",
-   "url": "https://aws-sbg-cui-sahiwal-hack-2026.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-11-26",
-   "ends": "2026-11-30",
-   "deadline": "2026-11-30",
-   "themes": [
-    "Machine Learning/AI",
-    "Open Ended",
-    "Productivity"
-   ],
-   "joined": 70,
-   "source": "Devpost",
-   "excerpt": "Spot an everyday problem? Team up, build a working tech solution, and bring your boldest idea to life, all skill levels welcome!",
-   "prizes": [
-    {
-     "title": "Exclusive AWS Swag",
-     "winners": "2 winners",
-     "desc": "What Winning Teams Receive: • Exclusive AWS-branded swag packs for team members • Official Winner Certificates from Devsinc, AWS Student Builder Group CUI Sahiwal, and ILC • Live on-stage recognition at the Devsinc…"
-    },
-    {
-     "title": "Grand Finale Finalists — AWS and Devsinc Official Certificate",
-     "winners": "20 winners",
-     "desc": "Awarded to all shortlisted finalist teams selected from Round 1 Devpost evaluations and invited to compete on-site at Devsinc on Friday, December 4. Each finalist receives an official certificate from Devsinc and…"
-    }
-   ],
-   "page": "national-hackathon-2026-aws-student-builder-group-comsats-sa-32222"
-  },
-  {
    "id": "devpost-31504",
    "title": "Code For DFW",
    "host": "n/a",
@@ -620,7 +424,7 @@
     "Social Good",
     "Beginner Friendly"
    ],
-   "joined": 43,
+   "joined": 44,
    "source": "Devpost",
    "excerpt": "A week long hackathon requiring students to build innovative software solutions to challenges faced by local businesses in the Dallas Fort Worth area.",
    "prizes": [
@@ -648,7 +452,7 @@
     "Open Ended",
     "Social Good"
    ],
-   "joined": 299,
+   "joined": 328,
    "source": "Devpost",
    "excerpt": "Build practical technology that creates positive change in communities.",
    "prizes": [
@@ -690,7 +494,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 30,
+   "joined": 44,
    "source": "Devpost",
    "excerpt": "Action is easy. Accountability is the build. Build dependable AI agents that act, explain and know when to escalate.",
    "prizes": [
@@ -727,7 +531,7 @@
     "Social Good",
     "Web"
    ],
-   "joined": 20,
+   "joined": 30,
    "source": "Devpost",
    "excerpt": "create apps and websites that have the potential to help nonprofits.",
    "prizes": [
@@ -764,7 +568,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 292,
+   "joined": 308,
    "source": "Devpost",
    "excerpt": "Learn AI, build real-world projects, and create impact through guided resources, mentorship, and a global community of student innovators.",
    "prizes": [
@@ -799,7 +603,7 @@
    "themes": [
     "Machine Learning/AI"
    ],
-   "joined": 5,
+   "joined": 7,
    "source": "Devpost",
    "excerpt": "Turn 'I wish' into 'I built'",
    "prizes": [
@@ -837,7 +641,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 19989,
+   "joined": 20249,
    "source": "Devpost",
    "excerpt": "Build something wicked and git commit to the darkness.",
    "prizes": [
@@ -948,7 +752,7 @@
     "Beginner Friendly",
     "Open Ended"
    ],
-   "joined": 776,
+   "joined": 796,
    "source": "Devpost",
    "excerpt": "Build something worth launching. A beginner-friendly online student hackathon for bold ideas, and creative problem-solvers. JUDGES Fill Out: https://forms.gle/n3Wr7rdSdeJhwpKF7",
    "prizes": [
@@ -990,7 +794,7 @@
     "Health",
     "Machine Learning/AI"
    ],
-   "joined": 368,
+   "joined": 398,
    "source": "Devpost",
    "excerpt": "Build the thing that makes care cheaper, faster, or possible at all. Diagnosis, triage, monitoring, access; pick a real problem and show your work.",
    "prizes": [
@@ -1028,6 +832,31 @@
    "page": "ai-for-medicine-a-global-student-hackathon-on-the-future-of-32009"
   },
   {
+   "id": "devpost-32248",
+   "title": "Artificiathon 2026",
+   "host": "Monta Vista ",
+   "url": "https://artificiathon-2026.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-11-29",
+   "ends": "2026-12-05",
+   "deadline": "2026-12-05",
+   "themes": [
+    "Machine Learning/AI"
+   ],
+   "joined": 1,
+   "source": "Devpost",
+   "excerpt": "Empowering Cupertino through innovative AI",
+   "prizes": [
+    {
+     "title": "Artificiathon Reward",
+     "winners": "3 winners",
+     "desc": "City recognition by city representatives."
+    }
+   ],
+   "page": "artificiathon-2026-32248"
+  },
+  {
    "id": "at-708",
    "title": "Africa's Talking Open Hackathon: Hospitality & Tourism - Dar es Salaam, Tanzania",
    "host": "Africa’s Talking",
@@ -1056,7 +885,7 @@
     "Machine Learning/AI",
     "Low/No Code"
    ],
-   "joined": 2509,
+   "joined": 2617,
    "source": "Devpost",
    "excerpt": "A holiday design challenge with Nano Banana in Adobe Photoshop",
    "prizes": [
@@ -1109,7 +938,7 @@
     "Design",
     "Machine Learning/AI"
    ],
-   "joined": 685,
+   "joined": 702,
    "source": "Devpost",
    "excerpt": "Learn to design for glasses. Your coding agent builds the Lens, no SPECS required.",
    "prizes": [
@@ -1150,7 +979,7 @@
     "Open Ended",
     "Machine Learning/AI"
    ],
-   "joined": 828,
+   "joined": 898,
    "source": "Devpost",
    "excerpt": "Build bold. Code creatively. Slay real-world challenges. A hackathon for curious beginners and passionate builders to turn fresh ideas into working projects.",
    "prizes": [
@@ -1202,7 +1031,7 @@
     "Open Ended",
     "Web"
    ],
-   "joined": 64,
+   "joined": 95,
    "source": "Devpost",
    "excerpt": "Architect, deploy, and scale next generation AI agents and autonomous SaaS.",
    "prizes": [
@@ -1230,7 +1059,7 @@
     "Design",
     "Open Ended"
    ],
-   "joined": 24,
+   "joined": 25,
    "source": "Devpost",
    "excerpt": "Layer by layer, turn weightless ideas into solid solutions that move the real world.",
    "prizes": [
@@ -1280,7 +1109,7 @@
     "Beginner Friendly",
     "Gaming"
    ],
-   "joined": 3179,
+   "joined": 3313,
    "source": "Devpost",
    "excerpt": "Join Reddit to build incredible daily games!",
    "prizes": [
@@ -1328,7 +1157,7 @@
      "desc": "Cash Prize"
     }
    ],
-   "joined": 229,
+   "joined": 264,
    "source": "Devfolio",
    "page": "promptwaves-65d42f71"
   },
@@ -1347,7 +1176,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 866,
+   "joined": 891,
    "source": "Devpost",
    "excerpt": "Build your first AI app in 30 days! Create chatbots, study and documents assistants. A tools, or productivity apps. Beginner-friendly, free to join, and open to creative ideas.",
    "prizes": [
@@ -1375,7 +1204,7 @@
     "Cybersecurity",
     "Social Good"
    ],
-   "joined": 563,
+   "joined": 569,
    "source": "Devpost",
    "excerpt": "Build a little more peace of mind. Create anything that helps people, communities, or systems stay safer.",
    "prizes": [
@@ -1418,7 +1247,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 6,
+   "joined": 17,
    "source": "Devpost",
    "excerpt": "PromptWars is a one-day online prompt-engineering and vibe-coding hackathon by Hack2skill and Syntax Squad, with a ₹30,000+ prize pool. It runs on 9 December 2026.",
    "prizes": [
@@ -1492,7 +1321,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 302,
+   "joined": 320,
    "source": "Devpost",
    "excerpt": "Build anything with AI. Turn models, data, and bold ideas into working experiences.",
    "prizes": [
@@ -1524,7 +1353,7 @@
     "Beginner Friendly",
     "Social Good"
    ],
-   "joined": 287,
+   "joined": 295,
    "source": "Devpost",
    "excerpt": "Build practical technology for a more sustainable future.",
    "prizes": [
@@ -1550,7 +1379,7 @@
     "Beginner Friendly",
     "Quantum"
    ],
-   "joined": 269,
+   "joined": 273,
    "source": "Devpost",
    "excerpt": "Build accessible tools that help people focus, organize, and get more done.",
    "prizes": [
@@ -1586,7 +1415,7 @@
     "Beginner Friendly",
     "Open Ended"
    ],
-   "joined": 35,
+   "joined": 37,
    "source": "Devpost",
    "excerpt": "Inspired by the Bay Area Peninsula. Build from anywhere and turn an idea from your everyday life into something people can try.",
    "prizes": [
@@ -1646,7 +1475,7 @@
      "desc": "Awarded to the top performing teams of HackOdisha."
     }
    ],
-   "joined": 2143,
+   "joined": 2169,
    "source": "Devfolio",
    "page": "hackodisha-6-0-c84b90d6"
   },
@@ -1666,7 +1495,7 @@
     "Productivity",
     "Web"
    ],
-   "joined": 593,
+   "joined": 602,
    "source": "Devpost",
    "excerpt": "Build the AI-First MSP: Run smarter, Deliver more",
    "prizes": [
@@ -1774,7 +1603,7 @@
     "Machine Learning/AI",
     "Productivity"
    ],
-   "joined": 976,
+   "joined": 1009,
    "source": "Devpost",
    "excerpt": "An open source, embedded database for AI agents",
    "prizes": [
@@ -1811,7 +1640,7 @@
     "Beginner Friendly",
     "Low/No Code"
    ],
-   "joined": 82,
+   "joined": 96,
    "source": "Devpost",
    "excerpt": "Think Beyond. Build What Matters.",
    "prizes": [
@@ -1853,29 +1682,29 @@
     "Education",
     "Machine Learning/AI"
    ],
-   "joined": 119,
+   "joined": 127,
    "source": "Devpost",
    "excerpt": "CS4ALL is hosting BUILD 4 ALL, an online hackathon for students to compete and win prizes.",
    "prizes": [
     {
      "title": "Grand Prize (Best Overall)",
      "winners": "1 winner",
-     "desc": "-$2,000 Momen Developer Credits, -2-Yr CodeCrafters VIP -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription"
+     "desc": "-$2,000 Momen Developer Credits, -$1,000 Adaption Credits -2-Yr CodeCrafters VIP -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription -$25 AOPS Gift Card"
     },
     {
      "title": "Best AI / ML Project",
      "winners": "1 winner",
-     "desc": "-1-Yr CodeCrafters VIP -$100 Momen Developer Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription"
+     "desc": "-1-Yr CodeCrafters VIP -$100 Momen Developer Credits -$1,000 Adaption Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription -$25 AOPS Gift Card"
     },
     {
      "title": "Best Education & Social Impact",
      "winners": "1 winner",
-     "desc": "-6-Mo CodeCrafters VIP -$100 Momen Developer Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription"
+     "desc": "-6-Mo CodeCrafters VIP -$100 Momen Developer Credits -$1,000 Adaption Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription -$25 AOPS Gift Card"
     },
     {
      "title": "Best Beginner Project",
      "winners": "1 winner",
-     "desc": "-$100 Momen Developer Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription"
+     "desc": "-$100 Momen Developer Credits -$1,000 Adaption Credits -Free 1-Yr .XYZ Domain -1-Yr Scrimba Pro Subscription -$25 AOPS Gift Card"
     }
    ],
    "page": "build-4-all-31297"
@@ -1895,7 +1724,7 @@
     "Beginner Friendly",
     "Social Good"
    ],
-   "joined": 22,
+   "joined": 63,
    "source": "Devpost",
    "excerpt": "Join a global community of student innovators to tackle real-world challenges through science, technology, engineering, and mathematics.",
    "prizes": [
@@ -1965,7 +1794,7 @@
     "Open Ended",
     "Social Good"
    ],
-   "joined": 218,
+   "joined": 223,
    "source": "Devpost",
    "excerpt": "Breaking barriers and empowering women and girls through technology, creativity, and innovation.",
    "prizes": [
@@ -2024,7 +1853,7 @@
    "ends": "2026-12-18",
    "deadline": "2026-12-14",
    "excerpt": "Limitless mind and endless ideas",
-   "joined": 12,
+   "joined": 24,
    "source": "Devfolio",
    "page": "hackfinity27-819bd7bc"
   },
@@ -2044,7 +1873,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 2793,
+   "joined": 2874,
    "source": "Devpost",
    "excerpt": "The power to shape the world",
    "prizes": [
@@ -2148,7 +1977,7 @@
     "Beginner Friendly",
     "Low/No Code"
    ],
-   "joined": 304,
+   "joined": 310,
    "source": "Devpost",
    "excerpt": "Take a rough idea off the workbench, turn it into a working prototype, and show what it can do at Silicon Valley Buildathon.",
    "prizes": [
@@ -2220,7 +2049,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 7,
+   "joined": 5,
    "source": "Devpost",
    "excerpt": "Alliances, betrayal, AI. Build the unthinkable.",
    "prizes": [
@@ -2248,7 +2077,7 @@
     "Machine Learning/AI",
     "Productivity"
    ],
-   "joined": 605,
+   "joined": 618,
    "source": "Devpost",
    "excerpt": "Create AI agents that give founders back their most valuable asset: time to think.",
    "prizes": [
@@ -2271,6 +2100,68 @@
    "page": "ai-agents-for-founders-challenge-hetic-2026-31480"
   },
   {
+   "id": "devpost-32265",
+   "title": "Innovate for Impact",
+   "host": "GlobalInnovationLeague",
+   "url": "https://innovate-for-impact-32265.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-11-29",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "themes": [
+    "AR/VR",
+    "Beginner Friendly",
+    "Education"
+   ],
+   "joined": 41,
+   "source": "Devpost",
+   "excerpt": "Push the boundaries of engineering, turn bold ideas into innovative solutions, and collaborate with student innovators worldwide to tackle challenges and shape the future.",
+   "prizes": [
+    {
+     "title": "Grand Prize — Best Overall Innovation",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Second Place — Innovation Excellence",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Third Place — Outstanding Innovation",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Best Social Impact",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Best Environmental Innovation",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Best Engineering Solution",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Best AI & Technology Innovation",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Best Healthcare & Accessibility Solution",
+     "value": "$0 in cash",
+     "winners": "1 winner"
+    }
+   ],
+   "page": "innovate-for-impact-32265"
+  },
+  {
    "id": "devpost-32057",
    "title": "Ryze Hacks 2026",
    "host": "ryze",
@@ -2286,7 +2177,7 @@
     "Beginner Friendly",
     "Productivity"
    ],
-   "joined": 117,
+   "joined": 123,
    "source": "Devpost",
    "excerpt": "Ideas into Impact.",
    "prizes": [
@@ -2352,6 +2243,49 @@
    "page": "ryze-hacks-2026-32057"
   },
   {
+   "id": "devpost-29914",
+   "title": "Women in Data 2026",
+   "host": "women in data",
+   "url": "https://women-in-data-2026.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-12-15",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "prize": "€500",
+   "themes": [
+    "Education",
+    "Fintech",
+    "Machine Learning/AI"
+   ],
+   "joined": 4,
+   "source": "Devpost",
+   "excerpt": "Building real-world AI systems that drive impact.",
+   "prizes": [
+    {
+     "title": "1st Place - Best Overall Data System",
+     "value": "€250 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "2nd Place - Excellence in Product & Execution",
+     "value": "€150 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "3rd Place - High-Potential Solution",
+     "value": "€100 in cash",
+     "winners": "1 winner"
+    },
+    {
+     "title": "Special Recognition Awards (Non-Monetary)",
+     "winners": "10 winners",
+     "desc": "Best Data Product - Strongest insight → decision → action flow - Best overall user experience"
+    }
+   ],
+   "page": "women-in-data-2026-29914"
+  },
+  {
    "id": "devpost-31795",
    "title": "AccessED Hacks",
    "host": "AccessEDnpo",
@@ -2367,7 +2301,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 342,
+   "joined": 345,
    "source": "Devpost",
    "excerpt": "Learning has no single doorway. Build tools that open more of them—across language, ability, connectivity, and cost.",
    "prizes": [
@@ -2410,7 +2344,7 @@
     "Design",
     "Music/Art"
    ],
-   "joined": 32,
+   "joined": 36,
    "source": "Devpost",
    "excerpt": "Create original drawings on the Perceive website and win cash prizes!",
    "prizes": [
@@ -2442,7 +2376,7 @@
     "Machine Learning/AI",
     "Productivity"
    ],
-   "joined": 100,
+   "joined": 106,
    "source": "Devpost",
    "excerpt": "One weekend, 36 hours, to build the AI teammate for the creator economy. Top 10 people get an interview at OVO Talent.",
    "prizes": [
@@ -2494,7 +2428,7 @@
     "Beginner Friendly",
     "Machine Learning/AI"
    ],
-   "joined": 21,
+   "joined": 23,
    "source": "Devpost",
    "excerpt": "Start your winter arc with Hackstead: Winterfest",
    "prizes": [
@@ -2551,7 +2485,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 1558,
+   "joined": 1597,
    "source": "Devpost",
    "excerpt": "Open innovation for all, submit projects that have potential impact and usability!",
    "prizes": [
@@ -2604,7 +2538,7 @@
     "Enterprise",
     "Productivity"
    ],
-   "joined": 5874,
+   "joined": 6093,
    "source": "Devpost",
    "excerpt": "Build on Forge, extend Atlassian products, and turn connected context into powerful new apps for teams — win your share of $120K.",
    "prizes": [
@@ -2669,7 +2603,7 @@
     "Education",
     "Web"
    ],
-   "joined": 86,
+   "joined": 96,
    "source": "Devpost",
    "excerpt": "Intelligence Unbound - Beyond Every Boundary",
    "prizes": [
@@ -2697,7 +2631,7 @@
     "IoT",
     "Machine Learning/AI"
    ],
-   "joined": 831,
+   "joined": 874,
    "source": "Devpost",
    "excerpt": "Welcome to GenHacks! The greatest virtual hackathon you have ever seen. Once in a generation.",
    "prizes": [
@@ -2827,7 +2761,7 @@
     "Beginner Friendly",
     "Machine Learning/AI"
    ],
-   "joined": 24,
+   "joined": 31,
    "source": "Devpost",
    "excerpt": "Build what fashion needs next",
    "prizes": [
@@ -2867,7 +2801,7 @@
     "Cybersecurity",
     "Education"
    ],
-   "joined": 20,
+   "joined": 22,
    "source": "Devpost",
    "excerpt": "305 CodeFest Edition December 2026",
    "prizes": [
@@ -2909,7 +2843,7 @@
     "Beginner Friendly",
     "Open Ended"
    ],
-   "joined": 398,
+   "joined": 402,
    "source": "Devpost",
    "excerpt": "Hack your artistic intelligence! Demonstrate your talent and showcase your hack for the arts",
    "prizes": [
@@ -3001,7 +2935,7 @@
     "Health",
     "Social Good"
    ],
-   "joined": 11,
+   "joined": 12,
    "source": "Devpost",
    "excerpt": "Bright and young innovators developing new ways to help cancer patients face everyday challenges with greater safety and comfort.",
    "prizes": [
@@ -3079,7 +3013,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 167,
+   "joined": 172,
    "source": "Devpost",
    "excerpt": "A free 48-hour AI-native online hackathon where builders aged 13–18 make games that do good in the world.",
    "prizes": [
@@ -3150,7 +3084,7 @@
     "Web",
     "Social Good"
    ],
-   "joined": 2411,
+   "joined": 2522,
    "source": "Devpost",
    "excerpt": "Join the global initiative to help build the infrastructure and first pages of the open agentic web",
    "prizes": [
@@ -3248,7 +3182,7 @@
     "Gaming",
     "Machine Learning/AI"
    ],
-   "joined": 1450,
+   "joined": 1509,
    "source": "Devpost",
    "excerpt": "Scout smarter. Draft sharper. Build with JetBrains.",
    "prizes": [
@@ -3312,7 +3246,7 @@
     "Machine Learning/AI",
     "Robotic Process Automation"
    ],
-   "joined": 471,
+   "joined": 472,
    "source": "Devpost",
    "excerpt": "Invent. Compile. Inspire.",
    "prizes": [
@@ -3364,7 +3298,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 1048,
+   "joined": 1054,
    "source": "Devpost",
    "excerpt": "Build technology that reaches the people who need it the most.",
    "prizes": [
@@ -3435,7 +3369,7 @@
    "themes": [
     "Open Ended"
    ],
-   "joined": 76,
+   "joined": 78,
    "source": "Devpost",
    "excerpt": "Got an idea? Perfect. Got nothing? Even better. Build anything, ship the link, and win prizes!",
    "prizes": [
@@ -3493,7 +3427,7 @@
     "Open Ended",
     "Education"
    ],
-   "joined": 1698,
+   "joined": 1747,
    "source": "Devpost",
    "excerpt": "A free online student hackathon. Build around Tech for Student or Community Life from December 19, 2026 to January 18, 2027. Beginners welcome!",
    "prizes": [
@@ -3679,7 +3613,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 32,
+   "joined": 34,
    "source": "Devpost",
    "excerpt": "Build tools that expand access to education for girls, help communities adapt to climate change, and tackle air pollution and waste.",
    "prizes": [
@@ -3722,7 +3656,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 14,
+   "joined": 16,
    "source": "Devpost",
    "excerpt": "Where Ideas Rise, Innovation Begins.",
    "prizes": [
@@ -3751,7 +3685,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 475,
+   "joined": 496,
    "source": "Devpost",
    "excerpt": "Frontier AI can now do spatial design and development. Build with your favorite agents and the PICO CLI. 30+ ways to win. No Headset Needed.",
    "prizes": [
@@ -3849,7 +3783,7 @@
     "Beginner Friendly",
     "Social Good"
    ],
-   "joined": 144,
+   "joined": 149,
    "source": "Devpost",
    "excerpt": "Technology for Good",
    "prizes": [
@@ -3906,7 +3840,7 @@
     "Machine Learning/AI",
     "Productivity"
    ],
-   "joined": 17,
+   "joined": 16,
    "source": "Devpost",
    "excerpt": "A free online student hackathon. Build something that helps people start fresh in 2027.",
    "prizes": [
@@ -3974,7 +3908,7 @@
     "Databases",
     "DevOps"
    ],
-   "joined": 259,
+   "joined": 261,
    "source": "Devpost",
    "excerpt": "IWU Hackathon",
    "prizes": [
@@ -4002,7 +3936,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 1,
+   "joined": 3,
    "source": "Devpost",
    "excerpt": "Spend a weekend turning an idea into a working prototype at BurHacks, an (everybody's welcome) online hackathon for students.",
    "prizes": [
@@ -4030,7 +3964,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 69,
+   "joined": 72,
    "source": "Devpost",
    "excerpt": "Build AI tools that tackle real challenges in health, education, accessibility, and sustainability. High school students from BASIS and beyond are welcome.",
    "prizes": [
@@ -4132,7 +4066,7 @@
     "Web",
     "Beginner Friendly"
    ],
-   "joined": 167,
+   "joined": 181,
    "source": "Devpost",
    "excerpt": "Build intelligent solutions for real-world problems. Shape the future using AI.",
    "prizes": [
@@ -4204,7 +4138,7 @@
     "Health",
     "Beginner Friendly"
    ],
-   "joined": 18,
+   "joined": 17,
    "source": "Devpost",
    "excerpt": "A collaborative hackathon integrating computer science, STEM, economics, and infrastructure — aimed at advancing human development.",
    "prizes": [
@@ -4232,7 +4166,7 @@
     "Open Ended",
     "Social Good"
    ],
-   "joined": 14,
+   "joined": 15,
    "source": "Devpost",
    "excerpt": "Real world initiatives, now open-sourced.",
    "prizes": [
@@ -4369,7 +4303,7 @@
     "Open Ended",
     "Productivity"
    ],
-   "joined": 109,
+   "joined": 112,
    "source": "Devpost",
    "excerpt": "Where Builders Go Beyond.",
    "prizes": [
@@ -4397,7 +4331,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 73,
+   "joined": 74,
    "source": "Devpost",
    "excerpt": "Create projects benefiting UNSDGs for a chance to work along UN affiliated NGOs!",
    "prizes": [
@@ -4448,7 +4382,7 @@
    "themes": [
     "Machine Learning/AI"
    ],
-   "joined": 34,
+   "joined": 38,
    "source": "Devpost",
    "excerpt": "90 days. One global competition. Three winners.",
    "prizes": [
@@ -4517,7 +4451,7 @@
     "Databases",
     "Machine Learning/AI"
    ],
-   "joined": 11,
+   "joined": 10,
    "source": "Devpost",
    "excerpt": "UCF's premeir datathon",
    "prizes": [
