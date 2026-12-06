@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-05",
- "company_count": 59,
- "role_count": 595,
- "local_role_count": 135,
- "roles_scanned": 3761,
+ "updated": "2026-12-06",
+ "company_count": 65,
+ "role_count": 597,
+ "local_role_count": 141,
+ "roles_scanned": 3767,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -47,8 +47,8 @@
   {
    "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 45,
-   "total": 45,
+   "eligible": 42,
+   "total": 42,
    "locations": [
     "Worldwide"
    ]
@@ -56,8 +56,8 @@
   {
    "company": "Welo Global",
    "platform": "jobicy",
-   "eligible": 33,
-   "total": 33,
+   "eligible": 34,
+   "total": 34,
    "locations": [
     "Anywhere"
    ]
@@ -65,8 +65,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 32,
-   "total": 32,
+   "eligible": 30,
+   "total": 30,
    "locations": [
     "Worldwide"
    ]
@@ -161,15 +161,6 @@
    ]
   },
   {
-   "company": "Indigo VC",
-   "platform": "himalayas",
-   "eligible": 4,
-   "total": 4,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "VAme Ltd",
    "platform": "himalayas",
    "eligible": 3,
@@ -212,6 +203,27 @@
    "total": 3,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "Polygon Labs",
+   "platform": "jobicy",
+   "eligible": 3,
+   "total": 3,
+   "locations": [
+    "APAC,  EMEA,  LATAM,  Canada,  USA",
+    "EMEA,  USA",
+    "EMEA"
+   ]
+  },
+  {
+   "company": "Amplemarket",
+   "platform": "jobicy",
+   "eligible": 3,
+   "total": 3,
+   "locations": [
+    "EMEA,  LATAM,  Canada,  USA",
+    "EMEA,  LATAM"
    ]
   },
   {
@@ -271,16 +283,6 @@
    ]
   },
   {
-   "company": "Amplemarket",
-   "platform": "jobicy",
-   "eligible": 2,
-   "total": 2,
-   "locations": [
-    "EMEA,  LATAM",
-    "EMEA,  LATAM,  Canada,  USA"
-   ]
-  },
-  {
    "company": "Cockroach Labs",
    "platform": "greenhouse",
    "eligible": 1,
@@ -323,6 +325,51 @@
    "total": 25,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Hivex",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Avail Project",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Maliasili Initiatives",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "RZ HR Studio",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Apparatus.ai",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -372,15 +419,6 @@
   },
   {
    "company": "EditFlow",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Apparatus.ai",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -524,6 +562,42 @@
    ]
   },
   {
+   "company": "Indigo VC",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Freestar",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA,  LATAM"
+   ]
+  },
+  {
+   "company": "RevenueCat",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA,  Canada,  USA"
+   ]
+  },
+  {
+   "company": "Testlio",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Anywhere"
+   ]
+  },
+  {
    "company": "Softgic",
    "platform": "jobicy",
    "eligible": 1,
@@ -539,24 +613,6 @@
    "total": 1,
    "locations": [
     "EMEA"
-   ]
-  },
-  {
-   "company": "Testlio",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA"
-   ]
-  },
-  {
-   "company": "RevenueCat",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "APAC,  EMEA,  LATAM,  Canada,  USA"
    ]
   }
  ]
