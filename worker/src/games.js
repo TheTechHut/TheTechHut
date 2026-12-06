@@ -7,7 +7,7 @@
  *
  *   POST /games/ping   { sid, visit?, slug?, pid?, sig?, name? } -> { live, visits, me?, nameOk? }
  *   POST /games/leave  { sid }                                   -> { live, visits }
- *   GET  /games/board                                            -> this week's leaderboards
+ *   GET  /games/board                                            -> this month's and all-time leaderboards
  *   POST /games/login  { credential }                            -> { pid, sig, name }  (Sign in with Google)
  *   POST /games/forget { pid, sig? }                             -> { ok }               (leave the boards)
  *
@@ -17,7 +17,8 @@
  *   the same game, capped at 35 seconds, so a tab left in the background or
  *   a closed laptop adds nothing. A player's time is counted once however
  *   many tabs they open, and one IP address can earn time in at most six
- *   tabs at once. Boards reset every Monday at 00:00 Nairobi time.
+ *   tabs at once. Monthly boards reset on the 1st at 00:00 Nairobi time;
+ *   all-time boards never reset.
  *
  * Who is on the boards
  *   Nobody, unless they choose to be. A visitor either picks a nickname (a
@@ -26,9 +27,10 @@
  *   never the email or name, and show a tick next to the nickname they chose.
  *
  * What is stored
- *   Visit total; per game: play time and plays (this week and all time); per
- *   named player: nickname, play time per game this week, best session and the
- *   days played. Each live tab has a small record (s:<tab id>) that is deleted
+ *   Visit total; per game: play time and plays (this month and all time); per
+ *   named player: nickname, play time per game, best session and days played,
+ *   once per month (pm:<month>:<pid>, kept 12 months) and once all time
+ *   (pa:<pid>, kept until the player leaves the boards). Each live tab has a small record (s:<tab id>) that is deleted
  *   75 seconds after its last ping.
  *
  * Everything is written to storage before a request returns. Cloudflare can
@@ -73,7 +75,10 @@ export function weekOf(ms) {
   const wk = 1 + Math.round(((thu - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
   return thu.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
 }
-const dayOf = ms => new Date(ms + 3 * HOUR).getUTCDay();   // 0 = Sunday, Nairobi time
+/** Calendar month in Nairobi time, e.g. "2026-12": the period of the monthly boards. */
+export function monthOf(ms) { return new Date(ms + 3 * HOUR).toISOString().slice(0, 7); }
+const dayKey = ms => new Date(ms + 3 * HOUR).toISOString().slice(0, 10);        // "2026-12-06", Nairobi time
+const dayOfMonth = ms => new Date(ms + 3 * HOUR).getUTCDate();
 
 // A short list of words that keep a nickname off a public board. Matching is on
 // the nickname with spaces, dots and digits removed, so "f.u.c.k" is caught too.
@@ -110,24 +115,61 @@ export class GameStats {
     this.pidLast = new Map();   // pid -> last time play time was credited
     this.ipTabs = new Map();    // ip -> Map(sid -> last credit), tabs earning time
     this.sessions = new Map();  // "sid|slug" -> { pid, n, v, slug, s }
-    this.tabRec = new Map();    // sid -> { w, played: [slug], sess: { slug: secs } }, mirrored to s:<sid>
+    this.tabRec = new Map();    // sid -> { w: month, played: [slug], sess: { slug: secs } }, mirrored to s:<sid>
     this.dead = new Set();      // s:<sid> keys to delete
     this.restored = false;
     this.visits = null;
-    this.week = null;
-    this.gw = {}; this.ga = {}; this.top = []; this.pw = new Map();
-    this.dirty = { visits: false, gw: false, ga: false, top: false, pids: new Set() };
+    this.month = null;
+    this.gm = {}; this.ga = {};             // per game, this month and all time: { s, p }
+    this.top = []; this.topA = [];          // longest sittings, this month and all time
+    this.pm = new Map(); this.pa = new Map();   // named players, this month and all time
+    this.dirty = { visits: false, gm: false, ga: false, top: false, topA: false, pids: new Set(), aids: new Set() };
   }
 
   async load(now) {
     const st = this.state.storage;
     if (this.visits === null) {
+      if (!(await st.get('mig:monthly'))) await this.migrateWeekly(now);
       this.visits = (await st.get('visits')) || 0;
       this.ga = (await st.get('ga')) || {};
+      this.topA = (await st.get('topa')) || [];
+      this.pa = new Map();
+      for (const [k, v] of await st.list({ prefix: 'pa:' })) { const id = k.slice(3); v.id = id; this.pa.set(id, v); }
     }
-    const wk = weekOf(now);
-    if (wk !== this.week) await this.loadWeek(wk, now);
+    const m = monthOf(now);
+    if (m !== this.month) await this.loadMonth(m, now);
     if (!this.restored) await this.restore(now);
+  }
+
+  /* The boards used to reset every week (pw:<week>:<pid>, gw:<week>, top:<week>).
+     Once, add every week's player records into all-time records, start this month
+     from the current week's boards, then delete the weekly keys. */
+  async migrateWeekly(now) {
+    const st = this.state.storage, puts = {}, del = [];
+    const cw = weekOf(now), month = monthOf(now);
+    const all = new Map(), monthRows = {};
+    for (const [k, v] of await st.list({ prefix: 'pw:' })) {
+      del.push(k);
+      const [, wk, pid] = k.split(':');
+      if (!v || !pid) continue;
+      const a = all.get(pid) || { n: v.n, v: !!v.v, s: 0, g: {}, b: 0, dn: 0, l: 0, wk: '' };
+      a.s = r1(a.s + (v.s || 0));
+      for (const [g, secs] of Object.entries(v.g || {})) a.g[g] = r1((a.g[g] || 0) + secs);
+      a.b = Math.max(a.b, v.b || 0); a.dn += (v.d || []).length; a.l = Math.max(a.l, v.l || 0);
+      if (wk >= a.wk) { a.n = v.n; a.v = !!v.v; a.wk = wk; }
+      all.set(pid, a);
+      if (wk === cw) monthRows[pid] = { ...v, d: [] };           // which days of the month is not recorded
+    }
+    for (const [pid, a] of all) { const { wk, ...row } = a; puts['pa:' + pid] = row; }
+    for (const [pid, row] of Object.entries(monthRows)) puts['pm:' + month + ':' + pid] = row;
+    let tops = [];
+    for (const [k, v] of await st.list({ prefix: 'top:' })) if (/^top:\d{4}-W\d\d$/.test(k)) { del.push(k); if (k === 'top:' + cw) puts['top:' + month] = v; tops = tops.concat(v || []); }
+    if (tops.length) puts.topa = tops.filter(t => all.has(t.p)).sort((a, b) => b.s - a.s).slice(0, TOP_SESSIONS);
+    for (const [k, v] of await st.list({ prefix: 'gw:' })) { del.push(k); if (k === 'gw:' + cw) puts['gm:' + month] = v; }
+    puts['mig:monthly'] = now;
+    const keys = Object.keys(puts);
+    for (let i = 0; i < keys.length; i += 128) { const part = {}; for (const k of keys.slice(i, i + 128)) part[k] = puts[k]; await st.put(part); }
+    for (let i = 0; i < del.length; i += 128) await st.delete(del.slice(i, i + 128));
   }
 
   /** Rebuild the live tabs after the object was evicted from memory. */
@@ -138,42 +180,44 @@ export class GameStats {
       const sid = k.slice(2);
       if (!v || now - v.t > LIVE_MS) { this.dead.add(k); continue; }
       this.seen.set(sid, { t: v.t, slug: v.slug, ip: v.ip, pid: v.pid });
-      if (v.w !== this.week) continue;                 // a tab left over from last week
+      if (v.w !== this.month) continue;                // a tab left over from last month
       const rec = { w: v.w, played: v.played || [], sess: v.sess || {} };
       this.tabRec.set(sid, rec);
       for (const g of rec.played) this.played.add(sid + '|' + g);
       for (const [g, secs] of Object.entries(rec.sess)) this.sessions.set(sid + '|' + g, { s: secs, slug: g, pid: v.pid, n: v.n, v: v.vv });
     }
-    for (const p of this.pw.values()) if (p.l) this.pidLast.set(p.id, p.l);
+    for (const p of this.pa.values()) if (p.l) this.pidLast.set(p.id, p.l);
   }
 
-  async loadWeek(wk, now) {
+  async loadMonth(m, now) {
     const st = this.state.storage;
-    if (this.week) await this.flush();                // close the old week first
-    this.week = wk;
-    // Keep 12 months of weekly player records (see the privacy policy).
-    const old = await st.list({ prefix: 'pw:', end: 'pw:' + weekOf(now - 365 * 86400000) });
-    if (old.size) await st.delete([...old.keys()]);
-    this.gw = (await st.get('gw:' + wk)) || {};
-    this.top = (await st.get('top:' + wk)) || [];
-    this.pw = new Map();
-    const rows = await st.list({ prefix: 'pw:' + wk + ':' });
-    for (const [k, v] of rows) { const id = k.slice(('pw:' + wk + ':').length); v.id = id; this.pw.set(id, v); }
-    this.sessions.clear(); this.played.clear(); this.pidLast.clear(); this.tabRec.clear();
+    if (this.month) await this.flush();               // close the old month first
+    this.month = m;
+    // Keep 12 months of monthly player records (see the privacy policy).
+    const old = await st.list({ prefix: 'pm:', end: 'pm:' + monthOf(now - 365 * 86400000) });
+    if (old.size) { const ks = [...old.keys()]; for (let i = 0; i < ks.length; i += 128) await st.delete(ks.slice(i, i + 128)); }
+    this.gm = (await st.get('gm:' + m)) || {};
+    this.top = (await st.get('top:' + m)) || [];
+    this.pm = new Map();
+    const rows = await st.list({ prefix: 'pm:' + m + ':' });
+    for (const [k, v] of rows) { const id = k.slice(('pm:' + m + ':').length); v.id = id; this.pm.set(id, v); }
+    this.sessions.clear(); this.played.clear(); this.tabRec.clear();
   }
 
   markDirty(key, pid) {
-    if (pid) this.dirty.pids.add(pid); else this.dirty[key] = true;
+    if (pid) { this.dirty.pids.add(pid); this.dirty.aids.add(pid); } else this.dirty[key] = true;
   }
 
   async flush() {
-    const st = this.state.storage, d = this.dirty, wk = this.week, puts = {};
+    const st = this.state.storage, d = this.dirty, m = this.month, puts = {};
     if (d.visits) puts.visits = this.visits;
     if (d.ga) puts.ga = this.ga;
-    if (d.gw && wk) puts['gw:' + wk] = this.gw;
-    if (d.top && wk) puts['top:' + wk] = this.top;
-    for (const pid of d.pids) { const p = this.pw.get(pid); if (p && wk) { const { id, ...row } = p; puts['pw:' + wk + ':' + pid] = row; } }
-    this.dirty = { visits: false, gw: false, ga: false, top: false, pids: new Set() };
+    if (d.gm && m) puts['gm:' + m] = this.gm;
+    if (d.top && m) puts['top:' + m] = this.top;
+    if (d.topA) puts.topa = this.topA;
+    for (const pid of d.pids) { const p = this.pm.get(pid); if (p && m) { const { id, ...row } = p; puts['pm:' + m + ':' + pid] = row; } }
+    for (const pid of d.aids) { const p = this.pa.get(pid); if (p) { const { id, ...row } = p; puts['pa:' + pid] = row; } }
+    this.dirty = { visits: false, gm: false, ga: false, top: false, topA: false, pids: new Set(), aids: new Set() };
     const keys = Object.keys(puts);
     for (let i = 0; i < keys.length; i += 128) {             // storage.put takes at most 128 keys
       const part = {}; for (const k of keys.slice(i, i + 128)) part[k] = puts[k];
@@ -193,7 +237,7 @@ export class GameStats {
     const sess = this.sessions.get(sid + '|' + s.slug);
     this.dead.delete('s:' + sid);
     await this.state.storage.put('s:' + sid, {
-      t: s.t, slug: s.slug, ip: s.ip, pid: s.pid, w: this.week,
+      t: s.t, slug: s.slug, ip: s.ip, pid: s.pid, w: this.month,
       n: sess && sess.n, vv: sess && sess.v, played: rec.played || [], sess: rec.sess || {},
     });
   }
@@ -238,25 +282,31 @@ export class GameStats {
     return out;
   }
 
+  /** A player's card: this month at the top level (as before), all time under `all`. */
   me(pid) {
-    const p = this.pw.get(pid);
-    if (!p) return null;
-    const ranked = [...this.pw.values()].filter(x => x.s >= 1).sort((a, b) => b.s - a.s);
-    return { name: p.n, verified: !!p.v, secs: Math.round(p.s), games: Object.keys(p.g).length, best: Math.round(p.b || 0),
-             days: (p.d || []).length, rank: ranked.indexOf(p) + 1 || null, players: ranked.length,
-             played: Object.keys(p.g) };
+    const p = this.pm.get(pid), a = this.pa.get(pid);
+    if (!p && !a) return null;
+    const rank = (map, x) => { const r = [...map.values()].filter(y => y.s >= 1).sort((u, v) => v.s - u.s); return { rank: x ? r.indexOf(x) + 1 || null : null, players: r.length }; };
+    const mr = rank(this.pm, p), ar = rank(this.pa, a);
+    const who = a || p;
+    return { name: who.n, verified: !!who.v,
+             secs: Math.round(p ? p.s : 0), games: p ? Object.keys(p.g).length : 0, best: Math.round(p ? p.b || 0 : 0),
+             days: p ? (p.d || []).length : 0, rank: mr.rank, players: mr.players,
+             played: Object.keys((a || p).g),
+             all: { secs: Math.round(a ? a.s : 0), games: a ? Object.keys(a.g).length : 0, best: Math.round(a ? a.b || 0 : 0),
+                    days: a ? a.dn || 0 : 0, rank: ar.rank, players: ar.players } };
   }
 
   credit(now, sid, slug, ip, who) {
     const prev = this.seen.get(sid);
     const key = sid + '|' + slug;
     let rec = this.tabRec.get(sid);
-    if (!rec) { rec = { w: this.week, played: [], sess: {} }; this.tabRec.set(sid, rec); }
+    if (!rec) { rec = { w: this.month, played: [], sess: {} }; this.tabRec.set(sid, rec); }
     if (!this.played.has(key)) {                                  // a new play of this game in this tab
       this.played.add(key);
       rec.played.push(slug);
-      for (const g of [this.gw, this.ga]) { g[slug] = g[slug] || { s: 0, p: 0 }; g[slug].p++; }
-      this.markDirty('gw'); this.markDirty('ga');
+      for (const g of [this.gm, this.ga]) { g[slug] = g[slug] || { s: 0, p: 0 }; g[slug].p++; }
+      this.markDirty('gm'); this.markDirty('ga');
     }
     if (!prev || prev.slug !== slug) return;                     // time starts with the second ping
     // At most six tabs per IP earn time at once; the first six to start keep their place.
@@ -267,57 +317,67 @@ export class GameStats {
     tabs.set(sid, now);
     const dt = Math.min(now - prev.t, MAX_STEP_MS) / 1000;
     if (dt <= 0) return;
-    this.gw[slug].s += dt; this.ga[slug].s += dt;
-    this.markDirty('gw'); this.markDirty('ga');
+    this.gm[slug].s += dt; this.ga[slug].s += dt;
+    this.markDirty('gm'); this.markDirty('ga');
 
     const sess = this.sessions.get(key) || { s: 0, slug };
     sess.s += dt;
     if (who) { sess.pid = who.pid; sess.n = who.name; sess.v = who.v; }
     this.sessions.set(key, sess);
     rec.sess[slug] = r1(sess.s);
-    this.updateTop(key, sess);
+    this.updateTop('top', key, sess);
+    this.updateTop('topA', key, sess);
 
     if (who) {
       const pdt = Math.min(dt, (now - (this.pidLast.get(who.pid) || 0)) / 1000);   // many tabs count once
       this.pidLast.set(who.pid, now);
-      const p = this.pw.get(who.pid) || { id: who.pid, n: who.name, v: who.v, s: 0, g: {}, b: 0, d: [] };
-      p.n = who.name; p.v = who.v; p.l = now; p.id = who.pid;
-      if (pdt > 0) {
-        p.s = r1(p.s + pdt);
-        p.g[slug] = r1((p.g[slug] || 0) + pdt);
-        p.b = Math.max(p.b || 0, r1(sess.s));
-        const day = dayOf(now);
-        if (!p.d.includes(day)) p.d.push(day);
+      const p = this.pm.get(who.pid) || { id: who.pid, n: who.name, v: who.v, s: 0, g: {}, b: 0, d: [] };
+      const a = this.pa.get(who.pid) || { id: who.pid, n: who.name, v: who.v, s: 0, g: {}, b: 0, dn: 0, ld: '' };
+      for (const x of [p, a]) {
+        x.n = who.name; x.v = who.v; x.l = now; x.id = who.pid;
+        if (pdt > 0) { x.s = r1(x.s + pdt); x.g[slug] = r1((x.g[slug] || 0) + pdt); x.b = Math.max(x.b || 0, r1(sess.s)); }
       }
-      this.pw.set(who.pid, p);
+      if (pdt > 0) {
+        const day = dayOfMonth(now), dk = dayKey(now);
+        if (!p.d.includes(day)) p.d.push(day);
+        if (a.ld !== dk) { a.ld = dk; a.dn = (a.dn || 0) + 1; }
+      }
+      this.pm.set(who.pid, p); this.pa.set(who.pid, a);
       this.markDirty(null, who.pid);
     }
   }
 
-  updateTop(key, sess) {
+  /** Keep a sitting on a session board: 'top' (this month) or 'topA' (all time). */
+  updateTop(which, key, sess) {
     if (!sess.pid) return;                                       // only named players on the session board
     const id = shortHash(key);                                   // not the tab id itself
-    const i = this.top.findIndex(t => t.k === id);
+    let list = this[which];
+    const i = list.findIndex(t => t.k === id);
     const row = { k: id, p: sess.pid, n: sess.n, v: !!sess.v, slug: sess.slug, s: r1(sess.s) };
-    if (i >= 0) this.top[i] = row;
-    else if (this.top.length < TOP_SESSIONS || row.s > this.top[this.top.length - 1].s) this.top.push(row);
+    if (i >= 0) list[i] = row;
+    else if (list.length < TOP_SESSIONS || row.s > list[list.length - 1].s) list.push(row);
     else return;
-    this.top.sort((a, b) => b.s - a.s);
-    this.top = this.top.slice(0, TOP_SESSIONS);
-    this.markDirty('top');
+    list.sort((a, b) => b.s - a.s);
+    this[which] = list.slice(0, TOP_SESSIONS);
+    this.markDirty(which);
   }
 
+  /* Monthly boards (games, players, sessions) and all-time boards (allTime,
+     playersAll, sessionsAll). `week` repeats the month for pages cached from
+     before the boards went monthly. */
   board() {
     const live = this.liveBySlug();
-    const games = Object.entries(this.gw).map(([slug, g]) => ({ slug, secs: Math.round(g.s), plays: g.p, live: live[slug] || 0 }))
-      .sort((a, b) => b.secs - a.secs || b.plays - a.plays);
-    const allTime = Object.entries(this.ga).map(([slug, g]) => ({ slug, secs: Math.round(g.s), plays: g.p }))
-      .sort((a, b) => b.secs - a.secs).slice(0, 10);
-    const players = [...this.pw.values()].filter(p => p.s >= 1).sort((a, b) => b.s - a.s).slice(0, 20)
+    const players = map => [...map.values()].filter(p => p.s >= 1).sort((a, b) => b.s - a.s).slice(0, 20)
       .map(p => ({ name: p.n, verified: !!p.v, secs: Math.round(p.s),
                    top: Object.entries(p.g).sort((a, b) => b[1] - a[1])[0]?.[0] || null }));
-    const sessions = this.top.map(t => ({ name: t.n, verified: t.v, slug: t.slug, secs: Math.round(t.s) }));
-    return { week: this.week, live: this.seen.size, visits: this.visits, liveBySlug: live, games, allTime, players, sessions };
+    const sessions = list => list.map(t => ({ name: t.n, verified: t.v, slug: t.slug, secs: Math.round(t.s) }));
+    const games = Object.entries(this.gm).map(([slug, g]) => ({ slug, secs: Math.round(g.s), plays: g.p, live: live[slug] || 0 }))
+      .sort((a, b) => b.secs - a.secs || b.plays - a.plays);
+    const allTime = Object.entries(this.ga).map(([slug, g]) => ({ slug, secs: Math.round(g.s), plays: g.p, live: live[slug] || 0 }))
+      .sort((a, b) => b.secs - a.secs || b.plays - a.plays).slice(0, 20);
+    return { month: this.month, week: this.month, live: this.seen.size, visits: this.visits, liveBySlug: live,
+             games, players: players(this.pm), sessions: sessions(this.top),
+             allTime, playersAll: players(this.pa), sessionsAll: sessions(this.topA) };
   }
 
   async fetch(req) {
@@ -336,11 +396,15 @@ export class GameStats {
     }
     if (op === 'forget') {
       if (b.pid) {
-        // Every week's record for this player, not only this week's.
-        const mine = [...(await this.state.storage.list({ prefix: 'pw:' })).keys()].filter(k => k.endsWith(':' + b.pid));
-        if (mine.length) await this.state.storage.delete(mine);
-        this.pw.delete(b.pid); this.dirty.pids.delete(b.pid);
+        // Every month's record and the all-time record for this player.
+        const mine = [...(await this.state.storage.list({ prefix: 'pm:' })).keys(), ...(await this.state.storage.list({ prefix: 'pw:' })).keys()]
+          .filter(k => k.endsWith(':' + b.pid));
+        mine.push('pa:' + b.pid);
+        for (let i = 0; i < mine.length; i += 128) await this.state.storage.delete(mine.slice(i, i + 128));
+        this.pm.delete(b.pid); this.pa.delete(b.pid); this.dirty.pids.delete(b.pid); this.dirty.aids.delete(b.pid);
         this.top = this.top.filter(t => t.p !== b.pid);
+        this.topA = this.topA.filter(t => t.p !== b.pid);
+        this.markDirty('topA');
         for (const s of this.sessions.values()) if (s.pid === b.pid) s.pid = null;
         this.pidLast.delete(b.pid);
         this.markDirty('top');
@@ -361,7 +425,8 @@ export class GameStats {
       const who = b.who || null;
       if (slug) this.credit(now, sid, slug, b.ip || '', who);
       if (this.seen.has(sid) || this.seen.size < MAX_LIVE) this.seen.set(sid, { t: now, slug, ip: b.ip || '', pid: who && who.pid });
-      if (who) out.me = this.me(who.pid) || { name: who.name, verified: !!who.v, secs: 0, games: 0, best: 0, days: 0, rank: null, players: this.pw.size, played: [] };
+      if (who) out.me = this.me(who.pid) || { name: who.name, verified: !!who.v, secs: 0, games: 0, best: 0, days: 0, rank: null, players: this.pm.size, played: [],
+                                              all: { secs: 0, games: 0, best: 0, days: 0, rank: null, players: this.pa.size } };
       if (slug) out.playing = this.liveBySlug()[slug] || 1;
       await this.saveTab(sid);
     }

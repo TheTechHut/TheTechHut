@@ -4,7 +4,7 @@
  * Worker with an in-memory stand-in for the Durable Object:  npm test
  */
 import worker, { GameStats } from '../src/index.js';
-import { LIVE_MS, MAX_STEP_MS, weekOf, cleanName, _resetJwksCache } from '../src/games.js';
+import { LIVE_MS, MAX_STEP_MS, weekOf, monthOf, cleanName, _resetJwksCache } from '../src/games.js';
 import { GAME_SLUGS } from '../src/game-slugs.js';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
@@ -165,6 +165,7 @@ await t('a nickname player gets ranked time, a best session and their own stats'
   await play(env, sid(2), 'tetris', 60, { pid: nick('b'), name: 'Otieno' });
   const r = await call(env, '/games/ping', { sid: sid(5), pid: nick('a'), name: 'Wanjiku' });   // no game: adds no time
   assert.equal(r.body.me.rank, 1); assert.equal(r.body.me.secs, 300); assert.equal(r.body.me.best, 300);
+  assert.equal(r.body.me.all.rank, 1); assert.equal(r.body.me.all.secs, 300); assert.equal(r.body.me.all.days, 1);
   const b = await board(env);
   assert.deepEqual(b.players.map(p => [p.name, p.secs, p.top, p.verified]), [['Wanjiku', 300, 'doom', false], ['Otieno', 60, 'tetris', false]]);
   assert.equal(b.sessions[0].name, 'Wanjiku'); assert.equal(b.sessions[0].secs, 300);
@@ -202,25 +203,26 @@ await t('a forged Google-style id is not trusted', async () => {
   assert.equal(r.body.badId, true); assert.equal(r.body.me, undefined);
 });
 
-await t('leaving deletes every week of a player\'s records', async () => {
+await t('leaving deletes every month of a player\'s records and the all-time one', async () => {
   const ns = fakeNamespace(), env = { GAME_STATS: ns };
   await play(env, sid(1), 'doom', 60, { pid: nick('a'), name: 'Wanjiku' });
   await ns.obj.alarm();
-  tick(7 * 86400);
+  tick(31 * 86400);
   await play(env, sid(2), 'doom', 60, { pid: nick('a'), name: 'Wanjiku' });
   await ns.obj.alarm();
-  assert.equal([...ns.store.keys()].filter(k => k.endsWith(nick('a'))).length, 2);
+  assert.equal([...ns.store.keys()].filter(k => k.endsWith(nick('a'))).length, 3, 'two months and all time');
   await call(env, '/games/forget', { pid: nick('a') });
   await ns.obj.alarm();
   assert.equal([...ns.store.keys()].filter(k => k.endsWith(nick('a'))).length, 0);
 });
 
-await t('player records older than a year are deleted when a week turns', async () => {
+await t('monthly player records older than a year are deleted when a month turns', async () => {
   const ns = fakeNamespace(), env = { GAME_STATS: ns };
-  ns.store.set('pw:2025-W40:' + nick('old'), { n: 'Old', s: 10, g: {}, d: [] });
-  ns.store.set('pw:2026-W02:' + nick('kept'), { n: 'Kept', s: 10, g: {}, d: [] });
+  ns.store.set('mig:monthly', 1);
+  ns.store.set('pm:2025-09:' + nick('old'), { n: 'Old', s: 10, g: {}, d: [] });
+  ns.store.set('pm:2026-02:' + nick('kept'), { n: 'Kept', s: 10, g: {}, d: [] });
   await board(env);
-  assert.ok(!ns.store.has('pw:2025-W40:' + nick('old'))); assert.ok(ns.store.has('pw:2026-W02:' + nick('kept')));
+  assert.ok(!ns.store.has('pm:2025-09:' + nick('old'))); assert.ok(ns.store.has('pm:2026-02:' + nick('kept')));
 });
 
 await t('forget removes a player from the boards', async () => {
@@ -231,23 +233,64 @@ await t('forget removes a player from the boards', async () => {
   assert.equal(b.players.length, 0); assert.equal(b.sessions.length, 0); assert.equal(b.games[0].secs, 120);
 });
 
-console.log('\nweeks and storage');
+console.log('\nmonths, all time and storage');
 
-await t('weeks run Monday to Sunday in Nairobi time', async () => {
-  assert.equal(weekOf(Date.UTC(2026, 9, 25, 20, 59)), '2026-W43');   // Sun 23:59 EAT
-  assert.equal(weekOf(Date.UTC(2026, 9, 25, 21, 0)), '2026-W44');    // Mon 00:00 EAT
-  assert.equal(weekOf(Date.UTC(2027, 0, 1, 12)), '2026-W53');
+await t('months run in Nairobi time', async () => {
+  assert.equal(monthOf(Date.UTC(2026, 10, 30, 20, 59)), '2026-11');   // 30 Nov 23:59 EAT
+  assert.equal(monthOf(Date.UTC(2026, 10, 30, 21, 0)), '2026-12');    // 1 Dec 00:00 EAT
+  assert.equal(monthOf(Date.UTC(2026, 11, 31, 21, 0)), '2027-01');
 });
 
-await t('a new week starts empty boards and keeps all-time totals', async () => {
+await t('a new month starts empty monthly boards and keeps the all-time boards', async () => {
   const ns = fakeNamespace(), env = { GAME_STATS: ns };
   await play(env, sid(1), 'doom', 60, { pid: nick('a'), name: 'Wanjiku' });
-  const wk = weekOf(Date.now());
-  tick(7 * 86400);
+  const m = monthOf(Date.now());
+  tick(31 * 86400);
   const b = await board(env);
-  assert.equal(b.games.length, 0); assert.equal(b.players.length, 0);
+  assert.notEqual(b.month, m);
+  assert.equal(b.games.length, 0); assert.equal(b.players.length, 0); assert.equal(b.sessions.length, 0);
   assert.equal(b.allTime[0].slug, 'doom'); assert.equal(b.allTime[0].secs, 60);
-  assert.ok(ns.store.has('pw:' + wk + ':' + nick('a')), 'last week was saved when the week turned');
+  assert.deepEqual(b.playersAll.map(p => [p.name, p.secs]), [['Wanjiku', 60]]);
+  assert.equal(b.sessionsAll[0].secs, 60);
+  assert.ok(ns.store.has('pm:' + m + ':' + nick('a')), 'last month was saved when the month turned');
+});
+
+await t('all-time totals add up across months, and days played count every day once', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  const who = { pid: nick('a'), name: 'Wanjiku' };
+  await play(env, sid(1), 'doom', 60, who);
+  tick(3600);
+  await play(env, sid(2), 'doom', 60, who);          // same day
+  tick(31 * 86400);
+  await play(env, sid(3), 'tetris', 120, who);       // next month
+  const me = (await call(env, '/games/ping', { sid: sid(4), ...who })).body.me;
+  assert.equal(me.secs, 120); assert.equal(me.games, 1);
+  assert.equal(me.all.secs, 240); assert.equal(me.all.games, 2); assert.equal(me.all.days, 2); assert.equal(me.all.best, 120);
+  assert.deepEqual(me.played.sort(), ['doom', 'tetris']);
+});
+
+await t('the old weekly boards become all-time records and this month\'s start', async () => {
+  const ns = fakeNamespace(), env = { GAME_STATS: ns };
+  const cw = weekOf(Date.now()), m = monthOf(Date.now());
+  ns.store.set('visits', 7);
+  ns.store.set('ga', { doom: { s: 400, p: 5 } });
+  ns.store.set('pw:2026-W30:' + nick('a'), { n: 'Old name', s: 300, g: { doom: 300 }, b: 200, d: [1, 2] });
+  ns.store.set('pw:' + cw + ':' + nick('a'), { n: 'Wanjiku', s: 100, g: { tetris: 100 }, b: 100, d: [3] });
+  ns.store.set('gw:' + cw, { tetris: { s: 100, p: 1 } });
+  ns.store.set('gw:2026-W30', { doom: { s: 300, p: 4 } });
+  ns.store.set('top:2026-W30', [{ k: 'x1', p: nick('a'), n: 'Old name', v: false, slug: 'doom', s: 200 }]);
+  ns.store.set('top:' + cw, [{ k: 'x2', p: nick('a'), n: 'Wanjiku', v: false, slug: 'tetris', s: 100 }]);
+  const b = await board(env);
+  assert.deepEqual(b.playersAll.map(p => [p.name, p.secs, p.top]), [['Wanjiku', 400, 'doom']]);
+  assert.deepEqual(b.players.map(p => [p.name, p.secs]), [['Wanjiku', 100]]);
+  assert.deepEqual(b.games.map(g => [g.slug, g.secs]), [['tetris', 100]]);
+  assert.deepEqual(b.sessionsAll.map(s => s.secs), [200, 100]);
+  assert.deepEqual(b.sessions.map(s => s.secs), [100]);
+  assert.equal(b.visits, 7); assert.equal(b.allTime[0].secs, 400);
+  assert.ok(![...ns.store.keys()].some(k => /^(pw|gw):|^top:\d{4}-W/.test(k)), 'weekly keys are gone');
+  assert.ok(ns.store.has('pm:' + m + ':' + nick('a')) && ns.store.has('pa:' + nick('a')));
+  await board(env);   // runs once only
+  assert.equal((await board(env)).playersAll[0].secs, 400);
 });
 
 await t('boards survive a restart once flushed', async () => {
@@ -270,7 +313,7 @@ await t('play time, plays and rank survive eviction between every ping', async (
   const env = { GAME_STATS: evictingNamespace() };
   await play(env, sid(1), 'hextris', 120, { pid: nick('e'), name: 'Achieng' });
   const me = (await call(env, '/games/ping', { sid: sid(1), slug: 'hextris', pid: nick('e'), name: 'Achieng' })).body.me;
-  assert.equal(me.secs, 120); assert.equal(me.rank, 1); assert.deepEqual(me.played, ['hextris']);
+  assert.equal(me.secs, 120); assert.equal(me.rank, 1); assert.deepEqual(me.played, ['hextris']); assert.equal(me.all.secs, 120);
   const b = await board(env);
   assert.equal(b.games[0].slug, 'hextris'); assert.equal(b.games[0].plays, 1); assert.equal(b.games[0].secs, 120);
   assert.equal(b.players[0].name, 'Achieng'); assert.equal(b.sessions[0].secs, 120);

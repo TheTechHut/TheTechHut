@@ -156,7 +156,7 @@
         <h2>Games arcade <small><a href="/games/">open</a></small></h2>
         <div class="kpis" id="gmK"></div>
         <div class="db-cols">
-            <div><h3>This week</h3><div class="db-tw"><table class="db-t" id="gmWeek" style="min-width:0"><thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Minutes</th><th class="n">Live</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>This month</h3><div class="db-tw"><table class="db-t" id="gmWeek" style="min-width:0"><thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Minutes</th><th class="n">Live</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>All time</h3><div class="db-tw"><table class="db-t" id="gmAll" style="min-width:0"><thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Minutes</th></tr></thead><tbody></tbody></table></div></div>
         </div>
     </section>
@@ -315,7 +315,7 @@
       [m ? num(m.members) : '–', 'Marketplace members', m ? '+' + num(m.members7) + ' this week' : ''],
       [m ? num(m.sales30) : '–', 'Prompt sales, 30 days', m ? kes(m.revenue30) : ''],
       [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', 'all lists'],
-      [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits this week' : ''],
+      [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits in all' : ''],
       [j.events && !j.events.error ? num(j.events.upcoming) : '–', 'Upcoming events', ''],
       [problems ? String(problems) : 'OK', 'Site health', problems ? 'see Site health' : 'all fresh'],
       [m ? String(m.reported + m.unmailed) : '–', 'Marketplace to check', m ? m.reported + ' reported, ' + m.unmailed + ' emails pending' : ''],
@@ -433,9 +433,9 @@
 
   function drawGames(g) {
     if (!g || g.error) { errorBox('games', g ? g.error : 'no data'); return; }
-    kpis('gmK', [[num(g.live), 'Playing now'], [num(g.visits), 'Visits', 'week ' + (g.week || '')], [num(g.players), 'Named players this week'],
+    kpis('gmK', [[num(g.live), 'Playing now'], [num(g.visits), 'Visits', 'since the arcade opened'], [num(g.players), 'Named players this month', g.month || ''],
       [g.topPlayers && g.topPlayers[0] ? g.topPlayers[0].name : '–', 'Top player', g.topPlayers && g.topPlayers[0] ? g.topPlayers[0].minutes + ' min' : '']]);
-    fill('gmWeek', g.games.map(function (x) { var r = el('tr'); td(r, x.slug); td(r, num(x.plays), 'n'); td(r, num(x.minutes), 'n'); td(r, num(x.live), 'n'); return r; }), 'No plays this week.');
+    fill('gmWeek', g.games.map(function (x) { var r = el('tr'); td(r, x.slug); td(r, num(x.plays), 'n'); td(r, num(x.minutes), 'n'); td(r, num(x.live), 'n'); return r; }), 'No plays this month.');
     fill('gmAll', g.allTime.map(function (x) { var r = el('tr'); td(r, x.slug); td(r, num(x.plays), 'n'); td(r, num(x.minutes), 'n'); return r; }), 'No plays yet.');
   }
 

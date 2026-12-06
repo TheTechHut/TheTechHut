@@ -144,7 +144,7 @@ async function games(env) {
   if (!env.GAME_STATS) return { error: 'GAME_STATS is not bound' };
   const b = await (await env.GAME_STATS.get(env.GAME_STATS.idFromName('games')).fetch('https://game-stats/board')).json();
   const wk = (b.games || []).map((g) => ({ slug: g.slug, plays: g.plays || 0, minutes: Math.round((g.secs || 0) / 60), live: g.live || 0 }));
-  return { live: b.live || 0, visits: b.visits || 0, week: b.week, players: (b.players || []).length,
+  return { live: b.live || 0, visits: b.visits || 0, month: b.month || b.week, players: (b.players || []).length, playersAll: (b.playersAll || []).length,
     topPlayers: (b.players || []).slice(0, 5).map((p) => ({ name: p.name, minutes: Math.round((p.secs || 0) / 60), top: p.top })),
     games: wk.slice(0, 10),
     allTime: (b.allTime || []).map((g) => ({ slug: g.slug, plays: g.plays || 0, minutes: Math.round((g.secs || 0) / 60) })) };

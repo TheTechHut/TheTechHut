@@ -84,7 +84,7 @@
     <script src="/assets/js/games-data.js?v=20261109"></script>
     <script src="/assets/js/games-live.js?v=20261027b" defer></script>
     <script>
-    // Arcade chip in the player bar: your rank and time this week, or an invitation to join.
+    // Arcade chip in the player bar: your rank and time this month, or an invitation to join.
     window.addEventListener('DOMContentLoaded', function () {
         var el = document.getElementById('pme');
         if (!el || !window.TTHArcade || !document.documentElement.getAttribute('data-game')) return;
@@ -92,7 +92,7 @@
             if (!p) { el.textContent = 'Join the leaderboard'; el.className = 'pme join'; el.hidden = false; return; }
             if (!d.me) return;
             var m = Math.floor(d.me.secs / 60);
-            el.textContent = (d.me.rank ? '#' + d.me.rank + ' · ' : '') + m + ' min this week';
+            el.textContent = (d.me.rank ? '#' + d.me.rank + ' · ' : '') + m + ' min this month';
             el.className = 'pme'; el.hidden = false;
         });
     });

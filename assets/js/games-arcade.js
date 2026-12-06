@@ -13,6 +13,11 @@
   if (!A || !D || !root) return;
   var NAMES = {}; D.GAMES.forEach(function (g) { NAMES[g.slug] = g; });
   var board = null;
+  var period = 'month';                       // 'month' or 'all': which boards are on screen
+  try { if (localStorage.getItem('tthArcadePeriod') === 'all') period = 'all'; } catch (e) {}
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthName(m) { var x = /^(\d{4})-(\d\d)$/.exec(m || ''); return x ? MONTHS[Number(x[2]) - 1] + ' ' + x[1] : ''; }
+  function nextMonth(m) { var x = /^(\d{4})-(\d\d)$/.exec(m || ''); return x ? MONTHS[Number(x[2]) % 12] : 'next month'; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function dur(s) {
@@ -33,30 +38,40 @@
   }
   function drawBoards() {
     if (!board) return;
-    var wk = /W(\d+)/.exec(board.week || '');
-    $('aweek').textContent = (wk ? 'Week ' + Number(wk[1]) + ' · ' : '') + 'resets Monday 00:00 Nairobi time';
-    var games = board.games.filter(function (g) { return NAMES[g.slug] && g.secs > 0; }).slice(0, 5);
+    var all = period === 'all';
+    document.querySelectorAll('.aperiod [data-period]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-period') === period)); });
+    $('aweek').textContent = all ? 'All time · never resets'
+      : monthName(board.month) + ' · resets 1 ' + nextMonth(board.month) + ', 00:00 Nairobi time';
+    var when = all ? 'yet' : 'yet this month';
+    var games = (all ? board.allTime || [] : board.games).filter(function (g) { return NAMES[g.slug] && g.secs > 0; }).slice(0, 5);
     list($('agames'), games, function (g) {
       return '<a href="/games/play/?g=' + encodeURIComponent(g.slug) + '">' + esc(gname(g.slug)) + '</a>' +
         '<span class="v">' + dur(g.secs) + ' · ' + g.plays + (g.plays === 1 ? ' play' : ' plays') + '</span>';
-    }, 'Nothing played yet this week. Open any game marked Plays here.');
-    list($('aplayers'), board.players.slice(0, 5), function (p) {
+    }, 'Nothing played ' + when + '. Open any game marked Plays here.');
+    list($('aplayers'), (all ? board.playersAll || [] : board.players).slice(0, 5), function (p) {
       return '<b>' + esc(p.name) + tick(p.verified) + '</b><span class="v">' + dur(p.secs) +
         (p.top && NAMES[p.top] ? ' · mostly ' + esc(gname(p.top)) : '') + '</span>';
-    }, 'No one on the board yet. Join below and play to take first place.');
-    list($('asessions'), board.sessions.slice(0, 5), function (s) {
+    }, 'No one on the board ' + when + '. Join below and play to take first place.');
+    list($('asessions'), (all ? board.sessionsAll || [] : board.sessions).slice(0, 5), function (s) {
       return '<b>' + esc(s.name) + tick(s.verified) + '</b><span class="v">' + dur(s.secs) + ' of ' + esc(gname(s.slug)) + '</span>';
-    }, 'The longest single sitting this week goes here.');
+    }, all ? 'The longest single sitting ever goes here.' : 'The longest single sitting this month goes here.');
     root.hidden = false;
     marks();
   }
-  // "Playing now" and "Top 3 this week" chips on the game cards below.
+  document.querySelectorAll('.aperiod [data-period]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      period = b.getAttribute('data-period');
+      try { localStorage.setItem('tthArcadePeriod', period); } catch (e) {}
+      drawBoards(); drawCard();
+    });
+  });
+  // "Playing now" and "Top 3 this month" chips on the game cards below.
   function marks() {
     if (!board) return;
     var top = board.games.filter(function (g) { return g.secs > 0; }).slice(0, 3).map(function (g) { return g.slug; });
     document.querySelectorAll('[data-arcade-slug]').forEach(function (el) {
       var slug = el.getAttribute('data-arcade-slug'), n = (board.liveBySlug || {})[slug] || 0, i = top.indexOf(slug), h = '';
-      if (i >= 0) h += '<span class="atop">#' + (i + 1) + ' this week</span>';
+      if (i >= 0) h += '<span class="atop">#' + (i + 1) + ' this month</span>';
       // Every game that plays here shows its live count, 0 included; games that open on
       // their own site can't report players back, so they show none.
       if (NAMES[slug] && NAMES[slug].embed) h += '<span class="anow' + (n ? '' : ' zero') + '"><i></i>' + n + ' playing</span>';
@@ -69,20 +84,21 @@
     if (board) return;
     var msg = 'The leaderboards are switching on. Join now and your play time counts as soon as they are live.';
     ['agames', 'aplayers', 'asessions'].forEach(function (id) { $(id).innerHTML = '<li class="empty">' + msg + '</li>'; msg = ''; });
-    $('aweek').textContent = 'Resets every Monday 00:00 Nairobi time';
+    $('aweek').textContent = 'Monthly and all-time boards';
     root.hidden = false;
   }
   function refresh() {
-    return A.board().then(function (b) { if (b && b.week) { board = b; drawBoards(); } else offline(); }).catch(offline);
+    return A.board().then(function (b) { if (b && (b.month || b.week)) { board = b; drawBoards(); } else offline(); }).catch(offline);
   }
 
   /* ---- the player card --------------------------------------------------- */
   var BADGES = [
     ['First play', 'Play any game here for a minute', function (m) { return m.secs >= 60; }],
-    ['Explorer', 'Play 5 different games in a week', function (m) { return m.games >= 5; }],
+    ['Explorer', 'Play 5 different games in a month', function (m) { return m.games >= 5; }],
     ['Marathon', 'Play one game for 30 minutes in one sitting', function (m) { return m.best >= 1800; }],
-    ['Regular', 'Play on 3 different days in a week', function (m) { return m.days >= 3; }],
-    ['Top 10', 'Finish the week in the top 10 players', function (m) { return m.rank && m.rank <= 10 && m.secs >= 60; }],
+    ['Regular', 'Play on 3 different days in a month', function (m) { return m.days >= 3; }],
+    ['Top 10', 'Be in the top 10 players this month', function (m) { return m.rank && m.rank <= 10 && m.secs >= 60; }],
+    ['Hall of fame', 'Be in the top 10 players of all time', function (m) { return m.all && m.all.rank && m.all.rank <= 10 && m.all.secs >= 60; }],
     ['Made in Africa', 'Play Matatu Manager', function (m) { return (m.played || []).indexOf('matatu-manager') >= 0; }]
   ];
   var editing = false;
@@ -113,13 +129,14 @@
       var got = m ? b[2](m) : false;
       return '<li class="' + (got ? 'got' : '') + '" title="' + esc(b[1]) + '">' + esc(b[0]) + '</li>';
     }).join('');
-    el.innerHTML = '<span class="akick">Your arcade card</span>' +
+    var s = period === 'all' ? (m && m.all) || null : m;     // the card follows the boards on screen
+    el.innerHTML = '<span class="akick">Your arcade card &middot; ' + (period === 'all' ? 'all time' : 'this month') + '</span>' +
       '<h3>' + esc(p.name) + tick(p.kind === 'google') + '</h3>' +
       '<dl class="astats">' +
-        '<div><dt>Rank</dt><dd>' + (m && m.rank ? '#' + m.rank : '&ndash;') + '</dd></div>' +
-        '<div><dt>This week</dt><dd>' + dur(m ? m.secs : 0) + '</dd></div>' +
-        '<div><dt>Games</dt><dd>' + (m ? m.games : 0) + '</dd></div>' +
-        '<div><dt>Best sitting</dt><dd>' + dur(m ? m.best : 0) + '</dd></div>' +
+        '<div><dt>Rank</dt><dd>' + (s && s.rank ? '#' + s.rank : '&ndash;') + '</dd></div>' +
+        '<div><dt>' + (period === 'all' ? 'All time' : 'This month') + '</dt><dd>' + dur(s ? s.secs : 0) + '</dd></div>' +
+        '<div><dt>Games</dt><dd>' + (s ? s.games : 0) + '</dd></div>' +
+        '<div><dt>Best sitting</dt><dd>' + dur(s ? s.best : 0) + '</dd></div>' +
       '</dl>' +
       '<ul class="abadges" aria-label="Badges">' + badges + '</ul>' +
       '<p class="amsg">' + (m && m.secs ? 'Keep playing: time counts in any game marked Plays here.' : 'Open any game marked Plays here and your time starts counting.') + '</p>' +
@@ -127,7 +144,7 @@
       '<button type="button" class="alink" id="aleave">Leave the leaderboard</button></div>';
     $('aedit').onclick = function () { editing = true; drawCard(); };
     $('aleave').onclick = function () {
-      if (!window.confirm('Remove your nickname and this week’s play time from the leaderboard?')) return;
+      if (!window.confirm('Remove your nickname and all your play time, this month’s and all time, from the leaderboards?')) return;
       A.leave().then(function () { editing = false; drawCard(); refresh(); });
     };
   }

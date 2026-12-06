@@ -2,7 +2,7 @@
  *
  * Pings the Worker (worker/src/games.js) every 30 seconds while the page is
  * on screen. On the player page it says which game is open, which is how play
- * time reaches the weekly leaderboards. Elements marked data-games-stats get
+ * time reaches the monthly and all-time leaderboards. Elements marked data-games-stats get
  * the live numbers:
  *   data-mode="full"     "12 online now · 3,482 visits"   (directory)
  *   data-mode="compact"  "12 online"                       (player bar)

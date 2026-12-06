@@ -89,6 +89,10 @@
         .arcade { padding: 40px 0 36px; background: var(--paper-2); }
         .arcade[hidden] { display: none; }
         .aweek { font: 500 12px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; white-space: normal; text-align: right; }
+        .aperiod { display: inline-flex; border: 2px solid var(--ink); border-radius: 3px; margin: 0 0 18px; }
+        .aperiod button { font: 600 13.5px var(--sans); background: transparent; color: var(--ink); border: 0; padding: 8px 16px; cursor: pointer; }
+        .aperiod button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+        .aperiod button:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
         .agrid { display: grid; gap: 22px 28px; grid-template-columns: minmax(260px, 1.25fr) repeat(3, minmax(200px, 1fr)); }
         @media (max-width: 1080px) { .agrid { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 640px) { .agrid { grid-template-columns: 1fr; } }
@@ -164,7 +168,8 @@
 
     <section class="arcade" id="arcade" aria-labelledby="arcade-h" hidden>
         <div class="wrap">
-            <div class="section-head"><h2 id="arcade-h">This week&rsquo;s arcade</h2><span class="aweek" id="aweek"></span></div>
+            <div class="section-head"><h2 id="arcade-h">The arcade leaderboards</h2><span class="aweek" id="aweek"></span></div>
+            <div class="aperiod" role="group" aria-label="Leaderboard period"><button type="button" data-period="month" aria-pressed="true">This month</button><button type="button" data-period="all" aria-pressed="false">All time</button></div>
             <div class="agrid">
                 <div class="acard ame" id="ame"></div>
                 <div class="acard"><h3>Most played</h3><ol class="aboard" id="agames"></ol></div>
@@ -266,7 +271,7 @@
 
     <script src="/assets/js/games-data.js?v=20261109"></script>
     <script src="/assets/js/games-live.js?v=20261027b" defer></script>
-    <script src="/assets/js/games-arcade.js?v=20261123" defer></script>
+    <script src="/assets/js/games-arcade.js?v=20261206" defer></script>
     <script>
     (function () {
         var D = window.TTHGames, CATS = D.CATS, GAMES = D.GAMES;
