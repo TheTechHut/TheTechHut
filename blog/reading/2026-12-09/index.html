@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Reading List, Wednesday, 9 December 2026 | The Tech Hut Blog</title>
+  <meta name="description" content="This week&#x27;s picks: Android 17 QPR2 is live in AOSP; How to Manage Context for Long-Running AI Agents; The SQLite Wars: Sqlite3 vs Sqflite; An old Android phone with Termux makes a better tiny home server than a new Raspberry Pi; What chess can tell programmers about AI.">
+  <meta name="author" content="The Tech Hut">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#073B4C">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/img/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://thetechhut.co/blog/reading/2026-12-09/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="The Tech Hut">
+  <meta property="og:title" content="The Reading List, Wednesday, 9 December 2026 | The Tech Hut Blog">
+  <meta property="og:description" content="This week&#x27;s picks: Android 17 QPR2 is live in AOSP; How to Manage Context for Long-Running AI Agents; The SQLite Wars: Sqlite3 vs Sqflite; An old Android phone with Termux makes a better tiny home server than a new Raspberry Pi; What chess can tell programmers about AI.">
+  <meta property="og:url" content="https://thetechhut.co/blog/reading/2026-12-09/">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop">
+  <meta property="og:image:alt" content="A laptop on a dark desk seen at an angle, its screen filled with HTML code in a dark-themed editor, with a second pane of code on the right">
+  <meta property="og:locale" content="en_KE">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Reading List, Wednesday, 9 December 2026 | The Tech Hut Blog">
+  <meta name="twitter:description" content="This week&#x27;s picks: Android 17 QPR2 is live in AOSP; How to Manage Context for Long-Running AI Agents; The SQLite Wars: Sqlite3 vs Sqflite; An old Android phone with Termux makes a better tiny home server than a new Raspberry Pi; What chess can tell programmers about AI.">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/thh.css">
+  <script src="/assets/js/motion.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/css/blog.css">
+</head>
+<body>
+<style>
+  .reading .lede { font-size: 19px; line-height: 1.6; color: var(--text); margin: 0 0 18px; }
+  article.pick { border-top: 2px solid var(--ink); padding: 14px 0 24px; }
+  article.pick .kicker { display: block; font-family: var(--mono); font-size: 12px; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--green); margin-bottom: 8px; }
+  article.pick h3 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; }
+  article.pick h3 a { color: var(--ink); text-decoration: none; }
+  article.pick h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  article.pick h3 a::after { content: " \2197"; font-size: .7em; color: var(--green); }
+  article.pick .src { font-family: var(--mono); font-size: 12.5px; color: var(--dim); margin: 0 0 10px; }
+  article.pick p { font-size: 17px; line-height: 1.65; margin: 0 0 10px; }
+  .how { border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 14px; font-size: 15px; color: var(--muted); }
+  .ed-nav { display: flex; gap: 16px; border-top: 2px solid var(--ink); margin-top: 26px; padding-top: 14px; }
+  .ed-nav a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  .ed-nav small { display: block; font-family: var(--mono); font-weight: 400; font-size: 11.5px; text-transform: uppercase; color: var(--dim); }
+  .ed-nav .next { text-align: right; margin-left: auto; }
+  @media (max-width: 600px) { article.pick h3 { font-size: 22px; } }
+</style>
+
+<a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+        <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
+        <div class="wrap masthead-main">
+            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/" aria-current="page">Blog</a></nav>
+        </div>
+    </header>
+<nav class="blogbar" aria-label="Blog sections"><div class="wrap"><a class="name" href="/blog/">The Tech Hut <em>Blog</em></a><a class="cat" href="/blog/#latest">Latest</a><a class="cat" href="/blog/daily/">Daily Savannah</a><a class="cat on" href="/blog/reading/" aria-current="page">Reading list</a><span class="sep" aria-hidden="true"></span><a class="cat" href="/blog/#c=ai">AI</a><a class="cat" href="/blog/#c=fintech">Fintech</a><a class="cat" href="/blog/#c=careers">Careers</a><a class="sub" href="#subscribe">Weekly email</a></div></nav>
+
+<main id="main">
+  <header class="art-hero">
+    <figure class="pic"><img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" alt="A laptop on a dark desk seen at an angle, its screen filled with HTML code in a dark-themed editor, with a second pane of code on the right" fetchpriority="high" decoding="async" onerror="this.remove()"></figure>
+    <div class="panel">
+      <a class="cat" href="/blog/reading/">The Reading List &middot; Nº 8</a>
+      <h1>5 things worth reading this week</h1>
+      <p class="by"><b>The Tech Hut</b> &middot; <time datetime="2026-12-09">Wednesday, 9 December 2026</time></p>
+    </div>
+  </header>
+
+  <div class="wrap art-body">
+    <section class="reading">
+      <p class="lede">This week: what Android 17 QPR2 changes for apps that send USSD codes or lean on self-broadcasts, three ways to keep a long-running agent's context lean, choosing between sqflite and sqlite3 in Flutter, turning an old Android phone into a home server, and what chess engines suggest about a programming career.</p>
+
+      <article class="pick">
+  <span class="kicker">Android</span>
+  <h3><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp" target="_blank" rel="noopener">Android 17 QPR2 is live in AOSP</a></h3>
+  <p class="src">Daniel Galpin &middot; Android Developers Blog &middot; 3 December 2026</p>
+  <p>Google has pushed Android 17 QPR2 (SDK 37.2) to AOSP, and Daniel Galpin's round-up deserves a careful read if you ship Android apps here. There are no target-SDK behaviour changes, but some runtime changes reach every app: holding CALL_PHONE is no longer enough to send call-forwarding USSD codes such as *21# through sendUssdRequest(), though balance checks still work, and self-broadcasts no longer keep a cached process awake, so anything using them as a timer should move to WorkManager or AlarmManager. New APIs include memory budgets that make the system reclaim pages instead of killing your process, and clearer exit reasons in crash diagnostics. Android also plans to stop granting implicit URI access on share intents, and the post shows how to catch that now with StrictMode or a lint check.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Agents</span>
+  <h3><a href="https://www.freecodecamp.org/news/how-to-manage-context-for-long-running-ai-agents" target="_blank" rel="noopener">How to Manage Context for Long-Running AI Agents</a></h3>
+  <p class="src">Dami Oshun &middot; freeCodeCamp &middot; 8 December 2026</p>
+  <p>Dami Oshun builds a bug-triage agent in Python to show three ways of keeping a long session's context lean. The task's requirements go into session state, so they survive into later model calls; each full bug report is stored as an artifact, and the agent sees only a short preview until it asks for the rest; and older history is compacted into summaries while the latest events stay intact. The example works on a made-up payments app with six open bugs, and on the final request the managed version sent 5,314 prompt tokens against 7,484 without these techniques. He admits that summaries can lose details and that compaction costs extra calls. The code is tied to Google's Agent Development Kit and Gemini, but the ideas carry to any framework.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Flutter</span>
+  <h3><a href="https://medium.com/flutter-community/the-sqlite-wars-sqlite3-vs-sqflite-e8f3d970cca0" target="_blank" rel="noopener">The SQLite Wars: Sqlite3 vs Sqflite</a></h3>
+  <p class="src">Bhavesh Mankar &middot; Flutter Community &middot; 4 November 2026</p>
+  <p>If your Flutter app has to keep working offline, you will need to pick a local database package, and Bhavesh Mankar explains how the two main options differ under the hood. sqflite reaches SQLite through platform channels, which makes it asynchronous and friendly to use but limits it to Android, iOS and macOS. sqlite3 calls SQLite's C library directly through Dart FFI, so it runs everywhere, the web included, but it is synchronous out of the box and expects raw SQL. His advice is to choose by target platform rather than speed, since one device reading its own storage is fast either way, and for cross-platform apps he recommends the Drift ORM on top of sqlite3. The examples come from Cenlo, a time-tracking app he is building.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Self-hosting</span>
+  <h3><a href="https://www.xda-developers.com/old-android-phone-with-termux-is-better-home-server-than-new-raspberry-pi/" target="_blank" rel="noopener">An old Android phone with Termux makes a better tiny home server than a new Raspberry Pi</a></h3>
+  <p class="src">Abhishek Kumar Mishra &middot; XDA Developers &middot; 4 December 2026</p>
+  <p>Raspberry Pi prices have climbed, and Abhishek Kumar Mishra argues that an old phone can serve as a small home server. Termux gives Android a Linux-like terminal without rooting, PRoot-Distro can add a lean Debian or Arch, and from there you can run light self-hosted tools such as BentoPDF and Omnitools, a file backup server or a DNS sinkhole. The phone's battery also covers short power cuts, as long as the router stays up. He is fair about the limits: Android itself uses a lot of memory, so a 4GB phone can struggle; a single USB port means a powered OTG hub for extra storage; there are no GPIO pins; and leaving a phone on charge needs some care. It is an overview rather than a step-by-step guide.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Careers</span>
+  <h3><a href="https://blog.arkency.com/what-chess-can-tell-programmers-about-ai" target="_blank" rel="noopener">What chess can tell programmers about AI</a></h3>
+  <p class="src">Andrzej Krzywda &middot; Arkency Blog &middot; 7 December 2026</p>
+  <p>Andrzej Krzywda, who runs a Rails consultancy and plays tournament chess, uses the history of chess engines to think about where AI leaves programmers. Engines became far stronger than any human, yet chess did not die: players now train with them, and the game grew, with new work for coaches, streamers, arbiters and anti-cheating specialists. His lessons for developers are that programming has no clear win-or-lose signal, so you need your own way of judging what AI produces; that juniors should still learn core ideas such as domain-driven design without AI; and that programmers may face a hard spell first, because unlike most chess players they depend on employers. It is opinion rather than data, and the page advertises Arkency's services and books.</p>
+</article>
+
+      <p class="how">How we pick: each week we go through the developer feeds we follow, read the originals, and keep the few a developer in Kenya would want to know about. Every link goes to the author&rsquo;s own page.</p>
+
+      <div class="ed-nav"><a class="prev" href="/blog/reading/2026-12-02/"><small>Previous list</small>&larr; Wednesday, 2 December 2026</a></div>
+    </section>
+
+    <aside class="side">
+      <div class="picks"><h2>Earlier lists</h2><ul><li><a href="/blog/reading/2026-12-02/">The Reading List</a><time>Wednesday, 2 December 2026</time></li><li><a href="/blog/reading/2026-11-25/">The Reading List</a><time>Wednesday, 25 November 2026</time></li><li><a href="/blog/reading/2026-11-18/">The Reading List</a><time>Wednesday, 18 November 2026</time></li><li><a href="/blog/reading/2026-11-11/">The Reading List</a><time>Wednesday, 11 November 2026</time></li><li><a href="/blog/reading/2026-11-04/">The Reading List</a><time>Wednesday, 4 November 2026</time></li></ul></div>
+      <div class="promo">
+        <span class="label">Also from us</span>
+        <h3>The Daily Savannah</h3>
+        <p>Kenyan tech news every weekday evening, with every story linked to its source.</p>
+        <a class="link-arrow" href="/blog/daily/">Read the latest edition &rarr;</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="pagefoot"><div class="wrap">
+  <p>The Reading List is a weekly set of developer articles picked by The Tech Hut. Every link goes to the original author; the notes are ours.</p>
+</div></div>
+<footer class="sitefoot">
+        <div class="wrap">
+            <div class="sitefoot-grid">
+                <div>
+                    <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+                    <p>Helping Kenyans into tech work: jobs you can take from Nairobi, a daily read on the industry, and projects with mentors.</p>
+                </div>
+                <div>
+                    <h4>Read</h4>
+                    <ul>
+                        <li><a href="/blog/daily/">Daily Savannah</a></li>
+                        <li><a href="/blog/">Blog</a></li>
+                        <li><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Find work</h4>
+                    <ul>
+                        <li><a href="/jobs/">Jobs board</a></li>
+                        <li><a href="/jobs/daily/">Daily job alert</a></li>
+                        <li><a href="/remote/">Remote-from-Kenya list</a></li>
+                        <li><a href="/cv-pack/">CV Pack</a></li>
+                        <li><a href="/early-access/">Early Access</a></li>
+                        <li><a href="/shop/">Everything we make</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Learn</h4>
+                    <ul>
+                        <li><a href="/apprenticeship/">Apprenticeship</a></li>
+                        <li><a href="/events/">Events</a></li>
+                        <li><a href="/hackathons/">Hackathons</a></li>
+                        <li><a href="/communities/">Tech communities</a></li>
+                        <li><a href="/tools/">Tools</a></li>
+                        <li><a href="/prompts/">Prompt marketplace</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Employers</h4>
+                    <ul>
+                        <li><a href="/advertise/">Advertise</a></li>
+                        <li><a href="/jobs-for-your-community/">A jobs board for your community</a></li>
+                        <li><a href="/recruiters/">Recruiters</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sitefoot-base">
+                <span>&copy; 2026 The Tech Hut Community</span>
+                <a href="mailto:info@thetechhut.co">info@thetechhut.co</a>
+                <span>+254 115 017 058</span>
+                <a href="/data_privacy_policy/">Privacy</a>
+                <a href="/terms/">Terms</a>
+                <a href="/data-deletion/">Delete your data</a>
+                <a href="https://linkedin.com/company/digital-transformation-partner/" rel="noopener">LinkedIn</a>
+                <a href="https://x.com/Ekiprop_kimutai" rel="noopener">X</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!-- date: Wednesday, 9 December 2026 -->
+<!-- number: Nº 8 -->
+<!-- image: https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop -->
+<!-- alt: A laptop on a dark desk seen at an angle, its screen filled with HTML code in a dark-themed editor, with a second pane of code on the right -->
+<p class="lede">This week: what Android 17 QPR2 changes for apps that send USSD codes or lean on self-broadcasts, three ways to keep a long-running agent's context lean, choosing between sqflite and sqlite3 in Flutter, turning an old Android phone into a home server, and what chess engines suggest about a programming career.</p>
+
+<article class="pick">
+  <span class="kicker">Android</span>
+  <h3><a href="https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp" target="_blank" rel="noopener">Android 17 QPR2 is live in AOSP</a></h3>
+  <p class="src">Daniel Galpin &middot; Android Developers Blog &middot; 3 December 2026</p>
+  <p>Google has pushed Android 17 QPR2 (SDK 37.2) to AOSP, and Daniel Galpin's round-up deserves a careful read if you ship Android apps here. There are no target-SDK behaviour changes, but some runtime changes reach every app: holding CALL_PHONE is no longer enough to send call-forwarding USSD codes such as *21# through sendUssdRequest(), though balance checks still work, and self-broadcasts no longer keep a cached process awake, so anything using them as a timer should move to WorkManager or AlarmManager. New APIs include memory budgets that make the system reclaim pages instead of killing your process, and clearer exit reasons in crash diagnostics. Android also plans to stop granting implicit URI access on share intents, and the post shows how to catch that now with StrictMode or a lint check.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Agents</span>
+  <h3><a href="https://www.freecodecamp.org/news/how-to-manage-context-for-long-running-ai-agents" target="_blank" rel="noopener">How to Manage Context for Long-Running AI Agents</a></h3>
+  <p class="src">Dami Oshun &middot; freeCodeCamp &middot; 8 December 2026</p>
+  <p>Dami Oshun builds a bug-triage agent in Python to show three ways of keeping a long session's context lean. The task's requirements go into session state, so they survive into later model calls; each full bug report is stored as an artifact, and the agent sees only a short preview until it asks for the rest; and older history is compacted into summaries while the latest events stay intact. The example works on a made-up payments app with six open bugs, and on the final request the managed version sent 5,314 prompt tokens against 7,484 without these techniques. He admits that summaries can lose details and that compaction costs extra calls. The code is tied to Google's Agent Development Kit and Gemini, but the ideas carry to any framework.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Flutter</span>
+  <h3><a href="https://medium.com/flutter-community/the-sqlite-wars-sqlite3-vs-sqflite-e8f3d970cca0" target="_blank" rel="noopener">The SQLite Wars: Sqlite3 vs Sqflite</a></h3>
+  <p class="src">Bhavesh Mankar &middot; Flutter Community &middot; 4 November 2026</p>
+  <p>If your Flutter app has to keep working offline, you will need to pick a local database package, and Bhavesh Mankar explains how the two main options differ under the hood. sqflite reaches SQLite through platform channels, which makes it asynchronous and friendly to use but limits it to Android, iOS and macOS. sqlite3 calls SQLite's C library directly through Dart FFI, so it runs everywhere, the web included, but it is synchronous out of the box and expects raw SQL. His advice is to choose by target platform rather than speed, since one device reading its own storage is fast either way, and for cross-platform apps he recommends the Drift ORM on top of sqlite3. The examples come from Cenlo, a time-tracking app he is building.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Self-hosting</span>
+  <h3><a href="https://www.xda-developers.com/old-android-phone-with-termux-is-better-home-server-than-new-raspberry-pi/" target="_blank" rel="noopener">An old Android phone with Termux makes a better tiny home server than a new Raspberry Pi</a></h3>
+  <p class="src">Abhishek Kumar Mishra &middot; XDA Developers &middot; 4 December 2026</p>
+  <p>Raspberry Pi prices have climbed, and Abhishek Kumar Mishra argues that an old phone can serve as a small home server. Termux gives Android a Linux-like terminal without rooting, PRoot-Distro can add a lean Debian or Arch, and from there you can run light self-hosted tools such as BentoPDF and Omnitools, a file backup server or a DNS sinkhole. The phone's battery also covers short power cuts, as long as the router stays up. He is fair about the limits: Android itself uses a lot of memory, so a 4GB phone can struggle; a single USB port means a powered OTG hub for extra storage; there are no GPIO pins; and leaving a phone on charge needs some care. It is an overview rather than a step-by-step guide.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Careers</span>
+  <h3><a href="https://blog.arkency.com/what-chess-can-tell-programmers-about-ai" target="_blank" rel="noopener">What chess can tell programmers about AI</a></h3>
+  <p class="src">Andrzej Krzywda &middot; Arkency Blog &middot; 7 December 2026</p>
+  <p>Andrzej Krzywda, who runs a Rails consultancy and plays tournament chess, uses the history of chess engines to think about where AI leaves programmers. Engines became far stronger than any human, yet chess did not die: players now train with them, and the game grew, with new work for coaches, streamers, arbiters and anti-cheating specialists. His lessons for developers are that programming has no clear win-or-lose signal, so you need your own way of judging what AI produces; that juniors should still learn core ideas such as domain-driven design without AI; and that programmers may face a hard spell first, because unlike most chess players they depend on employers. It is opinion rather than data, and the page advertises Arkency's services and books.</p>
+</article>
