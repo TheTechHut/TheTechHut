@@ -27,6 +27,8 @@ routes = [{ pattern = "api.thetechhut.co", custom_domain = true }]
 #   MARKET_ADMINS (optional var)              # comma-separated emails allowed to remove any prompt
 #
 # The site dashboard (thetechhut.co/admin/) adds:
+# Partner dashboards (src/partner.js) add, per partner, a secret listing who may sign in:
+#   wrangler secret put GMC_ADMINS            # GOMYCODE's career team, comma-separated emails
 #   SITE_ADMINS (optional var)                # comma-separated emails that can open it; defaults to EVENTS_ADMINS, then info@thetechhut.co
 #   BREVO_SENDER_EMAIL, SUBSCRIBE_SECRET
 #

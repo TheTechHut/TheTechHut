@@ -68,6 +68,7 @@ import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard
 export { GameStats } from './games.js';
 export { JobStats } from './jobstats.js';
 import { handleJobStats } from './jobstats.js';
+import { handlePartner } from './partner.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
 export { Events } from './events.js';
@@ -479,6 +480,14 @@ export default {
     if (url.pathname.startsWith('/events/')) {
       try {
         return await handleEvents(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS });
+      } catch (e) {
+        return json({ error: 'server error' }, 500, origin);
+      }
+    }
+    // Partner dashboards in the partner's branding (GOMYCODE). See partner.js.
+    if (url.pathname.startsWith('/partner/')) {
+      try {
+        return await handlePartner(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }

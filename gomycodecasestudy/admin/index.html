@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career team dashboard: GOMYCODE graduate board (demo)</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { --red: #E60A14; --red-dk: #B30810; --ink: #171717; --dim: #5d5d66; --line: #e6e2da; --bg: #fbf8f3; --card: #fff; --lime: #d2f91a; --green: #1a7f37; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+        a { color: inherit; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+        .demo { background: var(--ink); color: #fff; font-size: 13.5px; }
+        .demo .wrap { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding-top: 8px; padding-bottom: 8px; }
+        .demo b { color: var(--lime); }
+        header.top { background: #fff; border-bottom: 1px solid var(--line); }
+        header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; flex-wrap: wrap; }
+        .mark { font-weight: 800; font-size: 22px; letter-spacing: .02em; text-decoration: none; }
+        .mark span { color: var(--red); }
+        .pill { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--red); border: 2px solid var(--red); border-radius: 999px; padding: 4px 10px; }
+        .who { font-size: 14px; color: var(--dim); display: flex; gap: 12px; align-items: center; }
+        .who button, .chip { font: 500 14px "DM Sans", Arial, sans-serif; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+        .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+        h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.05; margin: 34px 0 10px; font-weight: 800; letter-spacing: -.01em; }
+        .lede { color: var(--dim); font-size: 17px; max-width: 64ch; margin: 0 0 18px; }
+        .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+        .signin { max-width: 520px; margin: 40px 0 70px; }
+        .signin form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .signin input { flex: 1; min-width: 220px; font: 400 16px "DM Sans", Arial, sans-serif; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; }
+        .btn { font: 700 16px "DM Sans", Arial, sans-serif; background: var(--red); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer; text-decoration: none; }
+        .btn:disabled { opacity: .6; }
+        .msg { font-weight: 700; margin: 10px 0 0; } .msg.bad { color: var(--red-dk); } .msg.ok { color: var(--green); }
+        .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 0 0 18px; }
+        .kpi { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 12px; padding: 14px 16px; }
+        .kpi.star { background: var(--ink); color: #fff; border-color: var(--ink); border-top-color: var(--lime); }
+        .kpi b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; }
+        .kpi span { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
+        .kpi em { display: block; font-style: normal; font-size: 13px; color: var(--dim); margin-top: 2px; }
+        .kpi.star em { color: #c9c9cf; }
+        .chart { display: flex; align-items: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--line); margin-top: 6px; }
+        .chart div { flex: 1; min-width: 3px; background: #f7b3b6; position: relative; border-radius: 2px 2px 0 0; }
+        .chart div i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--red); border-radius: 2px 2px 0 0; }
+        .legend { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-top: 4px; }
+        h2 { font-size: 22px; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        h2 small { font-size: 14px; font-weight: 400; color: var(--dim); }
+        .sec { margin: 0 0 18px; }
+        .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; margin: 0 0 18px; }
+        .tw { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); padding: 8px 10px 8px 0; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+        td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+        td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+        td .sub { display: block; font-size: 13px; color: var(--dim); }
+        .tag { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: #f1efe9; }
+        .tag.yes { background: var(--lime); }
+        .empty { color: var(--dim); }
+        footer { border-top: 1px solid var(--line); padding: 22px 0 36px; color: var(--dim); font-size: 14px; margin-top: 24px; }
+    </style>
+</head>
+<body>
+    <div class="demo"><div class="wrap"><span><b>Demo</b> prepared by The Tech Hut for GOMYCODE. Not an official GOMYCODE page.</span><a href="/gomycodecasestudy/">Open the graduate board</a></div></div>
+    <header class="top"><div class="wrap">
+        <a class="mark" href="/gomycodecasestudy/">GOMYCODE <span>Africa</span></a>
+        <span class="pill">Career team dashboard</span>
+        <span class="who" id="who" hidden><span id="whoEmail"></span><button type="button" id="signout">Sign out</button></span>
+    </div></header>
+
+    <main><div class="wrap">
+        <section class="signin" id="signin">
+            <h1>Career team dashboard</h1>
+            <p class="lede">How graduates use the board: visits, apply clicks, what they search for, and the jobs they tell us they landed. Enter your work email and we will send you a sign-in link.</p>
+            <div class="card">
+                <form id="siForm">
+                    <input type="email" id="siEmail" autocomplete="email" required placeholder="you@gomycode.co" aria-label="Your work email">
+                    <button class="btn" type="submit" id="siBtn">Email me a link</button>
+                </form>
+                <p class="msg" id="siMsg" role="status"></p>
+            </div>
+        </section>
+
+        <section id="dash" hidden>
+            <h1>Graduates and the board</h1>
+            <p class="lede" id="asOf"></p>
+            <div class="bar" id="span">
+                <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
+                <button type="button" class="chip" data-days="30" aria-pressed="true">Last 30 days</button>
+                <button type="button" class="chip" data-days="90" aria-pressed="false">Last 90 days</button>
+            </div>
+            <div class="kpis" id="kpis"></div>
+
+            <div class="card sec">
+                <h2>Graduates who landed a job <small>reported on the board's "Got a job? Tell us" form, all time</small> <button type="button" class="chip" id="csv">Download CSV</button></h2>
+                <div class="tw"><table id="hired"><thead><tr><th>Reported</th><th>Graduate</th><th>Job</th><th>Country</th><th>Track</th><th>Found it on the board?</th><th>Starts</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <div class="card sec">
+                <h2>Visits per day <small>light: page views · red: graduates visiting</small></h2>
+                <div class="chart" id="chart"></div>
+                <div class="legend"><span id="from"></span><span id="to"></span></div>
+            </div>
+
+            <div class="cols">
+                <div class="card"><h2>Most apply clicks</h2><div class="tw"><table id="applied"><thead><tr><th>Role</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+                <div class="card"><h2>Employers graduates apply to</h2><div class="tw"><table id="employers"><thead><tr><th>Employer</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+            </div>
+            <div class="cols">
+                <div class="card"><h2>What graduates search for</h2><div class="tw"><table id="searches"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+                <div class="card"><h2>Tracks, levels and countries chosen</h2><div class="tw"><table id="filters"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+            </div>
+            <div class="cols">
+                <div class="card"><h2>Most viewed roles</h2><div class="tw"><table id="viewed"><thead><tr><th>Role</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
+                <div class="card"><h2>Where visits come from</h2><div class="tw"><table id="sources"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+            </div>
+            <p class="empty">Visitors are counted once a day each, without cookies, so the same graduate on three days counts three times. Browsers set not to be tracked are left out. Apply clicks mean a graduate opened the employer's application page, not that they finished applying.</p>
+        </section>
+    </div></main>
+
+    <footer><div class="wrap">Run by <a href="/">The Tech Hut</a> for GOMYCODE. Questions or a graduate's data request: <a href="mailto:info@thetechhut.co">info@thetechhut.co</a>.</div></footer>
+
+<script>
+(function () {
+  var API = 'https://api.thetechhut.co/partner/', BOARD = 'gmc', KEY = 'gmcCareerSession';
+  var $ = function (id) { return document.getElementById(id); };
+  var days = 30, last = null;
+  var TRACKS = { software: 'Software Development', data: 'Data Analytics', ai: 'AI', cyber: 'Cybersecurity', design: 'UI/UX Design', other: 'Other' };
+  var LEVELS = { entry: 'Entry & internships', mid: 'Mid-level or not stated', senior: 'Senior & lead' };
+  var FILTERS = { track: 'Track', level: 'Level', where: 'Country' };
+  var VIA = { board: 'Yes, applied here', partly: 'Saw it here', elsewhere: 'No, elsewhere' };
+  var SOURCES = { whatsapp: 'WhatsApp', google: 'Google', direct: 'Direct or typed in', linkedin: 'LinkedIn', facebook: 'Facebook or Instagram', x: 'X (Twitter)', email: 'Email', telegram: 'Telegram' };
+
+  function sess() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function setSess(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+  function post(path, body) {
+    body.board = BOARD;
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function td(row, v, cls) { var c = el('td', cls || null); if (v instanceof Node) c.appendChild(v); else c.textContent = v == null ? '' : v; row.appendChild(c); return c; }
+  function fill(id, rows, empty, cols) {
+    var tb = $(id).tBodies[0]; tb.innerHTML = '';
+    if (!rows.length) { var tr = el('tr'); var c = td(tr, empty, 'empty'); c.colSpan = cols || 2; tb.appendChild(tr); return; }
+    rows.forEach(function (r) { tb.appendChild(r); });
+  }
+  function num(n) { return (n || 0).toLocaleString('en-KE'); }
+  function day(t) { var d = new Date(typeof t === 'number' ? t : t + 'T12:00:00Z'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function roleLink(x) {
+    var s = el('span');
+    if (/^[a-z0-9-]{6,}$/.test(x.slug || x.role || '')) { var a = el('a', null, x.title); a.href = '/gomycodecasestudy/role/' + (x.slug || x.role) + '/'; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }
+    else s.appendChild(document.createTextNode(x.title));
+    s.appendChild(el('span', 'sub', x.company)); return s;
+  }
+  function kpi(box, b, label, note, star) {
+    var d = el('div', 'kpi' + (star ? ' star' : '')); d.appendChild(el('b', null, b)); d.appendChild(el('span', null, label)); if (note) d.appendChild(el('em', null, note)); box.appendChild(d);
+  }
+
+  function draw(J) {
+    last = J;
+    $('asOf').textContent = 'Live numbers from the GOMYCODE graduate board, ' + day(J.series[0].day) + ' to ' + day(J.series[J.series.length - 1].day) + '. Updated ' +
+      new Date(J.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }) + ' Nairobi time.';
+    var t = J.totals, k = $('kpis'); k.innerHTML = '';
+    var landed = (J.hired || []).filter(function (h) { return h.via === 'board' || h.via === 'partly'; }).length;
+    kpi(k, num(J.hiredInSpan || 0), 'Jobs reported', num(J.hiredAll || 0) + ' since the start, ' + num(landed) + ' found through the board', true);
+    kpi(k, num(t.uniq), 'Graduate visits', 'counted once a day each');
+    kpi(k, num(t.applies), 'Apply clicks', t.role ? Math.round(100 * t.applies / t.role) + '% of role views' : '');
+    kpi(k, num(t.views), 'Page views', num(t.role) + ' on role pages');
+    kpi(k, J.searches[0] ? J.searches[0].q : '–', 'Top search', J.searches[0] ? num(J.searches[0].n) + ' times' : 'none yet');
+
+    fill('hired', (J.hired || []).map(function (h) {
+      var r = el('tr'); td(r, day(h.at));
+      var who = el('span', null, h.name || '(name not given)'); if (h.email) { var a = el('a', 'sub', h.email); a.href = 'mailto:' + h.email; who.appendChild(a); } td(r, who);
+      td(r, roleLink(h)); td(r, h.country); td(r, TRACKS[h.track] || h.track);
+      td(r, el('span', 'tag' + (h.via === 'board' ? ' yes' : ''), VIA[h.via] || h.via)); td(r, h.start || '–');
+      return r;
+    }), 'No jobs reported yet. Share the board with your graduates and ask them to use "Got a job? Tell us".', 7);
+
+    var ch = $('chart'); ch.innerHTML = '';
+    var max = Math.max.apply(null, J.series.map(function (x) { return x.views; }).concat([1]));
+    J.series.forEach(function (x) {
+      var b = el('div'); b.style.height = (100 * x.views / max) + '%';
+      b.title = day(x.day) + ': ' + x.views + ' page views, ' + x.uniq + ' graduates, ' + x.applies + ' apply clicks';
+      var i = el('i'); i.style.height = (x.views ? 100 * x.uniq / x.views : 0) + '%'; b.appendChild(i); ch.appendChild(b);
+    });
+    $('from').textContent = day(J.series[0].day); $('to').textContent = day(J.series[J.series.length - 1].day);
+
+    fill('applied', J.topApplied.map(function (x) { var r = el('tr'); td(r, roleLink(x)); td(r, num(x.n), 'n'); return r; }), 'No apply clicks yet.');
+    fill('viewed', J.topViewed.map(function (x) { var r = el('tr'); td(r, roleLink(x)); td(r, num(x.n), 'n'); return r; }), 'No role views yet.');
+    fill('employers', J.employers.map(function (x) { var r = el('tr'); td(r, x.company); td(r, num(x.n), 'n'); return r; }), 'No apply clicks yet.');
+    fill('searches', J.searches.map(function (x) { var r = el('tr'); td(r, x.q); td(r, num(x.n), 'n'); return r; }), 'No searches yet.');
+    fill('sources', J.sources.map(function (x) { var r = el('tr'); td(r, SOURCES[x.source] || x.source); td(r, num(x.n), 'n'); return r; }), 'No visits yet.');
+    var fr = [];
+    ['track', 'level', 'where'].forEach(function (kind) { (J.filters[kind] || []).forEach(function (x) {
+      var r = el('tr'); td(r, FILTERS[kind]); td(r, kind === 'track' ? TRACKS[x.value] || x.value : kind === 'level' ? LEVELS[x.value] || x.value : x.value); td(r, num(x.n), 'n'); fr.push(r);
+    }); });
+    fill('filters', fr, 'No filters used yet.', 3);
+  }
+
+  function signedIn(email) { $('signin').hidden = true; $('dash').hidden = false; $('who').hidden = false; $('whoEmail').textContent = email || ''; }
+  function signedOut(why) {
+    setSess(null); $('dash').hidden = true; $('who').hidden = true; $('signin').hidden = false;
+    if (why) { $('siMsg').textContent = why; $('siMsg').className = 'msg bad'; }
+  }
+  function load() {
+    return post('stats', { session: sess(), days: days }).then(function (j) {
+      if (j._status === 401) return signedOut('Your session ended. Ask for a new link.');
+      if (j._status !== 200) { $('asOf').textContent = 'Could not load the numbers just now: ' + (j.error || 'try again in a minute.'); return; }
+      signedIn(j.email); draw(j);
+    }).catch(function () { $('asOf').textContent = 'Could not reach the server. Check your connection and refresh.'; });
+  }
+
+  $('siForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('siEmail').value.trim(), m = $('siMsg');
+    if (email.indexOf('@') < 1) { m.textContent = 'Enter your work email.'; m.className = 'msg bad'; return; }
+    $('siBtn').disabled = true;
+    post('login', { email: email }).then(function (j) {
+      $('siBtn').disabled = false;
+      if (j._status === 200) { m.textContent = 'If that address has access, a sign-in link is on its way. It works once, for 20 minutes.'; m.className = 'msg ok'; }
+      else { m.textContent = j.error || 'Could not send the link.'; m.className = 'msg bad'; }
+    }).catch(function () { $('siBtn').disabled = false; m.textContent = 'Could not reach the server.'; m.className = 'msg bad'; });
+  });
+  $('signout').addEventListener('click', function () { signedOut(); });
+  $('span').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-days]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    days = +b.dataset.days; load();
+  });
+  $('csv').addEventListener('click', function () {
+    var rows = [['Reported', 'Name', 'Email', 'Job title', 'Company', 'Country', 'Track', 'Found it on the board', 'Start month']];
+    ((last && last.hired) || []).forEach(function (h) {
+      rows.push([new Date(h.at).toISOString().slice(0, 10), h.name, h.email, h.title, h.company, h.country, TRACKS[h.track] || h.track, VIA[h.via] || h.via, h.start]);
+    });
+    var csv = rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    a.download = 'gomycode-graduate-jobs-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // A sign-in link lands here as #login=<token>: swap it for a session, then drop it from the address.
+  var m = /#login=([A-Za-z0-9._-]+)/.exec(location.hash);
+  if (m) {
+    history.replaceState(null, '', location.pathname);
+    post('session', { t: m[1] }).then(function (j) {
+      if (j.session) { setSess(j.session); load(); } else signedOut(j.error || 'That link did not work. Ask for a new one.');
+    }).catch(function () { signedOut('Could not reach the server.'); });
+  } else if (sess()) load();
+})();
+</script>
+</body>
+</html>
