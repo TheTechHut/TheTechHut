@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Graduate opportunities: a demo board for GOMYCODE Kenya | The Tech Hut</title>
-    <meta name="description" content="A demo jobs board prepared by The Tech Hut for GOMYCODE Kenya: live tech roles for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design.">
+    <title>Graduate opportunities: a demo board for GOMYCODE | The Tech Hut</title>
+    <meta name="description" content="A demo jobs board prepared by The Tech Hut for GOMYCODE: live tech roles across GOMYCODE's African countries for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,11 +35,13 @@
         .stat span { font-size: 14px; color: var(--dim); }
         .updated { font-size: 13.5px; color: var(--dim); margin: 10px 0 0; }
         .filters { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 0 10px; }
-        .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+        .frow { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
         .flabel { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); width: 64px; flex: none; }
         .chip { font: 500 14.5px "DM Sans", Arial, sans-serif; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
         .chip .n { opacity: .6; margin-left: 4px; font-size: 13px; }
         .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+        .chip.zero:not([aria-pressed="true"]) { border-color: var(--line); color: var(--dim); }
         .chip:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
         .search { flex: 1 1 220px; min-width: 0; font: 16px "DM Sans", Arial, sans-serif; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #fff; }
         main { padding: 22px 0 40px; }
@@ -72,6 +74,7 @@
             .job { grid-template-columns: 1fr; }
             .apply { justify-self: start; }
             .partners .grid { grid-template-columns: 1fr; }
+            .frow { flex-wrap: wrap; }
             .flabel { width: 100%; }
             .filters { position: static; }
         }
@@ -79,23 +82,23 @@
 </head>
 <body>
     <div class="demo"><div class="wrap">
-        <span><b>Demo</b> prepared by The Tech Hut for GOMYCODE Kenya. Not an official GOMYCODE page.</span>
+        <span><b>Demo</b> prepared by The Tech Hut for GOMYCODE. Not an official GOMYCODE page.</span>
         <a href="/jobs-for-your-community/">How these boards work</a>
     </div></div>
 
     <header class="top"><div class="wrap">
-        <span class="mark">GOMYCODE <span>Kenya</span></span>
+        <span class="mark">GOMYCODE <span>Africa</span></span>
         <span class="pill">Graduate opportunities</span>
     </div></header>
 
     <section class="hero"><div class="wrap">
         <p class="kicker">Career support for our graduates</p>
         <h1>Your next tech role starts here.</h1>
-        <p class="lede">Live openings for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design, read straight from employers' own hiring systems in Kenya, across Africa and remote. Nobody posts them by hand, so closed roles disappear by themselves.</p>
+        <p class="lede">Live openings for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design in Kenya, Nigeria, Egypt, Morocco, Tunisia, Algeria, Côte d'Ivoire and Senegal, and remote, read straight from employers' own hiring systems. Nobody posts them by hand, so closed roles disappear by themselves.</p>
         <div class="stats" id="stats">
             <div class="stat"><b id="sRoles">–</b><span>open roles for your tracks</span></div>
             <div class="stat"><b id="sCos">–</b><span>employers hiring</span></div>
-            <div class="stat"><b id="sKe">–</b><span>based in Kenya</span></div>
+            <div class="stat"><b id="sKe">–</b><span>in GOMYCODE's African countries</span></div>
             <div class="stat"><b id="sEntry">–</b><span>entry-level and internships</span></div>
         </div>
         <p class="updated" id="updated">Loading the latest roles…</p>
@@ -104,7 +107,8 @@
     <div class="filters" role="search"><div class="wrap">
         <div class="frow" id="fTrack"><span class="flabel">Track</span></div>
         <div class="frow" id="fLevel"><span class="flabel">Level</span></div>
-        <div class="frow" id="fWhere"><span class="flabel">Where</span><input class="search" id="q" type="search" placeholder="Search roles or companies" aria-label="Search roles or companies"></div>
+        <div class="frow" id="fWhere"><span class="flabel">Where</span></div>
+        <div class="frow"><span class="flabel"></span><input class="search" id="q" type="search" placeholder="Search roles or companies" aria-label="Search roles or companies"></div>
     </div></div>
 
     <main><div class="wrap">
@@ -115,16 +119,16 @@
 
     <section class="partners"><div class="wrap">
         <h2>Your hiring partners, on your board</h2>
-        <p>This demo uses The Tech Hut's 80 employer feeds. GOMYCODE's own board would follow the companies that hire your graduates. Send us your list and we will tell you, in writing, which ones we can track automatically.</p>
+        <p>This demo uses The Tech Hut's 80 employer feeds, which are strongest in Kenya, Nigeria and Egypt. GOMYCODE's own board would follow the companies that hire your graduates in each country, including French-speaking employers in North and West Africa. Send us your list per country and we will tell you, in writing, which ones we can track automatically.</p>
         <div class="grid">
             <div class="box"><b>Your employers</b>Up to 20 employer feeds to start, two more added each month, chosen with your career team.</div>
             <div class="box"><b>Your tracks and levels</b>Filters for your five tracks and for entry-level, mid and senior roles, so new graduates see what fits them first.</div>
-            <div class="box"><b>Your address</b>Your branding on your own domain, for example jobs.gomycode.com. It keeps itself up to date.</div>
+            <div class="box"><b>Your countries</b>One board with a filter per country, or a board per country, on your own domain. It keeps itself up to date.</div>
         </div>
     </div></section>
 
     <footer><div class="wrap">
-        <p>A demo built by <a href="/">The Tech Hut</a> for GOMYCODE Kenya, December 2026. Every listing links to the employer's own posting; The Tech Hut does not take applications and no employer pays to be listed. Questions: <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> · WhatsApp +254 115 017 058.</p>
+        <p>A demo built by <a href="/">The Tech Hut</a> for GOMYCODE, December 2026. Every listing links to the employer's own posting; The Tech Hut does not take applications and no employer pays to be listed. Questions: <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> · WhatsApp +254 115 017 058.</p>
     </div></footer>
 
 <script>
@@ -169,8 +173,24 @@
     if (SENIOR.test(t)) return 'senior';
     return 'mid';
   }
-  var WHERE = [['all', 'Anywhere open to Kenya'], ['Kenya', 'Kenya'], ['Remote', 'Remote'], ['Rest of Africa', 'Rest of Africa']];
+  // GOMYCODE's African countries, found in each role's location (a role can list several).
+  var COUNTRIES = [
+    ['Kenya', /kenya|nairobi|mombasa|kisumu/i], ['Nigeria', /nigeria|lagos|abuja|ibadan/i], ['Egypt', /egypt|cairo|alexandria|giza/i],
+    ['Morocco', /morocco|maroc|casablanca|rabat|marrakech|tangier/i], ['Tunisia', /tunisia|tunisie|\btunis\b|sfax|sousse/i],
+    ['Algeria', /algeria|alg[eé]rie|algiers|\balger\b|\boran\b/i], ["Côte d'Ivoire", /ivoire|ivory coast|abidjan/i], ['Senegal', /senegal|s[eé]n[eé]gal|dakar/i]
+  ];
+  var WHERE = [['all', 'Everywhere']].concat(COUNTRIES.map(function (c) { return [c[0], c[0]]; })).concat([['Remote', 'Remote'], ['other', 'Other African countries']]);
   var REGION_RANK = { Kenya: 0, Remote: 1, 'Rest of Africa': 2 };
+  function countriesOf(j) {
+    var loc = (j.location || '') + ' ' + (j.where || ''), out = [];
+    COUNTRIES.forEach(function (c) { if (c[1].test(loc) || (c[0] === 'Kenya' && j.region === 'Kenya')) out.push(c[0]); });
+    return out;
+  }
+  function inWhere(j, v) {
+    if (v === 'Remote') return j.region === 'Remote';
+    if (v === 'other') return j.region === 'Rest of Africa' && !j._c.length;
+    return j._c.indexOf(v) >= 0;
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var state = { track: 'all', level: 'all', where: 'all', q: '', shown: 30 }, jobs = [];
@@ -182,13 +202,13 @@
       b.type = 'button'; b.className = 'chip'; b.setAttribute('data-v', it[0]); b.setAttribute('aria-pressed', String(state[key] === it[0]));
       b.innerHTML = esc(it[1]) + '<span class="n"></span>';
       b.addEventListener('click', function () { state[key] = it[0]; state.shown = 30; draw(); });
-      box.insertBefore(b, box.querySelector('.search'));
+      (box.querySelector('.chips') || box.appendChild(Object.assign(document.createElement('div'), { className: 'chips' }))).appendChild(b);
     });
   }
   function matches(j, skip) {
     if (skip !== 'track' && state.track !== 'all' && j._t.indexOf(state.track) < 0) return false;
     if (skip !== 'level' && state.level !== 'all' && j._l !== state.level) return false;
-    if (skip !== 'where' && state.where !== 'all' && j.region !== state.where) return false;
+    if (skip !== 'where' && state.where !== 'all' && !inWhere(j, state.where)) return false;
     if (state.q && (j.title + ' ' + j.company + ' ' + (j.location || '')).toLowerCase().indexOf(state.q) < 0) return false;
     return true;
   }
@@ -198,12 +218,13 @@
       b.setAttribute('aria-pressed', String(state[key] === v));
       var n = jobs.filter(function (j) { return matches(j, key) && (v === 'all' || fn(j, v)); }).length;
       b.querySelector('.n').textContent = n;
+      b.classList.toggle('zero', n === 0);
     });
   }
   function draw() {
     counts('fTrack', 'track', function (j, v) { return j._t.indexOf(v) >= 0; });
     counts('fLevel', 'level', function (j, v) { return j._l === v; });
-    counts('fWhere', 'where', function (j, v) { return j.region === v; });
+    counts('fWhere', 'where', inWhere);
     var list = jobs.filter(function (j) { return matches(j); });
     $('count').textContent = list.length + (list.length === 1 ? ' role' : ' roles') + ' match';
     var ul = $('list');
@@ -211,10 +232,11 @@
     ul.innerHTML = list.slice(0, state.shown).map(function (j) {
       var href = j.page ? '/jobs/role/' + j.page + '/' : j.url;
       var where = j.region === 'Remote' ? 'Remote' + (j.location ? ' · ' + j.location : '') : (j.location || j.region);
+      var flags = j._c.map(function (c) { return '<span class="tag ke">' + esc(c) + '</span>'; }).join('');
       var tagNames = { software: 'Software', data: 'Data Analytics', ai: 'AI', cyber: 'Cybersecurity', design: 'UI/UX' };
       var tags = j._t.map(function (t) { return '<span class="tag">' + tagNames[t] + '</span>'; }).join('') +
         (j._l === 'entry' ? '<span class="tag entry">Entry-level</span>' : '') +
-        (j.region === 'Kenya' ? '<span class="tag ke">Kenya</span>' : '');
+        flags;
       return '<li class="job"><div><h2><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(j.title) + '</a></h2>' +
         '<div class="meta"><span class="co">' + esc(j.company) + '</span> · ' + esc(where) + (j.date ? ' · posted ' + esc(String(j.date).slice(0, 10)) : '') + '</div>' +
         '<div class="tags">' + tags + '</div></div>' +
@@ -228,7 +250,7 @@
 
   fetch('/data/jobs-board.json').then(function (r) { return r.json(); }).then(function (d) {
     jobs = (d.jobs || []).filter(function (j) { return REGION_RANK[j.region] != null && j.title && j.url; })
-      .map(function (j) { j._t = tracksOf(j); j._l = levelOf(j); return j; })
+      .map(function (j) { j._t = tracksOf(j); j._l = levelOf(j); j._c = countriesOf(j); return j; })
       .filter(function (j) { return j._t.length; });
     jobs.sort(function (a, b) {
       return (a._l === 'entry' ? 0 : 1) - (b._l === 'entry' ? 0 : 1) || REGION_RANK[a.region] - REGION_RANK[b.region] ||
@@ -237,7 +259,7 @@
     var cos = {}; jobs.forEach(function (j) { cos[j.company] = 1; });
     $('sRoles').textContent = jobs.length;
     $('sCos').textContent = Object.keys(cos).length;
-    $('sKe').textContent = jobs.filter(function (j) { return j.region === 'Kenya'; }).length;
+    $('sKe').textContent = jobs.filter(function (j) { return j._c.length; }).length;
     $('sEntry').textContent = jobs.filter(function (j) { return j._l === 'entry'; }).length;
     var at = d.updated ? new Date(d.updated) : null;
     $('updated').textContent = at ? 'Updated ' + at.toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }) + ' Nairobi time. Refreshes every few hours.' : '';
