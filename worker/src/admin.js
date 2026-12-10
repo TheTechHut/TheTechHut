@@ -23,7 +23,7 @@
  */
 import { sign, unsign, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
-import { jobStatsSummary } from './jobstats.js';
+import { jobStatsSummary, deleteHired } from './jobstats.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -217,8 +217,12 @@ export async function handleAdmin(req, env, url, origin, deps) {
     return json({ at: now, admin: s.e, market, payments: pay, newsletter: news, events: ev, games: gm, jobs, config: config(env) }, 200, origin);
   }
   if (route === 'jobs') {
-    const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30));
+    const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30, b.board === 'gmc' ? 'gmc' : 'tth'));
     return json(r, 200, origin);
+  }
+  if (route === 'hired-delete') {
+    if (!/^h[a-z0-9]{6,20}$/.test(String(b.id || ''))) return json({ error: 'Unknown entry.' }, 400, origin);
+    return json(await deleteHired(env, b.board === 'gmc' ? 'gmc' : 'tth', String(b.id)), 200, origin);
   }
   if (route === 'prompt') {
     if (!['hide', 'restore', 'clear'].includes(b.action)) return json({ error: 'Unknown action.' }, 400, origin);

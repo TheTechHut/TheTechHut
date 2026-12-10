@@ -471,7 +471,10 @@ export default {
       }
     }
     // Jobs board stats (visits, apply clicks, searches). See jobstats.js.
-    if (url.pathname === '/jobs/hit') return handleJobStats(req, env, url, origin, { cors, allowedOrigins: ALLOWED_ORIGINS });
+    if (url.pathname === '/jobs/hit' || url.pathname === '/jobs/hired') {
+      try { return await handleJobStats(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS }); }
+      catch (e) { return url.pathname === '/jobs/hit' ? new Response(null, { status: 204, headers: cors(origin) }) : json({ error: 'server error' }, 500, origin); }
+    }
     // Community events: the list on /events/, Luma + posted. See events.js.
     if (url.pathname.startsWith('/events/')) {
       try {

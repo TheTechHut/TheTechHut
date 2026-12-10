@@ -9,15 +9,19 @@
  *           data-role="<slug>" data-co="<company>" data-title="<title>" defer></script>
  *   Apply links: <a data-apply data-role=".." data-co=".." data-title="..">
  *   From page code: TTHJobStats.search(words, { region, level, cat, type, days })
+ *   A partner's board adds data-board="gmc" (GOMYCODE): its numbers are kept apart
+ *   from ours, and TTHJobStats.hired(form) sends its "I got the job" form.
  */
 (function () {
   var API = 'https://api.thetechhut.co/jobs/hit';
   var me = document.currentScript;
+  var board = me && me.dataset.board || '';
   var off = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1' ||
     navigator.webdriver || !/(^|\.)thetechhut\.co$/.test(location.hostname);
 
   function send(o) {
     if (off) return;
+    if (board) o.b = board;
     try {
       var body = JSON.stringify(o);
       if (navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: 'text/plain' }))) return;
@@ -57,6 +61,14 @@
     if (a) apply(role(a.dataset));
   }, true);
 
-  window.TTHJobStats = { view: view, apply: apply, search: search };
+  // The "I got the job" form is sent whatever the privacy settings: the person chose to send it.
+  function hired(form) {
+    form.b = board;
+    return fetch(API.replace(/hit$/, 'hired'), { method: 'POST', mode: 'cors', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(form) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._ok = r.ok; return j; }); });
+  }
+
+  window.TTHJobStats = { view: view, apply: apply, search: search, hired: hired };
   if (me && me.dataset.page) view(me.dataset.page, me.dataset.page === 'role' ? role(me.dataset) : undefined);
 })();

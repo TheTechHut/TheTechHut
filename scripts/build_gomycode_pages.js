@@ -86,14 +86,16 @@ function page(j, body, similar, css) {
     }).join('') + '</ul></div>\n' : '') +
     '            </div>\n' +
     '            <aside class="side">\n' +
-    '                <a class="apply" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow">Apply on ' + esc(j.company) + '’s site</a>\n' +
+    '                <a class="apply" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow" data-apply data-role="' + esc(j.page) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '">Apply on ' + esc(j.company) + '’s site</a>\n' +
     '                <dl><dt>Track</dt><dd>' + esc(j._t.map(function (t) { return G.TAG_NAMES[t]; }).join(', ')) + '</dd>' +
     '<dt>Level</dt><dd>' + esc(G.LEVEL_NAMES[j._l]) + '</dd><dt>Where</dt><dd>' + esc(where) + '</dd></dl>\n' +
     '                <p>' + (body ? 'Description as published by ' + esc(j.company) + '. ' : '') + 'You apply on the employer’s own site. Check the closing date there, and never pay anyone to apply for a job.</p>\n' +
+    '                <p><a href="/gomycodecasestudy/?hired=' + encodeURIComponent(j.page) + '#hired" style="color:var(--red);font-weight:700">Got this job? Tell us</a></p>\n' +
     '            </aside>\n' +
     '        </div>\n' +
     '    </div></section>\n' +
     '    <footer><div class="wrap"><p>A demo built by <a href="/">The Tech Hut</a> for GOMYCODE. Listings are read from employers’ own hiring systems; The Tech Hut does not take applications and no employer pays to be listed.</p></div></footer>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="role" data-board="gmc" data-role="' + esc(j.page) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
     '</body>\n</html>\n';
 }
 

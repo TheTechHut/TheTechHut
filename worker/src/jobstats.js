@@ -14,7 +14,15 @@
  * day, so a visitor cannot be followed from one day to the next, and the IP
  * address itself is never stored.
  *
- * One Durable Object ('jobs') holds a counter record per day (d:YYYY-MM-DD),
+ * Boards: { b: 'gmc' } on a hit counts it for the GOMYCODE demo board
+ * (/gomycodecasestudy/) in its own Durable Object ('gomycode'); anything else
+ * counts for our own board ('jobs').
+ *
+ *   POST /jobs/hired  JSON, from the "I got the job" form on a partner board:
+ *     { b, name?, email?, company, title, country, track, via, start?, role?, consent: true, website: '' }
+ *   Kept until removed in the admin dashboard, which lists them for the partner.
+ *
+ * One Durable Object per board holds a counter record per day (d:YYYY-MM-DD),
  * kept for KEEP_DAYS. Keys that come from visitors (search words, role names,
  * sources) are cleaned, cut short and capped per day.
  */
@@ -64,7 +72,12 @@ function bump(map, key, cap, by = 1) {
 }
 const emptyDay = () => ({ v: { board: 0, role: 0, hub: 0 }, u: 0, n: 0, a: {}, ac: {}, r: {}, q: {}, f: {}, s: {}, m: {}, c: {} });
 
-const FILTERS = { region: 16, level: 16, cat: 40, type: 40, days: 3 };
+const FILTERS = { region: 16, level: 16, cat: 40, type: 40, days: 3, track: 16, where: 30 };
+export const BOARDS = { tth: 'jobs', gmc: 'gomycode' };
+const boardName = (b) => BOARDS[b] || 'jobs';
+const HIRED_TRACKS = ['software', 'data', 'ai', 'cyber', 'design', 'other'];
+const HIRED_VIA = ['board', 'partly', 'elsewhere'];
+const MAX_HIRED_PER_VISITOR = 5;      // a day
 
 async function hashHex(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -134,6 +147,29 @@ export class JobStats {
     return { ok: true };
   }
 
+  async hired(b, ip, ua, now) {
+    if (b.website) return { ok: true };                        // the hidden field: a bot filled it in
+    if (b.consent !== true) return { error: 'Please tick the box to agree that we can share this with the career team.' };
+    const company = word(b.company, 80), title = word(b.title, 120), country = word(b.country, 40);
+    const track = HIRED_TRACKS.includes(b.track) ? b.track : '', via = HIRED_VIA.includes(b.via) ? b.via : '';
+    if (company.length < 2 || title.length < 2) return { error: 'Add the company and the job title.' };
+    if (!country) return { error: 'Add the country the job is in.' };
+    if (!track) return { error: 'Pick your GOMYCODE track.' };
+    if (!via) return { error: 'Tell us whether you found the job on this board.' };
+    const email = typeof b.email === 'string' ? b.email.trim().toLowerCase().slice(0, 120) : '';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: 'That email address does not look right. Leave it empty if you prefer.' };
+    const start = typeof b.start === 'string' && /^\d{4}-\d{2}$/.test(b.start) ? b.start : '';
+    await this.open(dayOf(now));
+    const vh = await hashHex(this.salt + '|' + ip + '|' + ua);
+    const k = vh + ':h', n = (this.seen[k] || 0) + 1;
+    if (n > MAX_HIRED_PER_VISITOR) return { error: 'Thanks, we already have your news from today.' };
+    this.seen[k] = n;
+    await this.state.storage.put('u:' + this.day, this.seen);
+    const id = 'h' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    await this.state.storage.put('hired:' + id, { id, at: now, name: word(b.name, 60), email, company, title, country, track, via, start, role: word(b.role, 120) });
+    return { ok: true };
+  }
+
   async summary(now, span) {
     const days = [30, 7, 90].includes(span) ? span : 30;
     if (this.day && this.rec) await this.state.storage.put('d:' + this.day, this.rec);
@@ -159,7 +195,10 @@ export class JobStats {
     for (const [k, c] of top(sum('f'), 400)) { const i = k.indexOf(':'); const kind = k.slice(0, i), v = k.slice(i + 1); (filters[kind] = filters[kind] || []).push({ value: v, n: c }); }
     for (const k of Object.keys(filters)) filters[k] = filters[k].slice(0, 10);
     const today = series[series.length - 1];
+    const hiredAll = [...(await st.list({ prefix: 'hired:' })).values()].sort((x, y) => y.at - x.at);
+    const fromMs = Date.parse(series[0].day + 'T00:00:00+03:00');
     return {
+      hired: hiredAll.slice(0, 200), hiredInSpan: hiredAll.filter((h) => h.at >= fromMs).length, hiredAll: hiredAll.length,
       days, since: series[0].day, series, totals: tot, today,
       topApplied: roleRows(sum('a'), 15), topViewed: roleRows(sum('r'), 15),
       employers: top(sum('ac'), 15).map(([company, n]) => ({ company, n })),
@@ -175,6 +214,8 @@ export class JobStats {
     const now = typeof b.now === 'number' ? b.now : Date.now();
     if (url.pathname === '/hit') return Response.json(await this.hit(b.ev || {}, b.ip || '', b.ua || '', now));
     if (url.pathname === '/summary') return Response.json(await this.summary(now, b.days));
+    if (url.pathname === '/hired') return Response.json(await this.hired(b.form || {}, b.ip || '', b.ua || '', now));
+    if (url.pathname === '/hired-delete') { await this.state.storage.delete('hired:' + String(b.id || '')); return Response.json({ ok: true }); }
     return new Response('not found', { status: 404 });
   }
 }
@@ -183,6 +224,7 @@ export class JobStats {
 export async function handleJobStats(req, env, url, origin, deps) {
   const { cors, allowedOrigins } = deps;
   const done = () => new Response(null, { status: 204, headers: cors(origin) });
+  if (req.method === 'POST' && url.pathname === '/jobs/hired') return hiredForm(req, env, origin, deps);
   if (req.method !== 'POST' || url.pathname !== '/jobs/hit') return new Response('not found', { status: 404 });
   if (!allowedOrigins.includes(origin) || !env.JOB_STATS) return done();
   const text = await req.text().catch(() => '');
@@ -190,14 +232,33 @@ export async function handleJobStats(req, env, url, origin, deps) {
   let ev; try { ev = JSON.parse(text); } catch (e) { return done(); }
   const ip = req.headers.get('CF-Connecting-IP') || '', ua = req.headers.get('User-Agent') || '';
   try {
-    await env.JOB_STATS.get(env.JOB_STATS.idFromName('jobs')).fetch('https://job-stats/hit', { method: 'POST', body: JSON.stringify({ ev, ip, ua }) });
+    await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(ev && ev.b))).fetch('https://job-stats/hit', { method: 'POST', body: JSON.stringify({ ev, ip, ua }) });
   } catch (e) { /* stats must never break the page */ }
   return done();
 }
 
-/** For the admin overview. */
-export async function jobStatsSummary(env, now, days) {
+async function hiredForm(req, env, origin, deps) {
+  const { json, allowedOrigins } = deps;
+  if (!allowedOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, origin);
+  if (!env.JOB_STATS) return json({ error: 'Not available just now. Please try again later.' }, 503, origin);
+  const text = await req.text().catch(() => '');
+  if (text.length > 4000) return json({ error: 'Too long.' }, 400, origin);
+  let form; try { form = JSON.parse(text); } catch (e) { return json({ error: 'Could not read the form.' }, 400, origin); }
+  if (!BOARDS[form.b] || form.b === 'tth') return json({ error: 'Unknown board.' }, 400, origin);
+  const ip = req.headers.get('CF-Connecting-IP') || '', ua = req.headers.get('User-Agent') || '';
+  const r = await (await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(form.b))).fetch('https://job-stats/hired',
+    { method: 'POST', body: JSON.stringify({ form, ip, ua }) })).json();
+  return json(r, r.error ? 400 : 200, origin);
+}
+
+/** For the admin overview. board: 'tth' (ours) or 'gmc'. */
+export async function jobStatsSummary(env, now, days, board) {
   if (!env.JOB_STATS) return { error: 'JOB_STATS is not bound' };
-  const r = await env.JOB_STATS.get(env.JOB_STATS.idFromName('jobs')).fetch('https://job-stats/summary', { method: 'POST', body: JSON.stringify({ now, days }) });
-  return r.json();
+  const r = await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(board))).fetch('https://job-stats/summary', { method: 'POST', body: JSON.stringify({ now, days }) });
+  return { ...(await r.json()), board: BOARDS[board] ? board : 'tth' };
+}
+export async function deleteHired(env, board, id) {
+  if (!env.JOB_STATS) return { error: 'JOB_STATS is not bound' };
+  await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(board))).fetch('https://job-stats/hired-delete', { method: 'POST', body: JSON.stringify({ id }) });
+  return { ok: true };
 }

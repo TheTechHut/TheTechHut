@@ -150,6 +150,7 @@
 
     <section class="db-sec" id="jobs">
         <h2>Jobs board <small><a href="/jobs/">open</a> &middot; no cookies; visitors are counted per day, not followed</small></h2>
+        <p class="jb-span" id="jbBoard"><button type="button" class="ab" data-board="tth" aria-pressed="true">Our board</button> <button type="button" class="ab" data-board="gmc" aria-pressed="false">GOMYCODE demo</button></p>
         <p class="jb-span" id="jbSpan"><button type="button" class="ab" data-days="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-days="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-days="90" aria-pressed="false">90 days</button></p>
         <div class="kpis" id="jbK"></div>
         <div class="jb-chart" id="jbChart" aria-label="Page views per day, with unique visitors darker"></div>
@@ -165,6 +166,10 @@
         <div class="db-cols">
             <div><h3>What people search for</h3><div class="db-tw"><table class="db-t" id="jbQ" style="min-width:0"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Filters used</h3><div class="db-tw"><table class="db-t" id="jbF" style="min-width:0"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div id="jbHiredBox" hidden>
+            <h3>Graduates who reported a job <small class="dim">from the "I got the job" form; all time</small> <button type="button" class="ab" id="jbCsv">Download CSV</button></h3>
+            <div class="db-tw"><table class="db-t" id="jbHired"><thead><tr><th>When</th><th>Who</th><th>Job</th><th>Country</th><th>Track</th><th>Found here?</th><th>Starts</th><th></th></tr></thead><tbody></tbody></table></div>
         </div>
         <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
         <div class="db-tw"><table class="db-t" id="jbCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
@@ -328,7 +333,7 @@
       $('who').hidden = false; $('whoEmail').textContent = j.admin;
       $('whoAt').textContent = 'updated ' + when(j.at);
       $('sumAt').textContent = 'as of ' + when(j.at);
-      drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); drawJobs(j.jobs); drawConfig(j.config);
+      drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
       loadAnnouncements();
       return site.then(function (h) { drawSummary(j, h); });
     }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
@@ -460,12 +465,17 @@
   }
 
   /* ---------- jobs board ---------- */
-  var FILTER_NAMES = { region: 'Region', level: 'Level', cat: 'Category', type: 'Job type', days: 'Posted within (days)' };
-  var LEVEL_NAMES = { intern: 'Internships & attachments', apprentice: 'Apprenticeships', graduate: 'Graduate & trainee', entry: 'Entry level' };
+  var FILTER_NAMES = { region: 'Region', level: 'Level', cat: 'Category', type: 'Job type', days: 'Posted within (days)', track: 'Track', where: 'Where' };
+  var LEVEL_NAMES = { intern: 'Internships & attachments', apprentice: 'Apprenticeships', graduate: 'Graduate & trainee', entry: 'Entry level', mid: 'Mid-level or not stated', senior: 'Senior & lead' };
   // Role pages send their slug; roles opened inside the board (no page of their own) send none.
   function roleCell(x) { return /^[a-z0-9-]{6,}$/.test(x.slug || '') ? link('/jobs/role/' + x.slug + '/', x.title, true) : x.title; }
+  var jb = { board: 'tth', days: 30, last: null };
+  var VIA = { board: 'Yes, applied here', partly: 'Saw it here', elsewhere: 'No' };
+  var TRACK_NAMES = { software: 'Software Development', data: 'Data Analytics', ai: 'AI', cyber: 'Cybersecurity', design: 'UI/UX Design', other: 'Other' };
   function drawJobs(J) {
     if (!J || J.error) { errorBox('jobs', J ? J.error : 'no data'); return; }
+    var old = $('jobs').querySelector('.db-err.box'); if (old) old.remove();
+    jb.last = J;
     var t = J.totals, d = J.days;
     var rate = t.role ? Math.round(100 * t.applies / t.role) + '% of role page views' : '';
     kpis('jbK', [[num(J.today.views), 'Page views today', num(J.today.uniq) + ' visitors'],
@@ -473,7 +483,22 @@
       [num(t.uniq), 'Visitors, ' + d + ' days', 'added up day by day'],
       [num(t.applies), 'Apply clicks, ' + d + ' days', rate],
       [J.sources[0] ? J.sources[0].source : '–', 'Top source', J.sources[0] ? num(J.sources[0].n) + ' visits' : ''],
-      [J.searches[0] ? J.searches[0].q : '–', 'Top search', J.searches[0] ? num(J.searches[0].n) + ' times' : '']]);
+      [J.searches[0] ? J.searches[0].q : '–', 'Top search', J.searches[0] ? num(J.searches[0].n) + ' times' : '']]
+      .concat(jb.board === 'gmc' ? [[num(J.hiredInSpan || 0), 'Jobs reported, ' + d + ' days', num(J.hiredAll || 0) + ' in all']] : []));
+    var hired = J.hired || [];
+    $('jbHiredBox').hidden = jb.board !== 'gmc' && !hired.length;
+    fill('jbHired', hired.map(function (h) {
+      var r = el('tr'); td(r, dayOnly(h.at));
+      var who = el('span', null, h.name || '(no name)'); if (h.email) { who.appendChild(el('br')); who.appendChild(link('mailto:' + h.email, h.email)); } td(r, who);
+      var job = el('span'); job.appendChild(/^[a-z0-9-]{6,}$/.test(h.role || '') ? link('/jobs/role/' + h.role + '/', h.title, true) : document.createTextNode(h.title));
+      job.appendChild(el('br')); job.appendChild(el('span', 'dim', h.company)); td(r, job);
+      td(r, h.country); td(r, TRACK_NAMES[h.track] || h.track); td(r, VIA[h.via] || h.via); td(r, h.start || '–', 'dim');
+      td(r, btn('Remove', function () {
+        if (!confirm('Remove this report (' + h.title + ' at ' + h.company + ')? This cannot be undone.')) return;
+        return authed('hired-delete', { board: jb.board, id: h.id }).then(function (x) { toast(x.error || 'Removed.'); return loadJobs(); });
+      }, 'danger'));
+      return r;
+    }), 'No reports yet. Graduates send them from the form on the board.', 8);
     var ch = $('jbChart'); ch.innerHTML = '';
     var max = Math.max.apply(null, J.series.map(function (x) { return x.views; }).concat([1]));
     J.series.forEach(function (x) {
@@ -493,15 +518,29 @@
     fill('jbQ', J.searches.map(function (x) { var r = el('tr'); td(r, x.q); td(r, num(x.n), 'n'); return r; }), 'No searches yet.');
     var frows = [];
     Object.keys(J.filters).forEach(function (k) { J.filters[k].forEach(function (x) {
-      var r = el('tr'); td(r, FILTER_NAMES[k] || k, 'dim'); td(r, k === 'level' ? (LEVEL_NAMES[x.value] || x.value) : x.value); td(r, num(x.n), 'n'); frows.push(r);
+      var r = el('tr'); td(r, FILTER_NAMES[k] || k, 'dim'); td(r, k === 'level' ? (LEVEL_NAMES[x.value] || x.value) : k === 'track' ? (TRACK_NAMES[x.value] || x.value) : x.value); td(r, num(x.n), 'n'); frows.push(r);
     }); });
     fill('jbF', frows, 'No filters used yet.');
     fill('jbCamp', J.campaigns.map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'No tagged links used yet.');
   }
-  $('jbSpan').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-days]'); if (!b) return;
-    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    authed('jobs', { days: +b.dataset.days }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); });
+  function loadJobs() { return authed('jobs', { days: jb.days, board: jb.board }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); }); }
+  function pick(box, attr, set) {
+    $(box).addEventListener('click', function (e) {
+      var b = e.target.closest('button[' + attr + ']'); if (!b) return;
+      [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      set(b.getAttribute(attr)); loadJobs();
+    });
+  }
+  pick('jbSpan', 'data-days', function (v) { jb.days = +v; });
+  pick('jbBoard', 'data-board', function (v) { jb.board = v; });
+  $('jbCsv').addEventListener('click', function () {
+    var rows = [['Reported', 'Name', 'Email', 'Job title', 'Company', 'Country', 'Track', 'Found on the board', 'Start month']];
+    ((jb.last && jb.last.hired) || []).forEach(function (h) {
+      rows.push([new Date(h.at).toISOString().slice(0, 10), h.name, h.email, h.title, h.company, h.country, TRACK_NAMES[h.track] || h.track, VIA[h.via] || h.via, h.start]);
+    });
+    var csv = rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = 'gomycode-graduate-jobs-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   });
 
   function drawGames(g) {

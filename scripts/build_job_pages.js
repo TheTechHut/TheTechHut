@@ -185,7 +185,7 @@ function page(j, slug, body, hasCard) {
     (j.region === 'Remote' ? 'Remote roles often limit which countries can apply: check the list of eligible countries there. ' : '') +
     'The Tech Hut does not take applications, and no employer pays to be listed here. Check the closing date there before you apply.</p>\n' +
     '</div></main>\n' +
-    '<script src="/assets/js/jobs-stats.js?v=20261210" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
     '</body>\n</html>\n';
 }
 
@@ -234,7 +234,7 @@ function hub(rows, updated) {
     '  <p class="lede">' + esc(desc) + (day ? ' Last updated ' + esc(day) + '.' : '') + '</p>\n' +
     '  <p class="hub-jump">' + jump + '</p>\n' + sections + '\n' +
     '  <p style="font-size:14px">Each role links to the employer’s own posting to apply. The Tech Hut does not take applications, and no employer pays to be listed. Get new roles by email every morning with the <a href="/jobs/daily/">daily job alert</a>.</p>\n' +
-    '</div></main>\n<script src="/assets/js/jobs-stats.js?v=20261210" data-page="hub" defer></script>\n</body>\n</html>\n';
+    '</div></main>\n<script src="/assets/js/jobs-stats.js?v=20261211" data-page="hub" defer></script>\n</body>\n</html>\n';
 }
 
 async function main() {

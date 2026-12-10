@@ -22,11 +22,19 @@ function fakeStorage(store = new Map()) {
   };
 }
 function setup() {
-  const storage = fakeStorage();
-  const obj = new JobStats({ storage });
-  const ns = { idFromName: (n) => n, get: () => ({ fetch: (u, init) => obj.fetch(new Request(u, init)) }) };
-  return { env: { JOB_STATS: ns }, obj, storage };
+  const objs = {};
+  const get = (n) => (objs[n] = objs[n] || new JobStats({ storage: fakeStorage() }));
+  const ns = { idFromName: (n) => n, get: (n) => ({ fetch: (u, init) => get(n).fetch(new Request(u, init)) }) };
+  const obj = get('jobs');
+  return { env: { JOB_STATS: ns }, obj, storage: obj.state.storage, gmc: get('gomycode') };
 }
+async function hired(env, form, { ip = '41.90.1.1', origin = SITE } = {}) {
+  const r = await worker.fetch(new Request('https://api.test/jobs/hired', { method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip, 'User-Agent': UA }, body: JSON.stringify(form) }), env);
+  return { status: r.status, body: await r.json() };
+}
+const GOT = { b: 'gmc', name: 'Amina', email: 'Amina@Example.com', company: 'Safaricom', title: 'Junior Data Analyst', country: 'Kenya',
+  track: 'data', via: 'board', start: '2027-02', role: 'junior-data-analyst-safaricom-ab12cd34', consent: true, website: '' };
 const SITE = 'https://thetechhut.co';
 const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile';
 async function hit(env, ev, { ip = '41.90.1.1', ua = UA, origin = SITE } = {}) {
@@ -118,6 +126,53 @@ await t('a new day: new salt, yesterday\'s visitor hashes deleted, day records k
   const s = await obj.summary(now, 7);
   assert.equal(s.series.length, 7);
   assert.equal(s.totals.uniq, 2, 'the same person on two days counts on each day');
+});
+await t('GOMYCODE board hits are counted apart from ours, with its track and country filters', async () => {
+  const { env, obj, gmc } = setup();
+  await hit(env, { b: 'gmc', t: 'view', p: 'board' });
+  await hit(env, { b: 'gmc', t: 'search', q: 'react', f: { track: 'software', where: 'Nigeria', level: 'entry' } });
+  await hit(env, { b: 'gmc', t: 'apply', r: ROLE });
+  await hit(env, { t: 'view', p: 'board' });
+  const ours = await obj.summary(Date.now(), 30), theirs = await gmc.summary(Date.now(), 30);
+  assert.equal(ours.today.views, 1); assert.equal(ours.totals.applies, 0);
+  assert.equal(theirs.today.views, 1); assert.equal(theirs.totals.applies, 1);
+  assert.deepEqual(theirs.filters.track, [{ value: 'software', n: 1 }]);
+  assert.deepEqual(theirs.filters.where, [{ value: 'Nigeria', n: 1 }]);
+});
+await t('"I got the job": a complete report is kept for the partner board, email lower-cased', async () => {
+  const { env, gmc, obj } = setup();
+  const r = await hired(env, GOT);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const s = await gmc.summary(Date.now(), 30);
+  assert.equal(s.hiredAll, 1); assert.equal(s.hiredInSpan, 1);
+  const h = s.hired[0];
+  assert.deepEqual([h.name, h.email, h.company, h.title, h.country, h.track, h.via, h.start], ['Amina', 'amina@example.com', 'Safaricom', 'Junior Data Analyst', 'Kenya', 'data', 'board', '2027-02']);
+  assert.equal((await obj.summary(Date.now(), 30)).hiredAll, 0, 'not on our own board');
+});
+await t('"I got the job": consent, company, title, country, track and source are required; bad email refused', async () => {
+  const { env } = setup();
+  for (const [k, v] of [['consent', false], ['company', ''], ['title', 'x'], ['country', ''], ['track', 'nursing'], ['via', ''], ['email', 'not-an-email']]) {
+    const r = await hired(env, { ...GOT, [k]: v });
+    assert.equal(r.status, 400, k); assert.ok(r.body.error, k);
+  }
+  assert.equal((await hired(env, { ...GOT, email: '' })).status, 200, 'email is optional');
+});
+await t('"I got the job": bots (hidden field), other sites, our own board and repeat sending are refused', async () => {
+  const { env, gmc } = setup();
+  assert.equal((await hired(env, { ...GOT, website: 'http://spam' })).status, 200);
+  assert.equal((await hired(env, GOT, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await hired(env, { ...GOT, b: 'tth' })).status, 400);
+  for (let i = 0; i < 5; i++) assert.equal((await hired(env, GOT)).status, 200);
+  assert.equal((await hired(env, GOT)).status, 400, 'sixth from the same visitor today');
+  assert.equal((await gmc.summary(Date.now(), 30)).hiredAll, 5, 'the bot entry was not kept');
+});
+await t('"I got the job": an entry can be removed', async () => {
+  const { env, gmc } = setup();
+  await hired(env, GOT);
+  const id = (await gmc.summary(Date.now(), 30)).hired[0].id;
+  assert.match(id, /^h[a-z0-9]{6,20}$/);
+  await gmc.fetch(new Request('https://job-stats/hired-delete', { method: 'POST', body: JSON.stringify({ id }) }));
+  assert.equal((await gmc.summary(Date.now(), 30)).hiredAll, 0);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);
