@@ -374,6 +374,21 @@
               Microsoft university internships <span>For students; Kenya is one of the listed locations</span></a></li>
           </ul>
         </details>
+        <details>
+          <summary>Remote open-source internships &amp; fellowships <span class="n">5</span></summary>
+          <ul>
+            <li><a href="https://www.outreachy.org/" target="_blank" rel="noopener">
+              Outreachy <span>$7,000 stipend &middot; 3 months, 30 h a week, remote &middot; for people under-represented in tech, students or not &middot; applications usually open in early February (May cohort) and late August (December cohort), for about a week</span></a></li>
+            <li><a href="https://fellowship.mlh.com/" target="_blank" rel="noopener">
+              MLH Fellowship <span>12 weeks, 20 h a week, remote &middot; open to anyone 18+ who can code, student or not &middot; educational stipend on some programmes &middot; Spring 2027 runs 25 Jan&ndash;16 Apr, applications close a few weeks before</span></a></li>
+            <li><a href="https://summerofcode.withgoogle.com/" target="_blank" rel="noopener">
+              Google Summer of Code <span>Paid stipend set by project size and country &middot; 18+, students or anyone new to open source &middot; contributor applications usually in March, coding from late May</span></a></li>
+            <li><a href="https://mentorship.lfx.linuxfoundation.org/" target="_blank" rel="noopener">
+              LFX Mentorship (Linux Foundation, CNCF) <span>Paid stipend on progress &middot; 3 terms a year (Mar&ndash;May, Jun&ndash;Aug, Sep&ndash;Nov) &middot; 18+, applications open about a month before each term</span></a></li>
+            <li><a href="https://www.igalia.com/coding-experience/" target="_blank" rel="noopener">
+              Igalia Coding Experience <span>Paid grant &middot; 450 hours, remote &middot; for people studying CS or IT at a college or on their own &middot; applications usually late February to early April</span></a></li>
+          </ul>
+        </details>
         <details open>
           <summary>Banks in Kenya <span class="n">2</span></summary>
           <ul>
@@ -675,7 +690,7 @@
     return '<article class="job portal"><div>' +
       '<h3>' + portalLink(p, esc(p.name)) + '</h3>' +
       (p.desc ? '<p class="excerpt">' + esc(p.desc) + '</p>' : '') +
-      '</div><div class="apply">' + portalLink(p, p.external ? 'Visit careers page' : 'See the programme') + '</div></article>';
+      '</div><div class="apply">' + portalLink(p, p.external && !p.early ? 'Visit careers page' : 'See the programme') + '</div></article>';
   }
   function renderPortals() {
     var list = $('list');
