@@ -163,6 +163,68 @@
       };
     });
   }
+  // We Work Remotely publishes an RSS feed per category. Each item names the region
+  // the employer hires from; only roles open to someone in Africa are kept
+  // (anywhere in the world, EMEA, or Africa only), and only tech titles.
+  var WWR_CATS = ['remote-full-stack-programming-jobs', 'remote-back-end-programming-jobs',
+    'remote-front-end-programming-jobs', 'remote-devops-sysadmin-jobs', 'remote-design-jobs', 'remote-programming-jobs'];
+  var WWR_OPEN = /(anywhere|worldwide|africa|emea)/i;
+  var WWR_DAYS = 45;          // the feed keeps old posts; past this they are likely filled
+  // Many big US employers' roles come through tagged "Anywhere in the World" while the
+  // title says otherwise ("Sales Engineer - Federal", "Senior Software Engineer (Mexico)",
+  // "| USA | Remote"). A title naming a place or market outside Africa is left out.
+  var WWR_ELSEWHERE = /\b(us|usa|u\.s\.|united states|north america|americas|canada|uk|uki|united kingdom|ireland|germany|german|spain|italy|france|french|nordics|swedish|benelux|dach|eea|western europe|eastern europe|bulgaria|turkey|mexico|colombia|chile|brazil|argentina|latam|el salvador|korea|japan|kansai|indonesia|southeast asia|northeast asia|apac|asia|australia|india|federal|fed|pubsec|public sector|sled|east coast|west coast|socal|chicago|bellevue|florida|new york|san francisco)\b/i;
+  var WWR_PER_COMPANY = 2, WWR_MAX = 40;
+  function fromWWR(xml) {
+    var cutoff = Date.now() - WWR_DAYS * 864e5;
+    return String(xml || '').split('<item>').slice(1).map(function (it) {
+      function tag(t) {
+        var m = new RegExp('<' + t + '>(?:\\s*<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>\\s*)?</' + t + '>').exec(it);
+        return m ? decode(m[1]).trim() : '';
+      }
+      var region = tag('region');
+      if (!WWR_OPEN.test(region)) return null;
+      var when = Date.parse(tag('pubDate'));
+      if (when && when < cutoff) return null;
+      // "Company: Job title"
+      var full = tag('title'), cut = full.indexOf(': ');
+      var company = cut > 0 ? clean(full.slice(0, cut)) : '', title = clean(cut > 0 ? full.slice(cut + 2) : full);
+      if (!title || !isTechRole(title) || WWR_ELSEWHERE.test(title)) return null;
+      var link = tag('guid') || tag('link').replace(/\?.*$/, '');
+      var where = /africa/i.test(region) ? 'Remote (Africa only)' : /emea/i.test(region) ? 'Remote (EMEA)' : 'Remote (anywhere)';
+      var logo = (/<media:content[^>]*url="([^"]+)"/.exec(it) || [])[1];
+      return {
+        id: 'wwr-' + link.split('/').pop(),
+        title: title, company: company || 'Not stated', logo: safeUrl(logo || ''),
+        location: where, region: 'Remote',
+        types: [], cats: [catFromTitle(title)], level: '',
+        excerpt: clean(tag('description').replace(/<[^>]*>/g, ' '), 190),
+        url: safeUrl(link),
+        date: when ? new Date(when).toISOString() : '',
+        workplace: 'Remote',
+        source: 'We Work Remotely'
+      };
+    }).filter(Boolean);
+  }
+  // The feeds answer a server but send no CORS header, so only the build reads them.
+  function loadWWR() {
+    if (IN_BROWSER) return Promise.resolve([]);
+    return Promise.all(WWR_CATS.map(function (c) {
+      return getJSON('https://weworkremotely.com/categories/' + c + '.rss', null, true)
+        .then(fromWWR).catch(function () { return []; });
+    })).then(capWWR);
+  }
+  // Africa-only and EMEA roles first, then the newest; at most two per company and
+  // forty in all, so a handful of big employers' worldwide lists don't swamp the board.
+  function capWWR(lists) {
+    var seen = {}, per = {};
+    var rank = function (j) { return /africa/i.test(j.location) ? 0 : /emea/i.test(j.location) ? 1 : 2; };
+    return [].concat.apply([], lists)
+      .filter(function (j) { if (seen[j.id]) return false; seen[j.id] = 1; return true; })
+      .sort(function (a, b) { return rank(a) - rank(b) || (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); })
+      .filter(function (j) { var k = j.company.toLowerCase(); per[k] = (per[k] || 0) + 1; return per[k] <= WWR_PER_COMPANY; })
+      .slice(0, WWR_MAX);
+  }
   function fromRemoteOK(arr) {
     return (Array.isArray(arr) ? arr : []).filter(function (j) { return j && j.position; })
       .map(function (j) {
@@ -224,6 +286,10 @@
     { name: 'Irembo',            ats: 'greenhouse', slug: 'iremboltd' },
     { name: 'Yassir',            ats: 'lever',      slug: 'Yassir' },
     { name: 'FairMoney',         ats: 'workable',   slug: 'fairmoney' },
+    // Checked 10 Dec 2026: apply.workable.com/access-bank is Access Bank PLC (Nigeria,
+    // Ghana, Mozambique and its other subsidiaries); /renmoney is Renmoney, Lagos.
+    { name: 'Access Bank',       ats: 'workable',   slug: 'access-bank' },
+    { name: 'Renmoney',          ats: 'workable',   slug: 'renmoney' },
     { name: 'Taptap Send',       ats: 'ashby',      slug: 'taptapsend' },
     { name: 'LemFi',             ats: 'ashby',      slug: 'lemfi' },
     { name: 'Optasia',           ats: 'workable',   slug: 'optasia' },
@@ -1010,7 +1076,9 @@
       .then(function (a) { return Array.isArray(a) ? fromRemoteOK(a.slice(1)) : []; }).catch(function () { return []; });
 
     var boards = COMPANIES.map(loadCompany);
-    var sources = [jobicy, rok].concat(boards);
+    var wwr = loadWWR().catch(function () { return []; });
+
+    var sources = [jobicy, rok, wwr].concat(boards);
 
     // Roles arrive source by source: report each batch as it lands
     // (opts.onProgress(rolesSoFar, sourcesDone, sourcesTotal)) so a page can
@@ -1045,7 +1113,7 @@
   return {
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
     regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
-    isTechRole: isTechRole, workplaceOf: workplaceOf,
+    isTechRole: isTechRole, workplaceOf: workplaceOf, _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)
     _loadOne: function (co) { var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; }); c.server = false; return loadCompany(c); }
   };
