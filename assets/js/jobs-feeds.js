@@ -252,6 +252,11 @@
     { name: 'Absa',              ats: 'workday',    host: 'absa.wd3.myworkdayjobs.com', site: 'ABSAcareersite', server: true },
     { name: 'Old Mutual',        ats: 'workday',    host: 'oldmutual.wd3.myworkdayjobs.com', site: 'Old_Mutual_Careers', server: true },
     { name: 'FirstRand / FNB',   ats: 'workday',    host: 'firstrand.wd3.myworkdayjobs.com', site: 'FRB', server: true },
+    // A global employer: `search` reads only what its own search finds for each word,
+    // so London and Delhi roles never come in. Diageo's African arms (EABL, Guinness
+    // Nigeria and Ghana, Serengeti, UBL) all hire through this site.
+    { name: 'Diageo',            ats: 'workday',    host: 'diageo.wd3.myworkdayjobs.com', site: 'Diageo_Careers',
+      search: ['Kenya', 'Uganda', 'Tanzania', 'Nigeria', 'Ghana', 'South Africa', 'Cameroon', 'Ethiopia'], server: true },
     // Oracle Recruiting Cloud: `host` and `site` from .../hcmUI/CandidateExperience/en/sites/<site>/jobs
     { name: 'Safaricom',         ats: 'oracle',     host: 'egjd.fa.us6.oraclecloud.com', site: 'CX', server: true },
     { name: 'KCB Group',         ats: 'oracle',     host: 'eoin.fa.em3.oraclecloud.com', site: 'CX_3001', server: true },
@@ -333,6 +338,11 @@
     // titles: they are internships open to graduates of any field, ICT included.
     { name: 'Public Service Commission', ats: 'psc', host: 'pscims.publicservice.go.ke', all: true, server: true },
     { name: 'Presidential Digital Talent Programme', ats: 'digitalent', host: 'recruitment.digitalent.go.ke', all: true, server: true },
+    // JazzHR boards (<sub>.applytojob.com/apply): one plain list of openings with a
+    // map-marker line for the place, read like the careers pages above (see jazzhr()).
+    { name: 'Living Goods',      ats: 'jazzhr', sub: 'livinggoods', server: true },
+    { name: 'BURN',              ats: 'jazzhr', sub: 'burnmanufacturing', server: true },
+    { name: 'Sidian Bank',       ats: 'rss', url: 'https://sidianbank.co.ke/vacancy/feed/', maxAge: 30, server: true },
     { name: 'I&M Bank',          ats: 'adrenalin', host: 'imbank.myadrenalin.com', company: 'BQ6DBcTkVmYb2zG8XExn7A==', ou: 'vrr0nzxsgCyo6GkEF0XU1g==', server: true }
   ];
   var IN_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -555,16 +565,18 @@
   var WD_PAGES = 30;           // 20 roles a page; Old Mutual alone lists 500+
   function loadWorkday(co) {
     var base = 'https://' + co.host + '/wday/cxs/' + co.host.split('.')[0] + '/' + co.site;
-    var rows = [];
-    function page(n) {
-      return getJSON(base + '/jobs', { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: '', appliedFacets: {} }) })
+    var rows = [], seen = {};
+    function page(n, text, had) {
+      return getJSON(base + '/jobs', { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: {} }) })
         .then(function (d) {
           var got = (d && d.jobPostings) || [];
-          rows = rows.concat(got);
-          if (got.length === 20 && n + 1 < WD_PAGES && rows.length < (d.total || 0)) return page(n + 1);
+          got.forEach(function (j) { if (j.externalPath && !seen[j.externalPath]) { seen[j.externalPath] = 1; rows.push(j); } });
+          if (got.length === 20 && n + 1 < WD_PAGES && had + (n + 1) * 20 < (d.total || 0)) return page(n + 1, text, had);
         });
     }
-    return page(0).then(function () {
+    // co.search: words run one after another through the site's own search (see Diageo)
+    var words = co.search || [''];
+    return words.reduce(function (p, w) { return p.then(function () { return page(0, w, 0); }); }, Promise.resolve()).then(function () {
       var keep = rows.filter(function (j) {
         var t = clean(j.title); return j.externalPath && (isTechRole(t) || PROGRAMME.test(t));
       }).slice(0, PER_COMPANY * 2);
@@ -836,7 +848,7 @@
         var posted = dayOf(find(win, co.posted || POSTED, !after), co.mdy);
         var url;
         try { url = new URL(g.href, co.url).href; } catch (e) { return null; }
-        var qid = (/[?&](?:jobId|vacid|id|p_svid)=([^&#]+)/i.exec(g.href) || [])[1];
+        var qid = (co.idFrom ? new RegExp(co.idFrom).exec(g.href) : /[?&](?:jobId|vacid|id|p_svid)=([^&#]+)/i.exec(g.href) || [])[1];
         var o = job('pg', co, qid ? qid.slice(0, 32) : g.href.replace(/[?#].*$/, '').replace(/\/$/, '').split('/').pop().slice(-60),
           title, find(win, co.place, !after) || co.location || 'Kenya', posted && posted <= today ? posted : '', url);
         o.deadline = closes;
@@ -894,11 +906,25 @@
     });
   }
 
+  // JazzHR lists every opening as <h3><a href=".../apply/<code>/<Title>">Title</a></h3>
+  // followed by a map-marker line with the place, so it is a careers page like any other.
+  function jazzhr(co) {
+    var o = {};
+    for (var k in co) o[k] = co[k];
+    o.url = 'https://' + co.sub + '.applytojob.com/apply';
+    o.link = '^https://' + co.sub + '\\.applytojob\\.com/apply/[A-Za-z0-9]{6,}/[^/"]+$';
+    o.side = 'after';
+    o.idFrom = '/apply/([A-Za-z0-9]{6,})/';    // the opening's code, not its title (titles repeat across towns)
+    o.place = 'fa-map-marker[^>]*></i>\\s*([^<]+?)\\s*<';
+    o.location = o.location || 'Not stated';
+    return o;
+  }
   function loadCompany(co) {
     if (co.server && IN_BROWSER) return Promise.resolve([]);
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
                 : co.ats === 'psc' ? loadPSC : co.ats === 'digitalent' ? loadDigitalent
                 : co.ats === 'html' ? loadHTML
+                : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
     if (special) return special(co).then(function (j) { return finish(j, co); }).catch(function () { return []; });
     if (!co.slug) co.slug = String(co.site || co.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
