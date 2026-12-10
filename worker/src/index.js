@@ -66,6 +66,8 @@ import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard
 
 // Durable Object classes must be exported from the entry module.
 export { GameStats } from './games.js';
+export { JobStats } from './jobstats.js';
+import { handleJobStats } from './jobstats.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
 export { Events } from './events.js';
@@ -468,6 +470,8 @@ export default {
         return json({ error: 'server error' }, 500, origin);
       }
     }
+    // Jobs board stats (visits, apply clicks, searches). See jobstats.js.
+    if (url.pathname === '/jobs/hit') return handleJobStats(req, env, url, origin, { cors, allowedOrigins: ALLOWED_ORIGINS });
     // Community events: the list on /events/, Luma + posted. See events.js.
     if (url.pathname.startsWith('/events/')) {
       try {

@@ -609,6 +609,7 @@
     </footer>
 
 <script src="/assets/js/jobs-feeds.js?v=20261103e"></script>
+<script src="/assets/js/jobs-stats.js?v=20261210" data-page="board"></script>
 <script>
 (function () {
   var PAGE = 20, page = 1, all = [], view = [];
@@ -740,6 +741,8 @@
   // keepPage: when roles arrive while someone is reading, stay on their page.
   function apply(keepPage) {
     updateFilterCount();
+    // what people search and filter for, for the admin dashboard (jobs-stats.js; no cookies)
+    if (!keepPage && window.TTHJobStats) TTHJobStats.search(state.q, { region: state.region, level: state.stage, cat: state.cat, type: state.type, days: state.days });
     var q = state.q.toLowerCase();
     view = all.filter(function (j) {
       if (q) {
@@ -822,7 +825,7 @@
       (job.excerpt ? '<p>' + esc(job.excerpt) + '</p>' : '<p>The source listing does not provide a description in its public feed. Visit the employer’s original posting for the full responsibilities, requirements and application details.</p>') +
       '</section>' +
       '<section class="detail-section"><h3>Before you apply</h3><p>Review the full job description, confirm that the location and eligibility requirements work for you, and check the employer’s application instructions. The Tech Hut links to the original posting and does not handle applications.</p></section>' +
-      '<div class="detail-actions"><a href="' + esc(job.url) + '" target="_blank" rel="noopener noreferrer">Apply on employer site ↗</a>' +
+      '<div class="detail-actions"><a href="' + esc(job.url) + '" target="_blank" rel="noopener noreferrer" data-apply data-co="' + esc(job.company || '') + '" data-title="' + esc(job.title) + '">Apply on employer site ↗</a>' +
       '<a class="secondary" href="' + esc(location.pathname + location.search) + '">Back to jobs</a></div>' +
       '</article>';
   }

@@ -58,6 +58,11 @@
         .db-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
         .db-tools input[type=search] { flex: 1 1 240px; font-size: 15px; padding: 8px 10px; }
         .db-err { color: var(--red); font-weight: 600; font-size: 14.5px; }
+        .jb-chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 14px 0 4px; border-bottom: 1px solid var(--rule); }
+        .jb-chart div { flex: 1; min-width: 3px; background: var(--mint, #3fb68b); position: relative; }
+        .jb-chart div.u { background: var(--ink); opacity: .55; position: absolute; left: 0; right: 0; bottom: 0; }
+        .jb-legend { font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; }
+        .jb-span button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
         .db-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px 32px; }
         .db-signin { max-width: 460px; margin: 60px auto; background: var(--paper); border-top: 3px solid var(--ink); padding: 26px 28px; }
         .db-signin h1 { font-size: 30px; margin: 0 0 8px; }
@@ -90,7 +95,7 @@
 
 <nav class="db-nav" id="nav" hidden aria-label="Dashboard sections"><div class="wrap">
     <a href="#summary">Summary</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
-    <a href="#lists">Email lists</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
+    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
 </div></nav>
 
 <main class="dash" id="dash" hidden><div class="wrap">
@@ -141,6 +146,28 @@
     <section class="db-sec" id="lists">
         <h2>Email lists <small>Brevo</small></h2>
         <div class="kpis" id="nlK"></div>
+    </section>
+
+    <section class="db-sec" id="jobs">
+        <h2>Jobs board <small><a href="/jobs/">open</a> &middot; no cookies; visitors are counted per day, not followed</small></h2>
+        <p class="jb-span" id="jbSpan"><button type="button" class="ab" data-days="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-days="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-days="90" aria-pressed="false">90 days</button></p>
+        <div class="kpis" id="jbK"></div>
+        <div class="jb-chart" id="jbChart" aria-label="Page views per day, with unique visitors darker"></div>
+        <div class="jb-legend"><span id="jbFrom"></span><span>green: page views &middot; dark: visitors</span><span id="jbTo"></span></div>
+        <div class="db-cols">
+            <div><h3>Most apply clicks</h3><div class="db-tw"><table class="db-t" id="jbApplied" style="min-width:0"><thead><tr><th>Role</th><th>Employer</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Most viewed roles</h3><div class="db-tw"><table class="db-t" id="jbViewed" style="min-width:0"><thead><tr><th>Role</th><th>Employer</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>Employers by apply clicks</h3><div class="db-tw"><table class="db-t" id="jbEmp" style="min-width:0"><thead><tr><th>Employer</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Where visitors come from</h3><div class="db-tw"><table class="db-t" id="jbSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>What people search for</h3><div class="db-tw"><table class="db-t" id="jbQ" style="min-width:0"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Filters used</h3><div class="db-tw"><table class="db-t" id="jbF" style="min-width:0"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
+        <div class="db-tw"><table class="db-t" id="jbCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section class="db-sec" id="events">
@@ -301,7 +328,7 @@
       $('who').hidden = false; $('whoEmail').textContent = j.admin;
       $('whoAt').textContent = 'updated ' + when(j.at);
       $('sumAt').textContent = 'as of ' + when(j.at);
-      drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); drawConfig(j.config);
+      drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); drawJobs(j.jobs); drawConfig(j.config);
       loadAnnouncements();
       return site.then(function (h) { drawSummary(j, h); });
     }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
@@ -315,6 +342,7 @@
       [m ? num(m.members) : '–', 'Marketplace members', m ? '+' + num(m.members7) + ' this week' : ''],
       [m ? num(m.sales30) : '–', 'Prompt sales, 30 days', m ? kes(m.revenue30) : ''],
       [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', 'all lists'],
+      [j.jobs && !j.jobs.error ? num(j.jobs.totals.uniq) : '–', 'Jobs board visitors, 30 days', j.jobs && !j.jobs.error ? num(j.jobs.totals.applies) + ' apply clicks' : ''],
       [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits in all' : ''],
       [j.events && !j.events.error ? num(j.events.upcoming) : '–', 'Upcoming events', ''],
       [problems ? String(problems) : 'OK', 'Site health', problems ? 'see Site health' : 'all fresh'],
@@ -430,6 +458,51 @@
       return r;
     }), 'None. Post one on /events/ with Organiser sign-in.');
   }
+
+  /* ---------- jobs board ---------- */
+  var FILTER_NAMES = { region: 'Region', level: 'Level', cat: 'Category', type: 'Job type', days: 'Posted within (days)' };
+  var LEVEL_NAMES = { intern: 'Internships & attachments', apprentice: 'Apprenticeships', graduate: 'Graduate & trainee', entry: 'Entry level' };
+  // Role pages send their slug; roles opened inside the board (no page of their own) send none.
+  function roleCell(x) { return /^[a-z0-9-]{6,}$/.test(x.slug || '') ? link('/jobs/role/' + x.slug + '/', x.title, true) : x.title; }
+  function drawJobs(J) {
+    if (!J || J.error) { errorBox('jobs', J ? J.error : 'no data'); return; }
+    var t = J.totals, d = J.days;
+    var rate = t.role ? Math.round(100 * t.applies / t.role) + '% of role page views' : '';
+    kpis('jbK', [[num(J.today.views), 'Page views today', num(J.today.uniq) + ' visitors'],
+      [num(t.views), 'Page views, ' + d + ' days', num(t.role) + ' on role pages'],
+      [num(t.uniq), 'Visitors, ' + d + ' days', 'added up day by day'],
+      [num(t.applies), 'Apply clicks, ' + d + ' days', rate],
+      [J.sources[0] ? J.sources[0].source : '–', 'Top source', J.sources[0] ? num(J.sources[0].n) + ' visits' : ''],
+      [J.searches[0] ? J.searches[0].q : '–', 'Top search', J.searches[0] ? num(J.searches[0].n) + ' times' : '']]);
+    var ch = $('jbChart'); ch.innerHTML = '';
+    var max = Math.max.apply(null, J.series.map(function (x) { return x.views; }).concat([1]));
+    J.series.forEach(function (x) {
+      var bar = el('div'); bar.style.height = (100 * x.views / max) + '%';
+      bar.title = x.day + ': ' + x.views + ' views, ' + x.uniq + ' visitors, ' + x.applies + ' apply clicks';
+      var u = el('div', 'u'); u.style.height = (x.views ? 100 * x.uniq / x.views : 0) + '%'; bar.appendChild(u);
+      ch.appendChild(bar);
+    });
+    $('jbFrom').textContent = dayOnly(J.series[0].day); $('jbTo').textContent = dayOnly(J.series[J.series.length - 1].day);
+    function roles(id, rows, empty) {
+      fill(id, rows.map(function (x) { var r = el('tr'); td(r, roleCell(x)); td(r, x.company, 'dim'); td(r, num(x.n), 'n'); return r; }), empty);
+    }
+    roles('jbApplied', J.topApplied, 'No apply clicks yet.');
+    roles('jbViewed', J.topViewed, 'No role page views yet.');
+    fill('jbEmp', J.employers.map(function (x) { var r = el('tr'); td(r, x.company); td(r, num(x.n), 'n'); return r; }), 'No apply clicks yet.');
+    fill('jbSrc', J.sources.map(function (x) { var r = el('tr'); td(r, x.source); td(r, num(x.n), 'n'); return r; }), 'No visits yet.');
+    fill('jbQ', J.searches.map(function (x) { var r = el('tr'); td(r, x.q); td(r, num(x.n), 'n'); return r; }), 'No searches yet.');
+    var frows = [];
+    Object.keys(J.filters).forEach(function (k) { J.filters[k].forEach(function (x) {
+      var r = el('tr'); td(r, FILTER_NAMES[k] || k, 'dim'); td(r, k === 'level' ? (LEVEL_NAMES[x.value] || x.value) : x.value); td(r, num(x.n), 'n'); frows.push(r);
+    }); });
+    fill('jbF', frows, 'No filters used yet.');
+    fill('jbCamp', J.campaigns.map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'No tagged links used yet.');
+  }
+  $('jbSpan').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-days]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    authed('jobs', { days: +b.dataset.days }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); });
+  });
 
   function drawGames(g) {
     if (!g || g.error) { errorBox('games', g ? g.error : 'no data'); return; }

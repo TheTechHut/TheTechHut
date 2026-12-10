@@ -79,6 +79,16 @@ class_name = "Events"
 tag = "v4"
 new_sqlite_classes = ["Events"]
 
+# Jobs board stats for the admin dashboard (src/jobstats.js): visits, apply
+# clicks, searches and sources, with no cookies and no IP addresses kept.
+[[durable_objects.bindings]]
+name = "JOB_STATS"
+class_name = "JobStats"
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["JobStats"]
+
 # Sign in with Google on the games arcade (optional). Paste the OAuth web
 # client id here, put the same id in GOOGLE_CLIENT_ID at the top of
 # assets/js/games-arcade.js, and set the secret: wrangler secret put GAMES_SECRET

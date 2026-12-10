@@ -180,11 +180,13 @@ function page(j, slug, body, hasCard) {
     '  <p class="lede">' + esc(j.company) + '</p>\n' +
     '  <p>' + meta.map(esc).join(' &middot; ') + '</p>\n' +
     (body ? '  <div class="role-body">' + body + '</div>\n' : j.excerpt ? '  <p>' + esc(j.excerpt) + '</p>\n' : '') +
-    '  <p><a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow">Apply on ' + esc(j.company) + '’s careers page</a></p>\n' +
+    '  <p><a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow" data-apply data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '">Apply on ' + esc(j.company) + '’s careers page</a></p>\n' +
     '  <p style="font-size:14px">' + (body ? 'Description as published by ' + esc(j.company) + ' on its own careers page. The application form is there. ' : 'The full description and the application form are on ' + esc(j.company) + '’s own site. ') +
     (j.region === 'Remote' ? 'Remote roles often limit which countries can apply: check the list of eligible countries there. ' : '') +
     'The Tech Hut does not take applications, and no employer pays to be listed here. Check the closing date there before you apply.</p>\n' +
-    '</div></main>\n</body>\n</html>\n';
+    '</div></main>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261210" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
+    '</body>\n</html>\n';
 }
 
 // /jobs/role/: every role page, grouped by employer, as plain links. /jobs/ builds
@@ -232,7 +234,7 @@ function hub(rows, updated) {
     '  <p class="lede">' + esc(desc) + (day ? ' Last updated ' + esc(day) + '.' : '') + '</p>\n' +
     '  <p class="hub-jump">' + jump + '</p>\n' + sections + '\n' +
     '  <p style="font-size:14px">Each role links to the employer’s own posting to apply. The Tech Hut does not take applications, and no employer pays to be listed. Get new roles by email every morning with the <a href="/jobs/daily/">daily job alert</a>.</p>\n' +
-    '</div></main>\n</body>\n</html>\n';
+    '</div></main>\n<script src="/assets/js/jobs-stats.js?v=20261210" data-page="hub" defer></script>\n</body>\n</html>\n';
 }
 
 async function main() {

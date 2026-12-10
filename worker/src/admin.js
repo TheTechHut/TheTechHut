@@ -23,6 +23,7 @@
  */
 import { sign, unsign, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
+import { jobStatsSummary } from './jobstats.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -208,11 +209,16 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (!s || !siteAdmins(env).includes(s.e)) return json({ error: 'signin' }, 401, origin);
 
   if (route === 'overview') {
-    const [market, pay, news, ev, gm] = await Promise.all([
+    const [market, pay, news, ev, gm, jobs] = await Promise.all([
       settled(async () => (env.MARKET ? marketSummary(await adminMarket(env), now) : { error: 'MARKET is not bound' })),
       settled(() => payments(env, now)), settled(() => newsletter(env)), settled(() => eventsSummary(env, now)), settled(() => games(env)),
+      settled(() => jobStatsSummary(env, now, Number(b.days) || 30)),
     ]);
-    return json({ at: now, admin: s.e, market, payments: pay, newsletter: news, events: ev, games: gm, config: config(env) }, 200, origin);
+    return json({ at: now, admin: s.e, market, payments: pay, newsletter: news, events: ev, games: gm, jobs, config: config(env) }, 200, origin);
+  }
+  if (route === 'jobs') {
+    const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30));
+    return json(r, 200, origin);
   }
   if (route === 'prompt') {
     if (!['hide', 'restore', 'clear'].includes(b.action)) return json({ error: 'Unknown action.' }, 400, origin);
