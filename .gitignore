@@ -33,3 +33,5 @@ prompts/list.json
 # one page and share card per prompt, built on GitHub Actions before every deploy (scripts/build_prompt_pages.js).
 # Only the folders: prompts/p/index.html, the shell, is committed.
 prompts/p/*/
+# GOMYCODE demo role pages, built on GitHub Actions (scripts/build_gomycode_pages.js)
+gomycodecasestudy/role/

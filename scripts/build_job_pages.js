@@ -283,4 +283,5 @@ async function main() {
   console.log('job pages: %d written to %s', rows.length, path.relative(ROOT, OUT));
 }
 
-main().catch(function (e) { console.error(e); process.exit(1); });
+if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
+module.exports = { cleanBody: cleanBody, bodyOf: bodyOf, slugOf: slugOf };

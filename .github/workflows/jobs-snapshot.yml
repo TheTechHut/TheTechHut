@@ -112,6 +112,11 @@ jobs:
         continue-on-error: true
         run: node scripts/build_job_pages.js
 
+      - name: Write the GOMYCODE demo's role pages (gomycodecasestudy/role/)
+        if: steps.commit.outputs.changed == 'yes'
+        continue-on-error: true
+        run: node scripts/build_gomycode_pages.js
+
       # hackathons/event/ is built, never committed, and /hackathons/ links to it.
       - name: Write one page per hackathon (hackathons/event/)
         if: steps.commit.outputs.changed == 'yes'

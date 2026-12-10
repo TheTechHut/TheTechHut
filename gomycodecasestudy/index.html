@@ -131,67 +131,10 @@
         <p>A demo built by <a href="/">The Tech Hut</a> for GOMYCODE, December 2026. Every listing links to the employer's own posting; The Tech Hut does not take applications and no employer pays to be listed. Questions: <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> · WhatsApp +254 115 017 058.</p>
     </div></footer>
 
+<script src="/assets/js/gomycode-board.js?v=20261210"></script>
 <script>
 (function () {
-  // GOMYCODE's tracks, mapped from the board's categories and role titles.
-  var AI = /\b(ai|a\.i\.|artificial intelligence|machine learning|ml|llm|deep learning|nlp|computer vision|generative|genai|prompt)\b/i;
-  var SEC = /\b(security|cyber|soc|penetration|pentest|infosec|grc)\b/i;
-  var DESIGN = /\b(ui|ux|product design(er)?|user experience|interaction design|visual design)\b/i;
-  var DATA = /\b(data|analytics?|analyst|business intelligence|bi|insights?)\b/i;
-  var TRACKS = [
-    ['all', 'All tracks'],
-    ['software', 'Software Development'],
-    ['data', 'Data Analytics'],
-    ['ai', 'AI'],
-    ['cyber', 'Cybersecurity'],
-    ['design', 'UI/UX Design']
-  ];
-  // Some employers' own categories are loose (a management trainee filed under engineering), so
-  // titles that are clearly not one of the five tracks are left out.
-  var NOT_TECH = /\b(management trainee|interpreter|tutorial fellow|lecturer|graphic designer|content designer|sales|marketing (manager|executive|officer))\b/i;
-  var TECH = /\b(software|developer|engineer|data|analyst|security|cyber|ui|ux|ai|machine learning|devops|cloud|qa|tester)\b/i;
-  function tracksOf(j) {
-    var c = (j.cats || []).join('|'), t = j.title || '', out = [];
-    if (NOT_TECH.test(t) && !TECH.test(t.replace(NOT_TECH, ''))) return out;
-    if (/Cybersecurity/.test(c) || SEC.test(t)) out.push('cyber');
-    if (/UI & UX/.test(c) || DESIGN.test(t)) out.push('design');
-    if (AI.test(t)) out.push('ai');
-    if (/Data Science|Data & AI/.test(c) && !AI.test(t)) out.push('data');
-    else if (DATA.test(t) && out.indexOf('ai') < 0) out.push('data');
-    if (/Software Engineering|DevOps|QA & Testing/.test(c) && out.indexOf('cyber') < 0) out.push('software');
-    return out.filter(function (x, i) { return out.indexOf(x) === i; });
-  }
-  // Experience level from the employer's own field when it has one, else from the title.
-  var ENTRY = /\b(intern|internship|graduate|grad|junior|jr|entry[- ]level|trainee|attach[eé]|attachment|apprentice(ship)?|fellow(ship)?|early careers?)\b/i;
-  var SENIOR = /\b(senior|sr|lead|principal|staff|head|manager|director|architect|vp|chief|expert)\b/i;
-  var LEVELS = [['all', 'All levels'], ['entry', 'Entry & internships'], ['mid', 'Mid-level or not stated'], ['senior', 'Senior & lead']];
-  function levelOf(j) {
-    var l = (j.level || '').toLowerCase(), t = j.title || '';
-    if (/senior|director|lead|executive/.test(l)) return 'senior';
-    if (ENTRY.test(t) && !SENIOR.test(t)) return 'entry';
-    if (/entry|junior|intern|graduate/.test(l)) return 'entry';
-    if (SENIOR.test(t)) return 'senior';
-    return 'mid';
-  }
-  // GOMYCODE's African countries, found in each role's location (a role can list several).
-  var COUNTRIES = [
-    ['Kenya', /kenya|nairobi|mombasa|kisumu/i], ['Nigeria', /nigeria|lagos|abuja|ibadan/i], ['Egypt', /egypt|cairo|alexandria|giza/i],
-    ['Morocco', /morocco|maroc|casablanca|rabat|marrakech|tangier/i], ['Tunisia', /tunisia|tunisie|\btunis\b|sfax|sousse/i],
-    ['Algeria', /algeria|alg[eé]rie|algiers|\balger\b|\boran\b/i], ["Côte d'Ivoire", /ivoire|ivory coast|abidjan/i], ['Senegal', /senegal|s[eé]n[eé]gal|dakar/i]
-  ];
-  var WHERE = [['all', 'Everywhere']].concat(COUNTRIES.map(function (c) { return [c[0], c[0]]; })).concat([['Remote', 'Remote'], ['other', 'Other African countries']]);
-  var REGION_RANK = { Kenya: 0, Remote: 1, 'Rest of Africa': 2 };
-  function countriesOf(j) {
-    var loc = (j.location || '') + ' ' + (j.where || ''), out = [];
-    COUNTRIES.forEach(function (c) { if (c[1].test(loc) || (c[0] === 'Kenya' && j.region === 'Kenya')) out.push(c[0]); });
-    return out;
-  }
-  function inWhere(j, v) {
-    if (v === 'Remote') return j.region === 'Remote';
-    if (v === 'other') return j.region === 'Rest of Africa' && !j._c.length;
-    return j._c.indexOf(v) >= 0;
-  }
-
+  var G = window.GMCBoard, TRACKS = G.TRACKS, LEVELS = G.LEVELS, WHERE = G.WHERE, REGION_RANK = G.REGION_RANK, inWhere = G.inWhere;
   var $ = function (id) { return document.getElementById(id); };
   var state = { track: 'all', level: 'all', where: 'all', q: '', shown: 30 }, jobs = [];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -230,14 +173,14 @@
     var ul = $('list');
     if (!list.length) { ul.innerHTML = '<li class="empty">No roles match right now. Try another track or level; this board refreshes every few hours.</li>'; $('more').hidden = true; return; }
     ul.innerHTML = list.slice(0, state.shown).map(function (j) {
-      var href = j.page ? '/jobs/role/' + j.page + '/' : j.url;
+      var href = j.page ? G.rolePath(j) : j.url;
       var where = j.region === 'Remote' ? 'Remote' + (j.location ? ' · ' + j.location : '') : (j.location || j.region);
       var flags = j._c.map(function (c) { return '<span class="tag ke">' + esc(c) + '</span>'; }).join('');
-      var tagNames = { software: 'Software', data: 'Data Analytics', ai: 'AI', cyber: 'Cybersecurity', design: 'UI/UX' };
+      var tagNames = G.TAG_NAMES;
       var tags = j._t.map(function (t) { return '<span class="tag">' + tagNames[t] + '</span>'; }).join('') +
         (j._l === 'entry' ? '<span class="tag entry">Entry-level</span>' : '') +
         flags;
-      return '<li class="job"><div><h2><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(j.title) + '</a></h2>' +
+      return '<li class="job"><div><h2><a href="' + esc(href) + '"' + (j.page ? '' : ' target="_blank" rel="noopener"') + '>' + esc(j.title) + '</a></h2>' +
         '<div class="meta"><span class="co">' + esc(j.company) + '</span> · ' + esc(where) + (j.date ? ' · posted ' + esc(String(j.date).slice(0, 10)) : '') + '</div>' +
         '<div class="tags">' + tags + '</div></div>' +
         '<a class="apply" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow">Apply on their site</a></li>';
@@ -249,9 +192,7 @@
   $('more').addEventListener('click', function () { state.shown += 30; draw(); });
 
   fetch('/data/jobs-board.json').then(function (r) { return r.json(); }).then(function (d) {
-    jobs = (d.jobs || []).filter(function (j) { return REGION_RANK[j.region] != null && j.title && j.url; })
-      .map(function (j) { j._t = tracksOf(j); j._l = levelOf(j); j._c = countriesOf(j); return j; })
-      .filter(function (j) { return j._t.length; });
+    jobs = (d.jobs || []).map(G.prepare).filter(Boolean);
     jobs.sort(function (a, b) {
       return (a._l === 'entry' ? 0 : 1) - (b._l === 'entry' ? 0 : 1) || REGION_RANK[a.region] - REGION_RANK[b.region] ||
         String(b.date || '').localeCompare(String(a.date || ''));
