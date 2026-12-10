@@ -17,6 +17,8 @@ Disallow: /remote/list/
 
 # The private site dashboard.
 Disallow: /admin/
+# Demo boards made for prospective clients.
+Disallow: /gomycodecasestudy/
 
 Sitemap: https://thetechhut.co/sitemap.xml
 Sitemap: https://thetechhut.co/jobs/role/sitemap.xml

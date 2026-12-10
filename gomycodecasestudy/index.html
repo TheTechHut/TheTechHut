@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graduate opportunities: a demo board for GOMYCODE Kenya | The Tech Hut</title>
+    <meta name="description" content="A demo jobs board prepared by The Tech Hut for GOMYCODE Kenya: live tech roles for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { --red: #E60A14; --red-dk: #B30810; --ink: #171717; --dim: #5d5d66; --line: #e6e2da; --bg: #fbf8f3; --card: #fff; --lime: #d2f91a; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+        a { color: inherit; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+        .demo { background: var(--ink); color: #fff; font-size: 13.5px; }
+        .demo .wrap { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding-top: 8px; padding-bottom: 8px; }
+        .demo b { color: var(--lime); font-weight: 700; }
+        .demo a { color: #fff; }
+        header.top { background: #fff; border-bottom: 1px solid var(--line); }
+        header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+        .mark { font-weight: 800; font-size: 22px; letter-spacing: .02em; text-decoration: none; }
+        .mark span { color: var(--red); }
+        .pill { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--red); border: 2px solid var(--red); border-radius: 999px; padding: 4px 10px; }
+        .hero { padding: 44px 0 26px; }
+        .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--red); margin: 0 0 10px; }
+        h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin: 0 0 14px; font-weight: 800; letter-spacing: -.01em; max-width: 16ch; }
+        .lede { font-size: 18.5px; color: #3b3b42; max-width: 62ch; margin: 0 0 22px; }
+        .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 8px; }
+        .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+        .stat b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; }
+        .stat span { font-size: 14px; color: var(--dim); }
+        .updated { font-size: 13.5px; color: var(--dim); margin: 10px 0 0; }
+        .filters { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 0 10px; }
+        .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+        .flabel { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); width: 64px; flex: none; }
+        .chip { font: 500 14.5px "DM Sans", Arial, sans-serif; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+        .chip .n { opacity: .6; margin-left: 4px; font-size: 13px; }
+        .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+        .chip:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+        .search { flex: 1 1 220px; min-width: 0; font: 16px "DM Sans", Arial, sans-serif; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #fff; }
+        main { padding: 22px 0 40px; }
+        .count { font-size: 15px; color: var(--dim); margin: 0 0 14px; }
+        .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+        .job { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; }
+        .job h2 { font-size: 18.5px; margin: 0; line-height: 1.3; }
+        .job h2 a { text-decoration: none; }
+        .job h2 a:hover { color: var(--red); text-decoration: underline; }
+        .co { font-weight: 700; }
+        .meta { font-size: 14.5px; color: var(--dim); }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .tag { font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; background: #f1ede6; }
+        .tag.entry { background: var(--lime); }
+        .tag.ke { background: #fde3e4; color: var(--red-dk); }
+        .apply { align-self: center; text-decoration: none; font-weight: 700; font-size: 14.5px; background: var(--red); color: #fff; border-radius: 999px; padding: 9px 16px; white-space: nowrap; }
+        .apply:hover { background: var(--red-dk); }
+        .empty { background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 22px; color: var(--dim); }
+        .more { display: block; margin: 16px auto 0; font: 700 15px "DM Sans", Arial, sans-serif; border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+        .partners { background: var(--ink); color: #fff; padding: 36px 0; }
+        .partners h2 { font-size: 28px; margin: 0 0 10px; }
+        .partners p { color: #d6d6dc; max-width: 64ch; margin: 0 0 12px; font-size: 16.5px; }
+        .partners .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+        .partners .box { border: 1px solid #3a3a40; border-radius: 14px; padding: 16px; }
+        .partners .box b { color: var(--lime); display: block; margin-bottom: 4px; }
+        footer { padding: 26px 0 40px; font-size: 14px; color: var(--dim); }
+        footer a { color: var(--ink); }
+        @media (max-width: 760px) {
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .job { grid-template-columns: 1fr; }
+            .apply { justify-self: start; }
+            .partners .grid { grid-template-columns: 1fr; }
+            .flabel { width: 100%; }
+            .filters { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo"><div class="wrap">
+        <span><b>Demo</b> prepared by The Tech Hut for GOMYCODE Kenya. Not an official GOMYCODE page.</span>
+        <a href="/jobs-for-your-community/">How these boards work</a>
+    </div></div>
+
+    <header class="top"><div class="wrap">
+        <span class="mark">GOMYCODE <span>Kenya</span></span>
+        <span class="pill">Graduate opportunities</span>
+    </div></header>
+
+    <section class="hero"><div class="wrap">
+        <p class="kicker">Career support for our graduates</p>
+        <h1>Your next tech role starts here.</h1>
+        <p class="lede">Live openings for graduates of Software Development, Data Analytics, AI, Cybersecurity and UI/UX Design, read straight from employers' own hiring systems in Kenya, across Africa and remote. Nobody posts them by hand, so closed roles disappear by themselves.</p>
+        <div class="stats" id="stats">
+            <div class="stat"><b id="sRoles">–</b><span>open roles for your tracks</span></div>
+            <div class="stat"><b id="sCos">–</b><span>employers hiring</span></div>
+            <div class="stat"><b id="sKe">–</b><span>based in Kenya</span></div>
+            <div class="stat"><b id="sEntry">–</b><span>entry-level and internships</span></div>
+        </div>
+        <p class="updated" id="updated">Loading the latest roles…</p>
+    </div></section>
+
+    <div class="filters" role="search"><div class="wrap">
+        <div class="frow" id="fTrack"><span class="flabel">Track</span></div>
+        <div class="frow" id="fLevel"><span class="flabel">Level</span></div>
+        <div class="frow" id="fWhere"><span class="flabel">Where</span><input class="search" id="q" type="search" placeholder="Search roles or companies" aria-label="Search roles or companies"></div>
+    </div></div>
+
+    <main><div class="wrap">
+        <p class="count" id="count" role="status"></p>
+        <ul class="list" id="list"></ul>
+        <button class="more" id="more" type="button" hidden>Show more roles</button>
+    </div></main>
+
+    <section class="partners"><div class="wrap">
+        <h2>Your hiring partners, on your board</h2>
+        <p>This demo uses The Tech Hut's 80 employer feeds. GOMYCODE's own board would follow the companies that hire your graduates. Send us your list and we will tell you, in writing, which ones we can track automatically.</p>
+        <div class="grid">
+            <div class="box"><b>Your employers</b>Up to 20 employer feeds to start, two more added each month, chosen with your career team.</div>
+            <div class="box"><b>Your tracks and levels</b>Filters for your five tracks and for entry-level, mid and senior roles, so new graduates see what fits them first.</div>
+            <div class="box"><b>Your address</b>Your branding on your own domain, for example jobs.gomycode.com. It keeps itself up to date.</div>
+        </div>
+    </div></section>
+
+    <footer><div class="wrap">
+        <p>A demo built by <a href="/">The Tech Hut</a> for GOMYCODE Kenya, December 2026. Every listing links to the employer's own posting; The Tech Hut does not take applications and no employer pays to be listed. Questions: <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> · WhatsApp +254 115 017 058.</p>
+    </div></footer>
+
+<script>
+(function () {
+  // GOMYCODE's tracks, mapped from the board's categories and role titles.
+  var AI = /\b(ai|a\.i\.|artificial intelligence|machine learning|ml|llm|deep learning|nlp|computer vision|generative|genai|prompt)\b/i;
+  var SEC = /\b(security|cyber|soc|penetration|pentest|infosec|grc)\b/i;
+  var DESIGN = /\b(ui|ux|product design(er)?|user experience|interaction design|visual design)\b/i;
+  var DATA = /\b(data|analytics?|analyst|business intelligence|bi|insights?)\b/i;
+  var TRACKS = [
+    ['all', 'All tracks'],
+    ['software', 'Software Development'],
+    ['data', 'Data Analytics'],
+    ['ai', 'AI'],
+    ['cyber', 'Cybersecurity'],
+    ['design', 'UI/UX Design']
+  ];
+  // Some employers' own categories are loose (a management trainee filed under engineering), so
+  // titles that are clearly not one of the five tracks are left out.
+  var NOT_TECH = /\b(management trainee|interpreter|tutorial fellow|lecturer|graphic designer|content designer|sales|marketing (manager|executive|officer))\b/i;
+  var TECH = /\b(software|developer|engineer|data|analyst|security|cyber|ui|ux|ai|machine learning|devops|cloud|qa|tester)\b/i;
+  function tracksOf(j) {
+    var c = (j.cats || []).join('|'), t = j.title || '', out = [];
+    if (NOT_TECH.test(t) && !TECH.test(t.replace(NOT_TECH, ''))) return out;
+    if (/Cybersecurity/.test(c) || SEC.test(t)) out.push('cyber');
+    if (/UI & UX/.test(c) || DESIGN.test(t)) out.push('design');
+    if (AI.test(t)) out.push('ai');
+    if (/Data Science|Data & AI/.test(c) && !AI.test(t)) out.push('data');
+    else if (DATA.test(t) && out.indexOf('ai') < 0) out.push('data');
+    if (/Software Engineering|DevOps|QA & Testing/.test(c) && out.indexOf('cyber') < 0) out.push('software');
+    return out.filter(function (x, i) { return out.indexOf(x) === i; });
+  }
+  // Experience level from the employer's own field when it has one, else from the title.
+  var ENTRY = /\b(intern|internship|graduate|grad|junior|jr|entry[- ]level|trainee|attach[eé]|attachment|apprentice(ship)?|fellow(ship)?|early careers?)\b/i;
+  var SENIOR = /\b(senior|sr|lead|principal|staff|head|manager|director|architect|vp|chief|expert)\b/i;
+  var LEVELS = [['all', 'All levels'], ['entry', 'Entry & internships'], ['mid', 'Mid-level or not stated'], ['senior', 'Senior & lead']];
+  function levelOf(j) {
+    var l = (j.level || '').toLowerCase(), t = j.title || '';
+    if (/senior|director|lead|executive/.test(l)) return 'senior';
+    if (ENTRY.test(t) && !SENIOR.test(t)) return 'entry';
+    if (/entry|junior|intern|graduate/.test(l)) return 'entry';
+    if (SENIOR.test(t)) return 'senior';
+    return 'mid';
+  }
+  var WHERE = [['all', 'Anywhere open to Kenya'], ['Kenya', 'Kenya'], ['Remote', 'Remote'], ['Rest of Africa', 'Rest of Africa']];
+  var REGION_RANK = { Kenya: 0, Remote: 1, 'Rest of Africa': 2 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { track: 'all', level: 'all', where: 'all', q: '', shown: 30 }, jobs = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function chips(boxId, items, key) {
+    var box = $(boxId);
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('data-v', it[0]); b.setAttribute('aria-pressed', String(state[key] === it[0]));
+      b.innerHTML = esc(it[1]) + '<span class="n"></span>';
+      b.addEventListener('click', function () { state[key] = it[0]; state.shown = 30; draw(); });
+      box.insertBefore(b, box.querySelector('.search'));
+    });
+  }
+  function matches(j, skip) {
+    if (skip !== 'track' && state.track !== 'all' && j._t.indexOf(state.track) < 0) return false;
+    if (skip !== 'level' && state.level !== 'all' && j._l !== state.level) return false;
+    if (skip !== 'where' && state.where !== 'all' && j.region !== state.where) return false;
+    if (state.q && (j.title + ' ' + j.company + ' ' + (j.location || '')).toLowerCase().indexOf(state.q) < 0) return false;
+    return true;
+  }
+  function counts(boxId, key, fn) {
+    $(boxId).querySelectorAll('.chip').forEach(function (b) {
+      var v = b.getAttribute('data-v');
+      b.setAttribute('aria-pressed', String(state[key] === v));
+      var n = jobs.filter(function (j) { return matches(j, key) && (v === 'all' || fn(j, v)); }).length;
+      b.querySelector('.n').textContent = n;
+    });
+  }
+  function draw() {
+    counts('fTrack', 'track', function (j, v) { return j._t.indexOf(v) >= 0; });
+    counts('fLevel', 'level', function (j, v) { return j._l === v; });
+    counts('fWhere', 'where', function (j, v) { return j.region === v; });
+    var list = jobs.filter(function (j) { return matches(j); });
+    $('count').textContent = list.length + (list.length === 1 ? ' role' : ' roles') + ' match';
+    var ul = $('list');
+    if (!list.length) { ul.innerHTML = '<li class="empty">No roles match right now. Try another track or level; this board refreshes every few hours.</li>'; $('more').hidden = true; return; }
+    ul.innerHTML = list.slice(0, state.shown).map(function (j) {
+      var href = j.page ? '/jobs/role/' + j.page + '/' : j.url;
+      var where = j.region === 'Remote' ? 'Remote' + (j.location ? ' · ' + j.location : '') : (j.location || j.region);
+      var tagNames = { software: 'Software', data: 'Data Analytics', ai: 'AI', cyber: 'Cybersecurity', design: 'UI/UX' };
+      var tags = j._t.map(function (t) { return '<span class="tag">' + tagNames[t] + '</span>'; }).join('') +
+        (j._l === 'entry' ? '<span class="tag entry">Entry-level</span>' : '') +
+        (j.region === 'Kenya' ? '<span class="tag ke">Kenya</span>' : '');
+      return '<li class="job"><div><h2><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(j.title) + '</a></h2>' +
+        '<div class="meta"><span class="co">' + esc(j.company) + '</span> · ' + esc(where) + (j.date ? ' · posted ' + esc(String(j.date).slice(0, 10)) : '') + '</div>' +
+        '<div class="tags">' + tags + '</div></div>' +
+        '<a class="apply" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow">Apply on their site</a></li>';
+    }).join('');
+    $('more').hidden = list.length <= state.shown;
+  }
+  chips('fTrack', TRACKS, 'track'); chips('fLevel', LEVELS, 'level'); chips('fWhere', WHERE, 'where');
+  $('q').addEventListener('input', function (e) { state.q = e.target.value.trim().toLowerCase(); state.shown = 30; draw(); });
+  $('more').addEventListener('click', function () { state.shown += 30; draw(); });
+
+  fetch('/data/jobs-board.json').then(function (r) { return r.json(); }).then(function (d) {
+    jobs = (d.jobs || []).filter(function (j) { return REGION_RANK[j.region] != null && j.title && j.url; })
+      .map(function (j) { j._t = tracksOf(j); j._l = levelOf(j); return j; })
+      .filter(function (j) { return j._t.length; });
+    jobs.sort(function (a, b) {
+      return (a._l === 'entry' ? 0 : 1) - (b._l === 'entry' ? 0 : 1) || REGION_RANK[a.region] - REGION_RANK[b.region] ||
+        String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    var cos = {}; jobs.forEach(function (j) { cos[j.company] = 1; });
+    $('sRoles').textContent = jobs.length;
+    $('sCos').textContent = Object.keys(cos).length;
+    $('sKe').textContent = jobs.filter(function (j) { return j.region === 'Kenya'; }).length;
+    $('sEntry').textContent = jobs.filter(function (j) { return j._l === 'entry'; }).length;
+    var at = d.updated ? new Date(d.updated) : null;
+    $('updated').textContent = at ? 'Updated ' + at.toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }) + ' Nairobi time. Refreshes every few hours.' : '';
+    draw();
+  }).catch(function () {
+    $('updated').textContent = 'Could not load the roles just now. Refresh the page to try again.';
+  });
+})();
+</script>
+</body>
+</html>
