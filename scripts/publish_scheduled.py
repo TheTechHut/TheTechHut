@@ -51,7 +51,7 @@ def _card(e, iso):
     c = e['card']
     return ('                {\n'
             '                    id: %s,\n'
-            '                    category: "Careers",\n'
+            '                    category: %s,\n'
             '                    title: %s,\n'
             '                    excerpt: %s,\n'
             '                    author: "The Tech Hut",\n'
@@ -59,7 +59,7 @@ def _card(e, iso):
             '                    image: %s,\n'
             '                    likes: 0,\n'
             '                    url: "/blog/%s/"\n'
-            '                },\n') % (json.dumps(e['slug']), json.dumps(c['title']), json.dumps(c['excerpt']),
+            '                },\n') % (json.dumps(e['slug']), json.dumps(c.get('category', 'Careers')), json.dumps(c['title']), json.dumps(c['excerpt']),
                                       json.dumps(card_date(iso)), json.dumps(c['image']), e['slug'])
 
 
