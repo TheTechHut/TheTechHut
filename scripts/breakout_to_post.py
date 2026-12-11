@@ -213,6 +213,9 @@ def main():
         titles[meta['slug']] = meta['title']
     sched_path = os.path.join(SCHED, 'schedule.json')
     schedule = json.load(open(sched_path))
+    for x in schedule:                         # scheduled but not yet live: link once it is
+        if not os.path.exists(os.path.join(ROOT, 'blog', x['slug'], 'index.html')):
+            titles.setdefault(x['slug'], x['card']['title'])
     for s in specs:
         slug, page, meta = build(s, titles)
         d = os.path.join(SCHED, slug)

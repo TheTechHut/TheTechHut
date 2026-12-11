@@ -165,5 +165,55 @@
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "airtel-money-charges-2026",
+  "date": "2026-12-22",
+  "card": {
+   "title": "Airtel Money Charges 2026: Send Money Tariffs Explained",
+   "excerpt": "Airtel Money's free transfers ended on 26 November. Here is what sending money now costs, and how to keep the fees down.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1604933762021-54a5858c9832?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "pesalink-explained-fees-limits",
+  "date": "2026-12-24",
+  "card": {
+   "title": "PesaLink Explained: Fees, Limits and How to Send Money Between Banks",
+   "excerpt": "Sending KES 50,000 between banks can cost KES 20. Here is how PesaLink works, what it costs and how to use it.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1683532191571-0316c063f46a?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "ecitizen-breach-what-to-do",
+  "date": "2026-12-26",
+  "card": {
+   "title": "eCitizen Breach Claim: What to Do if Your Data Was Exposed",
+   "excerpt": "The eCitizen breach is claimed, not confirmed. Either way, here is how to protect your accounts and spot the scams that follow.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "fixed-deposit-rates-kenya",
+  "date": "2026-12-28",
+  "card": {
+   "title": "Fixed Deposit Rates in Kenya Compared: From 2.9% to 10.9%",
+   "excerpt": "One bank pays 10.9% on a fixed deposit; another pays under 3%. Here is how the banks compare and what to check before you lock money away.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1612299273045-362a39972259?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "dstv-packages-prices-kenya",
+  "date": "2026-12-30",
+  "card": {
+   "title": "DStv Packages and Prices in Kenya After the Bouquet Shake-Up",
+   "excerpt": "DStv cut six packages to four, and every one costs less. Here is what each includes, and which one football fans need.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
