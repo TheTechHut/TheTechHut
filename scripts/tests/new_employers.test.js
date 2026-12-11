@@ -78,6 +78,13 @@ global.fetch = function (url, opts) {
     return reply({ total: rows.length, jobPostings: rows });
   }
   if (url.indexOf(WD) === 0) return reply({ jobPostingInfo: DETAIL[url.slice(WD.length)] });
+  if (url.indexOf('britam.taleo.net/careersection/rest/jobboard/searchjobs') >= 0) {
+    if (!(opts.headers && opts.headers.tz)) return Promise.resolve({ ok: false, status: 500, json: function () { return Promise.resolve(null); }, text: function () { return Promise.resolve('An Error Occurred in TEE'); } });
+    return reply({ pagingData: { totalCount: 3 }, requisitionList: [
+      { jobId: '1', contestNo: '26000075', column: ['Backend Developer Intern', '["Kenya-Nairobi"]', '10-12-2026'] },
+      { jobId: '2', contestNo: '2600007F', column: ['Claims Assistant', '["Kenya-Nairobi"]', '10-12-2026'] },
+      { jobId: '3', contestNo: '2600003B', column: ['IT Support Officer', '["Tanzania, United Republic of-Dar es Salaam"]', '21-06-2026'] }] });
+  }
   if (PAGES[url] !== undefined) return reply(PAGES[url]);
   return Promise.resolve({ ok: false, status: 404, json: function () { return Promise.resolve(null); }, text: function () { return Promise.resolve(''); } });
 };
@@ -150,6 +157,14 @@ async function t(name, fn) {
     assert.strictEqual(j.length, 40);
     assert.strictEqual(j[0].company, 'Acme');
     assert.ok(!j.some(function (x) { return /^QA Engineer/.test(x.title); }), 'third role per company dropped');
+  });
+  await t('Britam (Taleo): the time-zone header Taleo needs is sent; tech roles kept, places read town first', async function () {
+    var j = await F._loadOne(co('Britam'));
+    assert.deepStrictEqual(j.map(function (x) { return x.title; }), ['Backend Developer Intern', 'IT Support Officer']);
+    assert.strictEqual(j[0].location, 'Nairobi, Kenya'); assert.strictEqual(j[0].region, 'Kenya');
+    assert.strictEqual(j[1].location, 'Dar es Salaam, Tanzania');
+    assert.strictEqual(j[0].date, '2026-12-10');
+    assert.ok(/britam\.taleo\.net\/careersection\/ke\/jobdetail\.ftl\?job=26000075/.test(j[0].url));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);

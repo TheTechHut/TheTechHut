@@ -773,7 +773,8 @@
     var base = 'https://' + co.host + '/careersection/';
     var today = new Date().toISOString().slice(0, 10), rows = [];
     function page(n) {
-      return getJSON(base + 'rest/jobboard/searchjobs?lang=en&portal=' + co.portal, { method: 'POST', body: JSON.stringify({
+      // Taleo answers 500 ("An Error Occurred in TEE") unless the request names a time zone.
+      return getJSON(base + 'rest/jobboard/searchjobs?lang=en&portal=' + co.portal, { method: 'POST', headers: { tz: 'GMT+03:00' }, body: JSON.stringify({
         multilineEnabled: false, sortingSelection: { sortBySelectionParam: '3', ascendingSortingOrder: 'false' },
         fieldData: { fields: { KEYWORD: '', LOCATION: '' }, valid: true },
         filterSelectionParam: { searchFilterSelections: [] }, advancedSearchFiltersSelectionParam: { searchFilterSelections: [] },
@@ -788,7 +789,8 @@
       return rows.map(function (r) {
         var c = r.column || [], places = [];
         try { places = JSON.parse(c[1] || '[]'); } catch (e) { places = [c[1]]; }
-        places = places.map(function (p) { return String(p || '').replace(/, United Republic of/, '').replace(/-/g, ', '); });
+        // "Kenya-Nairobi" -> "Nairobi, Kenya"
+        places = places.map(function (p) { return String(p || '').replace(/, United Republic of/, '').split('-').map(function (x) { return x.trim(); }).filter(Boolean).reverse().join(', '); });
         var when = dayOf(c[2]);
         if (co.dates === 'closing' && when && when < today) return null;          // closed
         return job('tl', co, r.jobId || r.contestNo, clean(c[0]), placeLabel(places[0], places.slice(1)),
@@ -1055,6 +1057,7 @@
     var headers = {};
     if (FETCH_HEADERS) Object.keys(FETCH_HEADERS).forEach(function (k) { headers[k] = FETCH_HEADERS[k]; });
     if (init && init.body) { opts.method = init.method || 'POST'; opts.body = init.body; headers['Content-Type'] = 'application/json'; }
+    if (init && init.headers) Object.keys(init.headers).forEach(function (k) { headers[k] = init.headers[k]; });
     if (init || asText !== undefined) headers.Accept = asText ? 'application/xml, text/xml, */*' : 'application/json';
     if (Object.keys(headers).length) opts.headers = headers;
     // Race the request against the clock rather than trusting abort alone.
