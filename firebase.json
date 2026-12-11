@@ -496,6 +496,21 @@
         "source": "/blog/daily/2026-12-08{,/}",
         "destination": "/blog/daily/2026-12-08-mysafaricom-app-ends-move-my-oneapp/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-09{,/}",
+        "destination": "/blog/daily/2026-12-09-fuliza-lent-kes-1-16trn-six-months/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-10{,/}",
+        "destination": "/blog/daily/2026-12-10-kenyan-podcasts-top-spotify-cant-earn/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-11{,/}",
+        "destination": "/blog/daily/2026-12-11-ransomware-gang-lists-kenya-airways/",
+        "type": 301
       }
     ],
     "rewrites": [
