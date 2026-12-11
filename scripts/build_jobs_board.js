@@ -40,6 +40,11 @@ var BODIES = path.join(ROOT, '.job-bodies.json');
 var MIN_ROLES = 50;
 var HOLD_DAYS = 3;
 var PREV_URL = 'https://thetechhut.co/data/jobs-board.json';
+// Each employer's feed, for the admin dashboard's check: what it did this run and
+// when it last answered, last gave any openings and last gave tech roles. The
+// dates carry over from the copy on the live site (or PREV_STATUS, a local file).
+var STATUS_OUT = path.join(ROOT, 'data', 'feeds-status.json');
+var STATUS_URL = 'https://thetechhut.co/data/feeds-status.json';
 var UA = 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)';
 // salary (free text, e.g. "USD 160,000 – 200,000/year"), deadline (ISO date the
 // posting closes) and workplace ("On-site", "Hybrid" or "Remote") are present only
@@ -130,6 +135,33 @@ function heldRoles(prev, silent, now) {
   });
 }
 
+async function previousStatus() {
+  try {
+    if (process.env.PREV_STATUS) return JSON.parse(fs.readFileSync(process.env.PREV_STATUS, 'utf8'));
+    var r = await fetch(STATUS_URL + '?t=' + Date.now(), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+// companies: F.COMPANIES; status: F.feedStatus(); kept/held: roles per employer name.
+function feedsStatus(companies, status, kept, held, prev, now) {
+  var at = now.toISOString(), before = {};
+  ((prev && prev.feeds) || []).forEach(function (f) { before[f.name] = f; });
+  return {
+    updated: at,
+    feeds: companies.map(function (c) {
+      var s = status[c.name] || { answered: false, raw: 0 }, p = before[c.name] || {};
+      var n = kept[c.name] || 0;
+      return {
+        name: c.name, ats: c.ats, answered: !!s.answered, raw: s.raw || 0, kept: n, held: held[c.name] || 0,
+        lastAnswered: s.answered ? at : p.lastAnswered || null,
+        lastRead: s.raw > 0 ? at : p.lastRead || null,
+        lastRoles: n > 0 ? at : p.lastRoles || null,
+        since: p.since || at,                    // when this employer was first checked
+      };
+    }),
+  };
+}
+
 async function main() {
   var t0 = Date.now();
   var jobs = await F.load({ timeoutMs: 25000, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
@@ -160,6 +192,15 @@ async function main() {
     console.error('only %d roles came back; not writing %s', jobs.length, path.relative(ROOT, OUT));
     process.exit(1);
   }
+  try {
+    var heldBy = {};
+    held.forEach(function (j) { heldBy[j.source] = (heldBy[j.source] || 0) + 1; });
+    var st = feedsStatus(F.COMPANIES, F.feedStatus(), by, heldBy, await previousStatus(), now);
+    fs.mkdirSync(path.dirname(STATUS_OUT), { recursive: true });
+    fs.writeFileSync(STATUS_OUT, JSON.stringify(st));
+    var down = st.feeds.filter(function (f) { return !f.answered; }).map(function (f) { return f.name; });
+    if (down.length) console.log('  no answer: ' + down.join(', '));
+  } catch (e) { console.log('  could not write the feed check: ' + e.message); }
   var out = { updated: new Date().toISOString(), count: jobs.length, jobs: jobs };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out));
@@ -168,4 +209,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS };
+module.exports = { heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus };

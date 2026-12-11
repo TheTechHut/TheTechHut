@@ -8,6 +8,7 @@ worker/.wrangler/
 
 # built on GitHub Actions and deployed, never committed (scripts/build_jobs_board.js)
 data/jobs-board.json
+data/feeds-status.json
 
 # paid content sources and keys, never committed (scripts/build_communities.mjs)
 private/

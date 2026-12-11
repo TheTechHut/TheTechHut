@@ -987,6 +987,13 @@
     o.location = o.location || 'Not stated';
     return o;
   }
+  // What each employer's feed did on this run, for the admin dashboard's feed check
+  // (scripts/build_jobs_board.js writes it to data/feeds-status.json):
+  //   answered: false when the request failed or timed out;
+  //   raw: openings read before the tech filter (0 can also mean a page we parse
+  //   found nothing: its layout may have changed).
+  var STATUS = {};
+  function note(co, raw) { STATUS[co.name] = { answered: raw !== null, raw: raw ? raw.length : 0 }; return raw || []; }
   function loadCompany(co) {
     if (co.server && IN_BROWSER) return Promise.resolve([]);
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
@@ -994,9 +1001,9 @@
                 : co.ats === 'html' ? loadHTML
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
-    if (special) return special(co).then(function (j) { return finish(j, co); }).catch(function () { return []; });
+    if (special) return special(co).then(function (j) { return finish(note(co, j || []), co); }).catch(function () { note(co, null); return []; });
     if (!co.slug) co.slug = String(co.site || co.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-    if (co.ats === 'workday') return loadWorkday(co).then(function (j) { return finish(j, co); }).catch(function () { return []; });
+    if (co.ats === 'workday') return loadWorkday(co).then(function (j) { return finish(note(co, j || []), co); }).catch(function () { note(co, null); return []; });
     var asText = co.ats === 'successfactors' || co.ats === 'zoho' || co.ats === 'rss';
     var url = co.ats === 'oracle' ? 'https://' + co.host + '/hcmRestApi/resources/latest/recruitingCEJobRequisitions' +
                                     '?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=' +
@@ -1016,8 +1023,8 @@
                                         '&per_page=20&_fields=id,date,modified,link,title,excerpt'
             :                           'https://api.ashbyhq.com/posting-api/job-board/' + co.slug;
     return getJSON(url, null, asText).then(function (d) {
-      if (!d) return [];
-      return co.ats === 'oracle'     ? fromOracle(d, co)
+      if (!d) { note(co, null); return []; }
+      return note(co, co.ats === 'oracle'     ? fromOracle(d, co)
            : co.ats === 'bamboohr'   ? fromBamboo(d, co)
            : co.ats === 'successfactors' ? fromSuccessFactors(d, co)
            : co.ats === 'zoho'       ? fromZoho(d, co)
@@ -1030,8 +1037,8 @@
                : co.ats === 'breezy'     ? fromBreezy(d, co)
                : co.ats === 'seamless'   ? fromSeamless(d, co)
                : co.ats === 'wordpress'  ? fromWordPress(d, co)
-               :                           fromAshby(d, co);
-    }).then(function (j) { return finish(j, co); }).catch(function () { return []; });
+               :                           fromAshby(d, co));
+    }).then(function (j) { return finish(j, co); }).catch(function () { if (!STATUS[co.name]) note(co, null); return []; });
   }
   function finish(jobs, co) {
       var all = !!(co && co.all), academic = !!(co && co.academic);
@@ -1116,7 +1123,8 @@
   return {
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
     regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
-    isTechRole: isTechRole, workplaceOf: workplaceOf, _fromWWR: fromWWR, _capWWR: capWWR,
+    isTechRole: isTechRole, workplaceOf: workplaceOf,
+    feedStatus: function () { return STATUS; }, _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)
     _loadOne: function (co) { var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; }); c.server = false; return loadCompany(c); }
   };

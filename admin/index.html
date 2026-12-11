@@ -67,6 +67,7 @@
         .db-signin { max-width: 460px; margin: 60px auto; background: var(--paper); border-top: 3px solid var(--ink); padding: 26px 28px; }
         .db-signin h1 { font-size: 30px; margin: 0 0 8px; }
         .db-signin input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 11px 12px; margin: 6px 0 14px; }
+        .feed-all { margin: 8px 0 4px; } .feed-all summary { color: var(--green); font: 600 14px var(--sans); cursor: pointer; padding: 6px 0; }
         .db-more { background: none; border: 0; color: var(--green); font: 600 14px var(--sans); cursor: pointer; padding: 8px 0 0; text-decoration: underline; }
         .db-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 16px; border-left: 3px solid var(--mint); font-size: 14.5px; z-index: 20; max-width: calc(100vw - 32px); box-sizing: border-box; }
         .db-load { color: var(--dim); font: 500 13px var(--mono); }
@@ -105,6 +106,12 @@
         <h2>Site health <small>data files, scheduled jobs and articles</small></h2>
         <p class="db-sub">What the daily and three-hourly jobs last produced, and how each GitHub workflow last ran. A warning means something is older than it should be.</p>
         <div class="db-tw"><table class="db-t" id="healthT"><thead><tr><th>What</th><th>Last updated</th><th>Status</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+        <h3>Employer feeds <small class="dim" id="feedSum"></small></h3>
+        <p class="db-sub">Each employer the jobs board reads, as of the last build. "No answer" means the request failed, as Britam's did when Taleo started asking for a time zone; its roles stay on the board for 3 days, then go. "Nothing read" for a week usually means a careers page changed its layout. "No tech roles" is normal.</p>
+        <div class="db-tw"><table class="db-t" id="feedT"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th>Last had roles</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+        <details class="feed-all" id="feedAllBox"><summary>All employers</summary>
+            <div class="db-tw"><table class="db-t" id="feedAll"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th class="n">Read</th><th>Last had roles</th></tr></thead><tbody></tbody></table></div>
+        </details>
         <h3>GitHub workflows</h3>
         <div class="db-tw"><table class="db-t" id="wfT"><thead><tr><th>Workflow</th><th>Last run</th><th>Result</th><th>Trigger</th><th></th></tr></thead><tbody></tbody></table></div>
         <h3>Scheduled blog articles</h3>
@@ -562,6 +569,38 @@
   }
 
   /* ---------- site health: read straight from the site and GitHub ---------- */
+  /* ---------- employer feeds ---------- */
+  var FEED_WEEK = 7 * DAY;
+  // [kind, label, detail] for one feed, judged against the build it came from.
+  function feedState(f, at) {
+    var age = function (t) { return t ? at - Date.parse(t) : Infinity; };
+    var since = function (t) { return t ? 'since ' + dayOnly(t) : 'since checks began on ' + dayOnly(f.since); };
+    if (!f.answered) return ['bad', 'no answer', 'last answered ' + (f.lastAnswered ? ago(f.lastAnswered) : 'never, ' + since(null)) + (f.held ? '; ' + f.held + ' roles held over' : '')];
+    if (!f.raw && age(f.lastRead) > FEED_WEEK && at - Date.parse(f.since) > FEED_WEEK) return ['warn', 'nothing read', 'no openings at all ' + since(f.lastRead) + ': check the careers page'];
+    if (!f.raw) return ['ok', 'no openings', 'the employer lists none right now'];
+    if (!f.kept) return ['ok', 'no tech roles', f.raw + ' openings, none in tech'];
+    return ['ok', 'reading', f.kept + ' tech of ' + f.raw + ' openings'];
+  }
+  function drawFeeds(d) {
+    var at = Date.parse(d.updated), rank = { bad: 0, warn: 1, ok: 2 };
+    var list = (d.feeds || []).map(function (f) { return { f: f, s: feedState(f, at) }; });
+    list.sort(function (a, b) { return rank[a.s[0]] - rank[b.s[0]] || (b.f.kept - a.f.kept) || a.f.name.localeCompare(b.f.name); });
+    var bad = list.filter(function (x) { return x.s[0] !== 'ok'; });
+    var reading = list.filter(function (x) { return x.f.kept > 0; }).length;
+    $('feedSum').textContent = reading + ' of ' + list.length + ' with tech roles now · ' + (bad.length ? bad.length + ' to check' : 'all answering') + ' · checked ' + ago(at);
+    function row(x, full) {
+      var r = el('tr'); td(r, x.f.name); td(r, x.f.ats, 'dim'); td(r, badge(x.s[0], x.s[1])); td(r, num(x.f.kept), 'n');
+      if (full) td(r, num(x.f.raw), 'n');
+      td(r, x.f.lastRoles ? dayOnly(x.f.lastRoles) : '–', 'dim');
+      if (!full) td(r, x.s[2], 'dim');
+      return r;
+    }
+    fill('feedT', bad.map(function (x) { return row(x); }), 'Every employer answered on the last build.', 6);
+    fill('feedAll', list.map(function (x) { return row(x, true); }), 'No employers.', 6);
+    $('feedAllBox').querySelector('summary').textContent = 'All ' + list.length + ' employers';
+    return bad.length;
+  }
+
   function loadHealth() {
     var problems = 0, rows = [];
     function row(what, at, state, detail) {
@@ -578,6 +617,8 @@
       }, function (e) { row('Daily hiring snapshot', null, ['bad', 'missing'], e.message); }),
       getJSON('/data/jobs-board.json').then(function (d) { row('Jobs board', d.updated, fresh(d.updated, 7), num(d.count) + ' jobs; rebuilt every 3 hours'); },
         function (e) { row('Jobs board', null, ['bad', 'missing'], e.message); }),
+      getJSON('/data/feeds-status.json').then(function (d) { problems += drawFeeds(d); },
+        function (e) { fill('feedT', [], 'The feed check has not run yet: it starts with the next jobs build (' + e.message + ').', 6); }),
       getJSON('/data/hackathons.json').then(function (d) { row('Hackathons list', d.updated, fresh(d.updated, 30), num(d.count) + ' open hackathons'); },
         function (e) { row('Hackathons list', null, ['bad', 'missing'], e.message); }),
       fetch('/sitemap.xml', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (x) {
@@ -605,7 +646,7 @@
     }).catch(function (e) {
       fill('wfT', [], 'GitHub did not answer (' + e.message + '). The repository may be private or the hourly limit reached; open github.com/' + REPO + '/actions.', 5);
     });
-    var sched = Promise.all([getJSON('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/blog/_src/scheduled/schedule.json'), jobs[3]]).then(function (v) {
+    var sched = Promise.all([getJSON('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/blog/_src/scheduled/schedule.json'), jobs[4]]).then(function (v) {
       var s = v[0], eds = v[1];
       var items = (Array.isArray(s) ? s : s.articles || s.items || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       fill('schedT', items.map(function (a) {
