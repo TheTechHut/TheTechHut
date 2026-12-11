@@ -41,6 +41,461 @@
         "source": "/subscribe{,/}",
         "destination": "/blog/daily/#subscribe",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-08-27{,/}",
+        "destination": "/blog/daily/2026-08-27-kenya-falls-third-africa-vc-funding/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-08-28{,/}",
+        "destination": "/blog/daily/2026-08-28-ca-license-uber-bolt-glovo-couriers/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-08-29{,/}",
+        "destination": "/blog/daily/2026-08-29-whatsapp-charge-kenyan-firms-per-reply/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-08-30{,/}",
+        "destination": "/blog/daily/2026-08-30-youtube-withhold-5-percent-kra-kenya/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-08-31{,/}",
+        "destination": "/blog/daily/2026-08-31-airtel-seeks-tier-1-gateway-licences/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-01{,/}",
+        "destination": "/blog/daily/2026-09-01-creators-ask-treasury-pause-5-percent-tax/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-02{,/}",
+        "destination": "/blog/daily/2026-09-02-kenyas-digitax-expands-uae/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-03{,/}",
+        "destination": "/blog/daily/2026-09-03-court-suspends-18-percent-ride-hailing-cap/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-04{,/}",
+        "destination": "/blog/daily/2026-09-04-4-8-million-kenyan-logins-found-leaked/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-05{,/}",
+        "destination": "/blog/daily/2026-09-05-sun-king-launches-kes-55-a-day-phone/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-06{,/}",
+        "destination": "/blog/daily/2026-09-06-dstv-cuts-premium-kes-4400-month/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-07{,/}",
+        "destination": "/blog/daily/2026-09-07-nairobi-falls-116th-startup-rankings/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-08{,/}",
+        "destination": "/blog/daily/2026-09-08-tribunal-ai-work-cannot-be-copyrighted/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-09{,/}",
+        "destination": "/blog/daily/2026-09-09-arc-ride-raises-33-3m-battery-swapping/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-10{,/}",
+        "destination": "/blog/daily/2026-09-10-87-percent-kenyans-use-ai-every-week-bcg-survey/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-11{,/}",
+        "destination": "/blog/daily/2026-09-11-anthropic-finds-kenyan-bot-farm-using-claude/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-12{,/}",
+        "destination": "/blog/daily/2026-09-12-why-iphone-duo-costs-1999-screen/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-13{,/}",
+        "destination": "/blog/daily/2026-09-13-nse-plans-exit-ramp-stuck-investors/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-14{,/}",
+        "destination": "/blog/daily/2026-09-14-twiga-foods-placed-under-administration/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-15{,/}",
+        "destination": "/blog/daily/2026-09-15-high-court-voids-safaricom-stake-sale/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-16{,/}",
+        "destination": "/blog/daily/2026-09-16-kenya-tenders-fibre-reach-100000km/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-17{,/}",
+        "destination": "/blog/daily/2026-09-17-claude-adds-docs-slides-rival-google/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-18{,/}",
+        "destination": "/blog/daily/2026-09-18-airtel-shuts-fibre-unit-zero-revenue/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-19{,/}",
+        "destination": "/blog/daily/2026-09-19-kenya-hits-88m-sims-smartphones-win/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-21{,/}",
+        "destination": "/blog/daily/2026-09-21-one-chatbot-question-became-ai-business/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-22{,/}",
+        "destination": "/blog/daily/2026-09-22-payment-bill-would-open-up-m-pesas-data/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-23{,/}",
+        "destination": "/blog/daily/2026-09-23-22000-digital-services-manual-backend/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-24{,/}",
+        "destination": "/blog/daily/2026-09-24-latitude59-pitch-contest-returns-nairobi/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-25{,/}",
+        "destination": "/blog/daily/2026-09-25-absa-next-opens-non-absa-customers/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-28{,/}",
+        "destination": "/blog/daily/2026-09-28-how-airtel-money-grew-2-percent-11-percent/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-29{,/}",
+        "destination": "/blog/daily/2026-09-29-kenya-airways-uses-ai-engine-set-fares/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-09-30{,/}",
+        "destination": "/blog/daily/2026-09-30-high-court-orders-copia-liquidation/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-01{,/}",
+        "destination": "/blog/daily/2026-10-01-airtel-money-prices-london-ipo-7bn/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-02{,/}",
+        "destination": "/blog/daily/2026-10-02-emergency-sms-will-override-do-not-disturb/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-05{,/}",
+        "destination": "/blog/daily/2026-10-05-cbk-seeks-power-take-payment-firms/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-06{,/}",
+        "destination": "/blog/daily/2026-10-06-what-m-pesa-jumbe-proof-without-balance/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-07{,/}",
+        "destination": "/blog/daily/2026-10-07-safaricom-launches-ziidi-shariah-m-pesa/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-08{,/}",
+        "destination": "/blog/daily/2026-10-08-cloud9-raises-500000-alliance/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-09{,/}",
+        "destination": "/blog/daily/2026-10-09-why-tech-firms-struggle-operate-kenya/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-12{,/}",
+        "destination": "/blog/daily/2026-10-12-microsoft-nairobi-centre-reportedly-closing/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-13{,/}",
+        "destination": "/blog/daily/2026-10-13-ca-seeks-comments-satellite-licensing/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-14{,/}",
+        "destination": "/blog/daily/2026-10-14-kenya-logs-11-12bn-cyber-threats-year/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-15{,/}",
+        "destination": "/blog/daily/2026-10-15-muranga-says-state-switched-off-afyake/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-16{,/}",
+        "destination": "/blog/daily/2026-10-16-senate-committee-rejects-kenyas-ai-bill/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-19{,/}",
+        "destination": "/blog/daily/2026-10-19-nedbank-completes-takeover-66-percent-ncba/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-20{,/}",
+        "destination": "/blog/daily/2026-10-20-world-bank-rent-gpus-african-states/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-21{,/}",
+        "destination": "/blog/daily/2026-10-21-php2shell-update-php-now-fix-two-flaws/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-22{,/}",
+        "destination": "/blog/daily/2026-10-22-gang-used-ai-agents-attack-400-banks/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-23{,/}",
+        "destination": "/blog/daily/2026-10-23-kenyan-startup-funding-falls-73-percent-201m/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-26{,/}",
+        "destination": "/blog/daily/2026-10-26-kenya-logs-2-7bn-cyber-threats-quarter/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-27{,/}",
+        "destination": "/blog/daily/2026-10-27-anthropic-files-list-16-3bn-revenue/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-28{,/}",
+        "destination": "/blog/daily/2026-10-28-safaricom-joins-jamiis-spectrum-fee-case/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-29{,/}",
+        "destination": "/blog/daily/2026-10-29-safaricom-fired-118-staff-fraud/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-10-30{,/}",
+        "destination": "/blog/daily/2026-10-30-6-3bn-drains-out-of-binance-overnight/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-02{,/}",
+        "destination": "/blog/daily/2026-11-02-kra-chair-revives-25-percent-tax-new-phones/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-03{,/}",
+        "destination": "/blog/daily/2026-11-03-kra-sets-17-november-15-percent-minimum-tax/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-04{,/}",
+        "destination": "/blog/daily/2026-11-04-bills-would-put-tiktok-meta-under-ca/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-05{,/}",
+        "destination": "/blog/daily/2026-11-05-safaricom-profit-rises-36-percent-ksh-58-2bn/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-06{,/}",
+        "destination": "/blog/daily/2026-11-06-kenyans-online-pay-for-ai-top-rate/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-07{,/}",
+        "destination": "/blog/daily/2026-11-07-loan-apps-must-now-explain-ai-decisions/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-08{,/}",
+        "destination": "/blog/daily/2026-11-08-big-banks-havent-lost-money-5-years/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-09{,/}",
+        "destination": "/blog/daily/2026-11-09-tiktok-removed-750185-kenyan-videos-q2/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-10{,/}",
+        "destination": "/blog/daily/2026-11-10-lydia-chelagat-nominated-data-commissioner/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-11{,/}",
+        "destination": "/blog/daily/2026-11-11-vodacom-earnings-jump-40-percent-safaricom/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-12{,/}",
+        "destination": "/blog/daily/2026-11-12-jensen-huang-resigns-nvidia-ceo/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-13{,/}",
+        "destination": "/blog/daily/2026-11-13-microsoft-outlook-down-most-day/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-14{,/}",
+        "destination": "/blog/daily/2026-11-14-us-grounds-all-departing-flights-hours/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-15{,/}",
+        "destination": "/blog/daily/2026-11-15-kenya-opens-licensing-crypto-firms/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-16{,/}",
+        "destination": "/blog/daily/2026-11-16-nigerias-exchange-group-buys-10-percent-nse/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-17{,/}",
+        "destination": "/blog/daily/2026-11-17-nvidia-wont-reinstate-jensen-huang/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-18{,/}",
+        "destination": "/blog/daily/2026-11-18-card-stealing-code-hit-bbc-cnn-zoom/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-19{,/}",
+        "destination": "/blog/daily/2026-11-19-anthropic-opens-34-percent-above-ipo-price/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-20{,/}",
+        "destination": "/blog/daily/2026-11-20-kenyas-15-percent-minimum-tax-changes-sums/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-21{,/}",
+        "destination": "/blog/daily/2026-11-21-kenyan-startups-raised-73-percent-less-year/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-22{,/}",
+        "destination": "/blog/daily/2026-11-22-visa-wants-tecno-phones-take-payments/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-23{,/}",
+        "destination": "/blog/daily/2026-11-23-ajira-ai-finds-jobs-tailors-your-cv/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-24{,/}",
+        "destination": "/blog/daily/2026-11-24-hacker-group-claims-ecitizen-breach/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-25{,/}",
+        "destination": "/blog/daily/2026-11-25-africa-bought-40-percent-fewer-smartphones-q3/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-26{,/}",
+        "destination": "/blog/daily/2026-11-26-kenya-power-2216-staff-short/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-27{,/}",
+        "destination": "/blog/daily/2026-11-27-kenya-power-seeks-lenders-token-credit/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-28{,/}",
+        "destination": "/blog/daily/2026-11-28-ecitizen-files-said-cover-32m-kenyans/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-29{,/}",
+        "destination": "/blog/daily/2026-11-29-m-kopa-targets-5m-phones-sold-credit/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-11-30{,/}",
+        "destination": "/blog/daily/2026-11-30-ghana-cuts-daily-mobile-money-limits/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-01{,/}",
+        "destination": "/blog/daily/2026-12-01-kazi-majuu-jobs-drive-how-avoid-scams/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-02{,/}",
+        "destination": "/blog/daily/2026-12-02-sending-data-foreign-ai-transfer/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-03{,/}",
+        "destination": "/blog/daily/2026-12-03-bank-must-prove-checked-pin-resets/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-04{,/}",
+        "destination": "/blog/daily/2026-12-04-airtel-to-airtel-transfers-no-longer-free/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-05{,/}",
+        "destination": "/blog/daily/2026-12-05-farmsky-wins-latitude59-kenya-2026/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-06{,/}",
+        "destination": "/blog/daily/2026-12-06-standard-chartered-app-back-31-hours/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-07{,/}",
+        "destination": "/blog/daily/2026-12-07-third-moringa-graduates-came-retrain/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-08{,/}",
+        "destination": "/blog/daily/2026-12-08-mysafaricom-app-ends-move-my-oneapp/",
+        "type": 301
       }
     ],
     "rewrites": [

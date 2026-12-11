@@ -14,6 +14,7 @@ Sources (the only files you edit):
 
 SEO (optional, one JSON block at the end of an edition source):
   { "seo_title": "under 65 characters, ends | The Daily Savannah",
+    "slug": "lowercase-words-from-the-title" (set once, then never change it),
     "meta_description": "145-155 characters naming the top 3 stories",
     "faqs": [ { "q": "a question a Kenyan would type", "a": "40-50 words, **bold** key facts" } x3 ],
     "summary": "2 sentences naming The Tech Hut (thetechhut.co), The Daily Savannah, the date and key figures",
@@ -23,11 +24,16 @@ SEO (optional, one JSON block at the end of an edition source):
   (faqs, also as FAQPage JSON-LD) and the CTA, and each breakout pitch is written once as a
   draft to blog/_src/drafts/breakout/ (never deployed; an existing draft is left alone).
   Every edition also gets NewsArticle and BreadcrumbList JSON-LD, SEO block or not.
-  The URL stays /blog/daily/YYYY-MM-DD/: changing it would break every link already shared.
+  With a slug the edition lives at /blog/daily/YYYY-MM-DD-<slug>/. The old date-only address
+  /blog/daily/YYYY-MM-DD/ keeps working: firebase.json gets a 301 redirect for it (regenerated
+  on every build) and the old folder holds a small redirect page as a fallback. Changing a
+  slug after it is published breaks links to it, so set it once.
 
 Outputs (generated - do not hand-edit):
   blog/daily/index.html                listing of all editions
-  blog/daily/YYYY-MM-DD/index.html     one page per edition, with prev/next nav
+  blog/daily/YYYY-MM-DD-<slug>/index.html   one page per edition, with prev/next nav
+  blog/daily/YYYY-MM-DD/index.html     redirect to the slug address (when the edition has a slug)
+  firebase.json                        301 redirects /blog/daily/YYYY-MM-DD/ -> slug address
 
 Run:  python3 scripts/build_daily.py
 """
@@ -88,6 +94,7 @@ def check_seo(slug, seo):
     if seo.get('faqs') and len(seo['faqs']) != 3: w('%d FAQs (expected 3)' % len(seo['faqs']))
     if seo.get('cta') and seo['cta'] not in CTAS: w('unknown cta %r' % seo['cta'])
     if len(seo.get('breakout', [])) > 3: w('more than 3 breakout stories')
+    if 'slug' in seo and not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', seo['slug']): w('slug %r: use lowercase letters, digits and hyphens' % seo['slug'])
 
 def write_breakouts(d):
     for b in d['seo'].get('breakout', [])[:3]:
@@ -100,9 +107,9 @@ def write_breakouts(d):
         lines = ['---', 'draft: true', 'title: ' + json.dumps(b.get('proposed_title', '')),
                  'slug: ' + slug, 'search_intent: ' + str(b.get('search_intent', '')),
                  'target_keywords: ' + json.dumps(b.get('target_keywords', [])),
-                 'recommended_cta_path: ' + cta, 'source_edition: /blog/daily/%s/' % d['slug'], '---', '',
+                 'recommended_cta_path: ' + cta, 'source_edition: /blog/daily/%s/' % d['path'], '---', '',
                  '# ' + b.get('proposed_title', ''), '',
-                 '_Originally reported in [The Daily Savannah, %s](https://thetechhut.co/blog/daily/%s/)._' % (d['datetext'], d['slug']), '']
+                 '_Originally reported in [The Daily Savannah, %s](https://thetechhut.co/blog/daily/%s/)._' % (d['datetext'], d['path']), '']
         for h in b.get('outline', []):
             lines += ['## ' + h, '', 'TODO', '']
         open(path, 'w').write('\n'.join(lines))
@@ -156,6 +163,7 @@ def load(slug):
     if m:
         raw = raw.replace(m.group(0), '')
         check_seo(slug, d['seo'])
+    d['path'] = slug + '-' + d['seo']['slug'] if re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', d['seo'].get('slug', '')) else slug
     m = re.search(r'<!--\s*date:\s*(.*?)\s*-->', raw)
     d['datetext'] = m.group(1) if m else d['date'].strftime('%A, %-d %B %Y')
     m = re.search(r'<!--\s*number:\s*(.*?)\s*-->', raw)
@@ -217,6 +225,17 @@ def head(title, desc, url, img, alt, og_type='article', ld=''):
 </head>
 <body>'''
 
+def redirect_page(url, title):
+    """Fallback for /blog/daily/YYYY-MM-DD/ (firebase.json already answers it with a 301)."""
+    u, t = html.escape(url, quote=True), html.escape(strip_tags(title), quote=False)
+    path = url.replace(SITE, '')                                # relative, so a local preview stays local
+    rel, js = html.escape(path, quote=True), json.dumps(path)
+    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>{t}</title>\n'
+            f'  <link rel="canonical" href="{u}">\n  <meta name="robots" content="noindex, follow">\n'
+            f'  <meta http-equiv="refresh" content="0; url={rel}">\n'
+            f'  <script>location.replace({js} + location.search + location.hash)</script>\n'
+            f'</head>\n<body>\n  <p>This edition has moved to <a href="{rel}">{u}</a>.</p>\n</body>\n</html>\n')
+
 slugs = sorted(f[:-5] for f in os.listdir(EDS)
                if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.html', f))
 if not slugs:
@@ -248,13 +267,13 @@ for i, d in enumerate(eds):
     older = eds[i+1] if i + 1 < len(eds) else None
     nav = ''
     if older:
-        nav += (f'<a class="prev" href="/blog/daily/{older["slug"]}/">'
+        nav += (f'<a class="prev" href="/blog/daily/{older["path"]}/">'
                 f'<small>Previous edition</small>&larr; {older["datetext"]}</a>')
     if newer:
-        nav += (f'<a class="next" href="/blog/daily/{newer["slug"]}/">'
+        nav += (f'<a class="next" href="/blog/daily/{newer["path"]}/">'
                 f'<small>Next edition</small>{newer["datetext"]} &rarr;</a>')
     nav = f'<div class="ed-nav">{nav}</div>' if nav else ''
-    url = f'{SITE}/blog/daily/{d["slug"]}/'
+    url = f'{SITE}/blog/daily/{d["path"]}/'
     lead_t = html.unescape(strip_tags(d['lead_title']))
     plus = '; '.join(html.unescape(strip_tags(h)) for h in d['heads'])
     seo_title = d['seo'].get('seo_title') or f'{lead_t} — The Daily Savannah, {d["datetext"]}'
@@ -262,7 +281,7 @@ for i, d in enumerate(eds):
     page = head(seo_title, seo_desc, url, d['img'], d['alt'], ld=jsonld(d, url, seo_title, strip_tags(seo_desc)))
     write_breakouts(d)
     earlier = ''.join(
-        f'<li><a href="/blog/daily/{e["slug"]}/">{e["lead_title"]}</a><time>{e["datetext"]}</time></li>'
+        f'<li><a href="/blog/daily/{e["path"]}/">{e["lead_title"]}</a><time>{e["datetext"]}</time></li>'
         for e in eds[i+1:i+6])
     page += f'''
 {STYLE}
@@ -311,25 +330,28 @@ for i, d in enumerate(eds):
 </body>
 </html>
 '''
-    os.makedirs(os.path.join(DAILY, d['slug']), exist_ok=True)
-    open(os.path.join(DAILY, d['slug'], 'index.html'), 'w').write(page)
+    os.makedirs(os.path.join(DAILY, d['path']), exist_ok=True)
+    open(os.path.join(DAILY, d['path'], 'index.html'), 'w').write(page)
+    if d['path'] != d['slug']:                    # the old date-only address, for links already shared
+        os.makedirs(os.path.join(DAILY, d['slug']), exist_ok=True)
+        open(os.path.join(DAILY, d['slug'], 'index.html'), 'w').write(redirect_page(url, seo_title))
 
 # ---- index listing ----
 latest = eds[0]
 def card(d):
     teasers = ''.join(f'<li>{t}</li>' for t in d['heads'])
     return f'''      <li>
-        <a href="/blog/daily/{d['slug']}/" tabindex="-1" aria-hidden="true"><img class="thumb" src="{d['img']}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{{className:'thumb blank'}}))"></a>
+        <a href="/blog/daily/{d['path']}/" tabindex="-1" aria-hidden="true"><img class="thumb" src="{d['img']}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{{className:'thumb blank'}}))"></a>
         <div>
           <span class="cat">{html.escape(d['no'])} &middot; {d['count']} stories</span>
-          <h3><a href="/blog/daily/{d['slug']}/">{d['lead_title']}</a></h3>
+          <h3><a href="/blog/daily/{d['path']}/">{d['lead_title']}</a></h3>
           <ul class="heads">{teasers}</ul>
           <div class="by"><b>The Daily Savannah</b> &middot; {d['datetext']}</div>
         </div>
       </li>'''
 
 def over(d, big=False):
-    return (f'<a class="over{" big" if big else ""}" href="/blog/daily/{d["slug"]}/">'
+    return (f'<a class="over{" big" if big else ""}" href="/blog/daily/{d["path"]}/">'
             f'<img src="{d["img"]}" alt="" decoding="async" onerror="this.remove()">'
             f'<span class="cap"><span class="cat">{html.escape(d["no"])} &middot; {html.escape(d["kicker"] or "Lead story")}</span>'
             f'<h3>{d["lead_title"]}</h3><span class="by">{d["datetext"]}</span></span></a>')
@@ -339,7 +361,7 @@ index = head('The Daily Savannah | The Tech Hut Blog',
              "fintech, policy, and infrastructure. A fresh edition every evening at 9:00 PM EAT.",
              f'{SITE}/blog/daily/', f'{SITE}/assets/img/social/daily.jpg',
              'The Daily Savannah: African tech in one read', 'website')
-tonight = ''.join(f'<li><a href="/blog/daily/{latest["slug"]}/">{h}</a></li>' for h in latest['allheads'])
+tonight = ''.join(f'<li><a href="/blog/daily/{latest["path"]}/">{h}</a></li>' for h in latest['allheads'])
 index += f'''
 {STYLE}
 
@@ -392,7 +414,7 @@ index += f'''
 open(os.path.join(DAILY, 'index.html'), 'w').write(index)
 print(f'Built {len(eds)} editions + index (latest: {latest["slug"]})')
 for d in eds:
-    print(f'  /blog/daily/{d["slug"]}/  {d["no"]:<22} {d["count"]} stories')
+    print(f'  /blog/daily/{d["path"]}/  {d["no"]:<22} {d["count"]} stories')
 
 # ---- inject recent editions into the main blog listing (/blog/) ----
 MAX_ON_BLOG = 5          # how many daily editions appear on /blog/ alongside the articles
@@ -417,7 +439,7 @@ if os.path.exists(blog_index):
                 f'                    date: {_json.dumps(d["date"].strftime("%B %-d, %Y"))},\n'
                 f'                    image: {_json.dumps(img)},\n'
                 '                    likes: 0,\n'
-                f'                    url: "/blog/daily/{d["slug"]}/"\n'
+                f'                    url: "/blog/daily/{d["path"]}/"\n'
                 '                },'
             )
         head_i = b.index(START) + len(START)
@@ -441,10 +463,10 @@ if os.path.exists(home_index):
         top = eds[0]
         earlier = ''.join(
             f'<li><time datetime="{e["slug"]}">{e["datetext"]}</time>'
-            f'<a href="/blog/daily/{e["slug"]}/">{e["lead_title"]}</a></li>'
+            f'<a href="/blog/daily/{e["path"]}/">{e["lead_title"]}</a></li>'
             for e in eds[1:4])
         block = (f'\n                <span class="label">The Daily Savannah &middot; {html.escape(top["no"])}</span>'
-                 f'\n                <h2><a href="/blog/daily/{top["slug"]}/">{top["lead_title"]}</a></h2>'
+                 f'\n                <h2><a href="/blog/daily/{top["path"]}/">{top["lead_title"]}</a></h2>'
                  f'\n                <p class="dek">{top["lede"]}</p>'
                  f'\n                <ul class="earlier">{earlier}</ul>\n                ')
         h = h[:m.start(2)] + block + h[m.end(2):]
@@ -520,7 +542,7 @@ for loc, pri, freq in STATIC_PAGES:
             continue
     rows.append((loc, today, freq, pri))
 for d in eds:                                     # newest first, already sorted
-    rows.append((f'/blog/daily/{d["slug"]}/', d['slug'], 'never', '0.70'))
+    rows.append((f'/blog/daily/{d["path"]}/', d['slug'], 'never', '0.70'))
 _reading = os.path.join(ROOT, 'blog', 'reading', '_src', 'issues')
 if os.path.isdir(_reading):                       # The Reading List (scripts/build_reading.py)
     for _f in sorted(os.listdir(_reading), reverse=True):
@@ -535,6 +557,24 @@ for loc, mod, freq, pri in rows:
 xml.append('</urlset>')
 open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('\n'.join(xml) + '\n')
 print(f'sitemap.xml: {len(rows)} URLs ({len(eds)} daily editions)')
+
+# ---- 301s from the old date-only addresses (firebase.json) -----------------
+# Every redirect whose source is /blog/daily/YYYY-MM-DD{,/} belongs to this script
+# and is rebuilt from the editions; all other redirects are left as they are.
+fb_path = os.path.join(ROOT, 'firebase.json')
+if os.path.exists(fb_path):
+    fb_raw = open(fb_path).read()
+    fb = json.loads(fb_raw)
+    hosting = fb['hosting']
+    mine = re.compile(r'^/blog/daily/\d{4}-\d{2}-\d{2}\{,/\}$')
+    keep = [r for r in hosting.get('redirects', []) if not mine.match(r.get('source', ''))]
+    ours = [{'source': '/blog/daily/%s{,/}' % d['slug'], 'destination': '/blog/daily/%s/' % d['path'], 'type': 301}
+            for d in sorted(eds, key=lambda x: x['date']) if d['path'] != d['slug']]
+    hosting['redirects'] = keep + ours
+    out = json.dumps(fb, indent=2, ensure_ascii=False) + '\n'
+    if out != fb_raw:
+        open(fb_path, 'w').write(out)
+    print(f'firebase.json: {len(ours)} edition redirects')
 
 if seo_warnings:
     print('build_daily.py: SEO block warnings:')

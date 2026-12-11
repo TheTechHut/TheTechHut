@@ -34,6 +34,7 @@ Usage:
 
 Standard library only, so a cron job never breaks on pip.
 """
+import json
 import argparse
 import datetime
 import html
@@ -73,6 +74,16 @@ def parse_edition(path):
     with open(path, encoding='utf-8') as fh:
         raw = fh.read()
     body = re.sub(r'<!--.*?-->', '', raw, flags=re.S)
+    path_slug = slug                             # the page lives at /blog/daily/<date>-<seo slug>/ when the SEO block names one
+    m = re.search(r'<script type="application/json" id="seo">(.*?)</script>', raw, re.S)
+    if m:
+        try:
+            s = json.loads(m.group(1)).get('slug', '')
+            if re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', s):
+                path_slug = slug + '-' + s
+        except ValueError:
+            pass
+        body = body.replace(m.group(0), '')
     m = re.search(r'<!--\s*number:\s*(.*?)\s*-->', raw)
     number = m.group(1) if m else ''
     m = re.search(r'<p class="edition-lede">(.*?)</p>', raw, re.S)
@@ -82,6 +93,7 @@ def parse_edition(path):
     stories = [plain(h) for h in re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', body, re.S)]
     return {
         'slug': slug,
+        'path': path_slug,
         'date': datetime.date.fromisoformat(slug),
         'number': number,
         'lede': lede,
@@ -134,7 +146,7 @@ def build_roundup(directory, today=None):
 
     blocks = []
     for e in eds:
-        url = '%s/blog/daily/%s/' % (SITE, e['slug'])
+        url = '%s/blog/daily/%s/' % (SITE, e['path'])
         heads = e['stories'][:HEADLINES_PER_EDITION]
         more = len(e['stories']) - len(heads)
         items = ''.join('<li style="margin:0 0 4px">%s</li>' % esc(h) for h in heads)
