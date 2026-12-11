@@ -25,7 +25,14 @@
  * kept for up to HOLD_DAYS since the employer last confirmed them, unless their
  * closing date has passed. Each role carries `checked`, the last time its
  * employer's feed listed it. Held roles keep their description: it is read back
- * from their live role page.
+ * from their live role page. The same holds for the remote boards (We Work Remotely,
+ * Jobicy, Remote OK) when one returns nothing.
+ *
+ * A role that leaves the board still has a page people have been sent to (the
+ * WhatsApp channel shares role links). Its page is no longer built, so the board
+ * remembers it for GONE_DAYS in data/jobs-gone.json ({ updated, gone: [{ page, title,
+ * company, location, url, gone }] }, kept apart so /jobs/ does not download it), and scripts/build_job_pages.js writes a "no longer on our board" page
+ * at the same address, linking to the employer's own posting.
  */
 'use strict';
 var fs = require('fs');
@@ -39,6 +46,9 @@ var OUT = path.join(ROOT, 'data', 'jobs-board.json');
 var BODIES = path.join(ROOT, '.job-bodies.json');
 var MIN_ROLES = 50;
 var HOLD_DAYS = 3;
+var GONE_DAYS = 60;
+var GONE_OUT = path.join(ROOT, 'data', 'jobs-gone.json');
+var GONE_URL = 'https://thetechhut.co/data/jobs-gone.json';
 var PREV_URL = 'https://thetechhut.co/data/jobs-board.json';
 // Each employer's feed, for the admin dashboard's check: what it did this run and
 // when it last answered, last gave any openings and last gave tech roles. The
@@ -162,9 +172,40 @@ function feedsStatus(companies, status, kept, held, prev, now) {
   };
 }
 
+// Roles with a page on the last board that are not on this one, plus those already
+// remembered, for GONE_DAYS. A role that comes back is dropped from the list.
+async function previousGone() {
+  try {
+    if (process.env.PREV_GONE) return JSON.parse(fs.readFileSync(process.env.PREV_GONE, 'utf8'));
+    var r = await fetch(GONE_URL + '?t=' + Date.now(), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+// prev: the last board; prevGone: the last jobs-gone.json.
+function goneRoles(prev, prevGone, jobs, now) {
+  if (!prev && !prevGone) return [];
+  prev = prev || {};
+  var live = {}, out = [], seen = {}, at = now.toISOString(), oldest = now.getTime() - GONE_DAYS * 864e5;
+  jobs.forEach(function (j) { if (j.page) live[j.page] = 1; live['id:' + j.id] = 1; });
+  (prev.jobs || []).forEach(function (j) {
+    if (!j || !j.page || live['id:' + j.id] || live[j.page] || seen[j.page]) return;
+    seen[j.page] = 1;
+    out.push({ page: j.page, title: j.title, company: j.company, location: j.location, url: j.url, gone: at });
+  });
+  ((prevGone && prevGone.gone) || []).forEach(function (g) {
+    if (!g || !g.page || live[g.page] || seen[g.page] || !(Date.parse(g.gone) >= oldest)) return;
+    seen[g.page] = 1;
+    out.push(g);
+  });
+  return out;
+}
+
 async function main() {
   var t0 = Date.now();
-  var jobs = await F.load({ timeoutMs: 25000, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
+  var prev = await previousBoard();
+  var keepIds = {};
+  ((prev && prev.jobs) || []).forEach(function (j) { if (j && /^wwr-/.test(j.id || '')) keepIds[j.id] = 1; });
+  var jobs = await F.load({ timeoutMs: 25000, keepIds: keepIds, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
   jobs = jobs.filter(function (j) { return j.title && /^https:\/\//.test(j.url || ''); });
   await addDetails(jobs);
   var bodies = {};
@@ -173,10 +214,10 @@ async function main() {
   jobs = jobs.map(function (j) { j.checked = now.toISOString(); return slim(j); });
   var by = {};
   jobs.forEach(function (j) { by[j.source] = (by[j.source] || 0) + 1; });
-  var silent = F.COMPANIES.map(function (c) { return c.name; }).filter(function (n) { return !by[n]; });
+  var silent = F.COMPANIES.map(function (c) { return c.name; }).concat(F.AGGREGATORS).filter(function (n) { return !by[n]; });
   console.log('jobs board: %d roles from %d sources in %ds', jobs.length, Object.keys(by).length, Math.round((Date.now() - t0) / 1000));
   if (silent.length) console.log('  no tech roles today (or no answer): ' + silent.join(', '));
-  var held = heldRoles(await previousBoard(), silent, now);
+  var held = heldRoles(prev, silent, now);
   if (held.length) {
     for (var h = 0; h < held.length; h++) {
       var b = await heldBody(held[h].page);
@@ -195,12 +236,22 @@ async function main() {
   try {
     var heldBy = {};
     held.forEach(function (j) { heldBy[j.source] = (heldBy[j.source] || 0) + 1; });
-    var st = feedsStatus(F.COMPANIES, F.feedStatus(), by, heldBy, await previousStatus(), now);
+    var st = feedsStatus(F.COMPANIES.concat(F.AGGREGATORS.map(function (n) { return { name: n, ats: 'remote board' }; })),
+                         F.feedStatus(), by, heldBy, await previousStatus(), now);
     fs.mkdirSync(path.dirname(STATUS_OUT), { recursive: true });
     fs.writeFileSync(STATUS_OUT, JSON.stringify(st));
     var down = st.feeds.filter(function (f) { return !f.answered; }).map(function (f) { return f.name; });
     if (down.length) console.log('  no answer: ' + down.join(', '));
   } catch (e) { console.log('  could not write the feed check: ' + e.message); }
+  // Held and fresh roles carry their page slug forward only via the last board, so
+  // match on id here; build_job_pages.js rechecks against the pages it writes.
+  var prevPage = {};
+  ((prev && prev.jobs) || []).forEach(function (j) { if (j && j.page) prevPage[j.id] = j.page; });
+  jobs.forEach(function (j) { if (!j.page && prevPage[j.id]) j.page = prevPage[j.id]; });
+  var gone = goneRoles(prev, await previousGone(), jobs, now);
+  if (gone.length) console.log('  roles no longer listed, remembered for their links: %d', gone.length);
+  fs.mkdirSync(path.dirname(GONE_OUT), { recursive: true });
+  fs.writeFileSync(GONE_OUT, JSON.stringify({ updated: now.toISOString(), gone: gone }));
   var out = { updated: new Date().toISOString(), count: jobs.length, jobs: jobs };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out));
@@ -209,4 +260,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus };
+module.exports = { heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };

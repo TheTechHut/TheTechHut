@@ -47,6 +47,7 @@ var MIN_PAGES = 20;
 var BODIES = path.join(ROOT, '.job-bodies.json');   // written by build_jobs_board.js
 var FIRST_SEEN = path.join(ROOT, 'data', 'first-seen.json');   // fetch_jobs_snapshot.py: url -> [first, last]
 var MAX_BODY = 20000;
+var GONE = path.join(ROOT, 'data', 'jobs-gone.json');   // build_jobs_board.js: roles that left the board
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -189,6 +190,43 @@ function page(j, slug, body, hasCard) {
     '</body>\n</html>\n';
 }
 
+// A role that has left the board keeps a page at its old address, so a link
+// shared on WhatsApp or elsewhere still says what it was and where to check it.
+// noindex, never in the sitemap. `open`: up to five open roles to suggest.
+function gonePage(g, open) {
+  var url = SITE + '/jobs/role/' + g.page + '/';
+  var day = String(g.gone || '').slice(0, 10);
+  var title = g.title + ' at ' + g.company + ' is no longer on our board';
+  var more = open.map(function (j) {
+    return '    <li><a href="/jobs/role/' + j.page + '/">' + esc(j.title) + '</a> <span style="color:var(--dim);font-size:14px">' + esc(j.company) + '</span></li>';
+  }).join('\n');
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
+    '  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+    '  <title>' + esc(title) + ' | The Tech Hut</title>\n' +
+    '  <meta name="description" content="' + esc(title + '. See the employer\u2019s own posting, or open tech roles in Kenya and remote.') + '">\n' +
+    '  <meta name="robots" content="noindex, follow">\n' +
+    '  <link rel="canonical" href="' + url + '">\n' +
+    '  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:url" content="' + url + '">\n' +
+    '  <meta property="og:image" content="' + SITE + '/assets/img/social/jobs.jpg">\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css">\n' +
+    '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
+    '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>' +
+    '<nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/" aria-current="page">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/blog/">Blog</a></nav></div></header>\n' +
+    '<main id="main"><div class="wrap" style="max-width:760px;padding:40px 0 64px">\n' +
+    '  <p><a href="/jobs/">&larr; All jobs</a></p>\n' +
+    '  <p class="eyebrow" style="font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em">No longer on our board' + (day ? ' since ' + esc(day) : '') + '</p>\n' +
+    '  <h1>' + esc(g.title) + '</h1>\n' +
+    '  <p class="lede">' + esc(g.company) + (g.location ? ' &middot; ' + esc(g.location) : '') + '</p>\n' +
+    '  <p>This role has left our board: the employer may have filled it or taken the posting down, or its listing may have changed. ' +
+    (/^https:\/\//.test(g.url || '') ? 'Check <a href="' + esc(g.url) + '" target="_blank" rel="noopener nofollow">' + esc(g.company) + '’s own posting</a> to see if it is still open.' : '') + '</p>\n' +
+    (more ? '  <h2 style="font-size:20px;margin-top:32px">Open now</h2>\n  <ul>\n' + more + '\n  </ul>\n' : '') +
+    '  <p><a class="btn" href="/jobs/">See all open tech jobs</a></p>\n' +
+    '  <p style="font-size:14px">Get new roles by email every morning with the <a href="/jobs/daily/">daily job alert</a>, or follow our <a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a>.</p>\n' +
+    '</div></main>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="hub" defer></script>\n' +
+    '</body>\n</html>\n';
+}
+
 // /jobs/role/: every role page, grouped by employer, as plain links. /jobs/ builds
 // its list in the browser, and links that only exist after JavaScript runs are
 // found late by search engines (Search Console: "Discovered - currently not
@@ -275,6 +313,22 @@ async function main() {
     fs.writeFileSync(path.join(dir, 'index.html'), page(pageJob, slug, bodyOf(bodies[j.id], j.id), hasCard));
     if (indexable) urls.push({ loc: SITE + '/jobs/role/' + slug + '/', lastmod: (postedOn(pageJob) || board.updated).slice(0, 10) });
   }
+  // Pages for roles that have left the board, at their old addresses.
+  var gone = [];
+  try { gone = JSON.parse(fs.readFileSync(GONE, 'utf8')).gone || []; } catch (e) { /* none yet */ }
+  var written = 0, fresh = rows.slice().sort(function (a, b) { return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); });
+  gone.forEach(function (g) {
+    if (!g || !/^[a-z0-9-]+$/.test(g.page || '') || !g.title || !g.company) return;
+    var dir = path.join(OUT, g.page);
+    if (fs.existsSync(dir)) return;              // the role is open again under the same address
+    var same = fresh.filter(function (j) { return j.company === g.company; });
+    var open = same.concat(fresh.filter(function (j) { return j.company !== g.company && j.region === (/remote/i.test(g.location || '') ? 'Remote' : j.region); }))
+      .slice(0, 5);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), gonePage(g, open));
+    written++;
+  });
+  if (written) console.log('job pages: %d pages for roles no longer listed', written);
   fs.writeFileSync(path.join(OUT, 'index.html'), hub(rows, board.updated));
   urls.unshift({ loc: SITE + '/jobs/role/', lastmod: String(board.updated || '').slice(0, 10) });
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
@@ -286,4 +340,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { cleanBody: cleanBody, bodyOf: bodyOf, slugOf: slugOf };
+module.exports = { cleanBody: cleanBody, bodyOf: bodyOf, slugOf: slugOf, gonePage: gonePage };

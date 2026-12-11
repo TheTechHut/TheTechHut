@@ -207,23 +207,45 @@
     }).filter(Boolean);
   }
   // The feeds answer a server but send no CORS header, so only the build reads them.
-  function loadWWR() {
+  // One category at a time, each tried twice: six large requests at once from a
+  // build server were sometimes all refused, and the board then lost every WWR role.
+  // keep: ids of WWR roles already on the board (see capWWR).
+  function loadWWR(keep) {
     if (IN_BROWSER) return Promise.resolve([]);
-    return Promise.all(WWR_CATS.map(function (c) {
-      return getJSON('https://weworkremotely.com/categories/' + c + '.rss', null, true)
-        .then(fromWWR).catch(function () { return []; });
-    })).then(capWWR);
+    var lists = [], answered = 0;
+    var one = function (c) {
+      var url = 'https://weworkremotely.com/categories/' + c + '.rss';
+      return getJSON(url, null, true)
+        .then(function (x) { return x || new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return getJSON(url, null, true); }); })
+        .then(function (x) { if (x && x.indexOf('<item>') !== -1) answered++; lists.push(x ? fromWWR(x) : []); })
+        .catch(function () { lists.push([]); });
+    };
+    return WWR_CATS.reduce(function (p, c) { return p.then(function () { return one(c); }); }, Promise.resolve())
+      .then(function () {
+        var out = capWWR(lists, keep);
+        STATUS['We Work Remotely'] = { answered: answered > 0, raw: out.length };
+        return out;
+      });
   }
   // Africa-only and EMEA roles first, then the newest; at most two per company and
   // forty in all, so a handful of big employers' worldwide lists don't swamp the board.
-  function capWWR(lists) {
+  // A role already on the board (keep, an object of ids) stays while the feed still
+  // lists it, whatever newer posts arrive: its page has been shared, and dropping it
+  // for a newer post from the same employer would turn the link into "closed".
+  function capWWR(lists, keep) {
+    keep = keep || {};
     var seen = {}, per = {};
     var rank = function (j) { return /africa/i.test(j.location) ? 0 : /emea/i.test(j.location) ? 1 : 2; };
-    return [].concat.apply([], lists)
-      .filter(function (j) { if (seen[j.id]) return false; seen[j.id] = 1; return true; })
+    var all = [].concat.apply([], lists)
+      .filter(function (j) { if (seen[j.id]) return false; seen[j.id] = 1; return true; });
+    var kept = all.filter(function (j) { return keep[j.id]; });
+    kept.forEach(function (j) { var k = j.company.toLowerCase(); per[k] = (per[k] || 0) + 1; });
+    var room = Math.max(0, WWR_MAX - kept.length);
+    var fresh = all.filter(function (j) { return !keep[j.id]; })
       .sort(function (a, b) { return rank(a) - rank(b) || (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); })
       .filter(function (j) { var k = j.company.toLowerCase(); per[k] = (per[k] || 0) + 1; return per[k] <= WWR_PER_COMPANY; })
-      .slice(0, WWR_MAX);
+      .slice(0, room);
+    return kept.concat(fresh);
   }
   function fromRemoteOK(arr) {
     return (Array.isArray(arr) ? arr : []).filter(function (j) { return j && j.position; })
@@ -1081,12 +1103,12 @@
     if (opts.timeoutMs) TIMEOUT_MS = opts.timeoutMs;
     if (opts.headers) FETCH_HEADERS = opts.headers;
     var jobicy = getJSON('https://jobicy.com/api/v2/remote-jobs?count=50&geo=anywhere')
-      .then(function (d) { return d ? fromJobicy(d) : []; }).catch(function () { return []; });
+      .then(function (d) { return note({ name: 'Jobicy' }, d ? fromJobicy(d) : null); }).catch(function () { return []; });
     var rok = getJSON('https://remoteok.com/api')
-      .then(function (a) { return Array.isArray(a) ? fromRemoteOK(a.slice(1)) : []; }).catch(function () { return []; });
+      .then(function (a) { return note({ name: 'Remote OK' }, Array.isArray(a) ? fromRemoteOK(a.slice(1)) : null); }).catch(function () { return []; });
 
     var boards = COMPANIES.map(loadCompany);
-    var wwr = loadWWR().catch(function () { return []; });
+    var wwr = loadWWR(opts.keepIds).catch(function () { return []; });
 
     var sources = [jobicy, rok, wwr].concat(boards);
 
@@ -1124,7 +1146,7 @@
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
     regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
     isTechRole: isTechRole, workplaceOf: workplaceOf,
-    feedStatus: function () { return STATUS; }, _fromWWR: fromWWR, _capWWR: capWWR,
+    feedStatus: function () { return STATUS; }, AGGREGATORS: ['We Work Remotely', 'Jobicy', 'Remote OK'], _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)
     _loadOne: function (co) { var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; }); c.server = false; return loadCompany(c); }
   };
