@@ -10,6 +10,20 @@ Sources (the only files you edit):
       <article class="lead"> ... </article>
       <div class="story-list"> ... </div>
       <div class="numbers"> ... </div>
+      <script type="application/json" id="seo"> ... </script>   (optional, see SEO below)
+
+SEO (optional, one JSON block at the end of an edition source):
+  { "seo_title": "under 65 characters, ends | The Daily Savannah",
+    "meta_description": "145-155 characters naming the top 3 stories",
+    "faqs": [ { "q": "a question a Kenyan would type", "a": "40-50 words, **bold** key facts" } x3 ],
+    "summary": "2 sentences naming The Tech Hut (thetechhut.co), The Daily Savannah, the date and key figures",
+    "cta": "/cv-pack" | "/remote" | "/apprenticeship" | "/jobs" | "whatsapp",
+    "breakout": [ 0-3 x { "slug", "search_intent", "proposed_title", "target_keywords": [3], "outline": [4], "recommended_cta_path" } ] }
+  The page then uses seo_title and meta_description, shows "In short" (summary), "Quick answers"
+  (faqs, also as FAQPage JSON-LD) and the CTA, and each breakout pitch is written once as a
+  draft to blog/_src/drafts/breakout/ (never deployed; an existing draft is left alone).
+  Every edition also gets NewsArticle and BreadcrumbList JSON-LD, SEO block or not.
+  The URL stays /blog/daily/YYYY-MM-DD/: changing it would break every link already shared.
 
 Outputs (generated - do not hand-edit):
   blog/daily/index.html                listing of all editions
@@ -17,7 +31,7 @@ Outputs (generated - do not hand-edit):
 
 Run:  python3 scripts/build_daily.py
 """
-import re, os, html, datetime, sys
+import re, os, html, datetime, sys, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DAILY = os.path.join(ROOT, 'blog', 'daily')
@@ -47,9 +61,101 @@ MONTHS = {m: i for i, m in enumerate(
 def strip_tags(t):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t)).strip()
 
+CTAS = {
+    '/cv-pack': ('/cv-pack/', 'Get the free CV Pack', 'Get your CV past Kenyan ATS software with our free CV Pack.'),
+    '/remote': ('/remote/', 'Browse Remote-from-Kenya roles', 'Browse vetted tech roles you can do from Kenya, paid in dollars.'),
+    '/apprenticeship': ('/apprenticeship/', 'See the Apprenticeship', 'Build real-world experience in The Tech Hut Apprenticeship: eight weeks on a real project with mentors.'),
+    '/jobs': ('/jobs/', 'See open tech roles', 'Open tech roles in Kenya and across Africa, read from employers\' own hiring systems every few hours.'),
+    'whatsapp': ('https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', 'Follow on WhatsApp', 'Get The Daily Savannah at 9 PM on our WhatsApp channel.'),
+}
+DRAFTS = os.path.join(SRC, 'drafts', 'breakout')
+seo_warnings = []
+
+def md_bold(t, keep=True):
+    """**bold** in an FAQ answer: <strong> on the page, plain text in JSON-LD."""
+    t = html.escape(t, quote=False)
+    return re.sub(r'\*\*(.+?)\*\*', (lambda m: '<strong>%s</strong>' % m.group(1)) if keep else (lambda m: m.group(1)), t)
+
+def check_seo(slug, seo):
+    w = lambda msg: seo_warnings.append('  %s: %s' % (slug, msg))
+    t = seo.get('seo_title', '')
+    if t and len(t) > 65: w('seo_title is %d characters (max 65)' % len(t))
+    m = seo.get('meta_description', '')
+    if m and not 140 <= len(m) <= 160: w('meta_description is %d characters (aim for 145-155)' % len(m))
+    for f in seo.get('faqs', []):
+        n = len(re.sub(r'\*\*', '', f.get('a', '')).split())
+        if not 35 <= n <= 55: w('FAQ answer of %d words (aim for 40-50): %s' % (n, f.get('q', '')[:50]))
+    if seo.get('faqs') and len(seo['faqs']) != 3: w('%d FAQs (expected 3)' % len(seo['faqs']))
+    if seo.get('cta') and seo['cta'] not in CTAS: w('unknown cta %r' % seo['cta'])
+    if len(seo.get('breakout', [])) > 3: w('more than 3 breakout stories')
+
+def write_breakouts(d):
+    for b in d['seo'].get('breakout', [])[:3]:
+        slug = re.sub(r'[^a-z0-9-]+', '-', str(b.get('slug', '')).lower()).strip('-')
+        if not slug: continue
+        path = os.path.join(DRAFTS, d['slug'] + '-' + slug + '.md')
+        if os.path.exists(path): continue                      # never overwrite a draft being written
+        os.makedirs(DRAFTS, exist_ok=True)
+        cta = b.get('recommended_cta_path', '/jobs')
+        lines = ['---', 'draft: true', 'title: ' + json.dumps(b.get('proposed_title', '')),
+                 'slug: ' + slug, 'search_intent: ' + str(b.get('search_intent', '')),
+                 'target_keywords: ' + json.dumps(b.get('target_keywords', [])),
+                 'recommended_cta_path: ' + cta, 'source_edition: /blog/daily/%s/' % d['slug'], '---', '',
+                 '# ' + b.get('proposed_title', ''), '',
+                 '_Originally reported in [The Daily Savannah, %s](https://thetechhut.co/blog/daily/%s/)._' % (d['datetext'], d['slug']), '']
+        for h in b.get('outline', []):
+            lines += ['## ' + h, '', 'TODO', '']
+        open(path, 'w').write('\n'.join(lines))
+        print('Breakout draft: ' + os.path.relpath(path, ROOT))
+
+def jsonld(d, url, title, desc):
+    when = d['date'].isoformat() + 'T21:00:00+03:00'
+    org = {'@type': 'Organization', 'name': 'The Tech Hut', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/img/favicon-192.png'}}
+    art = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': title[:110], 'description': desc,
+           'datePublished': when, 'dateModified': when, 'mainEntityOfPage': url, 'url': url,
+           'author': org, 'publisher': org, 'inLanguage': 'en-KE',
+           'isPartOf': {'@type': 'Periodical', 'name': 'The Daily Savannah', 'url': SITE + '/blog/daily/'},
+           'articleSection': 'Kenya tech news', 'about': [html.unescape(strip_tags(h)) for h in [d['lead_title']] + d['allheads']]}
+    if d['img']:
+        art['image'] = re.sub(r'w=\d+', 'w=1200', d['img'].replace('&amp;', '&'))
+    crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Blog', 'item': SITE + '/blog/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'The Daily Savannah', 'item': SITE + '/blog/daily/'},
+        {'@type': 'ListItem', 'position': 3, 'name': d['datetext'], 'item': url}]}
+    out = [art, crumbs]
+    if d['seo'].get('faqs'):
+        out.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': f['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': html.unescape(md_bold(f['a'], False))}}
+            for f in d['seo']['faqs']]})
+    return ''.join('  <script type="application/ld+json">%s</script>\n' % json.dumps(o, ensure_ascii=False).replace('</', '<\\/') for o in out)
+
+def extras(d):
+    """In short, Quick answers and the CTA, below the numbers."""
+    seo, out = d['seo'], ''
+    if seo.get('summary'):
+        out += '<section class="ed-short" aria-label="In short"><h2>In short</h2><p>%s</p></section>' % html.escape(seo['summary'], quote=False)
+    if seo.get('faqs'):
+        out += '<section class="ed-faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2>' + ''.join(
+            '<details><summary>%s</summary><p>%s</p></details>' % (html.escape(f['q'], quote=False), md_bold(f['a']))
+            for f in seo['faqs']) + '</section>'
+    c = CTAS.get(seo.get('cta'))
+    if c:
+        ext = c[0].startswith('http')
+        out += '<p class="ed-cta">%s <a href="%s"%s>%s &rarr;</a></p>' % (html.escape(c[2], quote=False), c[0],
+               ' target="_blank" rel="noopener"' if ext else '', c[1])
+    return out
+
 def load(slug):
     raw = open(os.path.join(EDS, slug + '.html')).read()
     d = {'slug': slug, 'date': datetime.date(*map(int, slug.split('-')))}
+    m = re.search(r'<script type="application/json" id="seo">(.*?)</script>', raw, re.S)
+    try:
+        d['seo'] = json.loads(m.group(1)) if m else {}
+    except ValueError as e:
+        sys.exit('build_daily.py: the SEO block in %s.html is not valid JSON: %s' % (slug, e))
+    if m:
+        raw = raw.replace(m.group(0), '')
+        check_seo(slug, d['seo'])
     m = re.search(r'<!--\s*date:\s*(.*?)\s*-->', raw)
     d['datetext'] = m.group(1) if m else d['date'].strftime('%A, %-d %B %Y')
     m = re.search(r'<!--\s*number:\s*(.*?)\s*-->', raw)
@@ -72,7 +178,7 @@ def load(slug):
         sys.exit('build_daily.py: malformed fragment %s.html' % d['slug'])
     return d
 
-def head(title, desc, url, img, alt, og_type='article'):
+def head(title, desc, url, img, alt, og_type='article', ld=''):
     t = html.escape(strip_tags(title), quote=True)
     d = html.escape(strip_tags(desc)[:300], quote=True)
     big = html.escape(re.sub(r'w=\d+', 'w=1200', img.replace('&amp;', '&')), quote=True) if img else ''
@@ -107,7 +213,7 @@ def head(title, desc, url, img, alt, og_type='article'):
   <meta name="twitter:title" content="{t}">
   <meta name="twitter:description" content="{d}">
   <meta name="twitter:image" content="{big}">
-{FONTS}
+{ld}{FONTS}
 </head>
 <body>'''
 
@@ -151,9 +257,10 @@ for i, d in enumerate(eds):
     url = f'{SITE}/blog/daily/{d["slug"]}/'
     lead_t = html.unescape(strip_tags(d['lead_title']))
     plus = '; '.join(html.unescape(strip_tags(h)) for h in d['heads'])
-    seo_title = f'{lead_t} — The Daily Savannah, {d["datetext"]}'
-    seo_desc = f'{lead_t}. Plus: {plus}.' if plus else d['lede']
-    page = head(seo_title, seo_desc, url, d['img'], d['alt'])
+    seo_title = d['seo'].get('seo_title') or f'{lead_t} — The Daily Savannah, {d["datetext"]}'
+    seo_desc = d['seo'].get('meta_description') or (f'{lead_t}. Plus: {plus}.' if plus else d['lede'])
+    page = head(seo_title, seo_desc, url, d['img'], d['alt'], ld=jsonld(d, url, seo_title, strip_tags(seo_desc)))
+    write_breakouts(d)
     earlier = ''.join(
         f'<li><a href="/blog/daily/{e["slug"]}/">{e["lead_title"]}</a><time>{e["datetext"]}</time></li>'
         for e in eds[i+1:i+6])
@@ -177,6 +284,8 @@ for i, d in enumerate(eds):
       <p class="lede">{d['lede']}</p>
 
       {d['body']}
+
+      {extras(d)}
 
       {SIGNUP}
 
@@ -426,3 +535,7 @@ for loc, mod, freq, pri in rows:
 xml.append('</urlset>')
 open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('\n'.join(xml) + '\n')
 print(f'sitemap.xml: {len(rows)} URLs ({len(eds)} daily editions)')
+
+if seo_warnings:
+    print('build_daily.py: SEO block warnings:')
+    print('\n'.join(seo_warnings))
