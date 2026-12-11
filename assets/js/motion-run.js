@@ -127,7 +127,7 @@
   }
 
   /* 7. Reading progress on articles --------------------------------------- */
-  if (/^\/blog\/(daily|reading)\/\d{4}-\d{2}-\d{2}\//.test(location.pathname)) {
+  if (/^\/blog\/(daily|reading)\/\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]+)?\//.test(location.pathname)) {
     var bar = document.createElement('div');
     bar.id = 'tth-progress'; bar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(bar);

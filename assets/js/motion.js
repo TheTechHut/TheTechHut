@@ -53,7 +53,7 @@
 
   var V = '/assets/vendor/';
   var files = [V + 'gsap-3.15.0/gsap.min.js', V + 'gsap-3.15.0/ScrollTrigger.min.js', V + 'gsap-3.15.0/SplitText.min.js',
-               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=2'];
+               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=3'];
   files.forEach(function (src) {
     var s = document.createElement('script');
     s.src = src; s.async = false;                  // keep order, don't block the page

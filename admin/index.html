@@ -622,7 +622,7 @@
       getJSON('/data/hackathons.json').then(function (d) { row('Hackathons list', d.updated, fresh(d.updated, 30), num(d.count) + ' open hackathons'); },
         function (e) { row('Hackathons list', null, ['bad', 'missing'], e.message); }),
       fetch('/sitemap.xml', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (x) {
-        var eds = (x.match(/\/blog\/daily\/(\d{4}-\d{2}-\d{2})\//g) || []).map(function (s) { return s.slice(12, 22); }).sort();
+        var eds = (x.match(/\/blog\/daily\/(\d{4}-\d{2}-\d{2})(?:-[a-z0-9-]+)?\//g) || []).map(function (s) { return s.slice(12, 22); }).sort();
         var last = eds[eds.length - 1];
         var gap = last ? Math.round((Date.parse(today) - Date.parse(last)) / DAY) : 99;
         row('Daily Savannah', last ? Date.parse(last + 'T18:00:00Z') : null, gap <= 1 ? ['ok', 'on time'] : ['warn', gap + ' days behind'], 'latest edition ' + (last || 'none') + ', ' + eds.length + ' in the sitemap');
