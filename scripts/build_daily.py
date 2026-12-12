@@ -541,6 +541,15 @@ for loc, pri, freq in STATIC_PAGES:
         if not (os.path.isdir(target) or os.path.isfile(target)):
             continue
     rows.append((loc, today, freq, pri))
+# Articles released by scripts/publish_scheduled.py: list the live ones, or a
+# rebuild of this sitemap would drop them until someone added them above.
+_sched = os.path.join(ROOT, 'blog', '_src', 'scheduled', 'schedule.json')
+if os.path.isfile(_sched):
+    _listed = {r[0] for r in rows}
+    for _e in sorted(json.load(open(_sched)), key=lambda x: x['date']):
+        _loc = '/blog/%s/' % _e['slug']
+        if _loc not in _listed and os.path.isfile(os.path.join(ROOT, 'blog', _e['slug'], 'index.html')):
+            rows.append((_loc, _e['date'], 'monthly', '0.75'))
 for d in eds:                                     # newest first, already sorted
     rows.append((f'/blog/daily/{d["path"]}/', d['slug'], 'never', '0.70'))
 _reading = os.path.join(ROOT, 'blog', 'reading', '_src', 'issues')

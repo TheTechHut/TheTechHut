@@ -26,6 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      # An article scheduled for today goes live with any deploy after midnight
+      # Nairobi time, not only with the daily snapshot (GitHub often runs that
+      # many hours late). Same dates in, same files out, so the snapshot's later
+      # commit matches what is already live.
+      - name: Release scheduled blog articles due today
+        continue-on-error: true
+        run: python3 scripts/publish_scheduled.py
+
       - name: Build the jobs board data
         id: board
         continue-on-error: true

@@ -1,5 +1,5 @@
 """Run: python3 -m unittest scripts/tests/test_publish_scheduled.py -v   (from the repo root)"""
-import json, os, sys, tempfile, unittest
+import json, os, shutil, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import publish_scheduled as ps
@@ -56,8 +56,18 @@ class Publish(unittest.TestCase):
 
     def test_a_missed_day_catches_up(self):
         self.assertEqual(ps.publish(self.root, '2026-11-20'), ['first', 'second'])
-        self.assertIn('datetime="2026-11-20"', self.read('blog', 'first', 'index.html'))
+        # Dated by the schedule, so every deploy that runs this writes the same page.
+        self.assertIn('datetime="2026-11-16"', self.read('blog', 'first', 'index.html'))
 
+    def test_two_builds_on_different_days_write_the_same_files(self):
+        other = os.path.join(tempfile.mkdtemp(), 'copy')
+        shutil.copytree(self.root, other)
+        ps.publish(self.root, '2026-11-16')
+        ps.publish(other, '2026-11-18')
+        r = lambda *p: open(os.path.join(other, *p)).read()
+        for page in (self.read('blog', 'first', 'index.html'), r('blog', 'first', 'index.html')):
+            self.assertIn('datetime="2026-11-16"', page)
+        self.assertIn('<lastmod>2026-11-16</lastmod>', r('sitemap.xml'))
 
 if __name__ == '__main__':
     unittest.main()

@@ -88,7 +88,10 @@ def publish(root=ROOT, today=None):
         if not os.path.isfile(src):
             print('scheduled article missing: %s' % src)
             continue
-        html = open(src).read().replace('{{DATE_ISO}}', today).replace('{{DATE_LONG}}', long_date(today))
+        # Dated by its schedule, not by the day this run happens, so a late or
+        # repeated run (each deploy runs this) writes exactly the same page.
+        day = e['date']
+        html = open(src).read().replace('{{DATE_ISO}}', day).replace('{{DATE_LONG}}', long_date(day))
         os.makedirs(os.path.dirname(live_page(s)), exist_ok=True)
         open(live_page(s), 'w').write(html)
 
@@ -96,7 +99,7 @@ def publish(root=ROOT, today=None):
         b = open(idx).read()
         if '"/blog/%s/"' % s not in b and CARD_MARK in b:
             i = b.index('\n', b.index(CARD_MARK)) + 1
-            open(idx, 'w').write(b[:i] + _card(e, today) + b[i:])
+            open(idx, 'w').write(b[:i] + _card(e, day) + b[i:])
 
         sm = os.path.join(root, 'sitemap.xml')
         if os.path.isfile(sm):
@@ -104,7 +107,7 @@ def publish(root=ROOT, today=None):
             loc = '%s/blog/%s/' % (SITE, s)
             if '<loc>%s</loc>' % loc not in x and '</urlset>' in x:
                 row = ('  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n'
-                       '    <changefreq>monthly</changefreq>\n    <priority>0.75</priority>\n  </url>\n') % (loc, today)
+                       '    <changefreq>monthly</changefreq>\n    <priority>0.75</priority>\n  </url>\n') % (loc, day)
                 open(sm, 'w').write(x.replace('</urlset>', row + '</urlset>'))
         done.append(s)
 
