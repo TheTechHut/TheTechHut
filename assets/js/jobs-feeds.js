@@ -1098,7 +1098,19 @@
   // One feed that hangs must not hold up the rest: each request gets TIMEOUT_MS.
   var TIMEOUT_MS = 12000, FETCH_HEADERS = null, WHY = {};   // WHY: url -> why it failed, this run
   // init: { method, body } for a POST (sent as JSON); asText: return the body as text.
+  // A connection that fails outright (refused, reset, or no handshake within the
+  // client's own connect timeout) is tried once more on the build server: some
+  // employers' servers answer GitHub's machines only some of the time.
   function getJSON(url, init, asText) {
+    return getOnce(url, init, asText).then(function (d) {
+      if (d !== null || IN_BROWSER || !/^network error/.test(WHY[url] || '')) return d;
+      var first = WHY[url];
+      delete WHY[url];
+      return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return getOnce(url, init, asText); })
+        .then(function (d2) { if (d2 === null) WHY[url] = (WHY[url] || first) + ' (tried twice)'; return d2; });
+    });
+  }
+  function getOnce(url, init, asText) {
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer;
     var opts = ctrl ? { signal: ctrl.signal } : {};
