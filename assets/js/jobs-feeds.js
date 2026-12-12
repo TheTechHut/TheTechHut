@@ -653,11 +653,13 @@
   var WD_PAGES = 30;           // 20 roles a page; Old Mutual alone lists 500+
   function loadWorkday(co) {
     var base = 'https://' + co.host + '/wday/cxs/' + co.host.split('.')[0] + '/' + co.site;
-    var rows = [], seen = {};
+    var rows = [], seen = {}, answered = false;
     function page(n, text, had) {
       return getJSON(base + '/jobs', { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: {} }) })
         .then(function (d) {
-          var got = (d && d.jobPostings) || [];
+          if (!d) { if (!answered) co._why = WHY[base + '/jobs']; return; }
+          answered = true;
+          var got = d.jobPostings || [];
           got.forEach(function (j) { if (j.externalPath && !seen[j.externalPath]) { seen[j.externalPath] = 1; rows.push(j); } });
           if (got.length === 20 && n + 1 < WD_PAGES && had + (n + 1) * 20 < (d.total || 0)) return page(n + 1, text, had);
         });
@@ -665,6 +667,7 @@
     // co.search: words run one after another through the site's own search (see Diageo)
     var words = co.search || [''];
     return words.reduce(function (p, w) { return p.then(function () { return page(0, w, 0); }); }, Promise.resolve()).then(function () {
+      if (!answered) return null;          // the search never answered: "no answer", not "no openings"
       var keep = rows.filter(function (j) {
         var t = clean(j.title); return j.externalPath && (isTechRole(t) || PROGRAMME.test(t));
       }).slice(0, PER_COMPANY * 2);
@@ -793,7 +796,8 @@
   // Taleo's own search screen calls this; 25 a page.
   function loadTaleo(co) {
     var base = 'https://' + co.host + '/careersection/';
-    var today = new Date().toISOString().slice(0, 10), rows = [];
+    var today = new Date().toISOString().slice(0, 10), rows = [], answered = false;
+    var search = base + 'rest/jobboard/searchjobs?lang=en&portal=' + co.portal;
     function page(n) {
       // Taleo answers 500 ("An Error Occurred in TEE") unless the request names a time zone.
       return getJSON(base + 'rest/jobboard/searchjobs?lang=en&portal=' + co.portal, { method: 'POST', headers: { tz: 'GMT+03:00' }, body: JSON.stringify({
@@ -801,13 +805,16 @@
         fieldData: { fields: { KEYWORD: '', LOCATION: '' }, valid: true },
         filterSelectionParam: { searchFilterSelections: [] }, advancedSearchFiltersSelectionParam: { searchFilterSelections: [] },
         pageNo: n }) }).then(function (d) {
-          var got = (d && d.requisitionList) || [];
+          if (!d) { if (!answered) co._why = WHY[search]; return; }
+          answered = true;
+          var got = d.requisitionList || [];
           rows = rows.concat(got);
           var total = (d && d.pagingData && d.pagingData.totalCount) || 0;
           if (got.length && rows.length < total && n < 6) return page(n + 1);
         });
     }
     return page(1).then(function () {
+      if (!answered) return null;
       return rows.map(function (r) {
         var c = r.column || [], places = [];
         try { places = JSON.parse(c[1] || '[]'); } catch (e) { places = [c[1]]; }
@@ -842,6 +849,7 @@
     return getJSON('https://' + co.host + '/CANDMICROSITE/CPVacancyDetails/GetVacancyInformationWithoutToken',
       { method: 'POST', body: JSON.stringify({ CompanyID: co.company, Flag: 'OP', OU_ID: co.ou, JOBID: '' }) })
       .then(function (d) {
+        if (!d) { co._why = WHY['https://' + co.host + '/CANDMICROSITE/CPVacancyDetails/GetVacancyInformationWithoutToken']; return null; }
         var list = (d && d.Data && d.Data[0] && d.Data[0].VacancyInformation) || [];
         return list.map(function (v) {
           var o = job('ad', co, v.FUNCTION_ID, capsTitle(String(v.FUNCTION_NAME || '').replace(/_\d+\s*$/, '')),
@@ -858,6 +866,7 @@
     var url = 'https://' + co.host + '/jobs/ActiveAdvertsInternsInternshipExt.aspx';
     var today = new Date().toISOString().slice(0, 10);
     return getJSON(url, null, true).then(function (html) {
+      if (html === null) { co._why = WHY[url]; return null; }
       return String(html || '').split(/<tr[\s>]/i).slice(1).map(function (r) {
         var td = r.split(/<td[^>]*>/i).slice(1).map(function (c) { return clean(c.split(/<\/td>/i)[0]); });
         // # | advert no. | position | ministry | vacancies | advert date | close date | action
@@ -878,6 +887,7 @@
   function loadDigitalent(co) {
     var url = 'https://' + co.host + '/';
     return getJSON(url, null, true).then(function (html) {
+      if (html === null) { co._why = WHY[url]; return null; }
       html = String(html || '');
       var dl = clean((/class="dl-date"[^>]*>([\s\S]*?)<\/div>/.exec(html) || [])[1]);
       var cohort = clean((/Call for Applications\s+(COHORT\s+[A-Z0-9]+)\s+is Open/i.exec(html) || [])[1]);
@@ -898,6 +908,7 @@
   function loadHTML(co) {
     var today = new Date().toISOString().slice(0, 10);
     return getJSON(co.url, null, true).then(function (html) {
+      if (html === null) { co._why = WHY[co.url]; return null; }
       html = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
       var re = /<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>/gi, m, groups = [], by = {}, occ = [];
       var link = new RegExp(co.link, 'i');
@@ -1029,9 +1040,11 @@
                 : co.ats === 'html' ? loadHTML
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
-    if (special) return special(co).then(function (j) { return finish(note(co, j || []), co); }).catch(function () { note(co, null); return []; });
+    // A loader returns null when its source did not answer at all, [] when it answered with nothing.
+    var settle = function (j) { if (j === null) { note(co, null, co._why); return []; } return finish(note(co, j || []), co); };
+    if (special) return special(co).then(settle).catch(function (e) { note(co, null, 'error: ' + String(e && e.message || e).slice(0, 60)); return []; });
     if (!co.slug) co.slug = String(co.site || co.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-    if (co.ats === 'workday') return loadWorkday(co).then(function (j) { return finish(note(co, j || []), co); }).catch(function () { note(co, null); return []; });
+    if (co.ats === 'workday') return loadWorkday(co).then(settle).catch(function (e) { note(co, null, 'error: ' + String(e && e.message || e).slice(0, 60)); return []; });
     var asText = co.ats === 'successfactors' || co.ats === 'zoho' || co.ats === 'rss';
     var url = co.ats === 'oracle' ? 'https://' + co.host + '/hcmRestApi/resources/latest/recruitingCEJobRequisitions' +
                                     '?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=' +
