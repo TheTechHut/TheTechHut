@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-11",
- "company_count": 72,
- "role_count": 564,
- "local_role_count": 146,
- "roles_scanned": 3680,
+ "updated": "2026-12-12",
+ "company_count": 71,
+ "role_count": 554,
+ "local_role_count": 148,
+ "roles_scanned": 3661,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -26,8 +26,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 75,
-   "total": 76,
+   "eligible": 72,
+   "total": 73,
    "locations": [
     "Worldwide"
    ]
@@ -47,8 +47,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 35,
-   "total": 35,
+   "eligible": 39,
+   "total": 39,
    "locations": [
     "Worldwide"
    ]
@@ -65,8 +65,8 @@
   {
    "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 12,
-   "total": 12,
+   "eligible": 9,
+   "total": 9,
    "locations": [
     "Worldwide"
    ]
@@ -74,8 +74,8 @@
   {
    "company": "Alignerr",
    "platform": "himalayas",
-   "eligible": 10,
-   "total": 10,
+   "eligible": 9,
+   "total": 9,
    "locations": [
     "Worldwide"
    ]
@@ -95,30 +95,12 @@
    ]
   },
   {
-   "company": "Welo Global",
-   "platform": "jobicy",
-   "eligible": 7,
-   "total": 7,
-   "locations": [
-    "Anywhere"
-   ]
-  },
-  {
    "company": "Railway",
    "platform": "ashby",
    "eligible": 6,
    "total": 7,
    "locations": [
     "Global"
-   ]
-  },
-  {
-   "company": "Bjak",
-   "platform": "himalayas",
-   "eligible": 6,
-   "total": 6,
-   "locations": [
-    "Worldwide"
    ]
   },
   {
@@ -154,6 +136,15 @@
   },
   {
    "company": "Spotter Labs",
+   "platform": "himalayas",
+   "eligible": 5,
+   "total": 5,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Bjak",
    "platform": "himalayas",
    "eligible": 5,
    "total": 5,
@@ -237,7 +228,7 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 289,
+   "total": 286,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
@@ -247,7 +238,7 @@
    "company": "Turing",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 44,
+   "total": 43,
    "locations": [
     "Global - Remote",
     "Worldwide"
@@ -287,6 +278,16 @@
    "total": 2,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "TRM Labs",
+   "platform": "jobicy",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "EMEA,  USA",
+    "EMEA,  Singapore,  South Korea,  USA"
    ]
   },
   {
@@ -341,6 +342,24 @@
    "total": 25,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "OneBullEx",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Soupah",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -623,24 +642,6 @@
    ]
   },
   {
-   "company": "TRM Labs",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA,  Singapore,  South Korea,  USA"
-   ]
-  },
-  {
-   "company": "Contentstack",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA"
-   ]
-  },
-  {
    "company": "DuckDuckGo",
    "platform": "jobicy",
    "eligible": 1,
@@ -650,7 +651,7 @@
    ]
   },
   {
-   "company": "RelationalAI",
+   "company": "Welo Global",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,
@@ -660,15 +661,6 @@
   },
   {
    "company": "Testlio",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Anywhere"
-   ]
-  },
-  {
-   "company": "Softgic",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,
