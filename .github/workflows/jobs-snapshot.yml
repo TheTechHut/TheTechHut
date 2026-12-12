@@ -97,6 +97,11 @@ jobs:
       # data/jobs-board.json is not in git, so a deploy without it would make
       # the jobs board fall back to reading every feed live until the next
       # three-hourly run. Build it first; if that fails, deploy anyway.
+      # PDF-only job adverts (CMA) are read for their closing date and text.
+      - name: Install the PDF reader for job adverts
+        continue-on-error: true
+        run: npm install --no-save --no-audit --no-fund unpdf@0.12.1
+
       - name: Build the jobs board data
         if: steps.commit.outputs.changed == 'yes'
         continue-on-error: true

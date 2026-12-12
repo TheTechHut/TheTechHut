@@ -34,6 +34,11 @@ jobs:
         continue-on-error: true
         run: python3 scripts/publish_scheduled.py
 
+      # PDF-only job adverts (CMA) are read for their closing date and text.
+      - name: Install the PDF reader for job adverts
+        continue-on-error: true
+        run: npm install --no-save --no-audit --no-fund unpdf@0.12.1
+
       - name: Build the jobs board data
         id: board
         continue-on-error: true

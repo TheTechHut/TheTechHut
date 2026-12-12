@@ -232,6 +232,9 @@ async function main() {
   var jobs = await F.load({ timeoutMs: 25000, keepIds: keepIds, rest: rest, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
   jobs = jobs.filter(function (j) { return j.title && /^https:\/\//.test(j.url || ''); });
   await addDetails(jobs);
+  // Adverts that exist only as PDFs: closing date and description from the PDF itself.
+  var pdf = await require('./pdf_adverts.js').addPdfDetails(jobs, new Date().toISOString().slice(0, 10), UA);
+  if (pdf.closed.length) jobs = jobs.filter(function (j) { return pdf.closed.indexOf(j.id) === -1; });
   var bodies = {};
   jobs.forEach(function (j) { if (j.body) bodies[j.id] = j.body; });
   var now = new Date();
