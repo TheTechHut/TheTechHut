@@ -392,9 +392,10 @@
     { name: 'NCBA',              ats: 'html', url: 'https://ncbagroup.com/careers/join-our-team/', side: 'after',
       link: '/blog/job/[^/"]+/?$', title: '<h3[^>]*>([\\s\\S]*?)</h3>',
       place: '>\\s*(Kenya|Uganda|Rwanda|Tanzania)\\s*<', server: true },
-    { name: 'Capital Markets Authority', ats: 'html', url: 'https://hrmis.cma.or.ke/Jobpostings/', mdy: true, all: true,
-      link: '/Jobpostings/DetailsJobPosting/\\d+', title: '<tr[^>]*>\\s*<td[^>]*>([\\s\\S]*?)</td>',
-      closes: '(\\d{1,2}/\\d{1,2}/\\d{4})', server: true },
+    // CMA's HR portal (hrmis.cma.or.ke) stopped loading in Dec 2026; openings (often
+    // student attachments) are posted as PDF adverts on the main site's Careers page.
+    { name: 'Capital Markets Authority', ats: 'html', url: 'https://www.cma.or.ke/careers/',
+      link: '/download/\\d+/careers/\\d+/[^"\']+\\.pdf$', strip: '^\\s*Advertisement[:\\s-]*', location: 'Nairobi, Kenya', server: true },
     { name: 'Zetech University', ats: 'html', url: 'https://careers.zetech.ac.ke/index.php?mod=vacancies', side: 'after',
       link: 'mod=vacancies&(amp;)?do=details&(amp;)?vacid=', strip: '\\s*\\[\\s*Ref\\b[^\\]]*\\]\\s*$', server: true, academic: true },
     // Universities across Africa. academic: true also keeps lecturer, faculty and research
