@@ -651,7 +651,16 @@
   // Workday: the list gives title and path; the role's own page gives the country,
   // the posting date and a description, so those are read for tech roles only.
   var WD_PAGES = 30;           // 20 roles a page; Old Mutual alone lists 500+
+  // Workday answers HTTP 429 to bursts: all four employers share its servers, and
+  // each read is up to 30 list pages plus one request per kept role. So Workday
+  // employers are read one after another, and role details one at a time.
+  var WD_QUEUE = Promise.resolve();
   function loadWorkday(co) {
+    var run = WD_QUEUE.then(function () { return readWorkday(co); });
+    WD_QUEUE = run.catch(function () {});
+    return run;
+  }
+  function readWorkday(co) {
     var base = 'https://' + co.host + '/wday/cxs/' + co.host.split('.')[0] + '/' + co.site;
     var rows = [], seen = {}, answered = false;
     function page(n, text, had) {
@@ -671,9 +680,12 @@
       var keep = rows.filter(function (j) {
         var t = clean(j.title); return j.externalPath && (isTechRole(t) || PROGRAMME.test(t));
       }).slice(0, PER_COMPANY * 2);
-      return Promise.all(keep.map(function (j) {
-        return getJSON(base + j.externalPath).then(function (d) { return fromWorkday(j, d && d.jobPostingInfo, co); });
-      }));
+      var out = [];
+      return keep.reduce(function (p, j) {
+        return p.then(function () {
+          return getJSON(base + j.externalPath).then(function (d) { out.push(fromWorkday(j, d && d.jobPostingInfo, co)); });
+        });
+      }, Promise.resolve()).then(function () { return out; });
     });
   }
   function fromWorkday(j, info, co) {
@@ -1096,17 +1108,19 @@
   }
 
   // One feed that hangs must not hold up the rest: each request gets TIMEOUT_MS.
-  var TIMEOUT_MS = 12000, FETCH_HEADERS = null, WHY = {};   // WHY: url -> why it failed, this run
+  var TIMEOUT_MS = 12000, FETCH_HEADERS = null, WHY = {}, WAIT = {};   // WAIT: url -> seconds to wait before one retry (429, 503)   // WHY: url -> why it failed, this run
   // init: { method, body } for a POST (sent as JSON); asText: return the body as text.
-  // A connection that fails outright (refused, reset, or no handshake within the
-  // client's own connect timeout) is tried once more on the build server: some
-  // employers' servers answer GitHub's machines only some of the time.
+  // On the build server a request is tried once more when the connection fails
+  // outright (refused, reset, or no handshake in time: some employers' servers
+  // answer GitHub's machines only some of the time) or the server says it is busy
+  // (429 or 503), after the Retry-After it gives, up to 15 seconds.
   function getJSON(url, init, asText) {
     return getOnce(url, init, asText).then(function (d) {
-      if (d !== null || IN_BROWSER || !/^network error/.test(WHY[url] || '')) return d;
+      var busy = WAIT[url];
+      if (d !== null || IN_BROWSER || !(busy || /^network error/.test(WHY[url] || ''))) return d;
       var first = WHY[url];
-      delete WHY[url];
-      return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return getOnce(url, init, asText); })
+      delete WHY[url]; delete WAIT[url];
+      return new Promise(function (ok) { setTimeout(ok, (busy || 3) * 1000); }).then(function () { return getOnce(url, init, asText); })
         .then(function (d2) { if (d2 === null) WHY[url] = (WHY[url] || first) + ' (tried twice)'; return d2; });
     });
   }
@@ -1125,8 +1139,17 @@
       timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(null); }, TIMEOUT_MS);
     });
     var got = fetch(url, opts).then(function (r) {
-        if (!r.ok) { WHY[url] = 'HTTP ' + r.status; return null; }
-        return (asText ? r.text() : r.json()).catch(function () { WHY[url] = 'unreadable reply (HTTP ' + r.status + ')'; return null; });
+        if (!r.ok) {
+          WHY[url] = 'HTTP ' + r.status;
+          var ra = r.headers && r.headers.get && parseInt(r.headers.get('retry-after'), 10);
+          if (r.status === 429 || r.status === 503) WAIT[url] = Math.min(isFinite(ra) && ra > 0 ? ra : 5, 15);
+          return null;
+        }
+        var type = (r.headers && r.headers.get && r.headers.get('content-type') || '').split(';')[0];
+        return (asText ? r.text() : r.json()).catch(function () {
+          WHY[url] = 'not ' + (asText ? 'text' : 'JSON') + ' (HTTP ' + r.status + (type ? ', ' + type : '') + ')';
+          return null;
+        });
       })
       .catch(function (e) {
         var c = e && (e.cause && (e.cause.code || e.cause.message) || e.name || e.message);
