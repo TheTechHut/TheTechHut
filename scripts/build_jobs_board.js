@@ -46,6 +46,10 @@ var OUT = path.join(ROOT, 'data', 'jobs-board.json');
 var BODIES = path.join(ROOT, '.job-bodies.json');
 var MIN_ROLES = 50;
 var HOLD_DAYS = 3;
+// Workday rate-limits GitHub's machines (HTTP 429) when its employers are read on
+// every build (every 3 hours plus each push). After a good read, a Workday
+// employer is left alone for REST_HOURS and its roles carried over from the board.
+var REST_HOURS = 6, REST_ATS = { workday: 1 };
 var GONE_DAYS = 60;
 var GONE_OUT = path.join(ROOT, 'data', 'jobs-gone.json');
 var GONE_URL = 'https://thetechhut.co/data/jobs-gone.json';
@@ -161,6 +165,10 @@ function feedsStatus(companies, status, kept, held, prev, now) {
     feeds: companies.map(function (c) {
       var s = status[c.name] || { answered: false, raw: 0 }, p = before[c.name] || {};
       var n = kept[c.name] || 0;
+      if (s.rested) return {
+        name: c.name, ats: c.ats, answered: true, rested: true, raw: p.raw || 0, kept: held[c.name] || 0, held: held[c.name] || 0,
+        lastAnswered: p.lastAnswered || null, lastRead: p.lastRead || null, lastRoles: p.lastRoles || null, since: p.since || at,
+      };
       return {
         name: c.name, ats: c.ats, answered: !!s.answered, raw: s.raw || 0, kept: n, held: held[c.name] || 0,
         why: s.answered ? undefined : s.why,          // e.g. HTTP 403, or timed out after 25s
@@ -171,6 +179,18 @@ function feedsStatus(companies, status, kept, held, prev, now) {
       };
     }),
   };
+}
+
+// Employers to leave alone this run: on a rate-limited system, with a good read
+// (it answered and gave openings) less than REST_HOURS ago.
+function restingFeeds(prevStatus, now) {
+  var out = {}, cutoff = now.getTime() - REST_HOURS * 3600e3;
+  ((prevStatus && prevStatus.feeds) || []).forEach(function (f) {
+    if (REST_ATS[f.ats] && f.answered && !f.rested && Date.parse(f.lastRead || '') >= cutoff) out[f.name] = 1;
+    // a feed already resting keeps resting until REST_HOURS after its last real read
+    if (REST_ATS[f.ats] && f.rested && Date.parse(f.lastRead || '') >= cutoff) out[f.name] = 1;
+  });
+  return out;
 }
 
 // Roles with a page on the last board that are not on this one, plus those already
@@ -204,9 +224,12 @@ function goneRoles(prev, prevGone, jobs, now) {
 async function main() {
   var t0 = Date.now();
   var prev = await previousBoard();
+  var prevStatus = await previousStatus();
+  var rest = restingFeeds(prevStatus, new Date());
+  if (Object.keys(rest).length) console.log('  read recently, carried over this run: ' + Object.keys(rest).join(', '));
   var keepIds = {};
   ((prev && prev.jobs) || []).forEach(function (j) { if (j && /^wwr-/.test(j.id || '')) keepIds[j.id] = 1; });
-  var jobs = await F.load({ timeoutMs: 25000, keepIds: keepIds, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
+  var jobs = await F.load({ timeoutMs: 25000, keepIds: keepIds, rest: rest, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
   jobs = jobs.filter(function (j) { return j.title && /^https:\/\//.test(j.url || ''); });
   await addDetails(jobs);
   var bodies = {};
@@ -238,7 +261,7 @@ async function main() {
     var heldBy = {};
     held.forEach(function (j) { heldBy[j.source] = (heldBy[j.source] || 0) + 1; });
     var st = feedsStatus(F.COMPANIES.concat(F.AGGREGATORS.map(function (n) { return { name: n, ats: 'remote board' }; })),
-                         F.feedStatus(), by, heldBy, await previousStatus(), now);
+                         F.feedStatus(), by, heldBy, prevStatus, now);
     fs.mkdirSync(path.dirname(STATUS_OUT), { recursive: true });
     fs.writeFileSync(STATUS_OUT, JSON.stringify(st));
     var down = st.feeds.filter(function (f) { return !f.answered; }).map(function (f) { return f.name; });
@@ -261,4 +284,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };
+module.exports = { restingFeeds: restingFeeds, REST_HOURS: REST_HOURS, heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };

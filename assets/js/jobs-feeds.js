@@ -1168,7 +1168,12 @@
     var rok = getJSON('https://remoteok.com/api')
       .then(function (a) { return note({ name: 'Remote OK' }, Array.isArray(a) ? fromRemoteOK(a.slice(1)) : null); }).catch(function () { return []; });
 
-    var boards = COMPANIES.map(loadCompany);
+    // opts.rest: employers not to read this run (their last good read is recent);
+    // the build carries their roles over from the last board instead.
+    var boards = COMPANIES.map(function (co) {
+      if (opts.rest && opts.rest[co.name]) { STATUS[co.name] = { answered: true, raw: 0, rested: true }; return Promise.resolve([]); }
+      return loadCompany(co);
+    });
     var wwr = loadWWR(opts.keepIds).catch(function () { return []; });
 
     var sources = [jobicy, rok, wwr].concat(boards);
