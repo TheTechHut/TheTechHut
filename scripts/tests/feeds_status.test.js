@@ -44,7 +44,7 @@ var COS = [{ name: 'A', ats: 'greenhouse' }, { name: 'B', ats: 'taleo' }, { name
     await F._loadOne({ name: 'Down', ats: 'greenhouse', slug: 'down' });
     var st = F.feedStatus();
     assert.deepStrictEqual(st.Good, { answered: true, raw: 2 });
-    assert.deepStrictEqual(st.Down, { answered: false, raw: 0 });
+    assert.deepStrictEqual(st.Down, { answered: false, raw: 0, why: 'HTTP 500' });
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);

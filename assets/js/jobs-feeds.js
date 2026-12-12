@@ -320,7 +320,7 @@
     { name: 'Gozem',             ats: 'breezy',     slug: 'gozem' },
     { name: 'Djamo',             ats: 'breezy',     slug: 'djamo' },
     { name: 'Takealot',          ats: 'greenhouse', slug: 'takealotcom' },
-    { name: 'Ozow',              ats: 'greenhouse', slug: 'ozow' },
+    { name: 'Ozow',              ats: 'ashby',      slug: 'ozow' },   // moved from Greenhouse (board closed) to Ashby, Dec 2026
     { name: 'Luno',              ats: 'greenhouse', slug: 'luno' },
     { name: 'Entersekt',         ats: 'greenhouse', slug: 'entersekt' },
     { name: 'Mukuru',            ats: 'breezy',     slug: 'mukuru' },
@@ -1015,7 +1015,13 @@
   //   raw: openings read before the tech filter (0 can also mean a page we parse
   //   found nothing: its layout may have changed).
   var STATUS = {};
-  function note(co, raw) { STATUS[co.name] = { answered: raw !== null, raw: raw ? raw.length : 0 }; return raw || []; }
+  // why: for a feed that did not answer, what went wrong (HTTP status, timeout or
+  // network error), so the admin check can tell a blocked server from a dead one.
+  function note(co, raw, why) {
+    STATUS[co.name] = { answered: raw !== null, raw: raw ? raw.length : 0 };
+    if (raw === null && why) STATUS[co.name].why = why;
+    return raw || [];
+  }
   function loadCompany(co) {
     if (co.server && IN_BROWSER) return Promise.resolve([]);
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
@@ -1045,7 +1051,7 @@
                                         '&per_page=20&_fields=id,date,modified,link,title,excerpt'
             :                           'https://api.ashbyhq.com/posting-api/job-board/' + co.slug;
     return getJSON(url, null, asText).then(function (d) {
-      if (!d) { note(co, null); return []; }
+      if (!d) { note(co, null, WHY[url]); return []; }
       return note(co, co.ats === 'oracle'     ? fromOracle(d, co)
            : co.ats === 'bamboohr'   ? fromBamboo(d, co)
            : co.ats === 'successfactors' ? fromSuccessFactors(d, co)
@@ -1077,7 +1083,7 @@
   }
 
   // One feed that hangs must not hold up the rest: each request gets TIMEOUT_MS.
-  var TIMEOUT_MS = 12000, FETCH_HEADERS = null;
+  var TIMEOUT_MS = 12000, FETCH_HEADERS = null, WHY = {};   // WHY: url -> why it failed, this run
   // init: { method, body } for a POST (sent as JSON); asText: return the body as text.
   function getJSON(url, init, asText) {
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1093,9 +1099,16 @@
     var late = new Promise(function (resolve) {
       timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(null); }, TIMEOUT_MS);
     });
-    var got = fetch(url, opts).then(function (r) { return r.ok ? (asText ? r.text() : r.json()) : null; })
-      .catch(function () { return null; });
-    return Promise.race([got, late]).then(function (d) { clearTimeout(timer); return d; });
+    var got = fetch(url, opts).then(function (r) {
+        if (!r.ok) { WHY[url] = 'HTTP ' + r.status; return null; }
+        return (asText ? r.text() : r.json()).catch(function () { WHY[url] = 'unreadable reply (HTTP ' + r.status + ')'; return null; });
+      })
+      .catch(function (e) {
+        var c = e && (e.cause && (e.cause.code || e.cause.message) || e.name || e.message);
+        WHY[url] = WHY[url] || 'network error' + (c ? ': ' + String(c).slice(0, 60) : '');
+        return null;
+      });
+    return Promise.race([got, late]).then(function (d) { clearTimeout(timer); if (d === null && !WHY[url]) WHY[url] = 'timed out after ' + Math.round(TIMEOUT_MS / 1000) + 's'; return d; });
   }
 
   function load(opts) {

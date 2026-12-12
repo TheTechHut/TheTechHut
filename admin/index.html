@@ -575,7 +575,7 @@
   function feedState(f, at) {
     var age = function (t) { return t ? at - Date.parse(t) : Infinity; };
     var since = function (t) { return t ? 'since ' + dayOnly(t) : 'since checks began on ' + dayOnly(f.since); };
-    if (!f.answered) return ['bad', 'no answer', 'last answered ' + (f.lastAnswered ? ago(f.lastAnswered) : 'never, ' + since(null)) + (f.held ? '; ' + f.held + ' roles held over' : '')];
+    if (!f.answered) return ['bad', 'no answer', (f.why ? f.why + '; ' : '') + 'last answered ' + (f.lastAnswered ? ago(f.lastAnswered) : 'never, ' + since(null)) + (f.held ? '; ' + f.held + ' roles held over' : '')];
     if (!f.raw && age(f.lastRead) > FEED_WEEK && at - Date.parse(f.since) > FEED_WEEK) return ['warn', 'nothing read', 'no openings at all ' + since(f.lastRead) + ': check the careers page'];
     if (!f.raw) return ['ok', 'no openings', 'the employer lists none right now'];
     if (!f.kept) return ['ok', 'no tech roles', f.raw + ' openings, none in tech'];

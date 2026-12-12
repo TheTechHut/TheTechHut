@@ -163,6 +163,7 @@ function feedsStatus(companies, status, kept, held, prev, now) {
       var n = kept[c.name] || 0;
       return {
         name: c.name, ats: c.ats, answered: !!s.answered, raw: s.raw || 0, kept: n, held: held[c.name] || 0,
+        why: s.answered ? undefined : s.why,          // e.g. HTTP 403, or timed out after 25s
         lastAnswered: s.answered ? at : p.lastAnswered || null,
         lastRead: s.raw > 0 ? at : p.lastRead || null,
         lastRoles: n > 0 ? at : p.lastRoles || null,
