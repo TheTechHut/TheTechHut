@@ -277,6 +277,18 @@
     <priority>0.30</priority>
   </url>
   <url>
+    <loc>https://thetechhut.co/blog/hustler-fund-bridge-loan/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/kazi-majuu-how-to-apply/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://thetechhut.co/blog/daily/2026-12-15-kenya-ai-bill-language-consent/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>never</changefreq>
@@ -911,17 +923,5 @@
     <lastmod>2026-10-21</lastmod>
     <changefreq>never</changefreq>
     <priority>0.60</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/hustler-fund-bridge-loan/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/kazi-majuu-how-to-apply/</loc>
-    <lastmod>2026-12-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
   </url>
 </urlset>
