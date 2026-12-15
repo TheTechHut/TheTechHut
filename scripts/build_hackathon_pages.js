@@ -24,6 +24,8 @@ var cards = require('./hackathon_card.js');
 var ROOT = path.join(__dirname, '..');
 var DATA = path.join(ROOT, 'data', 'hackathons.json');
 var OUT = path.join(ROOT, 'hackathons', 'event');
+var ENDED = path.join(ROOT, 'data', 'hackathons-ended.json');   // ended ones: noindex pages, see hackathons_ended.js
+var endedPage = require('./hackathons_ended.js').endedPage;
 var SITE = 'https://thetechhut.co';
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -112,6 +114,19 @@ async function main() {
     }
     fs.writeFileSync(path.join(dir, 'index.html'), page(h, hasCard));
   }
+  // Hackathons that have ended: a short noindex page instead of a 404, never in the sitemap.
+  var ended = [];
+  try { ended = JSON.parse(fs.readFileSync(ENDED, 'utf8')).ended || []; } catch (e) { /* none yet */ }
+  var live = {}; rows.forEach(function (h) { live[h.page] = 1; });
+  var open = rows.slice(0, 5), nEnded = 0;
+  ended.forEach(function (g) {
+    if (!g.page || !/^[a-z0-9-]+$/.test(g.page) || live[g.page]) return;
+    var dir = path.join(OUT, g.page);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), endedPage(g, open, SITE));
+    nEnded++;
+  });
+  if (nEnded) console.log('hackathon pages: %d ended hackathons kept as noindex pages', nEnded);
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     rows.map(function (h) { return '  <url><loc>' + SITE + '/hackathons/event/' + h.page + '/</loc><lastmod>' + data.updated.slice(0, 10) + '</lastmod></url>'; }).join('\n') +

@@ -24,6 +24,8 @@ var path = require('path');
 var F = require('../assets/js/jobs-feeds.js');
 
 var OUT = path.join(__dirname, '..', 'data', 'hackathons.json');
+var ENDED_OUT = path.join(__dirname, '..', 'data', 'hackathons-ended.json');   // see scripts/hackathons_ended.js
+var Ended = require('./hackathons_ended.js');
 var MIN = 10;
 var UA = 'TheTechHutBot/1.0 (+https://thetechhut.co/hackathons/)';
 var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -250,11 +252,12 @@ function slim(h) {
 }
 
 async function main() {
-  var sources = { Devpost: devpost, Devfolio: devfolio, lablab: lablab, 'Africa\u2019s Talking': africasTalking, Luma: luma }, all = [];
+  var sources = { Devpost: devpost, Devfolio: devfolio, lablab: lablab, 'Africa\u2019s Talking': africasTalking, Luma: luma }, all = [], answered = {};
   for (var name of Object.keys(sources)) {
     try {
       var got = (await sources[name]()).filter(Boolean);
       console.log('%s: %d', name, got.length);
+      answered[name] = true;
       all = all.concat(got);
     } catch (e) { console.error('%s did not answer: %s', name, e.message); }
   }
@@ -288,6 +291,12 @@ async function main() {
     if (p.date < cutoff || listed[key(p.link)] || links[p.link]) return false;
     links[p.link] = 1; return true;
   });
+  // Hackathons that left the list since yesterday keep an "ended" page for a while.
+  var prev = [], prevEnded = [];
+  try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')).hackathons || []; } catch (e) { /* no earlier file */ }
+  try { prevEnded = JSON.parse(fs.readFileSync(ENDED_OUT, 'utf8')).ended || []; } catch (e) { /* none yet */ }
+  var ended = Ended.update(prev, prevEnded, all, answered, today);
+  fs.writeFileSync(ENDED_OUT, JSON.stringify({ updated: new Date().toISOString(), count: ended.length, ended: ended }, null, 1) + '\n');
   fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), count: all.length, hackathons: all, shared: shared }, null, 1) + '\n');
   console.log('wrote data/hackathons.json: %d hackathons, %d from Reddit', all.length, shared.length);
 }
