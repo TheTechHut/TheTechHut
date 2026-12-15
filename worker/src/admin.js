@@ -24,6 +24,7 @@
 import { sign, unsign, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { jobStatsSummary, deleteHired } from './jobstats.js';
+import { blogStatsSummary } from './blogstats.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -219,6 +220,9 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (route === 'jobs') {
     const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30, b.board === 'gmc' ? 'gmc' : 'tth'));
     return json(r, 200, origin);
+  }
+  if (route === 'blog') {
+    return json(await settled(() => blogStatsSummary(env, now, Number(b.days) || 30)), 200, origin);
   }
   if (route === 'hired-delete') {
     if (!/^h[a-z0-9]{6,20}$/.test(String(b.id || ''))) return json({ error: 'Unknown entry.' }, 400, origin);

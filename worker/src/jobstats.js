@@ -32,16 +32,16 @@ const NAIROBI = 3 * 60 * 60 * 1000;
 export const KEEP_DAYS = 400;
 const MAX_EVENTS_PER_VISITOR = 300;      // a day; past this a visitor's hits are ignored
 const CAP = { a: 1500, r: 3000, q: 1500, f: 300, s: 150 };
-const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python|axios|node-fetch|go-http|java\//i;
+export const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python|axios|node-fetch|go-http|java\//i;
 const SEP = '\u0001';
 
 export const dayOf = (ms) => new Date(ms + NAIROBI).toISOString().slice(0, 10);
 
-function word(s, max) {
+export function word(s, max) {
   if (typeof s !== 'string') return '';
   return s.normalize('NFC').replace(/[\u0000-\u001f\u007f\u0001<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
-const tag = (s) => (typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 40) : '');
+export const tag = (s) => (typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 40) : '');
 
 // Where a visitor came from: utm_source first, else the referring site's name.
 export function sourceOf(src, ref) {
@@ -65,7 +65,7 @@ export function sourceOf(src, ref) {
   return tag(h);
 }
 
-function bump(map, key, cap, by = 1) {
+export function bump(map, key, cap, by = 1) {
   if (!key) return;
   if (!(key in map) && Object.keys(map).length >= cap) key = '(other)';
   map[key] = (map[key] || 0) + by;
@@ -79,7 +79,7 @@ const HIRED_TRACKS = ['software', 'data', 'ai', 'cyber', 'design', 'other'];
 const HIRED_VIA = ['board', 'partly', 'elsewhere'];
 const MAX_HIRED_PER_VISITOR = 5;      // a day
 
-async function hashHex(text) {
+export async function hashHex(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
 }

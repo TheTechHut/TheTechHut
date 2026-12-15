@@ -91,6 +91,16 @@ class_name = "JobStats"
 tag = "v5"
 new_sqlite_classes = ["JobStats"]
 
+# Blog stats for the admin dashboard (src/blogstats.js): views, reads, time on
+# page and clicks on /blog/ pages, with no cookies and no IP addresses kept.
+[[durable_objects.bindings]]
+name = "BLOG_STATS"
+class_name = "BlogStats"
+
+[[migrations]]
+tag = "v6"
+new_sqlite_classes = ["BlogStats"]
+
 # Sign in with Google on the games arcade (optional). Paste the OAuth web
 # client id here, put the same id in GOOGLE_CLIENT_ID at the top of
 # assets/js/games-arcade.js, and set the secret: wrangler secret put GAMES_SECRET

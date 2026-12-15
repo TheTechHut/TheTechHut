@@ -71,6 +71,23 @@
         .db-more { background: none; border: 0; color: var(--green); font: 600 14px var(--sans); cursor: pointer; padding: 8px 0 0; text-decoration: underline; }
         .db-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 16px; border-left: 3px solid var(--mint); font-size: 14.5px; z-index: 20; max-width: calc(100vw - 32px); box-sizing: border-box; }
         .db-load { color: var(--dim); font: 500 13px var(--mono); }
+        .bl-calbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
+        .bl-calbar b { font: 600 16px var(--sans); min-width: 150px; text-align: center; }
+        .bl-key { font-size: 12.5px; color: var(--dim); display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+        .bl-key .k { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--rule); vertical-align: -2px; margin-right: 3px; }
+        .bl-key .k.rel { background: #DDF7EE; } .bl-key .k.wait { background: var(--paper-3); } .bl-key .k.ds { background: var(--ink); } .bl-key .k.gap { background: #FFF4CC; }
+        .bl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+        .bl-cal .h { font: 500 11px var(--mono); text-transform: uppercase; color: var(--dim); padding: 4px 5px; }
+        .bl-cal .d { min-height: 84px; border: 1px solid var(--rule); padding: 4px 5px; font-size: 12px; background: var(--paper); overflow: hidden; }
+        .bl-cal .d.out { border-color: transparent; background: transparent; }
+        .bl-cal .d.today { outline: 2px solid var(--mint); outline-offset: -2px; }
+        .bl-cal .d.gap { background: #FFF4CC; }
+        .bl-cal .d > b { font: 600 12px var(--mono); color: var(--dim); }
+        .bl-cal a.a { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; padding: 2px 4px; line-height: 1.25; border-radius: 2px; text-decoration: none; color: var(--ink); }
+        .bl-cal a.a.rel { background: #DDF7EE; color: var(--green); }
+        .bl-cal a.a.wait { background: var(--paper-3); }
+        .bl-cal a.ds { display: block; margin-top: 3px; font: 600 10.5px var(--mono); text-transform: uppercase; color: #fff; background: var(--ink); padding: 1px 4px; border-radius: 2px; text-decoration: none; }
+        @media (max-width: 640px) { .bl-cal .d { min-height: 58px; font-size: 10.5px; padding: 3px; } .bl-cal a.a { -webkit-line-clamp: 2; } .bl-cal a.ds { font-size: 9px; } }
         @media (max-width: 640px) { .db-sec { padding: 16px 14px 18px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi { padding: 10px; } .kpi b { font-size: 20px; } }
     </style>
 </head>
@@ -96,7 +113,7 @@
 
 <nav class="db-nav" id="nav" hidden aria-label="Dashboard sections"><div class="wrap">
     <a href="#summary">Summary</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
-    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
+    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#blog">Blog</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
 </div></nav>
 
 <main class="dash" id="dash" hidden><div class="wrap">
@@ -114,8 +131,7 @@
         </details>
         <h3>GitHub workflows</h3>
         <div class="db-tw"><table class="db-t" id="wfT"><thead><tr><th>Workflow</th><th>Last run</th><th>Result</th><th>Trigger</th><th></th></tr></thead><tbody></tbody></table></div>
-        <h3>Scheduled blog articles</h3>
-        <div class="db-tw"><table class="db-t" id="schedT"><thead><tr><th>Release date</th><th>Article</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+        <p class="db-sub">Scheduled blog articles and their calendar are in the <a href="#blog">Blog</a> section.</p>
     </section>
 
     <section class="db-sec" id="payments">
@@ -180,6 +196,37 @@
         </div>
         <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
         <div class="db-tw"><table class="db-t" id="jbCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="db-sec" id="blog">
+        <h2>Blog <small><a href="/blog/">open</a> &middot; no cookies; readers are counted per day, not followed</small></h2>
+        <p class="db-sub">Articles, Daily Savannah editions and Reading List issues: what is live, what is scheduled and how each page is read. A <b>read</b> means the reader reached the end of the text after at least 15 seconds; <b>time</b> counts only while the tab was open and in use.</p>
+        <p class="jb-span" id="blSpan"><button type="button" class="ab" data-bdays="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-bdays="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-bdays="90" aria-pressed="false">90 days</button></p>
+        <div class="kpis" id="blK"></div>
+        <div class="jb-chart" id="blChart" aria-label="Blog page views per day, with unique visitors darker"></div>
+        <div class="jb-legend"><span id="blFrom"></span><span>green: page views &middot; dark: visitors</span><span id="blTo"></span></div>
+
+        <h3>Release calendar <small class="dim" id="blCalNote"></small></h3>
+        <div class="bl-calbar"><button type="button" class="ab" id="blPrev" aria-label="Previous month">&larr;</button><b id="blMonth"></b><button type="button" class="ab" id="blNext" aria-label="Next month">&rarr;</button>
+            <span class="bl-key"><i class="k rel"></i>article live <i class="k wait"></i>scheduled <i class="k ds"></i>Daily Savannah <i class="k gap"></i>no article yet</span></div>
+        <div class="bl-cal" id="blCal"></div>
+
+        <h3>Coming up <small class="dim" id="blQueueNote"></small></h3>
+        <div class="db-tw"><table class="db-t" id="blQueue"><thead><tr><th>Release date</th><th>Article</th><th>Category</th><th class="n">In</th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="db-more" id="blQueueAll" hidden>Show all</button>
+
+        <h3>Most read pages</h3>
+        <div class="db-tw"><table class="db-t" id="blTop"><thead><tr><th>Page</th><th>Type</th><th class="n">Views</th><th class="n">Reads</th><th class="n">Avg time</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div>
+        <div class="db-cols">
+            <div><h3>Where readers come from</h3><div class="db-tw"><table class="db-t" id="blSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>What readers click</h3><div class="db-tw"><table class="db-t" id="blClicks" style="min-width:0"><thead><tr><th>Button or link</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>Views by type</h3><div class="db-tw"><table class="db-t" id="blKinds" style="min-width:0"><thead><tr><th>Type</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Campaigns <small class="dim">utm_campaign on links</small></h3><div class="db-tw"><table class="db-t" id="blCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <h3>Released articles</h3>
+        <div class="db-tw"><table class="db-t" id="schedT"><thead><tr><th>Released</th><th>Article</th><th>Category</th><th class="n">Views</th><th class="n">Reads</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section class="db-sec" id="events">
@@ -342,6 +389,7 @@
       $('sumAt').textContent = 'as of ' + when(j.at);
       drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
       loadAnnouncements();
+      loadBlog();
       return site.then(function (h) { drawSummary(j, h); });
     }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
   }
@@ -647,16 +695,157 @@
     }).catch(function (e) {
       fill('wfT', [], 'GitHub did not answer (' + e.message + '). The repository may be private or the hourly limit reached; open github.com/' + REPO + '/actions.', 5);
     });
-    var sched = Promise.all([getJSON('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/blog/_src/scheduled/schedule.json'), jobs[4]]).then(function (v) {
-      var s = v[0], eds = v[1];
-      var items = (Array.isArray(s) ? s : s.articles || s.items || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-      fill('schedT', items.map(function (a) {
-        var r = el('tr'); td(r, dayOnly(a.date + 'T12:00:00Z')); td(r, '').appendChild(link('/blog/' + a.slug + '/', (a.card && a.card.title) || a.slug, true));
-        td(r, a.date <= today ? badge('ok', 'released') : badge('off', 'waiting')); return r;
-      }), 'No scheduled articles.');
-    }).catch(function (e) { fill('schedT', [], 'Could not read the schedule (' + e.message + ').', 3); });
-    return Promise.all(jobs.concat([wf, sched])).then(function () { fill('healthT', rows); return { problems: problems }; });
+    return Promise.all(jobs.concat([wf])).then(function () { fill('healthT', rows); return { problems: problems }; });
   }
+
+  /* ---------- blog ---------- */
+  var bl = { days: 30, month: null, sched: null, site: null, stats: null, showAll: false };
+  var KIND_NAMES = { article: 'Article', daily: 'Daily Savannah', reading: 'Reading list', index: 'Blog list pages' };
+  var CLICK_NAMES = { whatsapp: 'WhatsApp channel', jobs: 'Jobs board', newsletter: 'Newsletter sign-up', share: 'Share', article: 'Another article', outbound: 'Link to another site', cta: 'Other button' };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function blToday() { return new Date(Date.now() + 3 * HOUR).toISOString().slice(0, 10); }
+  function secs(s) { if (!s) return '–'; var m = Math.floor(s / 60); return m ? m + ' min ' + (s % 60) + ' s' : s + ' s'; }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '–'; }
+  function dayShort(d) { var x = new Date(d + 'T12:00:00Z'); return x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+  function addDays(d, n) { return new Date(Date.parse(d + 'T12:00:00Z') + n * DAY).toISOString().slice(0, 10); }
+  function srcLink(a) {
+    return a.date <= blToday() ? link('/blog/' + a.slug + '/', a.title, true)
+      : link('https://github.com/' + REPO + '/blob/' + BRANCH + '/blog/_src/scheduled/' + a.slug + '/index.html', a.title, true);
+  }
+
+  function loadBlogContent() {
+    var sched = getJSON('https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/blog/_src/scheduled/schedule.json').then(function (s) {
+      return (Array.isArray(s) ? s : s.articles || s.items || []).map(function (a) {
+        return { slug: a.slug, date: a.date, title: (a.card && a.card.title) || a.slug, cat: (a.card && a.card.category) || '' };
+      }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    });
+    var site = fetch('/sitemap.xml', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (x) {
+      var locs = (x.match(/<loc>[^<]+<\/loc>/g) || []).map(function (s) { return s.slice(5, -6).replace(/^https?:\/\/[^/]+/, ''); });
+      var eds = {}, articles = [], reading = 0;
+      locs.forEach(function (p) {
+        var m = /^\/blog\/daily\/(\d{4}-\d{2}-\d{2})[a-z0-9-]*\/$/.exec(p);
+        if (m) eds[m[1]] = p;
+        else if (/^\/blog\/reading\/\d{4}-\d{2}-\d{2}\/$/.test(p)) reading++;
+        else if (/^\/blog\/[a-z0-9-]+\/$/.test(p) && !/^\/blog\/(daily|reading|jobs)\/$/.test(p)) articles.push(p);
+      });
+      return { eds: eds, articles: articles, reading: reading };
+    });
+    return Promise.all([sched.catch(function (e) { return { error: e.message }; }), site.catch(function (e) { return { error: e.message }; })]).then(function (v) {
+      bl.sched = v[0]; bl.site = v[1];
+      drawBlog();
+    });
+  }
+  function loadBlogStats() {
+    return authed('blog', { days: bl.days }).then(function (j) {
+      bl.stats = j && !j.error && j.series ? j : { error: (j && j.error) || 'no data' };
+      drawBlog();
+    }).catch(function (e) { bl.stats = { error: e.message }; drawBlog(); });
+  }
+  function loadBlog() { return Promise.all([loadBlogContent(), loadBlogStats()]); }
+
+  function drawBlog() {
+    var S = bl.stats && !bl.stats.error ? bl.stats : null, sched = Array.isArray(bl.sched) ? bl.sched : [], site = bl.site && !bl.site.error ? bl.site : null;
+    var today = blToday();
+    var upcoming = sched.filter(function (a) { return a.date > today; }), released = sched.filter(function (a) { return a.date <= today; });
+    var bySlug = {}; sched.forEach(function (a) { bySlug[a.slug] = a; });
+    var eds = site ? Object.keys(site.eds).sort() : [];
+    var t = S ? S.totals : null, d = S ? S.days : bl.days;
+    kpis('blK', [
+      [site ? num(site.articles.length) : '–', 'Articles live', released.length + ' of them released from the schedule'],
+      [num(upcoming.length), 'Scheduled to come', upcoming[0] ? 'next: ' + dayOnly(upcoming[0].date + 'T12:00:00Z') : 'none waiting'],
+      [upcoming.length ? dayOnly(upcoming[upcoming.length - 1].date + 'T12:00:00Z') : '–', 'Scheduled up to', upcoming.length ? Math.round((Date.parse(upcoming[upcoming.length - 1].date) - Date.parse(today)) / DAY) + ' days ahead' : ''],
+      [site ? num(eds.length) : '–', 'Daily Savannah editions', eds.length ? 'latest ' + dayOnly(eds[eds.length - 1] + 'T12:00:00Z') : ''],
+      [t ? num(t.views) : '–', 'Page views, ' + d + ' days', S ? num(S.today.views) + ' today' : 'starts after the Worker is deployed'],
+      [t ? num(t.uniq) : '–', 'Readers, ' + d + ' days', 'added up day by day'],
+      [t ? num(t.reads) : '–', 'Read to the end', t ? pct(t.reads, t.articleViews + S.kinds.daily + S.kinds.reading) + ' of article and edition views' : ''],
+      [t ? secs(t.avgSec) : '–', 'Average time on a page', 'while open and in use'],
+      [t ? num(t.clicks) : '–', 'Button clicks, ' + d + ' days', S && S.clicks[0] ? 'most: ' + (CLICK_NAMES[S.clicks[0].to] || S.clicks[0].to) : ''],
+    ]);
+    var old = $('blog').querySelector('.db-err.box'); if (old) old.remove();
+    if (bl.sched && bl.sched.error) errorBox('blog', 'the schedule (' + bl.sched.error + ')');
+    else if (bl.stats && bl.stats.error) errorBox('blog', 'reader numbers (' + bl.stats.error + '). They start once the Worker is deployed with BLOG_STATS (npx wrangler deploy in worker/).');
+
+    // chart
+    var ch = $('blChart'); ch.innerHTML = '';
+    if (S) {
+      var max = Math.max.apply(null, S.series.map(function (x) { return x.views; }).concat([1]));
+      S.series.forEach(function (x) {
+        var bar = el('div'); bar.style.height = (100 * x.views / max) + '%';
+        bar.title = x.day + ': ' + x.views + ' views, ' + x.uniq + ' readers, ' + x.reads + ' reads';
+        var u = el('div', 'u'); u.style.height = (x.views ? 100 * x.uniq / x.views : 0) + '%'; bar.appendChild(u); ch.appendChild(bar);
+      });
+      $('blFrom').textContent = dayOnly(S.series[0].day); $('blTo').textContent = dayOnly(S.series[S.series.length - 1].day);
+    }
+
+    drawCalendar(sched, site, today);
+
+    // queue and gaps
+    var last = upcoming.length ? upcoming[upcoming.length - 1].date : null, gaps = [];
+    if (last) for (var g = addDays(today, 1); g <= last; g = addDays(g, 1)) if (!sched.some(function (a) { return a.date === g; })) gaps.push(g);
+    $('blQueueNote').textContent = upcoming.length ? upcoming.length + ' waiting' + (gaps.length ? '; ' + gaps.length + ' day' + (gaps.length === 1 ? '' : 's') + ' up to ' + dayOnly(last + 'T12:00:00Z') + ' have no article' : '; one every day up to ' + dayOnly(last + 'T12:00:00Z')) : '';
+    var shown = bl.showAll ? upcoming : upcoming.slice(0, 14);
+    fill('blQueue', shown.map(function (a) {
+      var r = el('tr'); td(r, dayShort(a.date)); td(r, srcLink(a)); td(r, a.cat, 'dim');
+      td(r, Math.round((Date.parse(a.date) - Date.parse(today)) / DAY) + ' d', 'n'); return r;
+    }), 'Nothing scheduled. Convert written drafts with scripts/breakout_to_post.py.', 4);
+    $('blQueueAll').hidden = upcoming.length <= 14;
+    $('blQueueAll').textContent = bl.showAll ? 'Show the next 14' : 'Show all ' + upcoming.length;
+
+    // pages
+    var pv = {}; if (S) S.pages.forEach(function (p) { pv[p.path] = p; });
+    fill('blTop', (S ? S.pages : []).map(function (p) {
+      var slug = (/^\/blog\/([a-z0-9-]+)\/$/.exec(p.path) || [])[1], a = slug && bySlug[slug];
+      var title = p.title || (a && a.title) || p.path;
+      var r = el('tr'); td(r, link(p.path, title, true), 'w'); td(r, KIND_NAMES[p.kind] || p.kind, 'dim');
+      td(r, num(p.views), 'n'); td(r, p.kind === 'index' ? '–' : num(p.reads) + ' · ' + pct(p.reads, p.views), 'n'); td(r, secs(p.avgSec), 'n'); td(r, num(p.clicks), 'n'); return r;
+    }), S ? 'No blog views in this period yet.' : 'Reader numbers appear here once the Worker is deployed.', 6);
+    fill('blSrc', (S ? S.sources : []).map(function (x) { var r = el('tr'); td(r, x.source); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+    fill('blClicks', (S ? S.clicks : []).map(function (x) { var r = el('tr'); td(r, CLICK_NAMES[x.to] || x.to); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+    fill('blKinds', S ? Object.keys(KIND_NAMES).map(function (k) { var r = el('tr'); td(r, KIND_NAMES[k]); td(r, num(S.kinds[k] || 0), 'n'); return r; }) : [], 'None yet.', 2);
+    fill('blCamp', (S ? S.campaigns : []).map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+    fill('schedT', released.slice().reverse().map(function (a) {
+      var p = pv['/blog/' + a.slug + '/'];
+      var r = el('tr'); td(r, dayOnly(a.date + 'T12:00:00Z')); td(r, srcLink(a)); td(r, a.cat, 'dim');
+      td(r, p ? num(p.views) : '0', 'n'); td(r, p ? num(p.reads) : '0', 'n'); return r;
+    }), 'No scheduled articles released yet.', 5);
+  }
+
+  function drawCalendar(sched, site, today) {
+    if (!bl.month) bl.month = today.slice(0, 7);
+    var y = +bl.month.slice(0, 4), m = +bl.month.slice(5, 7);
+    $('blMonth').textContent = MONTHS[m - 1] + ' ' + y;
+    var first = bl.month + '-01', startDow = (new Date(first + 'T12:00:00Z').getUTCDay() + 6) % 7;   // Monday first
+    var daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var last = sched.length ? sched[sched.length - 1].date : today;
+    var box = $('blCal'); box.innerHTML = '';
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w) { box.appendChild(el('div', 'h', w)); });
+    for (var i = 0; i < startDow; i++) box.appendChild(el('div', 'd out'));
+    var count = 0;
+    for (var n = 1; n <= daysIn; n++) {
+      var date = bl.month + '-' + String(n).padStart(2, '0');
+      var c = el('div', 'd'); c.appendChild(el('b', null, String(n)));
+      if (date === today) c.classList.add('today');
+      var arts = sched.filter(function (a) { return a.date === date; });
+      arts.forEach(function (a) { var l = srcLink(a); l.className = 'a ' + (a.date <= today ? 'rel' : 'wait'); l.title = a.title + (a.cat ? ' (' + a.cat + ')' : ''); c.appendChild(l); count++; });
+      if (site && site.eds[date]) { var e = link(site.eds[date], 'Daily Savannah', true); e.className = 'ds'; c.appendChild(e); }
+      if (!arts.length && date > today && date <= last) c.classList.add('gap');
+      box.appendChild(c);
+    }
+    $('blCalNote').textContent = count + ' article' + (count === 1 ? '' : 's') + ' this month';
+  }
+  function moveMonth(k) {
+    var y = +bl.month.slice(0, 4), m = +bl.month.slice(5, 7) - 1 + k;
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    bl.month = y + '-' + String(m + 1).padStart(2, '0'); drawBlog();
+  }
+  $('blPrev').addEventListener('click', function () { moveMonth(-1); });
+  $('blNext').addEventListener('click', function () { moveMonth(1); });
+  $('blQueueAll').addEventListener('click', function () { bl.showAll = !bl.showAll; drawBlog(); });
+  $('blSpan').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-bdays]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    bl.days = +b.getAttribute('data-bdays'); loadBlogStats();
+  });
 
   /* ---------- start ---------- */
   function start() {

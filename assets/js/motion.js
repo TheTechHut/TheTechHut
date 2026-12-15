@@ -17,6 +17,14 @@
  * game player, or on any page with <html data-no-motion>. If anything fails
  * to load, the hero is shown again after 2.5 seconds, so nothing stays hidden.
  */
+// Blog stats (assets/js/blog-stats.js) load on every /blog/ page, whatever the motion settings.
+(function () {
+  try {
+    if (!/^\/blog\//.test(location.pathname)) return;
+    var s = document.createElement('script'); s.src = '/assets/js/blog-stats.js?v=1'; s.defer = true; s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
 (function () {
   var d = document.documentElement;
   try {

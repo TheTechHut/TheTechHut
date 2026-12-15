@@ -67,7 +67,9 @@ import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard
 // Durable Object classes must be exported from the entry module.
 export { GameStats } from './games.js';
 export { JobStats } from './jobstats.js';
+export { BlogStats } from './blogstats.js';
 import { handleJobStats } from './jobstats.js';
+import { handleBlogStats } from './blogstats.js';
 import { handlePartner } from './partner.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
@@ -475,6 +477,11 @@ export default {
     if (url.pathname === '/jobs/hit' || url.pathname === '/jobs/hired') {
       try { return await handleJobStats(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS }); }
       catch (e) { return url.pathname === '/jobs/hit' ? new Response(null, { status: 204, headers: cors(origin) }) : json({ error: 'server error' }, 500, origin); }
+    }
+    // Blog stats (views, reads, time on page, clicks). See blogstats.js.
+    if (url.pathname === '/blog/hit') {
+      try { return await handleBlogStats(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS }); }
+      catch (e) { return new Response(null, { status: 204, headers: cors(origin) }); }
     }
     // Community events: the list on /events/, Luma + posted. See events.js.
     if (url.pathname.startsWith('/events/')) {
