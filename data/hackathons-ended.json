@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-15T16:13:48.702Z",
- "count": 92,
+ "count": 86,
  "ended": [
   {
    "ended": "2026-12-13",
@@ -15,18 +15,6 @@
   },
   {
    "ended": "2026-12-13",
-   "page": "techfiesta-27-32348",
-   "title": "TechFiesta'27",
-   "host": "Pune Institute of Computer Technology",
-   "place": "Online",
-   "starts": "2026-12-15",
-   "ends": "2026-12-20",
-   "deadline": "2026-12-20",
-   "url": "https://techfiesta-27.devpost.com/",
-   "source": "Devpost"
-  },
-  {
-   "ended": "2026-12-13",
    "page": "ai-sprouts-winter-hackathon-32272",
    "title": "AI Sprouts Winter Hackathon",
    "host": "AI Sprouts",
@@ -35,18 +23,6 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://ai-sprouts-winter-hackathon.devpost.com/",
-   "source": "Devpost"
-  },
-  {
-   "ended": "2026-12-13",
-   "page": "delete-32289",
-   "title": "delete",
-   "host": "Build305",
-   "place": "Online",
-   "starts": "2027-02-27",
-   "ends": "2027-02-28",
-   "deadline": "2027-02-28",
-   "url": "https://lancerhacks-x-32289.devpost.com/",
    "source": "Devpost"
   },
   {
@@ -228,18 +204,6 @@
   },
   {
    "ended": "2026-12-09",
-   "page": "codeathon-27-32309",
-   "title": "Codeathon '27",
-   "host": "SECE",
-   "place": "Online",
-   "starts": "2026-12-07",
-   "ends": "2027-01-06",
-   "deadline": "2027-01-06",
-   "url": "https://codeathon-27.devpost.com/",
-   "source": "Devpost"
-  },
-  {
-   "ended": "2026-12-09",
    "page": "ctf-cicada-2026-f70d5bcd",
    "title": "CTF CICADA 2026",
    "place": "Online",
@@ -418,18 +382,6 @@
   },
   {
    "ended": "2026-12-05",
-   "page": "codethecure-winter-hackathon-32062",
-   "title": "CodeTheCure Winter Hackathon",
-   "host": "CodeTheCure",
-   "place": "Online",
-   "starts": "2026-12-19",
-   "ends": "2027-01-06",
-   "deadline": "2027-01-06",
-   "url": "https://codethecure-winter-hackathon.devpost.com/",
-   "source": "Devpost"
-  },
-  {
-   "ended": "2026-12-05",
    "page": "africa-s-talking-open-hackathon-hospitality-tourism-dar-es-s-708",
    "title": "Africa's Talking Open Hackathon: Hospitality & Tourism - Dar es Salaam, Tanzania",
    "host": "Africa’s Talking",
@@ -462,18 +414,6 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://launchpad-hacks.devpost.com/",
-   "source": "Devpost"
-  },
-  {
-   "ended": "2026-12-04",
-   "page": "ai-for-human-impact-a-global-basis-hackathon-31827",
-   "title": "AI for Human Impact: A Global BASIS Hackathon",
-   "host": "BASIS Independent Silicon Valley",
-   "place": "Online",
-   "starts": "2027-02-06",
-   "ends": "2027-02-13",
-   "deadline": "2027-02-13",
-   "url": "https://basisglobalhackathon.devpost.com/",
    "source": "Devpost"
   },
   {
@@ -691,18 +631,6 @@
    "deadline": "2026-11-27",
    "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-innovate-mombasa-hospitality-and-tourism-hackathon/",
    "source": "Africa’s Talking"
-  },
-  {
-   "ended": "2026-11-27",
-   "page": "united-hacks-v8-30819",
-   "title": "United Hacks V8",
-   "host": "Hack United",
-   "place": "Online",
-   "starts": "2027-01-08",
-   "ends": "2027-01-10",
-   "deadline": "2027-01-10",
-   "url": "https://unitedhacksv8.devpost.com/",
-   "source": "Devpost"
   },
   {
    "ended": "2026-11-26",

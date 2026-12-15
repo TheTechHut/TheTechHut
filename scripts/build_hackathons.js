@@ -252,14 +252,15 @@ function slim(h) {
 }
 
 async function main() {
-  var sources = { Devpost: devpost, Devfolio: devfolio, lablab: lablab, 'Africa\u2019s Talking': africasTalking, Luma: luma }, all = [], answered = {};
+  var sources = { Devpost: devpost, Devfolio: devfolio, lablab: lablab, 'Africa\u2019s Talking': africasTalking, Luma: luma }, all = [], answered = {}, report = {};
   for (var name of Object.keys(sources)) {
     try {
       var got = (await sources[name]()).filter(Boolean);
       console.log('%s: %d', name, got.length);
       answered[name] = true;
+      report[name] = { ok: true, found: got.length };
       all = all.concat(got);
-    } catch (e) { console.error('%s did not answer: %s', name, e.message); }
+    } catch (e) { console.error('%s did not answer: %s', name, e.message); report[name] = { ok: false, why: String(e.message).slice(0, 160) }; }
   }
   var today = new Date().toISOString().slice(0, 10), seen = {};
   all = all.filter(function (h) {
@@ -297,7 +298,9 @@ async function main() {
   try { prevEnded = JSON.parse(fs.readFileSync(ENDED_OUT, 'utf8')).ended || []; } catch (e) { /* none yet */ }
   var ended = Ended.update(prev, prevEnded, all, answered, today);
   fs.writeFileSync(ENDED_OUT, JSON.stringify({ updated: new Date().toISOString(), count: ended.length, ended: ended }, null, 1) + '\n');
-  fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), count: all.length, hackathons: all, shared: shared }, null, 1) + '\n');
+  // How each source did today, for the admin dashboard: kept = listed after filtering.
+  Object.keys(report).forEach(function (n) { if (report[n].ok) report[n].kept = all.filter(function (h) { return h.source === n; }).length; });
+  fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), count: all.length, hackathons: all, shared: shared, sources: report }, null, 1) + '\n');
   console.log('wrote data/hackathons.json: %d hackathons, %d from Reddit', all.length, shared.length);
 }
 

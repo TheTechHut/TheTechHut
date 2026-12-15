@@ -113,7 +113,7 @@
 
 <nav class="db-nav" id="nav" hidden aria-label="Dashboard sections"><div class="wrap">
     <a href="#summary">Summary</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
-    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#blog">Blog</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
+    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#blog">Blog</a><a href="#hackathons">Hackathons</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
 </div></nav>
 
 <main class="dash" id="dash" hidden><div class="wrap">
@@ -227,6 +227,30 @@
         </div>
         <h3>Released articles</h3>
         <div class="db-tw"><table class="db-t" id="schedT"><thead><tr><th>Released</th><th>Article</th><th>Category</th><th class="n">Views</th><th class="n">Reads</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="db-sec" id="hackathons">
+        <h2>Hackathons <small><a href="/hackathons/">open</a> &middot; read once a day from Devpost, Devfolio, lablab, Africa’s Talking, Luma and Reddit</small></h2>
+        <p class="db-sub">What the list on /hackathons/ shows today, which sources answered, what closes soon and what has ended. Ended hackathons keep a hidden page for 60 days so old links still work.</p>
+        <div class="kpis" id="hkK"></div>
+        <h3>Closing in the next 14 days</h3>
+        <div class="db-tw"><table class="db-t" id="hkSoon"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Where</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
+        <div class="db-cols">
+            <div><h3>Sources today</h3><div class="db-tw"><table class="db-t" id="hkSrc" style="min-width:0"><thead><tr><th>Source</th><th>Answered</th><th class="n">Found</th><th class="n">Listed</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Top themes</h3><div class="db-tw"><table class="db-t" id="hkThemes" style="min-width:0"><thead><tr><th>Theme</th><th class="n">Hackathons</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>Biggest prizes</h3><div class="db-tw"><table class="db-t" id="hkPrize" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Prizes</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Most joined</h3><div class="db-tw"><table class="db-t" id="hkJoined" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Joined</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <h3>All open hackathons</h3>
+        <div class="db-tools"><input type="search" id="hkQ" placeholder="Search by name, host or theme"></div>
+        <div class="db-tw"><table class="db-t" id="hkAll"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Runs</th><th>Source</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="db-more" id="hkMore" hidden>Show all</button>
+        <div class="db-cols">
+            <div><h3>Recently ended <small class="dim" id="hkEndNote"></small></h3><div class="db-tw"><table class="db-t" id="hkEnded" style="min-width:0"><thead><tr><th>Left the list</th><th>Hackathon</th><th>Source</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Shared on Reddit <small class="dim">last 3 weeks</small></h3><div class="db-tw"><table class="db-t" id="hkReddit" style="min-width:0"><thead><tr><th>Posted</th><th>Post</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
     </section>
 
     <section class="db-sec" id="events">
@@ -390,6 +414,7 @@
       drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
       loadAnnouncements();
       loadBlog();
+      loadHackathons();
       return site.then(function (h) { drawSummary(j, h); });
     }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
   }
@@ -846,6 +871,73 @@
     [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     bl.days = +b.getAttribute('data-bdays'); loadBlogStats();
   });
+
+  /* ---------- hackathons ---------- */
+  var hk = { data: null, ended: null, all: false, q: '' };
+  function hkPage(h) { return link('/hackathons/event/' + h.page + '/', h.title, true); }
+  function hkUsd(p) { var m = /^\$\s?([\d,]+)/.exec(p || ''); return m ? +m[1].replace(/,/g, '') : 0; }
+  function hkDays(d, today) { return Math.round((Date.parse(d) - Date.parse(today)) / DAY); }
+  function loadHackathons() {
+    return Promise.all([getJSON('/data/hackathons.json'), getJSON('/data/hackathons-ended.json').catch(function () { return { ended: [] }; })]).then(function (v) {
+      hk.data = v[0]; hk.ended = v[1]; drawHackathons();
+    }).catch(function (e) { errorBox('hackathons', e.message); });
+  }
+  function drawHackathons() {
+    var d = hk.data; if (!d) return;
+    var today = new Date(Date.now() + 3 * HOUR).toISOString().slice(0, 10);
+    // the file is written once a day: drop the ones whose entries closed since
+    var H = (d.hackathons || []).filter(function (h) { return h.deadline >= today; }).sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0; });
+    var week = H.filter(function (h) { return hkDays(h.deadline, today) <= 7; });
+    var soon = H.filter(function (h) { return hkDays(h.deadline, today) <= 14; });
+    var online = H.filter(function (h) { return h.mode === 'Online'; }).length;
+    var usd = 0, other = 0; H.forEach(function (h) { var n = hkUsd(h.prize); if (n) usd += n; else if (h.prize) other++; });
+    var joined = H.slice().sort(function (a, b) { return (b.joined || 0) - (a.joined || 0); });
+    var ended = (hk.ended && hk.ended.ended) || [];
+    var ended7 = ended.filter(function (g) { return hkDays(today, g.ended) <= 7; }).length;
+    var src = d.sources || null, down = src ? Object.keys(src).filter(function (k) { return !src[k].ok; }) : [];
+    kpis('hkK', [
+      [num(H.length), 'Open now', online + ' online, ' + (H.length - online) + ' in person'],
+      [num(week.length), 'Closing in 7 days', week[0] ? 'next: ' + dayOnly(week[0].deadline + 'T12:00:00Z') : ''],
+      [usd ? '$' + num(usd) : '–', 'Prize money listed', H.filter(function (h) { return h.prize; }).length + ' state a total' + (other ? ', ' + other + ' not in $' : '')],
+      [joined[0] && joined[0].joined ? num(joined[0].joined) : '–', 'Most joined', joined[0] ? joined[0].title : ''],
+      [num(ended.length), 'Ended, last 60 days', ended7 + ' this week'],
+      [src ? (down.length ? down.length + ' down' : 'All up') : '–', 'Sources', src ? (down.length ? down.join(', ') : Object.keys(src).length + ' answered') : 'shown after the next daily run'],
+      [d.updated ? ago(d.updated) : '–', 'List updated', d.updated ? when(d.updated) : ''],
+    ]);
+    var row = function (h, cols) { var r = el('tr'); cols.forEach(function (c) { td(r, c[0], c[1]); }); return r; };
+    fill('hkSoon', soon.map(function (h) {
+      var n = hkDays(h.deadline, today);
+      return row(h, [[dayOnly(h.deadline + 'T12:00:00Z') + (n === 0 ? ' · today' : ' · ' + n + ' d')], [hkPage(h), 'w'], [h.place, 'dim'], [h.prize || '–', 'n'], [h.joined ? num(h.joined) : '–', 'n']]);
+    }), 'Nothing closes in the next two weeks.', 5);
+    fill('hkSrc', src ? Object.keys(src).map(function (k) {
+      var x = src[k]; return row(x, [[k], [x.ok ? badge('ok', 'yes') : badge('bad', 'no')], [x.ok ? num(x.found) : (x.why || ''), x.ok ? 'n' : 'dim'], [x.ok ? num(x.kept || 0) : '–', 'n']]);
+    }) : (function () { var c = {}; H.forEach(function (h) { c[h.source] = (c[h.source] || 0) + 1; }); return Object.keys(c).map(function (k) { return row(null, [[k], ['–', 'dim'], ['–', 'n'], [num(c[k]), 'n']]); }); })(), 'No sources.', 4);
+    var th = {}; H.forEach(function (h) { (h.themes || []).forEach(function (t) { th[t] = (th[t] || 0) + 1; }); });
+    fill('hkThemes', Object.keys(th).sort(function (a, b) { return th[b] - th[a]; }).slice(0, 12).map(function (t) { return row(null, [[t], [num(th[t]), 'n']]); }), 'No themes.', 2);
+    fill('hkPrize', H.filter(function (h) { return hkUsd(h.prize); }).sort(function (a, b) { return hkUsd(b.prize) - hkUsd(a.prize); }).slice(0, 10).map(function (h) {
+      return row(h, [[hkPage(h), 'w'], [h.prize, 'n'], [dayOnly(h.deadline + 'T12:00:00Z'), 'dim']]);
+    }), 'None state a prize in dollars.', 3);
+    fill('hkJoined', joined.filter(function (h) { return h.joined; }).slice(0, 10).map(function (h) {
+      return row(h, [[hkPage(h), 'w'], [num(h.joined), 'n'], [dayOnly(h.deadline + 'T12:00:00Z'), 'dim']]);
+    }), 'No sign-up counts.', 3);
+    var q = hk.q.toLowerCase();
+    var list = H.filter(function (h) { return !q || (h.title + ' ' + (h.host || '') + ' ' + (h.themes || []).join(' ')).toLowerCase().indexOf(q) >= 0; });
+    var shown = hk.all || q ? list : list.slice(0, 20);
+    fill('hkAll', shown.map(function (h) {
+      return row(h, [[dayOnly(h.deadline + 'T12:00:00Z')], [hkPage(h), 'w'], [(h.starts === h.ends ? '' : dayOnly(h.starts + 'T12:00:00Z') + ' – ') + dayOnly(h.ends + 'T12:00:00Z'), 'dim'], [h.source, 'dim'], [h.prize || '–', 'n'], [h.joined ? num(h.joined) : '–', 'n']]);
+    }), q ? 'No match.' : 'No open hackathons.', 6);
+    $('hkMore').hidden = !!q || list.length <= 20;
+    $('hkMore').textContent = hk.all ? 'Show the first 20' : 'Show all ' + list.length;
+    $('hkEndNote').textContent = ended.length ? ended.length + ' kept for 60 days' : '';
+    fill('hkEnded', ended.slice(0, 15).map(function (g) {
+      return row(g, [[dayOnly(g.ended + 'T12:00:00Z')], [link('/hackathons/event/' + g.page + '/', g.title, true), 'w'], [g.source || '', 'dim']]);
+    }), 'None yet: the list starts with the next daily run.', 3);
+    fill('hkReddit', (d.shared || []).map(function (p) {
+      return row(p, [[p.date ? dayOnly(p.date + 'T12:00:00Z') : '–'], [link(p.link || p.url || '#', p.title || p.link || 'post', true), 'w']]);
+    }), 'Nothing this time. Reddit often turns away the daily run.', 2);
+  }
+  $('hkMore').addEventListener('click', function () { hk.all = !hk.all; drawHackathons(); });
+  $('hkQ').addEventListener('input', function () { hk.q = this.value.trim(); drawHackathons(); });
 
   /* ---------- start ---------- */
   function start() {
