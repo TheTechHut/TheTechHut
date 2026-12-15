@@ -1,17 +1,72 @@
 {
- "updated": "2026-12-15T16:13:48.702Z",
- "count": 86,
+ "updated": "2026-12-15T23:17:44.250Z",
+ "count": 89,
  "ended": [
   {
-   "ended": "2026-12-13",
-   "page": "hackerz-ember-e52cfb95",
-   "title": "Hackerz-Ember",
+   "ended": "2026-12-15",
+   "page": "creators-ai-winter-challenge-32133",
+   "title": "Creators AI Winter Challenge ",
+   "host": "Creators AI ",
    "place": "Online",
-   "starts": "2026-12-14",
-   "ends": "2026-12-16",
+   "starts": "2026-11-19",
+   "ends": "2026-12-14",
    "deadline": "2026-12-14",
-   "url": "https://hackerzember.devfolio.co/",
-   "source": "Devfolio"
+   "url": "https://creators-ai-winter-challenge.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Enterprise",
+    "Fintech",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-15",
+   "page": "dev-winter-of-creativity-32134",
+   "title": "Dev Winter of Creativity",
+   "host": "Hackspire AI",
+   "place": "Online",
+   "starts": "2026-12-02",
+   "ends": "2026-12-14",
+   "deadline": "2026-12-14",
+   "url": "https://devwoc.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Enterprise",
+    "Low/No Code",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-15",
+   "page": "qnx-global-hackathon-31083",
+   "title": "QNX Global Hackathon",
+   "host": "QNX",
+   "place": "Online",
+   "starts": "2026-11-02",
+   "ends": "2026-12-15",
+   "deadline": "2026-12-15",
+   "url": "https://qnx.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "IoT",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-13",
+   "page": "agent-stack-48-ai-agents-tools-hackathon-cmwc4n6x",
+   "title": "AGENT STACK 48 - AI Agents & Tools Hackathon",
+   "host": "lablab",
+   "place": "Online",
+   "starts": "2026-12-11",
+   "ends": "2026-12-13",
+   "deadline": "2026-12-13",
+   "url": "https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon",
+   "source": "lablab",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-13",
@@ -32,6 +87,17 @@
   },
   {
    "ended": "2026-12-13",
+   "page": "hackerz-ember-e52cfb95",
+   "title": "Hackerz-Ember",
+   "place": "Online",
+   "starts": "2026-12-14",
+   "ends": "2026-12-16",
+   "deadline": "2026-12-14",
+   "url": "https://hackerzember.devfolio.co/",
+   "source": "Devfolio"
+  },
+  {
+   "ended": "2026-12-13",
    "page": "hackfinity27-819bd7bc",
    "title": "Hackfinity27",
    "place": "Online",
@@ -40,21 +106,6 @@
    "deadline": "2026-12-14",
    "url": "https://hackfinity27.devfolio.co/",
    "source": "Devfolio"
-  },
-  {
-   "ended": "2026-12-13",
-   "page": "agent-stack-48-ai-agents-tools-hackathon-cmwc4n6x",
-   "title": "AGENT STACK 48 - AI Agents & Tools Hackathon",
-   "host": "lablab",
-   "place": "Online",
-   "starts": "2026-12-11",
-   "ends": "2026-12-13",
-   "deadline": "2026-12-13",
-   "url": "https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon",
-   "source": "lablab",
-   "themes": [
-    "Machine Learning/AI"
-   ]
   },
   {
    "ended": "2026-12-13",
@@ -71,40 +122,6 @@
     "Beginner Friendly",
     "Open Ended",
     "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-12-12",
-   "page": "global-ai-and-robotics-hackathon-2026-32378",
-   "title": "Global AI and Robotics Hackathon 2026",
-   "host": "IEEE RAS Studendent Branch at COMSAT ATD",
-   "place": "Online",
-   "starts": "2026-12-12",
-   "ends": "2026-12-13",
-   "deadline": "2026-12-13",
-   "url": "https://aimlhacktathon2026.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Machine Learning/AI",
-    "Robotic Process Automation",
-    "Beginner Friendly"
-   ]
-  },
-  {
-   "ended": "2026-12-12",
-   "page": "westlake-chaparrals-hack-31767",
-   "title": "Westlake_Chaparrals_Hack",
-   "host": "Westlake High School",
-   "place": "Online",
-   "starts": "2026-12-05",
-   "ends": "2026-12-12",
-   "deadline": "2026-12-12",
-   "url": "https://chaparrals.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Low/No Code",
-    "Open Ended"
    ]
   },
   {
@@ -126,6 +143,23 @@
   },
   {
    "ended": "2026-12-12",
+   "page": "global-ai-and-robotics-hackathon-2026-32378",
+   "title": "Global AI and Robotics Hackathon 2026",
+   "host": "IEEE RAS Studendent Branch at COMSAT ATD",
+   "place": "Online",
+   "starts": "2026-12-12",
+   "ends": "2026-12-13",
+   "deadline": "2026-12-13",
+   "url": "https://aimlhacktathon2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Robotic Process Automation",
+    "Beginner Friendly"
+   ]
+  },
+  {
+   "ended": "2026-12-12",
    "page": "ugreen-hackathon-2026-on-ai-nas-31552",
    "title": "UGREEN Hackathon 2026 on AI NAS",
    "host": "UGREEN",
@@ -142,20 +176,20 @@
    ]
   },
   {
-   "ended": "2026-12-11",
-   "page": "relate-by-neo4j-hackathon-32024",
-   "title": "Relate by Neo4j Hackathon",
-   "host": "Neo4j",
+   "ended": "2026-12-12",
+   "page": "westlake-chaparrals-hack-31767",
+   "title": "Westlake_Chaparrals_Hack",
+   "host": "Westlake High School",
    "place": "Online",
-   "starts": "2026-11-11",
-   "ends": "2026-12-11",
-   "deadline": "2026-12-11",
-   "url": "https://relate.devpost.com/",
+   "starts": "2026-12-05",
+   "ends": "2026-12-12",
+   "deadline": "2026-12-12",
+   "url": "https://chaparrals.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Databases",
-    "Machine Learning/AI",
-    "Productivity"
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
    ]
   },
   {
@@ -187,19 +221,20 @@
    "source": "Devfolio"
   },
   {
-   "ended": "2026-12-10",
-   "page": "peninsula-innovation-hackathon-32061",
-   "title": "Peninsula Innovation Hackathon",
-   "host": "bayhacks",
+   "ended": "2026-12-11",
+   "page": "relate-by-neo4j-hackathon-32024",
+   "title": "Relate by Neo4j Hackathon",
+   "host": "Neo4j",
    "place": "Online",
-   "starts": "2026-11-10",
-   "ends": "2026-12-10",
-   "deadline": "2026-12-10",
-   "url": "https://peninsula-innovation-hackathon.devpost.com/",
+   "starts": "2026-11-11",
+   "ends": "2026-12-11",
+   "deadline": "2026-12-11",
+   "url": "https://relate.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Beginner Friendly",
-    "Open Ended"
+    "Databases",
+    "Machine Learning/AI",
+    "Productivity"
    ]
   },
   {
@@ -221,22 +256,6 @@
   },
   {
    "ended": "2026-12-10",
-   "page": "taskforge-31798",
-   "title": "Taskforge",
-   "host": "HackathonForEveryone",
-   "place": "Online",
-   "starts": "2026-10-17",
-   "ends": "2026-12-10",
-   "deadline": "2026-12-10",
-   "url": "https://taskforge.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Quantum"
-   ]
-  },
-  {
-   "ended": "2026-12-10",
    "page": "green-shift-hacks-31797",
    "title": "Green Shift Hacks",
    "host": "HackathonForEveryone",
@@ -252,17 +271,52 @@
    ]
   },
   {
-   "ended": "2026-12-09",
-   "page": "thunder-code-season-01-60f12127",
-   "title": "Thunder Code Season 01",
+   "ended": "2026-12-10",
+   "page": "peninsula-innovation-hackathon-32061",
+   "title": "Peninsula Innovation Hackathon",
+   "host": "bayhacks",
    "place": "Online",
-   "starts": "2026-12-10",
-   "ends": "2026-12-18",
-   "deadline": "2026-12-09",
-   "url": "https://thunder-code-season.devfolio.co/",
-   "source": "Devfolio",
+   "starts": "2026-11-10",
+   "ends": "2026-12-10",
+   "deadline": "2026-12-10",
+   "url": "https://peninsula-innovation-hackathon.devpost.com/",
+   "source": "Devpost",
    "themes": [
-    "Design"
+    "Beginner Friendly",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-10",
+   "page": "taskforge-31798",
+   "title": "Taskforge",
+   "host": "HackathonForEveryone",
+   "place": "Online",
+   "starts": "2026-10-17",
+   "ends": "2026-12-10",
+   "deadline": "2026-12-10",
+   "url": "https://taskforge.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Quantum"
+   ]
+  },
+  {
+   "ended": "2026-12-09",
+   "page": "build-your-first-ai-app-31907",
+   "title": "Build Your First AI App",
+   "host": "Yasir Insights",
+   "place": "Online",
+   "starts": "2026-10-27",
+   "ends": "2026-12-09",
+   "deadline": "2026-12-09",
+   "url": "https://build-your-first-ai-app.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
+    "Web"
    ]
   },
   {
@@ -275,21 +329,6 @@
    "deadline": "2026-12-10",
    "url": "https://ctf-cicada26.devfolio.co/",
    "source": "Devfolio"
-  },
-  {
-   "ended": "2026-12-09",
-   "page": "techarenax-vibe-coding-challenge-season-01-32251",
-   "title": "TechArenaX Vibe Coding Challenge — Season 01",
-   "host": "TecharenaX",
-   "place": "Online",
-   "starts": "2026-12-06",
-   "ends": "2026-12-09",
-   "deadline": "2026-12-09",
-   "url": "https://techarenax-vcc-s01.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly"
-   ]
   },
   {
    "ended": "2026-12-09",
@@ -324,19 +363,31 @@
   },
   {
    "ended": "2026-12-09",
-   "page": "build-your-first-ai-app-31907",
-   "title": "Build Your First AI App",
-   "host": "Yasir Insights",
+   "page": "techarenax-vibe-coding-challenge-season-01-32251",
+   "title": "TechArenaX Vibe Coding Challenge — Season 01",
+   "host": "TecharenaX",
    "place": "Online",
-   "starts": "2026-10-27",
+   "starts": "2026-12-06",
    "ends": "2026-12-09",
    "deadline": "2026-12-09",
-   "url": "https://build-your-first-ai-app.devpost.com/",
+   "url": "https://techarenax-vcc-s01.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Education",
-    "Machine Learning/AI",
-    "Web"
+    "Beginner Friendly"
+   ]
+  },
+  {
+   "ended": "2026-12-09",
+   "page": "thunder-code-season-01-60f12127",
+   "title": "Thunder Code Season 01",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-09",
+   "url": "https://thunder-code-season.devfolio.co/",
+   "source": "Devfolio",
+   "themes": [
+    "Design"
    ]
   },
   {
@@ -374,23 +425,6 @@
   },
   {
    "ended": "2026-12-07",
-   "page": "minimalist-hack-32326",
-   "title": "Minimalist Hack",
-   "host": "GlushkovCompany",
-   "place": "Online",
-   "starts": "2026-12-05",
-   "ends": "2026-12-07",
-   "deadline": "2026-12-07",
-   "url": "https://minimum-hack.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Gaming",
-    "Mobile"
-   ]
-  },
-  {
-   "ended": "2026-12-07",
    "page": "artificiathon-2026-32248",
    "title": "Artificiathon 2026",
    "host": "Monta Vista ",
@@ -402,6 +436,23 @@
    "source": "Devpost",
    "themes": [
     "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-07",
+   "page": "deck-the-pixels-31973",
+   "title": "Deck the Pixels",
+   "host": "Google",
+   "place": "Online",
+   "starts": "2026-11-10",
+   "ends": "2026-12-07",
+   "deadline": "2026-12-07",
+   "url": "https://deckthepixels.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Design",
+    "Machine Learning/AI",
+    "Low/No Code"
    ]
   },
   {
@@ -423,19 +474,36 @@
   },
   {
    "ended": "2026-12-07",
-   "page": "deck-the-pixels-31973",
-   "title": "Deck the Pixels",
-   "host": "Google",
+   "page": "minimalist-hack-32326",
+   "title": "Minimalist Hack",
+   "host": "GlushkovCompany",
    "place": "Online",
-   "starts": "2026-11-10",
+   "starts": "2026-12-05",
    "ends": "2026-12-07",
    "deadline": "2026-12-07",
-   "url": "https://deckthepixels.devpost.com/",
+   "url": "https://minimum-hack.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Design",
-    "Machine Learning/AI",
-    "Low/No Code"
+    "Beginner Friendly",
+    "Gaming",
+    "Mobile"
+   ]
+  },
+  {
+   "ended": "2026-12-06",
+   "page": "ai-for-medicine-a-global-student-hackathon-on-the-future-of-32009",
+   "title": "AI for Medicine: A Global Student Hackathon on the Future of Care",
+   "host": "Open Health AI Collective",
+   "place": "Online",
+   "starts": "2026-11-04",
+   "ends": "2026-12-06",
+   "deadline": "2026-12-06",
+   "url": "https://ai-for-medicine.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Health",
+    "Machine Learning/AI"
    ]
   },
   {
@@ -472,21 +540,16 @@
    ]
   },
   {
-   "ended": "2026-12-06",
-   "page": "ai-for-medicine-a-global-student-hackathon-on-the-future-of-32009",
-   "title": "AI for Medicine: A Global Student Hackathon on the Future of Care",
-   "host": "Open Health AI Collective",
-   "place": "Online",
-   "starts": "2026-11-04",
-   "ends": "2026-12-06",
-   "deadline": "2026-12-06",
-   "url": "https://ai-for-medicine.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Health",
-    "Machine Learning/AI"
-   ]
+   "ended": "2026-12-05",
+   "page": "africa-s-talking-open-hackathon-hospitality-tourism-dar-es-s-708",
+   "title": "Africa's Talking Open Hackathon: Hospitality & Tourism - Dar es Salaam, Tanzania",
+   "host": "Africa’s Talking",
+   "place": "Dar Es Salaam, Tanzania",
+   "starts": "2026-12-05",
+   "ends": "2026-12-05",
+   "deadline": "2026-12-05",
+   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-africas-talking-open-hackathon-hospitality-amp-tourism-dar-es-salaam-tanzania/",
+   "source": "Africa’s Talking"
   },
   {
    "ended": "2026-12-05",
@@ -506,18 +569,6 @@
    ]
   },
   {
-   "ended": "2026-12-05",
-   "page": "africa-s-talking-open-hackathon-hospitality-tourism-dar-es-s-708",
-   "title": "Africa's Talking Open Hackathon: Hospitality & Tourism - Dar es Salaam, Tanzania",
-   "host": "Africa’s Talking",
-   "place": "Dar Es Salaam, Tanzania",
-   "starts": "2026-12-05",
-   "ends": "2026-12-05",
-   "deadline": "2026-12-05",
-   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-africas-talking-open-hackathon-hospitality-amp-tourism-dar-es-salaam-tanzania/",
-   "source": "Africa’s Talking"
-  },
-  {
    "ended": "2026-12-04",
    "page": "fanshawe-hacks-32246",
    "title": "Fanshawe Hacks",
@@ -530,22 +581,6 @@
    "source": "Devpost",
    "themes": [
     "Machine Learning/AI"
-   ]
-  },
-  {
-   "ended": "2026-12-04",
-   "page": "launchpad-hacks-580k-in-prizes-31773",
-   "title": "LaunchPad Hacks (580k In Prizes!)",
-   "host": "Hack4TodayOrg",
-   "place": "Online",
-   "starts": "2026-10-16",
-   "ends": "2026-12-04",
-   "deadline": "2026-12-04",
-   "url": "https://launchpad-hacks.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Open Ended"
    ]
   },
   {
@@ -566,20 +601,19 @@
    ]
   },
   {
-   "ended": "2026-12-01",
-   "page": "thanksgiving-thank-you-hackathon-32236",
-   "title": "thanksgiving thank you hackathon",
-   "host": "shrimat koti",
+   "ended": "2026-12-04",
+   "page": "launchpad-hacks-580k-in-prizes-31773",
+   "title": "LaunchPad Hacks (580k In Prizes!)",
+   "host": "Hack4TodayOrg",
    "place": "Online",
-   "starts": "2026-11-27",
-   "ends": "2026-12-01",
-   "deadline": "2026-12-01",
-   "url": "https://thanksgiving-hackathon.devpost.com/",
+   "starts": "2026-10-16",
+   "ends": "2026-12-04",
+   "deadline": "2026-12-04",
+   "url": "https://launchpad-hacks.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Low/No Code",
-    "Social Good",
-    "Web"
+    "Beginner Friendly",
+    "Open Ended"
    ]
   },
   {
@@ -600,54 +634,20 @@
    ]
   },
   {
-   "ended": "2026-11-30",
-   "page": "national-hackathon-2026-aws-student-builder-group-comsats-sa-32222",
-   "title": "National Hackathon 2026: AWS Student Builder Group COMSATS Sahiwal × ILC×Devsinc",
-   "host": "AWS SBG COMSATS Sahiwal",
+   "ended": "2026-12-01",
+   "page": "thanksgiving-thank-you-hackathon-32236",
+   "title": "thanksgiving thank you hackathon",
+   "host": "shrimat koti",
    "place": "Online",
-   "starts": "2026-11-26",
-   "ends": "2026-11-30",
-   "deadline": "2026-11-30",
-   "url": "https://aws-sbg-cui-sahiwal-hack-2026.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Machine Learning/AI",
-    "Open Ended",
-    "Productivity"
-   ]
-  },
-  {
-   "ended": "2026-11-30",
-   "page": "agents-that-act-systems-that-answer-32208",
-   "title": "Agents that act. Systems that answer.",
-   "host": "studentchakra",
-   "place": "Online",
-   "starts": "2026-11-28",
+   "starts": "2026-11-27",
    "ends": "2026-12-01",
    "deadline": "2026-12-01",
-   "url": "https://accountable-agents.devpost.com/",
+   "url": "https://thanksgiving-hackathon.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Education",
-    "Machine Learning/AI",
-    "Open Ended"
-   ]
-  },
-  {
-   "ended": "2026-11-30",
-   "page": "acodemic-x-keebsforwater-global-sdg-hackathon-32215",
-   "title": "Acodemic X KeebsforWater Global SDG Hackathon",
-   "host": "Hack Club",
-   "place": "Online",
-   "starts": "2026-11-23",
-   "ends": "2026-11-30",
-   "deadline": "2026-11-30",
-   "url": "https://hackathon-draft-32215.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Education",
-    "Social Good"
+    "Low/No Code",
+    "Social Good",
+    "Web"
    ]
   },
   {
@@ -669,18 +669,35 @@
   },
   {
    "ended": "2026-11-30",
-   "page": "idealab-hacks-31993",
-   "title": "IdeaLab Hacks",
-   "host": "IdeaLab",
+   "page": "acodemic-x-keebsforwater-global-sdg-hackathon-32215",
+   "title": "Acodemic X KeebsforWater Global SDG Hackathon",
+   "host": "Hack Club",
    "place": "Online",
-   "starts": "2026-11-04",
+   "starts": "2026-11-23",
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
-   "url": "https://idealab-hacks.devpost.com/",
+   "url": "https://hackathon-draft-32215.devpost.com/",
    "source": "Devpost",
    "themes": [
     "Beginner Friendly",
-    "Design",
+    "Education",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-11-30",
+   "page": "agents-that-act-systems-that-answer-32208",
+   "title": "Agents that act. Systems that answer.",
+   "host": "studentchakra",
+   "place": "Online",
+   "starts": "2026-11-28",
+   "ends": "2026-12-01",
+   "deadline": "2026-12-01",
+   "url": "https://accountable-agents.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
     "Open Ended"
    ]
   },
@@ -716,6 +733,40 @@
     "Open Ended",
     "Social Good",
     "Beginner Friendly"
+   ]
+  },
+  {
+   "ended": "2026-11-30",
+   "page": "idealab-hacks-31993",
+   "title": "IdeaLab Hacks",
+   "host": "IdeaLab",
+   "place": "Online",
+   "starts": "2026-11-04",
+   "ends": "2026-11-30",
+   "deadline": "2026-11-30",
+   "url": "https://idealab-hacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-11-30",
+   "page": "national-hackathon-2026-aws-student-builder-group-comsats-sa-32222",
+   "title": "National Hackathon 2026: AWS Student Builder Group COMSATS Sahiwal × ILC×Devsinc",
+   "host": "AWS SBG COMSATS Sahiwal",
+   "place": "Online",
+   "starts": "2026-11-26",
+   "ends": "2026-11-30",
+   "deadline": "2026-11-30",
+   "url": "https://aws-sbg-cui-sahiwal-hack-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Open Ended",
+    "Productivity"
    ]
   },
   {
@@ -771,18 +822,6 @@
   },
   {
    "ended": "2026-11-28",
-   "page": "the-future-of-hospitality-and-tourism-hackathon-kampala-ugan-686",
-   "title": "THE FUTURE OF HOSPITALITY AND TOURISM : Hackathon - Kampala-Uganda",
-   "host": "Africa’s Talking",
-   "place": "kampala, Uganda",
-   "starts": "2026-11-28",
-   "ends": "2026-11-28",
-   "deadline": "2026-11-28",
-   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-the-future-of-hospitality-and-tourism-hackathon-kampala-uganda/",
-   "source": "Africa’s Talking"
-  },
-  {
-   "ended": "2026-11-28",
    "page": "at-open-hackathon-hospitality-tourism-solutions-kano-nigeria-701",
    "title": "AT Open Hackathon: Hospitality & Tourism Solutions - Kano, Nigeria",
    "host": "Africa’s Talking",
@@ -809,6 +848,30 @@
    ]
   },
   {
+   "ended": "2026-11-28",
+   "page": "the-future-of-hospitality-and-tourism-hackathon-kampala-ugan-686",
+   "title": "THE FUTURE OF HOSPITALITY AND TOURISM : Hackathon - Kampala-Uganda",
+   "host": "Africa’s Talking",
+   "place": "kampala, Uganda",
+   "starts": "2026-11-28",
+   "ends": "2026-11-28",
+   "deadline": "2026-11-28",
+   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-the-future-of-hospitality-and-tourism-hackathon-kampala-uganda/",
+   "source": "Africa’s Talking"
+  },
+  {
+   "ended": "2026-11-27",
+   "page": "innovate-mombasa-hospitality-and-tourism-hackathon-684",
+   "title": "Innovate Mombasa: Hospitality and Tourism Hackathon",
+   "host": "Africa’s Talking",
+   "place": "Mombasa, Kenya",
+   "starts": "2026-11-27",
+   "ends": "2026-11-27",
+   "deadline": "2026-11-27",
+   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-innovate-mombasa-hospitality-and-tourism-hackathon/",
+   "source": "Africa’s Talking"
+  },
+  {
    "ended": "2026-11-27",
    "page": "smbp-finhack-32155",
    "title": "SMBP FinHack",
@@ -826,18 +889,6 @@
    ]
   },
   {
-   "ended": "2026-11-27",
-   "page": "innovate-mombasa-hospitality-and-tourism-hackathon-684",
-   "title": "Innovate Mombasa: Hospitality and Tourism Hackathon",
-   "host": "Africa’s Talking",
-   "place": "Mombasa, Kenya",
-   "starts": "2026-11-27",
-   "ends": "2026-11-27",
-   "deadline": "2026-11-27",
-   "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-innovate-mombasa-hospitality-and-tourism-hackathon/",
-   "source": "Africa’s Talking"
-  },
-  {
    "ended": "2026-11-26",
    "page": "africa-s-talking-open-hackathon-hospitality-tourism-nairobi-688",
    "title": "Africa's Talking Open Hackathon: Hospitality & Tourism - Nairobi Kenya",
@@ -848,23 +899,6 @@
    "deadline": "2026-11-26",
    "url": "https://community.africastalking.com/events/details/africas-talking-africas-talking-open-community-east-africa-presents-africas-talking-open-hackathon-hospitality-amp-tourism-nairobi-kenya-1/",
    "source": "Africa’s Talking"
-  },
-  {
-   "ended": "2026-11-25",
-   "page": "stem-innovation-challenge-2026-32188",
-   "title": "STEM Innovation Challenge 2026",
-   "host": "Global STEM Innovation Initiative",
-   "place": "Online",
-   "starts": "2026-11-24",
-   "ends": "2026-11-26",
-   "deadline": "2026-11-26",
-   "url": "https://stem-innovation-challenge-2026.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Open Ended",
-    "Social Good"
-   ]
   },
   {
    "ended": "2026-11-25",
@@ -913,6 +947,23 @@
    ]
   },
   {
+   "ended": "2026-11-25",
+   "page": "stem-innovation-challenge-2026-32188",
+   "title": "STEM Innovation Challenge 2026",
+   "host": "Global STEM Innovation Initiative",
+   "place": "Online",
+   "starts": "2026-11-24",
+   "ends": "2026-11-26",
+   "deadline": "2026-11-26",
+   "url": "https://stem-innovation-challenge-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Social Good"
+   ]
+  },
+  {
    "ended": "2026-11-23",
    "page": "glushkov-2026-gamedev-contest-32210",
    "title": "Glushkov 2026 GameDev Contest",
@@ -948,18 +999,18 @@
   },
   {
    "ended": "2026-11-22",
-   "page": "ml-empowerment-build-challenge-4-0-prizes-and-certificates-f-31960",
-   "title": "ML Empowerment Build Challenge 4.0 - Prizes and Certificates for EVERYONE",
-   "host": "ML Empowerment Foundation",
+   "page": "evohacks-2-31721",
+   "title": "EvoHacks 2",
+   "host": "EvoHacks",
    "place": "Online",
-   "starts": "2026-11-01",
-   "ends": "2026-12-02",
-   "deadline": "2026-12-02",
-   "url": "https://ml-build-challenge-4.devpost.com/",
+   "starts": "2026-11-21",
+   "ends": "2026-11-22",
+   "deadline": "2026-11-22",
+   "url": "https://evohacks2.devpost.com/",
    "source": "Devpost",
    "themes": [
     "Beginner Friendly",
-    "Machine Learning/AI",
+    "Low/No Code",
     "Social Good"
    ]
   },
@@ -982,49 +1033,19 @@
   },
   {
    "ended": "2026-11-22",
-   "page": "evohacks-2-31721",
-   "title": "EvoHacks 2",
-   "host": "EvoHacks",
+   "page": "ml-empowerment-build-challenge-4-0-prizes-and-certificates-f-31960",
+   "title": "ML Empowerment Build Challenge 4.0 - Prizes and Certificates for EVERYONE",
+   "host": "ML Empowerment Foundation",
    "place": "Online",
-   "starts": "2026-11-21",
-   "ends": "2026-11-22",
-   "deadline": "2026-11-22",
-   "url": "https://evohacks2.devpost.com/",
+   "starts": "2026-11-01",
+   "ends": "2026-12-02",
+   "deadline": "2026-12-02",
+   "url": "https://ml-build-challenge-4.devpost.com/",
    "source": "Devpost",
    "themes": [
     "Beginner Friendly",
-    "Low/No Code",
+    "Machine Learning/AI",
     "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-11-21",
-   "page": "the-upside-hack-2-0-32183",
-   "title": "The Upside Hack 2.0",
-   "host": "Nerdata ENSIT Club",
-   "place": "Tunis, Tunisia",
-   "starts": "2026-11-19",
-   "ends": "2026-11-22",
-   "deadline": "2026-11-22",
-   "url": "https://the-upside-hack-2-0.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Machine Learning/AI"
-   ]
-  },
-  {
-   "ended": "2026-11-21",
-   "page": "game-on-night-imagine-the-impossible-32137",
-   "title": "Game On Night – Imagine the Impossible",
-   "host": "Google Student Ambassador",
-   "place": "Online",
-   "starts": "2026-11-21",
-   "ends": "2026-11-21",
-   "deadline": "2026-11-21",
-   "url": "https://game-on-night.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Design"
    ]
   },
   {
@@ -1057,6 +1078,36 @@
    ]
   },
   {
+   "ended": "2026-11-21",
+   "page": "game-on-night-imagine-the-impossible-32137",
+   "title": "Game On Night – Imagine the Impossible",
+   "host": "Google Student Ambassador",
+   "place": "Online",
+   "starts": "2026-11-21",
+   "ends": "2026-11-21",
+   "deadline": "2026-11-21",
+   "url": "https://game-on-night.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Design"
+   ]
+  },
+  {
+   "ended": "2026-11-21",
+   "page": "the-upside-hack-2-0-32183",
+   "title": "The Upside Hack 2.0",
+   "host": "Nerdata ENSIT Club",
+   "place": "Tunis, Tunisia",
+   "starts": "2026-11-19",
+   "ends": "2026-11-22",
+   "deadline": "2026-11-22",
+   "url": "https://the-upside-hack-2-0.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
+  },
+  {
    "ended": "2026-11-20",
    "page": "ai-ucf-semester-sprint-32158",
    "title": "AI@UCF Semester Sprint",
@@ -1070,17 +1121,6 @@
    "themes": [
     "Machine Learning/AI"
    ]
-  },
-  {
-   "ended": "2026-11-20",
-   "page": "codefestthon-2026-4a39b7a9",
-   "title": "CODEFESTTHON 2026",
-   "place": "Online",
-   "starts": "2026-11-21",
-   "ends": "2026-11-24",
-   "deadline": "2026-11-20",
-   "url": "https://codefestthon.devfolio.co/",
-   "source": "Devfolio"
   },
   {
    "ended": "2026-11-20",
@@ -1098,6 +1138,17 @@
     "Machine Learning/AI",
     "Social Good"
    ]
+  },
+  {
+   "ended": "2026-11-20",
+   "page": "codefestthon-2026-4a39b7a9",
+   "title": "CODEFESTTHON 2026",
+   "place": "Online",
+   "starts": "2026-11-21",
+   "ends": "2026-11-24",
+   "deadline": "2026-11-20",
+   "url": "https://codefestthon.devfolio.co/",
+   "source": "Devfolio"
   },
   {
    "ended": "2026-11-20",
@@ -1165,6 +1216,21 @@
   },
   {
    "ended": "2026-11-16",
+   "page": "fall-2026-projects-32096",
+   "title": "Fall 2026 Projects",
+   "host": "PRODUCT@TAMU",
+   "place": "Online",
+   "starts": "2026-11-15",
+   "ends": "2026-11-16",
+   "deadline": "2026-11-16",
+   "url": "https://fall-2026-projects.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Low/No Code"
+   ]
+  },
+  {
+   "ended": "2026-11-16",
    "page": "neurohack-fall-2026-rewiring-pathways-innovative-neuroscienc-31177",
    "title": "NeuroHack Fall 2026 - Rewiring Pathways: Innovative Neuroscience ",
    "host": "NeuroTech@UIUC",
@@ -1181,18 +1247,67 @@
    ]
   },
   {
-   "ended": "2026-11-16",
-   "page": "fall-2026-projects-32096",
-   "title": "Fall 2026 Projects",
-   "host": "PRODUCT@TAMU",
+   "ended": "2026-11-15",
+   "page": "datajam-2026-31964",
+   "title": "DataJam 2026",
+   "host": "SFU Data Science Student Society",
    "place": "Online",
-   "starts": "2026-11-15",
-   "ends": "2026-11-16",
-   "deadline": "2026-11-16",
-   "url": "https://fall-2026-projects.devpost.com/",
+   "starts": "2026-11-09",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://datajam-2026.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Low/No Code"
+    "Beginner Friendly"
+   ]
+  },
+  {
+   "ended": "2026-11-15",
+   "page": "dsh-hacks-v2-100k-in-prizes-30500",
+   "title": "DSH Hacks V2 ($100k+ in prizes!)",
+   "host": "STEMise",
+   "place": "Online",
+   "starts": "2026-06-24",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://dsh-hacks-v2.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-11-15",
+   "page": "icehacks-31495",
+   "title": "IceHacks",
+   "host": "CodeStarters",
+   "place": "Online",
+   "starts": "2026-11-08",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://icehacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-11-15",
+   "page": "imperial-ai-hackathon-32099",
+   "title": "Imperial AI Hackathon",
+   "host": "Imperial AI Society",
+   "place": "Online",
+   "starts": "2026-11-14",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://imperial-ai-hackathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
    ]
   },
   {
@@ -1213,6 +1328,23 @@
   },
   {
    "ended": "2026-11-15",
+   "page": "mathematics-for-systems-security-31666",
+   "title": "Mathematics for systems security",
+   "host": "Software Engineering Club (DEV)",
+   "place": "Online",
+   "starts": "2026-10-16",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://mathematics-systems-security.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Communication",
+    "Cybersecurity",
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-11-15",
    "page": "ml-empowerment-build-challenge-4-0-31960",
    "title": "ML Empowerment Build Challenge 4.0",
    "host": "ML Empowerment Foundation",
@@ -1221,6 +1353,23 @@
    "ends": "2026-12-02",
    "deadline": "2026-12-02",
    "url": "https://ml-build-challenge-4.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-11-15",
+   "page": "norcal-hacks-27-31823",
+   "title": "NorCal Hacks 27",
+   "host": "Lynbrook Engineering Club",
+   "place": "Online",
+   "starts": "2026-11-12",
+   "ends": "2026-11-15",
+   "deadline": "2026-11-15",
+   "url": "https://norcal-hacks-27.devpost.com/",
    "source": "Devpost",
    "themes": [
     "Beginner Friendly",
@@ -1247,70 +1396,6 @@
   },
   {
    "ended": "2026-11-15",
-   "page": "datajam-2026-31964",
-   "title": "DataJam 2026",
-   "host": "SFU Data Science Student Society",
-   "place": "Online",
-   "starts": "2026-11-09",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://datajam-2026.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
-   "page": "imperial-ai-hackathon-32099",
-   "title": "Imperial AI Hackathon",
-   "host": "Imperial AI Society",
-   "place": "Online",
-   "starts": "2026-11-14",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://imperial-ai-hackathon.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Machine Learning/AI"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
-   "page": "norcal-hacks-27-31823",
-   "title": "NorCal Hacks 27",
-   "host": "Lynbrook Engineering Club",
-   "place": "Online",
-   "starts": "2026-11-12",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://norcal-hacks-27.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Machine Learning/AI",
-    "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
-   "page": "mathematics-for-systems-security-31666",
-   "title": "Mathematics for systems security",
-   "host": "Software Engineering Club (DEV)",
-   "place": "Online",
-   "starts": "2026-10-16",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://mathematics-systems-security.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Communication",
-    "Cybersecurity",
-    "Machine Learning/AI"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
    "page": "stemergent-hacks-2026-31187",
    "title": "STEMergent Hacks 2026",
    "host": "STEMergent",
@@ -1324,40 +1409,6 @@
     "Low/No Code",
     "Machine Learning/AI",
     "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
-   "page": "icehacks-31495",
-   "title": "IceHacks",
-   "host": "CodeStarters",
-   "place": "Online",
-   "starts": "2026-11-08",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://icehacks.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Low/No Code",
-    "Open Ended"
-   ]
-  },
-  {
-   "ended": "2026-11-15",
-   "page": "dsh-hacks-v2-100k-in-prizes-30500",
-   "title": "DSH Hacks V2 ($100k+ in prizes!)",
-   "host": "STEMise",
-   "place": "Online",
-   "starts": "2026-06-24",
-   "ends": "2026-11-15",
-   "deadline": "2026-11-15",
-   "url": "https://dsh-hacks-v2.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Low/No Code",
-    "Open Ended"
    ]
   }
  ]

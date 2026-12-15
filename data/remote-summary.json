@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-14",
- "company_count": 59,
+ "updated": "2026-12-15",
+ "company_count": 58,
  "role_count": 547,
- "local_role_count": 149,
- "roles_scanned": 3605,
+ "local_role_count": 148,
+ "roles_scanned": 3603,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -36,7 +36,7 @@
    "company": "Supabase",
    "platform": "ashby",
    "eligible": 52,
-   "total": 83,
+   "total": 84,
    "locations": [
     "Remote, Global",
     "Remote, EMEA",
@@ -47,8 +47,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 43,
-   "total": 43,
+   "eligible": 44,
+   "total": 44,
    "locations": [
     "Worldwide"
    ]
@@ -284,18 +284,9 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 201,
+   "total": 203,
    "locations": [
     "Global"
-   ]
-  },
-  {
-   "company": "Zapier",
-   "platform": "ashby",
-   "eligible": 1,
-   "total": 5,
-   "locations": [
-    "NAMER; EMEA"
    ]
   },
   {
@@ -305,6 +296,15 @@
    "total": 26,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Hivex",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -327,15 +327,6 @@
   },
   {
    "company": "Soupah",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Hivex",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -452,6 +443,15 @@
    ]
   },
   {
+   "company": "EMA Inc",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Duolingo",
    "platform": "himalayas",
    "eligible": 1,
@@ -539,15 +539,6 @@
    "total": 1,
    "locations": [
     "Anywhere"
-   ]
-  },
-  {
-   "company": "Stripe",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA,  Canada,  USA"
    ]
   },
   {
