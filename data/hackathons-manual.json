@@ -1,0 +1,29 @@
+{
+ "about": "Hackathons added by hand, merged into data/hackathons.json by scripts/build_hackathons.js every day until their entry deadline passes. Free listings: no organiser pays to be listed. Check every fact against the organiser's own page; state cash and credits separately.",
+ "hackathons": [
+  {
+   "id": "manual-speeddemon2027",
+   "page": "speed-demon-ii-golden-gate-grand-prix-2027",
+   "title": "Speed Demon II: Golden Gate Grand Prix",
+   "host": "Hackathon Raptors",
+   "url": "https://speeddemon.dev/2027/?utm_source=ke-techhut",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2027-01-29",
+   "ends": "2027-02-01",
+   "deadline": "2027-01-30",
+   "prize": "$2,000",
+   "themes": ["Performance", "Optimisation", "Programming languages", "Beginner Friendly"],
+   "source": "speeddemon.dev",
+   "excerpt": "A 48-hour online race for slow languages: make programs in one of 36 interpreted languages (Lua, Perl, Ruby, Tcl and more) run as fast as possible, and your score sets your car's speed on a live 3D track around San Francisco. Solo or teams of up to four; AI coding agents allowed; prize payments go to Kenya.",
+   "prizes": [
+    { "title": "First place", "value": "$700 in cash" },
+    { "title": "Second place", "value": "$300 in cash" },
+    { "title": "Third place", "value": "$150 in cash" },
+    { "title": "Other cash awards", "desc": "Fastest lap, most hours leading, comeback and underdog ($100 each); class winners, sector bests and judges' awards ($50 each). All cash prizes together come to $2,000." },
+    { "title": "Partner credits and licences", "desc": "The organiser counts about $142,000 more in partner credits, plans and licences at list price, including a $5,000 credit prize. These are not cash." }
+   ],
+   "listed": "2026-12-15"
+  }
+ ]
+}

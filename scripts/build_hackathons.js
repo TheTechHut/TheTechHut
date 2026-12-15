@@ -24,6 +24,7 @@ var path = require('path');
 var F = require('../assets/js/jobs-feeds.js');
 
 var OUT = path.join(__dirname, '..', 'data', 'hackathons.json');
+var MANUAL = path.join(__dirname, '..', 'data', 'hackathons-manual.json');   // added by hand (free listings)
 var ENDED_OUT = path.join(__dirname, '..', 'data', 'hackathons-ended.json');   // see scripts/hackathons_ended.js
 var Ended = require('./hackathons_ended.js');
 var MIN = 10;
@@ -271,6 +272,17 @@ async function main() {
   await addDevpostDetails(all);
   all.forEach(function (h) { h.page = slugOf(h); });
   all = all.map(slim);
+  // Hackathons added by hand (data/hackathons-manual.json) until their entries close;
+  // one also found on a source is listed once, from the hand-written entry.
+  var manual = [];
+  try { manual = JSON.parse(fs.readFileSync(MANUAL, 'utf8')).hackathons || []; } catch (e) { /* none */ }
+  manual = manual.filter(function (h) { return h.title && /^https:\/\//.test(h.url || '') && h.deadline >= today && /^[a-z0-9-]+$/.test(h.page || ''); });
+  if (manual.length) {
+    var mk = function (h) { return String(h.title || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var hand = {}; manual.forEach(function (h) { hand[mk(h)] = 1; });
+    all = all.filter(function (h) { return !hand[mk(h)]; }).concat(manual.map(function (h) { var o = slim(h); delete o.listed; return o; }));
+    console.log('added by hand: %d', manual.length);
+  }
   all.sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0; });
   if (all.length < MIN) {
     console.error('only %d hackathons came back; not writing %s', all.length, OUT);
