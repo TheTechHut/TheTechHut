@@ -10,7 +10,7 @@
  */
 'use strict';
 var ENDED_DAYS = 60;
-var KEEP = ['page', 'title', 'host', 'place', 'starts', 'ends', 'deadline', 'url', 'source'];
+var KEEP = ['page', 'title', 'host', 'place', 'starts', 'ends', 'deadline', 'url', 'source', 'themes'];
 
 // prev: yesterday's hackathons; prevEnded: the ended list so far; current: today's
 // hackathons; answered: { sourceName: true } for the sources that replied today.
@@ -73,7 +73,9 @@ function endedPage(g, open, site) {
     (more ? '  <h2 style="font-size:20px;margin-top:32px">You can still enter</h2>\n  <ul>\n' + more + '\n  </ul>\n' : '') +
     '  <p><a class="btn" href="/hackathons/">See all open hackathons</a></p>\n' +
     '  <p style="font-size:14px">New hackathons go out on our <a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> as soon as we find them.</p>\n' +
-    '</div></main>\n</body>\n</html>\n';
+    '</div></main>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261215" data-board="hk" data-page="hub" defer></script>\n' +
+    '</body>\n</html>\n';
 }
 
 module.exports = { update: update, endedPage: endedPage, ENDED_DAYS: ENDED_DAYS };

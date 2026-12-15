@@ -23,7 +23,12 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://ai-sprouts-winter-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Web"
+   ]
   },
   {
    "ended": "2026-12-13",
@@ -46,7 +51,10 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon",
-   "source": "lablab"
+   "source": "lablab",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-13",
@@ -58,7 +66,12 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://hackathon-girls-who-code.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-12-12",
@@ -70,7 +83,12 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://aimlhacktathon2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Robotic Process Automation",
+    "Beginner Friendly"
+   ]
   },
   {
    "ended": "2026-12-12",
@@ -82,7 +100,12 @@
    "ends": "2026-12-12",
    "deadline": "2026-12-12",
    "url": "https://chaparrals.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-12",
@@ -94,7 +117,12 @@
    "ends": "2026-12-12",
    "deadline": "2026-12-12",
    "url": "https://build4all.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-12",
@@ -106,7 +134,12 @@
    "ends": "2026-12-13",
    "deadline": "2026-12-13",
    "url": "https://ugreenhackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Lifehacks",
+    "Machine Learning/AI",
+    "Productivity"
+   ]
   },
   {
    "ended": "2026-12-11",
@@ -118,7 +151,12 @@
    "ends": "2026-12-11",
    "deadline": "2026-12-11",
    "url": "https://relate.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Databases",
+    "Machine Learning/AI",
+    "Productivity"
+   ]
   },
   {
    "ended": "2026-12-11",
@@ -130,7 +168,12 @@
    "ends": "2026-12-11",
    "deadline": "2026-12-11",
    "url": "https://aws-agentic-msp.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Productivity",
+    "Web"
+   ]
   },
   {
    "ended": "2026-12-11",
@@ -153,7 +196,11 @@
    "ends": "2026-12-10",
    "deadline": "2026-12-10",
    "url": "https://peninsula-innovation-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-10",
@@ -165,7 +212,12 @@
    "ends": "2026-12-10",
    "deadline": "2026-12-10",
    "url": "https://ai-openbuild.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-10",
@@ -177,7 +229,11 @@
    "ends": "2026-12-10",
    "deadline": "2026-12-10",
    "url": "https://taskforge.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Quantum"
+   ]
   },
   {
    "ended": "2026-12-10",
@@ -189,7 +245,11 @@
    "ends": "2026-12-10",
    "deadline": "2026-12-10",
    "url": "https://green-shift-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-12-09",
@@ -200,7 +260,10 @@
    "ends": "2026-12-18",
    "deadline": "2026-12-09",
    "url": "https://thunder-code-season.devfolio.co/",
-   "source": "Devfolio"
+   "source": "Devfolio",
+   "themes": [
+    "Design"
+   ]
   },
   {
    "ended": "2026-12-09",
@@ -223,7 +286,10 @@
    "ends": "2026-12-09",
    "deadline": "2026-12-09",
    "url": "https://techarenax-vcc-s01.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly"
+   ]
   },
   {
    "ended": "2026-12-09",
@@ -234,7 +300,10 @@
    "ends": "2026-12-10",
    "deadline": "2026-12-09",
    "url": "https://promptwaves.devfolio.co/",
-   "source": "Devfolio"
+   "source": "Devfolio",
+   "themes": [
+    "No Restrictions"
+   ]
   },
   {
    "ended": "2026-12-09",
@@ -246,7 +315,12 @@
    "ends": "2026-12-09",
    "deadline": "2026-12-09",
    "url": "https://safespace-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-12-09",
@@ -258,7 +332,12 @@
    "ends": "2026-12-09",
    "deadline": "2026-12-09",
    "url": "https://build-your-first-ai-app.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
+    "Web"
+   ]
   },
   {
    "ended": "2026-12-08",
@@ -270,7 +349,12 @@
    "ends": "2026-12-09",
    "deadline": "2026-12-09",
    "url": "https://promptwarsxsyntaxsquad.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Web"
+   ]
   },
   {
    "ended": "2026-12-08",
@@ -282,7 +366,11 @@
    "ends": "2026-12-08",
    "deadline": "2026-12-08",
    "url": "https://redditgameofday2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Gaming"
+   ]
   },
   {
    "ended": "2026-12-07",
@@ -294,7 +382,12 @@
    "ends": "2026-12-07",
    "deadline": "2026-12-07",
    "url": "https://minimum-hack.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Gaming",
+    "Mobile"
+   ]
   },
   {
    "ended": "2026-12-07",
@@ -306,7 +399,10 @@
    "ends": "2026-12-08",
    "deadline": "2026-12-08",
    "url": "https://artificiathon-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-07",
@@ -318,7 +414,12 @@
    "ends": "2026-12-07",
    "deadline": "2026-12-07",
    "url": "https://learn-specs.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "AR/VR",
+    "Design",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-07",
@@ -330,7 +431,12 @@
    "ends": "2026-12-07",
    "deadline": "2026-12-07",
    "url": "https://deckthepixels.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Design",
+    "Machine Learning/AI",
+    "Low/No Code"
+   ]
   },
   {
    "ended": "2026-12-06",
@@ -342,7 +448,11 @@
    "ends": "2026-12-06",
    "deadline": "2026-12-06",
    "url": "https://hack-cats-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity"
+   ]
   },
   {
    "ended": "2026-12-06",
@@ -354,7 +464,12 @@
    "ends": "2026-12-07",
    "deadline": "2026-12-07",
    "url": "https://zero-g-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-06",
@@ -366,7 +481,12 @@
    "ends": "2026-12-06",
    "deadline": "2026-12-06",
    "url": "https://ai-for-medicine.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Health",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-05",
@@ -378,7 +498,12 @@
    "ends": "2026-12-06",
    "deadline": "2026-12-06",
    "url": "https://econet-e-novate-hackathon-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Fintech",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-05",
@@ -402,7 +527,10 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://fanshawe-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-12-04",
@@ -414,7 +542,11 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://launchpad-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-04",
@@ -426,7 +558,12 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://kiroween.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-12-01",
@@ -438,7 +575,12 @@
    "ends": "2026-12-01",
    "deadline": "2026-12-01",
    "url": "https://thanksgiving-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Low/No Code",
+    "Social Good",
+    "Web"
+   ]
   },
   {
    "ended": "2026-12-01",
@@ -450,7 +592,12 @@
    "ends": "2026-12-01",
    "deadline": "2026-12-01",
    "url": "https://code-for-change-global.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -462,7 +609,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://aws-sbg-cui-sahiwal-hack-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Open Ended",
+    "Productivity"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -474,7 +626,12 @@
    "ends": "2026-12-01",
    "deadline": "2026-12-01",
    "url": "https://accountable-agents.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -486,7 +643,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://hackathon-draft-32215.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -498,7 +660,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://305veteransnov2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity",
+    "Education"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -510,7 +677,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://idealab-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -522,7 +694,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://firebasehybridaihackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Mobile",
+    "Web"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -534,7 +711,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://code-for-dfw.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Open Ended",
+    "Social Good",
+    "Beginner Friendly"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -546,7 +728,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://obscura.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-30",
@@ -558,7 +745,12 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://stem2connect-online-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Web"
+   ]
   },
   {
    "ended": "2026-11-29",
@@ -570,7 +762,12 @@
    "ends": "2026-11-30",
    "deadline": "2026-11-30",
    "url": "https://csc-winter-sparkathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-28",
@@ -606,7 +803,10 @@
    "ends": "2026-11-28",
    "deadline": "2026-11-28",
    "url": "https://global-ai-builders-challenge.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-27",
@@ -618,7 +818,12 @@
    "ends": "2026-11-27",
    "deadline": "2026-11-27",
    "url": "https://smbp-finhack.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Fintech",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-27",
@@ -654,7 +859,12 @@
    "ends": "2026-11-26",
    "deadline": "2026-11-26",
    "url": "https://stem-innovation-challenge-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-25",
@@ -678,7 +888,12 @@
    "ends": "2026-11-25",
    "deadline": "2026-11-25",
    "url": "https://buildyourownwebsite.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Web"
+   ]
   },
   {
    "ended": "2026-11-25",
@@ -690,7 +905,12 @@
    "ends": "2026-11-25",
    "deadline": "2026-11-25",
    "url": "https://hackwithaditya.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Health",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-23",
@@ -702,7 +922,12 @@
    "ends": "2026-11-23",
    "deadline": "2026-11-23",
    "url": "https://glushkov-2026-gamedev-contest.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "COVID-19",
+    "Gaming"
+   ]
   },
   {
    "ended": "2026-11-22",
@@ -714,7 +939,12 @@
    "ends": "2026-11-24",
    "deadline": "2026-11-24",
    "url": "https://engineering-without-limits.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-22",
@@ -726,7 +956,12 @@
    "ends": "2026-12-02",
    "deadline": "2026-12-02",
    "url": "https://ml-build-challenge-4.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-22",
@@ -738,7 +973,12 @@
    "ends": "2026-11-22",
    "deadline": "2026-11-22",
    "url": "https://kuk-virtual-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Databases",
+    "Machine Learning/AI",
+    "Productivity"
+   ]
   },
   {
    "ended": "2026-11-22",
@@ -750,7 +990,12 @@
    "ends": "2026-11-22",
    "deadline": "2026-11-22",
    "url": "https://evohacks2.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-21",
@@ -762,7 +1007,10 @@
    "ends": "2026-11-22",
    "deadline": "2026-11-22",
    "url": "https://the-upside-hack-2-0.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-21",
@@ -774,7 +1022,10 @@
    "ends": "2026-11-21",
    "deadline": "2026-11-21",
    "url": "https://game-on-night.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Design"
+   ]
   },
   {
    "ended": "2026-11-21",
@@ -798,7 +1049,12 @@
    "ends": "2026-11-22",
    "deadline": "2026-11-22",
    "url": "https://cpx2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Education"
+   ]
   },
   {
    "ended": "2026-11-20",
@@ -810,7 +1066,10 @@
    "ends": "2026-11-20",
    "deadline": "2026-11-20",
    "url": "https://semester-sprint.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-20",
@@ -833,7 +1092,12 @@
    "ends": "2026-11-21",
    "deadline": "2026-11-21",
    "url": "https://sq-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-20",
@@ -845,7 +1109,12 @@
    "ends": "2026-11-20",
    "deadline": "2026-11-20",
    "url": "https://dakar-bitcoin-hack-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Blockchain",
+    "Fintech",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-19",
@@ -857,7 +1126,10 @@
    "ends": "2026-12-01",
    "deadline": "2026-12-01",
    "url": "https://lablab.build/ai-hackathons/amd-lablab-ai-academy-challenge",
-   "source": "lablab"
+   "source": "lablab",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-19",
@@ -869,7 +1141,10 @@
    "ends": "2026-11-19",
    "deadline": "2026-11-19",
    "url": "https://wqcc-qiskit-fall-fest-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Quantum"
+   ]
   },
   {
    "ended": "2026-11-18",
@@ -881,7 +1156,12 @@
    "ends": "2026-11-18",
    "deadline": "2026-11-18",
    "url": "https://start-developer-competition-26.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "AR/VR",
+    "Machine Learning/AI",
+    "Web"
+   ]
   },
   {
    "ended": "2026-11-16",
@@ -893,7 +1173,12 @@
    "ends": "2026-12-06",
    "deadline": "2026-12-06",
    "url": "https://neurohack-fall-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-16",
@@ -905,7 +1190,10 @@
    "ends": "2026-11-16",
    "deadline": "2026-11-16",
    "url": "https://fall-2026-projects.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Low/No Code"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -917,7 +1205,11 @@
    "ends": "2026-12-04",
    "deadline": "2026-12-04",
    "url": "https://launchpad-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -929,7 +1221,12 @@
    "ends": "2026-12-02",
    "deadline": "2026-12-02",
    "url": "https://ml-build-challenge-4.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -941,7 +1238,12 @@
    "ends": "2026-11-22",
    "deadline": "2026-11-22",
    "url": "https://safespace-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -953,7 +1255,10 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://datajam-2026.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -965,7 +1270,10 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://imperial-ai-hackathon.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -977,7 +1285,12 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://norcal-hacks-27.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -989,7 +1302,12 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://mathematics-systems-security.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Communication",
+    "Cybersecurity",
+    "Machine Learning/AI"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -1001,7 +1319,12 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://stemergent-hacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Low/No Code",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -1013,7 +1336,12 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://icehacks.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
   },
   {
    "ended": "2026-11-15",
@@ -1025,7 +1353,12 @@
    "ends": "2026-11-15",
    "deadline": "2026-11-15",
    "url": "https://dsh-hacks-v2.devpost.com/",
-   "source": "Devpost"
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
   }
  ]
 }

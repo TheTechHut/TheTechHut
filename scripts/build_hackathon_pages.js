@@ -51,6 +51,8 @@ function cardOf(h) {
 
 function page(h, hasCard) {
   var url = SITE + '/hackathons/event/' + h.page + '/';
+  // for the visit counter (jobs-stats.js, board "hk"): the hackathon's page, host and name
+  var tags = ' data-role="' + esc(h.page) + '" data-co="' + esc(h.host || h.source || '') + '" data-title="' + esc(h.title) + '"';
   var by = h.host ? ' by ' + h.host : '';
   var title = h.title + ' — ' + h.place + ' hackathon' + (h.prize ? ', ' + h.prize + ' in prizes' : '');
   var desc = h.title + by + ': ' + h.place + ', ' + period(h) + (h.prize ? ', ' + h.prize + ' in prizes' : '') +
@@ -89,11 +91,13 @@ function page(h, hasCard) {
     (h.excerpt ? '  <p>' + esc(h.excerpt) + '</p>\n' : '') +
     '  <dl class="facts">\n' + facts.map(function (f) { return '    <dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>\n'; }).join('') + '  </dl>\n' +
     (prizes ? '  <h2>Prizes</h2>\n  <ul class="prizes">\n' + prizes + '  </ul>\n' : '') +
-    '  <p><a class="btn" href="' + esc(h.url) + '" target="_blank" rel="noopener nofollow">See the rules and enter on ' + esc(h.source) + '</a></p>\n' +
+    '  <p><a class="btn" href="' + esc(h.url) + '" target="_blank" rel="noopener nofollow" data-apply' + tags + '>See the rules and enter on ' + esc(h.source) + '</a></p>\n' +
     '  <p style="font-size:14px">Dates and prizes are as published on ' + esc(h.source) + ' when this page was last read; the organiser’s page is the one that counts. ' +
     'Read who can enter before you start: some hackathons limit entry by country, age or student status. ' +
     'The Tech Hut does not run this hackathon or take entries, and no organiser pays to be listed here. Never pay to enter.</p>\n' +
-    '</div></main>\n</body>\n</html>\n';
+    '</div></main>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261215" data-board="hk" data-page="role"' + tags + ' defer></script>\n' +
+    '</body>\n</html>\n';
 }
 
 async function main() {

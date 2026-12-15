@@ -15,8 +15,10 @@
  * address itself is never stored.
  *
  * Boards: { b: 'gmc' } on a hit counts it for the GOMYCODE demo board
- * (/gomycodecasestudy/) in its own Durable Object ('gomycode'); anything else
- * counts for our own board ('jobs').
+ * (/gomycodecasestudy/) in its own Durable Object ('gomycode'); { b: 'hk' } for
+ * the hackathons list and pages ('hackathons': a "role" is a hackathon page, an
+ * "apply" is a press of its Enter button, the "company" is its host); anything
+ * else counts for our own board ('jobs').
  *
  *   POST /jobs/hired  JSON, from the "I got the job" form on a partner board:
  *     { b, name?, email?, company, title, country, track, via, start?, role?, consent: true, website: '' }
@@ -72,8 +74,8 @@ export function bump(map, key, cap, by = 1) {
 }
 const emptyDay = () => ({ v: { board: 0, role: 0, hub: 0 }, u: 0, n: 0, a: {}, ac: {}, r: {}, q: {}, f: {}, s: {}, m: {}, c: {} });
 
-const FILTERS = { region: 16, level: 16, cat: 40, type: 40, days: 3, track: 16, where: 30 };
-export const BOARDS = { tth: 'jobs', gmc: 'gomycode' };
+const FILTERS = { region: 16, level: 16, cat: 40, type: 40, days: 3, track: 16, where: 30, theme: 60, prize: 3 };
+export const BOARDS = { tth: 'jobs', gmc: 'gomycode', hk: 'hackathons' };
 const boardName = (b) => BOARDS[b] || 'jobs';
 const HIRED_TRACKS = ['software', 'data', 'ai', 'cyber', 'design', 'other'];
 const HIRED_VIA = ['board', 'partly', 'elsewhere'];
@@ -170,7 +172,7 @@ export class JobStats {
     return { ok: true };
   }
 
-  async summary(now, span) {
+  async summary(now, span, full) {
     const days = [30, 7, 90].includes(span) ? span : 30;
     if (this.day && this.rec) await this.state.storage.put('d:' + this.day, this.rec);
     const st = this.state.storage, from = dayOf(now - (days - 1) * DAY);
@@ -201,6 +203,8 @@ export class JobStats {
       hired: hiredAll.slice(0, 200), hiredInSpan: hiredAll.filter((h) => h.at >= fromMs).length, hiredAll: hiredAll.length,
       days, since: series[0].day, series, totals: tot, today,
       topApplied: roleRows(sum('a'), 15), topViewed: roleRows(sum('r'), 15),
+      // full: every page and click, for adding up by theme on the hackathons dashboard
+      ...(full ? { allApplied: roleRows(sum('a'), 1000), allViewed: roleRows(sum('r'), 1000) } : {}),
       employers: top(sum('ac'), 15).map(([company, n]) => ({ company, n })),
       searches: top(sum('q'), 20).map(([q, n]) => ({ q, n })),
       filters,
@@ -213,7 +217,7 @@ export class JobStats {
     const url = new URL(req.url), b = await req.json().catch(() => ({}));
     const now = typeof b.now === 'number' ? b.now : Date.now();
     if (url.pathname === '/hit') return Response.json(await this.hit(b.ev || {}, b.ip || '', b.ua || '', now));
-    if (url.pathname === '/summary') return Response.json(await this.summary(now, b.days));
+    if (url.pathname === '/summary') return Response.json(await this.summary(now, b.days, !!b.full));
     if (url.pathname === '/hired') return Response.json(await this.hired(b.form || {}, b.ip || '', b.ua || '', now));
     if (url.pathname === '/hired-delete') { await this.state.storage.delete('hired:' + String(b.id || '')); return Response.json({ ok: true }); }
     return new Response('not found', { status: 404 });
@@ -252,9 +256,9 @@ async function hiredForm(req, env, origin, deps) {
 }
 
 /** For the admin overview. board: 'tth' (ours) or 'gmc'. */
-export async function jobStatsSummary(env, now, days, board) {
+export async function jobStatsSummary(env, now, days, board, full) {
   if (!env.JOB_STATS) return { error: 'JOB_STATS is not bound' };
-  const r = await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(board))).fetch('https://job-stats/summary', { method: 'POST', body: JSON.stringify({ now, days }) });
+  const r = await env.JOB_STATS.get(env.JOB_STATS.idFromName(boardName(board))).fetch('https://job-stats/summary', { method: 'POST', body: JSON.stringify({ now, days, full: !!full }) });
   return { ...(await r.json()), board: BOARDS[board] ? board : 'tth' };
 }
 export async function deleteHired(env, board, id) {

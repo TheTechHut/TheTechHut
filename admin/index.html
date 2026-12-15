@@ -233,11 +233,33 @@
         <h2>Hackathons <small><a href="/hackathons/">open</a> &middot; read once a day from Devpost, Devfolio, lablab, Africa’s Talking, Luma and Reddit</small></h2>
         <p class="db-sub">What the list on /hackathons/ shows today, which sources answered, what closes soon and what has ended. Ended hackathons keep a hidden page for 60 days so old links still work.</p>
         <div class="kpis" id="hkK"></div>
+        <h3>Visitors <small class="dim">the list and every hackathon page &middot; no cookies; counted per day</small></h3>
+        <p class="jb-span" id="hvSpan"><button type="button" class="ab" data-hdays="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-hdays="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-hdays="90" aria-pressed="false">90 days</button></p>
+        <div class="kpis" id="hvK"></div>
+        <div class="jb-chart" id="hvChart" aria-label="Hackathon page views per day, with unique visitors darker"></div>
+        <div class="jb-legend"><span id="hvFrom"></span><span>green: page views &middot; dark: visitors</span><span id="hvTo"></span></div>
+        <div class="db-cols">
+            <div><h3>Most viewed hackathons</h3><div class="db-tw"><table class="db-t" id="hvViewed" style="min-width:0"><thead><tr><th>Hackathon</th><th>Host</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Most "Enter" clicks</h3><div class="db-tw"><table class="db-t" id="hvApplied" style="min-width:0"><thead><tr><th>Hackathon</th><th>Host</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>Hosts by "Enter" clicks</h3><div class="db-tw"><table class="db-t" id="hvHosts" style="min-width:0"><thead><tr><th>Host</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Where visitors come from</h3><div class="db-tw"><table class="db-t" id="hvSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <div class="db-cols">
+            <div><h3>What people search for</h3><div class="db-tw"><table class="db-t" id="hvQ" style="min-width:0"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Filters used</h3><div class="db-tw"><table class="db-t" id="hvF" style="min-width:0"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
+        <div class="db-tw"><table class="db-t" id="hvCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
+
+        <h3>Themes <small class="dim">open hackathons today, with views and "Enter" clicks for the period above</small></h3>
+        <p class="db-sub">A hackathon usually has several themes, so it counts once under each. "Picked" is how often visitors chose the theme in the list's filter.</p>
+        <div class="db-tw"><table class="db-t" id="hkThemeAll"><thead><tr><th>Theme</th><th class="n">Open</th><th class="n">Close in 14 d</th><th class="n">Entrants</th><th class="n">Prizes ($)</th><th class="n">Views</th><th class="n">Enter clicks</th><th class="n">Picked</th><th class="n">Ended, 60 d</th></tr></thead><tbody></tbody></table></div>
         <h3>Closing in the next 14 days</h3>
         <div class="db-tw"><table class="db-t" id="hkSoon"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Where</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
         <div class="db-cols">
             <div><h3>Sources today</h3><div class="db-tw"><table class="db-t" id="hkSrc" style="min-width:0"><thead><tr><th>Source</th><th>Answered</th><th class="n">Found</th><th class="n">Listed</th></tr></thead><tbody></tbody></table></div></div>
-            <div><h3>Top themes</h3><div class="db-tw"><table class="db-t" id="hkThemes" style="min-width:0"><thead><tr><th>Theme</th><th class="n">Hackathons</th></tr></thead><tbody></tbody></table></div></div>
         </div>
         <div class="db-cols">
             <div><h3>Biggest prizes</h3><div class="db-tw"><table class="db-t" id="hkPrize" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Prizes</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
@@ -415,6 +437,7 @@
       loadAnnouncements();
       loadBlog();
       loadHackathons();
+      loadHkStats();
       return site.then(function (h) { drawSummary(j, h); });
     }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
   }
@@ -912,8 +935,7 @@
     fill('hkSrc', src ? Object.keys(src).map(function (k) {
       var x = src[k]; return row(x, [[k], [x.ok ? badge('ok', 'yes') : badge('bad', 'no')], [x.ok ? num(x.found) : (x.why || ''), x.ok ? 'n' : 'dim'], [x.ok ? num(x.kept || 0) : '–', 'n']]);
     }) : (function () { var c = {}; H.forEach(function (h) { c[h.source] = (c[h.source] || 0) + 1; }); return Object.keys(c).map(function (k) { return row(null, [[k], ['–', 'dim'], ['–', 'n'], [num(c[k]), 'n']]); }); })(), 'No sources.', 4);
-    var th = {}; H.forEach(function (h) { (h.themes || []).forEach(function (t) { th[t] = (th[t] || 0) + 1; }); });
-    fill('hkThemes', Object.keys(th).sort(function (a, b) { return th[b] - th[a]; }).slice(0, 12).map(function (t) { return row(null, [[t], [num(th[t]), 'n']]); }), 'No themes.', 2);
+    drawThemes();
     fill('hkPrize', H.filter(function (h) { return hkUsd(h.prize); }).sort(function (a, b) { return hkUsd(b.prize) - hkUsd(a.prize); }).slice(0, 10).map(function (h) {
       return row(h, [[hkPage(h), 'w'], [h.prize, 'n'], [dayOnly(h.deadline + 'T12:00:00Z'), 'dim']]);
     }), 'None state a prize in dollars.', 3);
@@ -938,6 +960,75 @@
   }
   $('hkMore').addEventListener('click', function () { hk.all = !hk.all; drawHackathons(); });
   $('hkQ').addEventListener('input', function () { hk.q = this.value.trim(); drawHackathons(); });
+
+
+  /* hackathon visitors (the jobs board counter, board "hk") and the themes table */
+  var hv = { days: 30, last: null };
+  function loadHkStats() {
+    return authed('jobs', { days: hv.days, board: 'hk' }).then(function (j) { hv.last = j; drawHkStats(); drawThemes(); })
+      .catch(function (e) { hv.last = { error: e.message }; drawHkStats(); });
+  }
+  function hkPageCell(x) { return /^[a-z0-9-]{3,}$/.test(x.slug || '') ? link('/hackathons/event/' + x.slug + '/', x.title, true) : x.title; }
+  function drawHkStats() {
+    var J = hv.last;
+    if (!J || J.error || !J.series) {
+      kpis('hvK', [['–', 'Page views', (J && J.error ? 'not available: ' + J.error : 'loading') + '. Counting starts once the Worker is deployed.']]);
+      $('hvChart').innerHTML = ''; return;
+    }
+    var t = J.totals, d = J.days;
+    kpis('hvK', [[num(J.today.views), 'Page views today', num(J.today.uniq) + ' visitors'],
+      [num(t.views), 'Page views, ' + d + ' days', num(t.role) + ' on hackathon pages'],
+      [num(t.uniq), 'Visitors, ' + d + ' days', 'added up day by day'],
+      [num(t.applies), '"Enter" clicks, ' + d + ' days', t.role ? Math.round(100 * t.applies / t.role) + '% of hackathon page views' : ''],
+      [J.sources[0] ? J.sources[0].source : '–', 'Top source', J.sources[0] ? num(J.sources[0].n) + ' visits' : ''],
+      [J.searches[0] ? J.searches[0].q : '–', 'Top search', J.searches[0] ? num(J.searches[0].n) + ' times' : '']]);
+    var ch = $('hvChart'); ch.innerHTML = '';
+    var max = Math.max.apply(null, J.series.map(function (x) { return x.views; }).concat([1]));
+    J.series.forEach(function (x) {
+      var bar = el('div'); bar.style.height = (100 * x.views / max) + '%';
+      bar.title = x.day + ': ' + x.views + ' views, ' + x.uniq + ' visitors, ' + x.applies + ' "Enter" clicks';
+      var u = el('div', 'u'); u.style.height = (x.views ? 100 * x.uniq / x.views : 0) + '%'; bar.appendChild(u); ch.appendChild(bar);
+    });
+    $('hvFrom').textContent = dayOnly(J.series[0].day); $('hvTo').textContent = dayOnly(J.series[J.series.length - 1].day);
+    function rows(id, list, empty) { fill(id, list.map(function (x) { var r = el('tr'); td(r, hkPageCell(x), 'w'); td(r, x.company, 'dim'); td(r, num(x.n), 'n'); return r; }), empty, 3); }
+    rows('hvViewed', J.topViewed, 'No hackathon page views yet.');
+    rows('hvApplied', J.topApplied, 'No "Enter" clicks yet.');
+    fill('hvHosts', J.employers.map(function (x) { var r = el('tr'); td(r, x.company); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+    fill('hvSrc', J.sources.map(function (x) { var r = el('tr'); td(r, x.source); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+    fill('hvQ', J.searches.map(function (x) { var r = el('tr'); td(r, x.q); td(r, num(x.n), 'n'); return r; }), 'No searches yet.', 2);
+    var FN = { theme: 'Theme', days: 'Closing within (days)', prize: 'Has prizes' }, fr = [];
+    Object.keys(J.filters || {}).forEach(function (k) { J.filters[k].forEach(function (x) { var r = el('tr'); td(r, FN[k] || k); td(r, x.value); td(r, num(x.n), 'n'); fr.push(r); }); });
+    fill('hvF', fr, 'No filters used yet.', 3);
+    fill('hvCamp', J.campaigns.map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'None yet.', 2);
+  }
+  function drawThemes() {
+    var d = hk.data; if (!d) return;
+    var today = new Date(Date.now() + 3 * HOUR).toISOString().slice(0, 10);
+    var H = (d.hackathons || []).filter(function (h) { return h.deadline >= today; });
+    var ended = (hk.ended && hk.ended.ended) || [];
+    var J = hv.last && !hv.last.error && hv.last.series ? hv.last : null;
+    var themesOf = {};
+    H.concat(ended).forEach(function (h) { if (h.page) themesOf[h.page] = h.themes || []; });
+    var T = {};
+    function get(t) { return T[t] = T[t] || { open: 0, soon: 0, joined: 0, usd: 0, views: 0, clicks: 0, picked: 0, ended: 0 }; }
+    H.forEach(function (h) { (h.themes || []).forEach(function (t) { var x = get(t); x.open++; if (hkDays(h.deadline, today) <= 14) x.soon++; x.joined += h.joined || 0; x.usd += hkUsd(h.prize); }); });
+    ended.forEach(function (g) { (g.themes || []).forEach(function (t) { get(t).ended++; }); });
+    if (J) {
+      (J.allViewed || J.topViewed).forEach(function (x) { (themesOf[x.slug] || []).forEach(function (t) { get(t).views += x.n; }); });
+      (J.allApplied || J.topApplied).forEach(function (x) { (themesOf[x.slug] || []).forEach(function (t) { get(t).clicks += x.n; }); });
+      ((J.filters || {}).theme || []).forEach(function (x) { get(x.value).picked += x.n; });
+    }
+    var keys = Object.keys(T).sort(function (a, b) { return (T[b].open - T[a].open) || (T[b].views - T[a].views); });
+    fill('hkThemeAll', keys.map(function (k) {
+      var x = T[k], r = el('tr'); td(r, k); td(r, num(x.open), 'n'); td(r, num(x.soon), 'n'); td(r, x.joined ? num(x.joined) : '–', 'n');
+      td(r, x.usd ? '$' + num(x.usd) : '–', 'n'); td(r, J ? num(x.views) : '–', 'n'); td(r, J ? num(x.clicks) : '–', 'n'); td(r, J ? num(x.picked) : '–', 'n'); td(r, num(x.ended), 'n'); return r;
+    }), 'No themes.', 9);
+  }
+  $('hvSpan').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-hdays]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    hv.days = +b.getAttribute('data-hdays'); loadHkStats();
+  });
 
   /* ---------- start ---------- */
   function start() {

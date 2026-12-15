@@ -218,7 +218,8 @@ export async function handleAdmin(req, env, url, origin, deps) {
     return json({ at: now, admin: s.e, market, payments: pay, newsletter: news, events: ev, games: gm, jobs, config: config(env) }, 200, origin);
   }
   if (route === 'jobs') {
-    const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30, b.board === 'gmc' ? 'gmc' : 'tth'));
+    const board = ['gmc', 'hk'].includes(b.board) ? b.board : 'tth';
+    const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30, board, board === 'hk'));
     return json(r, 200, origin);
   }
   if (route === 'blog') {

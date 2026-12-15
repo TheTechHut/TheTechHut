@@ -174,5 +174,19 @@ await t('"I got the job": an entry can be removed', async () => {
   await gmc.fetch(new Request('https://job-stats/hired-delete', { method: 'POST', body: JSON.stringify({ id }) }));
   assert.equal((await gmc.summary(Date.now(), 30)).hiredAll, 0);
 });
+await t('hackathons count in their own object: page views, Enter clicks by host, theme filters', async () => {
+  const { env } = setup();
+  const hk = env.JOB_STATS.get('hackathons');
+  await hit(env, { b: 'hk', t: 'view', p: 'board' });
+  await hit(env, { b: 'hk', t: 'view', p: 'role', r: { s: 'speed-demon-ii-2027', c: 'Hackathon Raptors', n: 'Speed Demon II' } });
+  await hit(env, { b: 'hk', t: 'apply', r: { s: 'speed-demon-ii-2027', c: 'Hackathon Raptors', n: 'Speed Demon II' } });
+  await hit(env, { b: 'hk', t: 'search', q: 'ai', f: { theme: 'Machine Learning/AI', prize: 'yes' } });
+  const s = await (await hk.fetch('https://x/summary', { method: 'POST', body: JSON.stringify({ now: Date.now(), days: 30 }) })).json();
+  assert.equal(s.totals.views, 2); assert.equal(s.totals.applies, 1);
+  assert.deepEqual(s.topApplied[0], { company: 'Hackathon Raptors', title: 'Speed Demon II', slug: 'speed-demon-ii-2027', n: 1 });
+  assert.deepEqual(s.filters.theme, [{ value: 'Machine Learning/AI', n: 1 }]);
+  const jobs = await (await env.JOB_STATS.get('jobs').fetch('https://x/summary', { method: 'POST', body: JSON.stringify({ now: Date.now(), days: 30 }) })).json();
+  assert.equal(jobs.totals.views, 0, 'nothing counted for the jobs board');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);
