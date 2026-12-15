@@ -147,6 +147,16 @@
   }
  },
  {
+  "slug": "nse-trading-hours-2027",
+  "date": "2026-12-17",
+  "card": {
+   "title": "NSE Trading Hours Change to 4pm From 1 January 2027",
+   "excerpt": "The NSE adds an hour to its trading day from the first trading day of 2027. Here is what changes and what stays the same.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "m-pesa-business-tariffs-explained",
   "date": "2026-12-18",
   "card": {
@@ -154,6 +164,16 @@
    "excerpt": "Safaricom cut three sets of business charges in August. Here is what a till sale, a till transfer and a Pochi payment now cost.",
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "mysafaricom-to-my-oneapp",
+  "date": "2026-12-19",
+  "card": {
+   "title": "MySafaricom App Ending: How to Move to My OneApp",
+   "excerpt": "MySafaricom is being switched off. Here is how to move to My OneApp without losing anything you use.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop"
   }
  },
  {
@@ -167,6 +187,16 @@
   }
  },
  {
+  "slug": "fuliza-how-it-works-charges",
+  "date": "2026-12-21",
+  "card": {
+   "title": "How Fuliza Works: Charges, Limits and How to Repay",
+   "excerpt": "Fuliza is the overdraft most Kenyans use without thinking about it. Here is what it really costs and how to stay in control.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1687422808248-f807f4ea2a2e?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "airtel-money-charges-2026",
   "date": "2026-12-22",
   "card": {
@@ -174,6 +204,16 @@
    "excerpt": "Airtel Money's free transfers ended on 26 November. Here is what sending money now costs, and how to keep the fees down.",
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1604933762021-54a5858c9832?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "tefa-student-funding-helb-replaced",
+  "date": "2026-12-23",
+  "card": {
+   "title": "HELB Is Being Replaced: What the New Student Funding Law Means",
+   "excerpt": "Kenya's student funding is changing. Here is what the new law says, and what is still to be decided.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1768489038182-7db6980fd841?q=80&w=800&auto=format&fit=crop"
   }
  },
  {
@@ -187,6 +227,16 @@
   }
  },
  {
+  "slug": "pay-matatu-fare-m-pesa",
+  "date": "2026-12-25",
+  "card": {
+   "title": "How to Pay Matatu Fare With M-PESA Using a QR Code",
+   "excerpt": "No change, no problem. Here is how to pay your matatu fare by scanning a QR code with M-PESA.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1771433053081-458d46481c09?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "ecitizen-breach-what-to-do",
   "date": "2026-12-26",
   "card": {
@@ -194,6 +244,16 @@
    "excerpt": "The eCitizen breach is claimed, not confirmed. Either way, here is how to protect your accounts and spot the scams that follow.",
    "category": "AI",
    "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "how-to-buy-etf-kenya-nse",
+  "date": "2026-12-27",
+  "card": {
+   "title": "How to Buy an ETF on the NSE: Kenya's New Index Funds Explained",
+   "excerpt": "The NSE now lists funds that track a whole sector. Here is how they work and how to buy them.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1773266110858-acb9b6c43b15?q=80&w=800&auto=format&fit=crop"
   }
  },
  {
@@ -214,6 +274,606 @@
    "excerpt": "DStv cut six packages to four, and every one costs less. Here is what each includes, and which one football fans need.",
    "category": "Careers",
    "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "bank-pin-reset-fraud-refund",
+  "date": "2027-01-01",
+  "card": {
+   "title": "Thieves Reset Your Bank PIN? How to Claim Your Money Back",
+   "excerpt": "If thieves reset your bank PIN, the bank has to prove it checked it was you. Here is how to use that ruling.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1737647106643-00389f157ae2?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "netflix-extra-member-kenya",
+  "date": "2027-01-02",
+  "card": {
+   "title": "Netflix Extra Member in Kenya: How to Add Someone for KSh250",
+   "excerpt": "Sharing Netflix with someone in another town now has an official price. Here is how it works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1739269552505-9263189ce9eb?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "vasp-licence-kenya-crypto",
+  "date": "2027-01-03",
+  "card": {
+   "title": "Kenya's Crypto Licensing Rules: Is Your Exchange Licensed?",
+   "excerpt": "Crypto platforms in Kenya now need a licence. Here is how to check yours, and what happens to those without one.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1641580529558-a96cf6efbc72?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "odpc-ai-guidance-note",
+  "date": "2027-01-04",
+  "card": {
+   "title": "ODPC AI Guidance Note: What Kenyan Businesses Using AI Must Do",
+   "excerpt": "Pasting customer data into an AI tool abroad now counts as a cross-border transfer. Here is what the ODPC expects.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1746608943132-065d1d4b3c5d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "pesalink-api-developers",
+  "date": "2027-01-05",
+  "card": {
+   "title": "Pesalink API: What Developers Can Build",
+   "excerpt": "A second payment rail for Kenyan developers. Here is what the PesaLink API does and how to prepare for it.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kenya-power-token-loans",
+  "date": "2027-01-06",
+  "card": {
+   "title": "Kenya Power Token Loans: Borrowing Electricity When Units Run Out",
+   "excerpt": "Running out of tokens at night may soon have a borrowing option. Here is what Kenya Power has proposed.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1741012254499-fd90b2015605?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "tiktok-shop-kenya",
+  "date": "2027-01-07",
+  "card": {
+   "title": "Is TikTok Shop Available in Kenya?",
+   "excerpt": "A TikTok Shop link showed up in Kenya before any launch. Here is what it means for sellers.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1611926653458-09294b3142bf?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "cybersecurity-jobs-kenya",
+  "date": "2027-01-08",
+  "card": {
+   "title": "Cybersecurity Jobs in Kenya: Roles, Skills and Who Is Hiring",
+   "excerpt": "Ransomware listed Kenya Airways this month. Here is what the people who stop attacks do, and how to become one.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1614064548237-096f735f344f?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "how-to-make-money-podcasting-kenya",
+  "date": "2027-01-09",
+  "card": {
+   "title": "How to Make Money From a Podcast in Kenya",
+   "excerpt": "Kenyan podcasts top the charts but platform payouts lag. Here is where the money actually is.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1593359863503-f598684c806f?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "deepfake-fraud-workplace-kenya",
+  "date": "2027-01-10",
+  "card": {
+   "title": "Deepfake Fraud at Work: How to Spot Fake Calls From the Boss",
+   "excerpt": "A convincing voice is no longer proof of who is asking. Here is how teams stop deepfake payment fraud.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1615890932417-89da415105d2?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "career-switch-into-tech-kenya",
+  "date": "2027-01-11",
+  "card": {
+   "title": "Switching Careers Into Tech in Kenya: What Moringa's Graduates Show",
+   "excerpt": "Your current industry is an advantage when you move into tech. Here is how career switchers do it.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1573164574397-dd250bc8a598?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "ai-policy-template-kenyan-business",
+  "date": "2027-01-12",
+  "card": {
+   "title": "Does Your Business Need an AI Policy? A Starter Template for Kenyan Firms",
+   "excerpt": "Your staff are almost certainly using AI. Here is a starter policy you can adapt this week.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1573167101669-476636b96cea?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "send-money-south-africa-to-kenya",
+  "date": "2027-01-13",
+  "card": {
+   "title": "Sending Money From South Africa to Kenya: Cheapest Ways Compared",
+   "excerpt": "The real cost of sending money home hides in the exchange rate. Here is how to compare.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1571867424488-4565932edb41?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kra-audit-five-years-prepare",
+  "date": "2027-01-14",
+  "card": {
+   "title": "KRA Audits Now Reach Five Years Back: How to Prepare",
+   "excerpt": "KRA has more data on your business than ever. Here is how to be ready when its letter arrives.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1765502318157-61d9bb6579e0?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "content-moderation-jobs-kenya-risks",
+  "date": "2027-01-15",
+  "card": {
+   "title": "Content Moderation Jobs in Kenya: Pay, Risks and Your Rights",
+   "excerpt": "Moderation work pays, but it can harm. Here is what to ask before you accept a job, and where else your skills fit.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1711411915583-d6d1d9439047?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "send-dhl-parcel-rubis",
+  "date": "2027-01-16",
+  "card": {
+   "title": "How to Send a DHL Parcel From a Rubis Petrol Station",
+   "excerpt": "You can now drop a DHL parcel at the petrol station. Here is how it works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1790456175905-f5baeea3b15a?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "airtel-money-to-bank-pesalink",
+  "date": "2027-01-17",
+  "card": {
+   "title": "How to Send Airtel Money to a Bank or SACCO via PesaLink",
+   "excerpt": "Airtel Money can now pay straight into a bank or Sacco account. Here is how.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1697383904932-94304530a3dd?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "how-to-buy-nse-shares-on-m-pesa",
+  "date": "2027-01-18",
+  "card": {
+   "title": "How to Buy NSE Shares on M-PESA with Ziidi Trader",
+   "excerpt": "Buying shares no longer needs a broker visit. Here is how to do it from M-PESA.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1651341050677-24dba59ce0fd?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "sim-swap-fraud-kenya-protect-yourself",
+  "date": "2027-01-19",
+  "card": {
+   "title": "SIM Swap Fraud in Kenya: How It Works and How to Protect Yourself",
+   "excerpt": "Losing signal for no reason can be the first sign of fraud. Here is how SIM swap works and how to stop it.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "how-to-register-ke-domain",
+  "date": "2027-01-20",
+  "card": {
+   "title": "How to Register a .ke Domain Name in 2026",
+   "excerpt": "A .ke address tells customers you are local. Here is how to get one.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "pochi-la-biashara-overdraft",
+  "date": "2027-01-21",
+  "card": {
+   "title": "Pochi la Biashara Overdraft: How Merchants Can Use It",
+   "excerpt": "Short of stock money before payday? Here is how the Pochi overdraft works and what it costs.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1687422809654-579d81c29d32?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "data-centre-jobs-kenya",
+  "date": "2027-01-22",
+  "card": {
+   "title": "Data Centre Jobs in Kenya: Roles, Skills and Who Is Hiring",
+   "excerpt": "Data centres are being built around Nairobi. Here is who works in them and how to get in.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1584169417032-d34e8d805e8b?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "m-pesa-tap-to-pay-till",
+  "date": "2027-01-23",
+  "card": {
+   "title": "M-PESA Tap to Pay at the Till: How It Works",
+   "excerpt": "Paying at the till is getting faster. Here is how M-PESA tap to pay works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1599050751795-6cdaafbc2319?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "tech-skills-kenyan-employers-need",
+  "date": "2027-01-24",
+  "card": {
+   "title": "73% of Kenyan Employers Are Behind on Tech: The Skills They Need",
+   "excerpt": "Employers want tech skills they do not have yet. Here is where the gaps are.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1655720348590-c739c860beed?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "dormant-phone-numbers-recycled-kenya",
+  "date": "2027-01-25",
+  "card": {
+   "title": "Kenya Will Recycle Dormant Phone Numbers After 3 Months: Protect Yours",
+   "excerpt": "An unused SIM can end up with a stranger, along with your accounts. Here is how to protect it.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1673798880756-889117cacb7e?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "youtube-5-percent-withholding-tax-kenya",
+  "date": "2027-01-26",
+  "card": {
+   "title": "YouTube 5% Withholding Tax in Kenya: What Creators Must Do",
+   "excerpt": "KRA now takes its cut before your AdSense pays out. Here is what creators need to do.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1745848413060-0827ec268cda?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "whatsapp-usernames-explained",
+  "date": "2027-01-27",
+  "card": {
+   "title": "WhatsApp Usernames: Should You Keep Yours or Use Your Number?",
+   "excerpt": "A username hides your number, but it has a cost. Here is how to decide.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1739271933163-8dcc7c8e8a3e?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "buy-us-shares-from-kenya",
+  "date": "2027-01-28",
+  "card": {
+   "title": "How to Buy US Shares and IPOs From Kenya",
+   "excerpt": "You can own Apple or Nvidia from Nairobi. Here is how, and what it costs.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "check-if-your-password-was-leaked-kenya",
+  "date": "2027-01-29",
+  "card": {
+   "title": "4.8 Million Kenyan Logins Leaked: How to Check if Yours Is One",
+   "excerpt": "Millions of Kenyan passwords are circulating online. Here is how to check yours and what to do.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1618060932014-4deda4932554?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "ziidi-shariah-fund-explained",
+  "date": "2027-01-30",
+  "card": {
+   "title": "Ziidi Shari'ah: Safaricom's Islamic Money Market Fund Explained",
+   "excerpt": "An Islamic savings option now sits inside M-PESA. Here is how it works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1680878903102-92692799ef36?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "cloud-providers-nairobi-region",
+  "date": "2027-01-31",
+  "card": {
+   "title": "Cloud Regions and Zones in Nairobi: Who Offers What",
+   "excerpt": "Hosting in Kenya is becoming a real option. Here is who offers what.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1784652852605-6945598f2af3?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "emergency-alerts-kenya-phones",
+  "date": "2027-02-01",
+  "card": {
+   "title": "Emergency SMS Alerts Will Override Do Not Disturb: What Kenyans Should Know",
+   "excerpt": "Your phone may soon sound an alarm in a disaster. Here is how the alerts work.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1657069345471-c54f2432b79c?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "bank-fraud-kenya-protect-account",
+  "date": "2027-02-02",
+  "card": {
+   "title": "Kenyan Banks Lost Sh1.9 Billion to Fraud: How to Protect Your Account",
+   "excerpt": "Fraudsters target customers, not just banks. Here is how to protect your account.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1759661990336-51bd4b951fea?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "ai-generated-work-copyright-kenya",
+  "date": "2027-02-03",
+  "card": {
+   "title": "Can You Copyright AI-Generated Work in Kenya? The Tribunal Ruling Explained",
+   "excerpt": "If AI made it, you may not own it. Here is what the ruling means for your work.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "crypto-investment-scams-kenya-cma",
+  "date": "2027-02-04",
+  "card": {
+   "title": "QVSE and Global Investment Group: Spotting Crypto Investment Scams in Kenya",
+   "excerpt": "Guaranteed returns and recruitment bonuses are the giveaway. Here is how to spot a crypto scam.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1640161704729-cbe966a08476?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "solar-for-business-kenya-own-lease-ppa",
+  "date": "2027-02-05",
+  "card": {
+   "title": "Solar for Kenyan Businesses: Own, Lease or Buy the Power?",
+   "excerpt": "Solar can cut a business power bill. Here is how to choose the right way to pay for it.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1688841747582-41097036109d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "safaricom-family-share-explained",
+  "date": "2027-02-06",
+  "card": {
+   "title": "Safaricom Family Share: How It Works and What It Costs",
+   "excerpt": "One bill for home internet and the family's phones. Here is how Family Share works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1697383904932-94304530a3dd?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "ke-number-plates-ntsa-guide",
+  "date": "2027-02-07",
+  "card": {
+   "title": "New KE Number Plates: What Motorists Need to Know",
+   "excerpt": "Kenya has moved from KD to KE number plates. Here is what it means for motorists.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1771433053081-458d46481c09?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "cyberattacks-africa-small-business",
+  "date": "2027-02-08",
+  "card": {
+   "title": "Cyberattacks in Africa Grew Fivefold: A Small Business Checklist",
+   "excerpt": "Small businesses are now prime targets. Here is a checklist to work through this week.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "safaricom-ai-pay-receipt",
+  "date": "2027-02-09",
+  "card": {
+   "title": "Safaricom AI Pay: Pay a Bill by Snapping the Receipt",
+   "excerpt": "Snap the bill, check the details, pay. Here is how Safaricom AI Pay works.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1742771735052-39c3015fd5a5?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "overseas-jobs-scam-kenya-avoid",
+  "date": "2027-02-10",
+  "card": {
+   "title": "Overseas Job Scams in Kenya: How to Check an Agency Is Real",
+   "excerpt": "A job abroad should not start with a fee to a stranger. Here is how to check a recruiter.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1785732709084-ba092d4fa3b7?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "m-pesa-jumbe-explained",
+  "date": "2027-02-11",
+  "card": {
+   "title": "M-PESA Jumbe: Prove You Paid Without Showing Your Balance",
+   "excerpt": "Showing a shopkeeper your M-PESA message also shows your balance. Jumbe fixes that.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "digitax-kenya-explained",
+  "date": "2027-02-12",
+  "card": {
+   "title": "What Is DigiTax? Kenya's Tax Platform Explained",
+   "excerpt": "A Nairobi company has processed over US$20 billion in invoices for tax systems. Here is what it does.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1554224154-26032ffc0d07?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "absa-next-wallet-review",
+  "date": "2027-02-13",
+  "card": {
+   "title": "Absa Next Wallet: Can You Use It Without an Absa Account?",
+   "excerpt": "A bank wallet you can open without being a customer. Here is what Absa Next offers.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1556742521-9713bf272865?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "retirement-planning-kenya-young",
+  "date": "2027-02-14",
+  "card": {
+   "title": "Seven in Ten Kenyans Are Off Track for Retirement: A Plan for Your 20s and 30s",
+   "excerpt": "Starting at 25 instead of 35 can double your pot. Here is a plan for young Kenyans.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1626266061368-46a8f578ddd6?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "samsung-care-plus-kenya",
+  "date": "2027-02-15",
+  "card": {
+   "title": "Samsung Care+ in Kenya: Is Screen Cover Worth It?",
+   "excerpt": "A new screen can cost a third of the phone. Here is whether Samsung Care+ is worth it.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1694022724038-acb03623601d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "etims-ifmis-government-suppliers",
+  "date": "2027-02-16",
+  "card": {
+   "title": "eTIMS and IFMIS: How KRA Now Vets Government Supplier Invoices",
+   "excerpt": "Selling to government now runs through KRA invoice checks. Here is how to get paid without delays.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1581548937035-d94b86f185c7?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "equity-biometric-payment-approval",
+  "date": "2027-02-17",
+  "card": {
+   "title": "Equity's Face and Fingerprint Payment Approval: How It Works",
+   "excerpt": "Your face may soon approve your bank transfers. Here is how Equity's biometrics work.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1714327676544-48dafc3ffa41?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "postbank-agents-pesalink-deposits",
+  "date": "2027-02-18",
+  "card": {
+   "title": "Deposit Cash for Any Bank at a Postbank Agent: How It Works",
+   "excerpt": "No branch nearby? Postbank will soon take deposits for other banks through PesaLink.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1767347948854-6cf1686d47d8?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "tiktok-creator-tax-details-kenya",
+  "date": "2027-02-19",
+  "card": {
+   "title": "TikTok Wants Your Tax Details: What Kenyan Creators Should Know",
+   "excerpt": "TikTok payouts now come with a tax form. Here is what Kenyan creators should do.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1680879275304-bbe20f7e28fb?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "sme-bank-loans-kenya-guide",
+  "date": "2027-02-20",
+  "card": {
+   "title": "Why Most Kenyan Small Businesses Never Ask a Bank for a Loan",
+   "excerpt": "Banks want records more than collateral. Here is how to make your business loan-ready.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1534691601885-2b18af007add?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "online-shopping-import-tax-kenya",
+  "date": "2027-02-21",
+  "card": {
+   "title": "Shopping Online From Abroad? Kenya's Cargo Tax Changes Explained",
+   "excerpt": "That cheap online order may come with a tax bill. Here is how import charges work.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1697545806245-9795b6056141?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kenswitch-3d-secure-online-payments",
+  "date": "2027-02-22",
+  "card": {
+   "title": "Kenswitch 3-D Secure: Why Your Bank Now Asks for a Code When You Shop Online",
+   "excerpt": "That extra code at checkout is there to stop fraud. Here is how 3-D Secure works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1683107695974-98a9fddb249a?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "google-wallet-kenya-availability",
+  "date": "2027-02-23",
+  "card": {
+   "title": "Is Google Wallet Tap-to-Pay Available in Kenya?",
+   "excerpt": "Tap-to-pay with an Android phone is spreading. Here is where Kenya stands.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1599050751795-6cdaafbc2319?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kenya-minimum-top-up-tax-explained",
+  "date": "2027-02-24",
+  "card": {
+   "title": "Kenya's 15% Minimum Top-Up Tax Explained",
+   "excerpt": "Big multinationals in Kenya now face a minimum tax. Here is how it works.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1573164574572-cb89e39749b4?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "hustler-fund-credit-score-explained",
+  "date": "2027-02-25",
+  "card": {
+   "title": "Hustler Fund 2.0: How Your Bank, Sacco and Loan App Record Will Count",
+   "excerpt": "Your other loans may soon shape your Hustler Fund limit. Here is what is planned.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1758611972971-1c8b9c6d7822?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kra-marine-insurance-imports",
+  "date": "2027-02-26",
+  "card": {
+   "title": "KRA Will Hold Imports Without Kenyan Marine Insurance: What Importers Must Do",
+   "excerpt": "Importers need Kenyan marine insurance or their cargo waits. Here is what to do.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1673902274292-36d5732dd3a4?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "fake-iphone-stores-scams-kenya",
+  "date": "2027-02-27",
+  "card": {
+   "title": "Fake iPhone Stores: How to Spot Phone Pre-Order Scams in Kenya",
+   "excerpt": "A deal that looks too good on a new iPhone usually is. Here is how to check a seller.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1697545806245-9795b6056141?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "loan-apps-ai-decisions-rights",
+  "date": "2027-02-28",
+  "card": {
+   "title": "Loan Apps Must Now Explain AI Decisions: Your Rights as a Borrower",
+   "excerpt": "If an algorithm turned you down, you can ask why. Here is how.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1746608943132-065d1d4b3c5d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "electric-matatu-financing-kenya",
+  "date": "2027-03-01",
+  "card": {
+   "title": "How Electric Matatu Financing Works in Kenya",
+   "excerpt": "Electric matatus are getting bank financing. Here is how the deal works for owners.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1587476351660-e9fa4bb8b26c?q=80&w=800&auto=format&fit=crop"
   }
  }
 ]

@@ -13,6 +13,8 @@ only sets the order. When one is written, mark it `status: written` and run
 | 4. Fold into another post | 4 | Too close to another page; merge instead of publishing separately |
 | 5. Skip or hold | 27 | The news has passed or the query is thin; keep it in the edition only, or revisit on the trigger noted |
 
+**Update 15 December 2026:** tiers 1 and 2 (66 drafts) are written and scheduled: tier 1 on odd days 17-27 December 2026, tier 2 daily from 1 January to 1 March 2027 (spec: `spec-evergreen-2026-12.json`). The recycled-number draft in tier 4 is folded into the dormant-numbers article.
+
 Realistic yield: tiers 1-3 give **97 standalone articles**, plus the 10 written.
 
 ## 1. Write now
