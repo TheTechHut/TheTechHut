@@ -175,3 +175,10 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
 /* buttons on the dark hero panel */
 .art-hero .btn:not(.light) { background: #fff; border-color: #fff; color: var(--ink); }
 .art-hero .btn:not(.light):hover { background: #CFE0E6; border-color: #CFE0E6; color: var(--ink); }
+
+/* Sponsored (paid) articles: labelled on the card, above the headline and at the end. */
+.cat.spon, a.over .cat.spon, .river .cat.spon { display: inline-block; background: #FFD166; color: #073B4C; padding: 1px 6px; margin: 0 0 6px; letter-spacing: .06em; }
+.art-hero .sponsored-tag { align-self: flex-start; margin: 0 0 14px; font: 600 12.5px var(--mono); letter-spacing: .03em; color: #073B4C; background: #FFD166; padding: 5px 9px; }
+.art-hero .sponsored-tag b { text-transform: uppercase; letter-spacing: .08em; }
+.art-hero .sponsored-tag a { color: #073B4C; }
+.prose .callout.sponsored-note { border-left: 4px solid #FFD166; background: #FFF8E1; }

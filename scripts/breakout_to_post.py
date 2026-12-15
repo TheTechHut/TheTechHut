@@ -19,7 +19,11 @@ spec.json: [{ "draft": "2026-11-25-hustler-fund-bridge-loan.md", "date": "2026-1
               "standfirst": "one or two sentences under the headline",
               "category": "Fintech" | "Careers" | "AI", "label": "Fintech &middot; Loans",
               "image": "https://images.unsplash.com/photo-...", "alt": "...",
-              "related": ["blog-slug", ...] }]
+              "related": ["blog-slug", ...],
+              "sponsor": { "name": "PesaLens", "url": "https://pesalens.co.ke" } }]   (optional)
+A "sponsor" makes it a paid article: it is labelled Sponsored above the headline,
+on its blog card and at the end, links to other sites carry rel="sponsored", and
+the JSON-LD names the sponsor. Editorial articles never have one.
 An article already scheduled (its folder exists) is left alone unless --force.
 """
 import html, json, os, re, sys
@@ -37,13 +41,15 @@ CTAS = {
     'whatsapp': ('https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', 'Follow The Daily Savannah on WhatsApp'),
 }
 CAT_KEY = {'Careers': 'careers', 'Fintech': 'fintech', 'AI': 'ai'}
+SPONSORED = {'on': False}      # set while building a paid article: outside links get rel="sponsored"
 
 
 def inline(t):
     t = html.escape(t, quote=False).replace('\\*', '&#42;')
     t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: '<a href="%s"%s>%s</a>' % (
         html.escape(m.group(2), quote=True),
-        '' if m.group(2).startswith('/') or m.group(2).startswith(SITE) else ' rel="noopener"', m.group(1)), t)
+        '' if m.group(2).startswith('/') or m.group(2).startswith(SITE) else
+        (' rel="sponsored noopener"' if SPONSORED['on'] else ' rel="noopener"'), m.group(1)), t)
     t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
     t = re.sub(r'(?<![\w/])_(.+?)_(?![\w/])', r'<em>\1</em>', t)
     return t
@@ -114,6 +120,10 @@ def build(spec, titles):
         sys.exit('%s is not written yet' % spec['draft'])
     slug = meta['slug']
     url = '%s/blog/%s/' % (SITE, slug)
+    sponsor = spec.get('sponsor') or None
+    if sponsor and not (sponsor.get('name') and re.match(r'https?://', sponsor.get('url', ''))):
+        sys.exit('%s: a sponsor needs a name and a url' % spec['draft'])
+    SPONSORED['on'] = bool(sponsor)
     content, faqs, sources = md(body)
     tpl = open(TEMPLATE).read()
     head_tail = tpl[tpl.index('    <link rel="preconnect"'):tpl.index('</head>')]
@@ -129,6 +139,8 @@ def build(spec, titles):
            'author': {'@type': 'Organization', 'name': 'The Tech Hut', 'url': SITE + '/'},
            'publisher': {'@type': 'Organization', 'name': 'The Tech Hut', 'url': SITE + '/'},
            'mainEntityOfPage': {'@type': 'WebPage', '@id': url}, 'keywords': ', '.join(meta.get('target_keywords', []))}]
+    if sponsor:
+        ld[0]['sponsor'] = {'@type': 'Organization', 'name': sponsor['name'], 'url': sponsor['url']}
     if faqs:
         ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faqs]})
@@ -143,10 +155,19 @@ def build(spec, titles):
             '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="%(t)s">\n'
             '<meta name="twitter:description" content="%(d)s">\n<meta name="twitter:image" content="%(i)s">\n') % {
         't': e(spec['title']), 'd': e(spec['description']), 'u': url, 'i': e(img)}
+    if sponsor:
+        head += '<meta name="tth:sponsored" content="%s">\n' % e(sponsor['name'])
     head += ''.join('<script type="application/ld+json">\n%s\n</script>\n' % json.dumps(o, ensure_ascii=False).replace('</', '<\\/') for o in ld)
     cta = CTAS.get(meta.get('recommended_cta_path'), CTAS['/jobs'])
     ext = cta[0].startswith('http')
     note = 'Figures were checked on %s and can change; the sources below have the latest.' % meta.get('written', '')
+    tag = disclose = ''
+    if sponsor:
+        sl = '<a href="%s" target="_blank" rel="sponsored noopener">%s</a>' % (e(sponsor['url']), html.escape(sponsor['name']))
+        tag = '      <p class="sponsored-tag"><b>Sponsored</b> &middot; Paid for by %s &middot; <a href="/advertise/#how-sponsored-works">What this means</a></p>\n' % sl
+        disclose = ('<p class="callout sponsored-note"><b>Sponsored article.</b> %s paid for this article. The Tech Hut wrote it and checked '
+                    'its facts; %s reviewed it for accuracy before it was published. Our news coverage is never paid for. '
+                    '<a href="/advertise/#how-sponsored-works">How sponsored articles work</a>.</p>\n') % (sl, html.escape(sponsor['name']))
     if orig:
         note += ' First reported in <a href="%s">%s</a>.' % (e(orig.group(2).replace(SITE, '')), html.escape(orig.group(1)))
     related = ''.join('            <li data-sched-li="%s" hidden><a data-sched="%s">%s</a></li>\n' % (r, r, html.escape(titles[r]))
@@ -156,7 +177,7 @@ def build(spec, titles):
   <header class="art-hero">
     <figure class="pic"><img src="%(img)s" alt="%(alt)s" width="1200" height="800" fetchpriority="high" decoding="async" onerror="this.remove()"></figure>
     <div class="panel">
-      <a class="cat" href="/blog/#c=%(ck)s">%(label)s</a>
+%(tag)s      <a class="cat" href="/blog/#c=%(ck)s">%(label)s</a>
       <h1>%(h1)s</h1>
       <p class="standfirst">%(sf)s</p>
       <p class="by"><b>The Tech Hut</b> &middot; <time datetime="{{DATE_ISO}}">{{DATE_LONG}}</time></p>
@@ -169,7 +190,7 @@ def build(spec, titles):
 %(content)s
 <p><a class="btn mint" href="%(cu)s"%(cx)s>%(cl)s</a></p>
 %(sources)s
-<p class="callout note">%(note)s Photo: Unsplash.</p>
+%(disclose)s<p class="callout note">%(note)s Photo: Unsplash.</p>
       </div>
       <a class="backlink" href="/blog/">&larr; Back to the blog</a>
     </div>
@@ -191,7 +212,7 @@ def build(spec, titles):
 </main>''' % {'img': e(img), 'alt': e(spec['alt']), 'ck': CAT_KEY.get(spec['category'], 'careers'), 'label': spec['label'],
               'h1': html.escape(meta['title']), 'sf': html.escape(spec['standfirst']), 'content': content,
               'cu': cta[0], 'cx': ' target="_blank" rel="noopener"' if ext else '', 'cl': cta[1], 'sources': sources,
-              'note': note, 'related': related}
+              'note': note, 'related': related, 'tag': tag, 'disclose': disclose}
     return slug, head + head_tail + '</head>\n' + body_top + main + foot, meta
 
 
@@ -227,6 +248,8 @@ def main():
         schedule.append({'slug': slug, 'date': s['date'], 'card': {
             'title': meta['title'], 'excerpt': s['standfirst'], 'category': s['category'],
             'image': s['image'] + '?q=80&w=800&auto=format&fit=crop'}})
+        if s.get('sponsor'):
+            schedule[-1]['card']['sponsored'] = s['sponsor']['name']
         print('scheduled %s for %s' % (slug, s['date']))
     schedule.sort(key=lambda x: x['date'])
     open(sched_path, 'w').write(json.dumps(schedule, indent=1, ensure_ascii=False) + '\n')

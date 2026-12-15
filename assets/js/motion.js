@@ -21,7 +21,7 @@
 (function () {
   try {
     if (!/^\/blog\//.test(location.pathname)) return;
-    var s = document.createElement('script'); s.src = '/assets/js/blog-stats.js?v=1'; s.defer = true; s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/js/blog-stats.js?v=2'; s.defer = true; s.async = true;
     (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();

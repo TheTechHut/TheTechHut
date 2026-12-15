@@ -76,7 +76,8 @@
       var to = a.getAttribute('data-track') || '';
       var h = a.href || '';
       if (!to) {
-        if (/whatsapp\.com\/channel|wa\.me|chat\.whatsapp/.test(h)) to = 'whatsapp';
+        if (/\bsponsored\b/.test(a.getAttribute('rel') || '')) to = 'sponsor';
+      else if (/whatsapp\.com\/channel|wa\.me|chat\.whatsapp/.test(h)) to = 'whatsapp';
         else if (/share|intent\/tweet|sharer|shareArticle/i.test(h + ' ' + (a.className || '') + ' ' + (a.getAttribute('aria-label') || ''))) to = 'share';
         else if (/thetechhut\.co\/jobs|^\/jobs/.test(h) || /\/jobs\//.test(a.getAttribute('href') || '')) to = 'jobs';
         else if (/\/blog\/[a-z0-9-]+/.test(h) && h.split('#')[0] !== location.href.split('#')[0]) to = 'article';

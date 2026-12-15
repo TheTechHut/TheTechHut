@@ -9,7 +9,8 @@
  *     { t: 'view',  p: path, k: kind, n?: title, src?: { s, m, c }, ref?: host }
  *     { t: 'read',  p: path }               the reader reached the end of the article
  *     { t: 'time',  p: path, s: seconds }   time the page was open and in use, sent on leaving
- *     { t: 'click', p: path, to: whatsapp|jobs|newsletter|share|article|outbound|cta }
+ *     { t: 'click', p: path, to: whatsapp|jobs|newsletter|share|article|sponsor|outbound|cta }
+ *       (sponsor: a link to the sponsor of a paid article, rel="sponsored")
  *
  * Paths are this site's own /blog/... pages only. Kinds: article (a blog
  * article), daily (a Daily Savannah edition), reading (a Reading List issue),
@@ -25,7 +26,7 @@ const MAX_EVENTS_PER_VISITOR = 300;
 const MAX_SECONDS = 30 * 60;             // a single visit counts at most 30 minutes
 const CAP = { p: 3000, s: 150 };
 export const KINDS = ['article', 'daily', 'reading', 'index'];
-export const CLICKS = ['whatsapp', 'jobs', 'newsletter', 'share', 'article', 'outbound', 'cta'];
+export const CLICKS = ['whatsapp', 'jobs', 'newsletter', 'share', 'article', 'sponsor', 'outbound', 'cta'];
 
 // Only our own blog pages, cut to a clean path: /blog/<words>/...
 export function cleanPath(p) {

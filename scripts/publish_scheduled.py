@@ -58,9 +58,11 @@ def _card(e, iso):
             '                    date: %s,\n'
             '                    image: %s,\n'
             '                    likes: 0,\n'
+            '%s'
             '                    url: "/blog/%s/"\n'
             '                },\n') % (json.dumps(e['slug']), json.dumps(c.get('category', 'Careers')), json.dumps(c['title']), json.dumps(c['excerpt']),
-                                      json.dumps(card_date(iso)), json.dumps(c['image']), e['slug'])
+                                      json.dumps(card_date(iso)), json.dumps(c['image']),
+                                      ('                    sponsored: %s,\n' % json.dumps(c['sponsored'])) if c.get('sponsored') else '', e['slug'])
 
 
 def enable_links(html, live):

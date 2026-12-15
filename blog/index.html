@@ -557,6 +557,8 @@
             const when = p => { const t = Date.parse(p.date); return isNaN(t) ? null : t; };
             const hrefOf = p => p.url || `/blog?title=${encodeURIComponent(p.title)}&author=${encodeURIComponent(p.author)}`;
             const catOf = p => p.category || 'Blog';
+            // Paid articles say so on their card as well as on the page.
+            const spon = p => p.sponsored ? ' <span class="cat spon" title="Paid for by ' + String(p.sponsored).replace(/["<>&]/g, '') + '">Sponsored</span>' : '';
             function ago(p) {
                 const t = when(p);
                 if (t === null) return p.date || '';
@@ -576,7 +578,7 @@
             function overCard(p, big) {
                 return `<a class="over${big ? ' big' : ''}" href="${hrefOf(p)}">
                         <img src="${p.image}" alt="" ${big ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.remove()">
-                        <span class="cap"><span class="cat">${catOf(p)}</span><h3>${p.title}</h3><span class="by">${p.author} &middot; ${ago(p)}</span></span>
+                        <span class="cap"><span class="cat">${catOf(p)}</span>${spon(p)}<h3>${p.title}</h3><span class="by">${p.author} &middot; ${ago(p)}</span></span>
                     </a>`;
             }
             function renderTop() {
@@ -593,7 +595,7 @@
                 li.innerHTML = `
                     <a href="${hrefOf(p)}" tabindex="-1" aria-hidden="true"><img class="thumb" src="${p.image}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb blank'}))"></a>
                     <div>
-                        <span class="cat">${catOf(p)}</span>
+                        <span class="cat">${catOf(p)}</span>${spon(p)}
                         <h3><a href="${hrefOf(p)}">${p.title}</a></h3>
                         <p class="ex">${p.excerpt}</p>
                         <div class="by"><b>${p.author}</b>${ago(p) ? ' &middot; ' + ago(p) : ''} ${likes(p)}</div>

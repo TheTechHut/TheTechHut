@@ -701,7 +701,7 @@
   /* ---------- blog ---------- */
   var bl = { days: 30, month: null, sched: null, site: null, stats: null, showAll: false };
   var KIND_NAMES = { article: 'Article', daily: 'Daily Savannah', reading: 'Reading list', index: 'Blog list pages' };
-  var CLICK_NAMES = { whatsapp: 'WhatsApp channel', jobs: 'Jobs board', newsletter: 'Newsletter sign-up', share: 'Share', article: 'Another article', outbound: 'Link to another site', cta: 'Other button' };
+  var CLICK_NAMES = { whatsapp: 'WhatsApp channel', jobs: 'Jobs board', newsletter: 'Newsletter sign-up', share: 'Share', article: 'Another article', sponsor: 'Sponsor link (paid articles)', outbound: 'Link to another site', cta: 'Other button' };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function blToday() { return new Date(Date.now() + 3 * HOUR).toISOString().slice(0, 10); }
   function secs(s) { if (!s) return '–'; var m = Math.floor(s / 60); return m ? m + ' min ' + (s % 60) + ' s' : s + ' s'; }
