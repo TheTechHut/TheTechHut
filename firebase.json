@@ -511,6 +511,26 @@
         "source": "/blog/daily/2026-12-11{,/}",
         "destination": "/blog/daily/2026-12-11-ransomware-gang-lists-kenya-airways/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-12{,/}",
+        "destination": "/blog/daily/2026-12-12-ruto-promises-100000-government-internships/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-13{,/}",
+        "destination": "/blog/daily/2026-12-13-kenya-online-safety-bill-child-consent/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-14{,/}",
+        "destination": "/blog/daily/2026-12-14-un-internet-governance-forum-opens-nairobi/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-15{,/}",
+        "destination": "/blog/daily/2026-12-15-kenya-ai-bill-language-consent/",
+        "type": 301
       }
     ],
     "rewrites": [
