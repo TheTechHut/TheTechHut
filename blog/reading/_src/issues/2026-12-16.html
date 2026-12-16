@@ -1,0 +1,47 @@
+<!-- date: Wednesday, 16 December 2026 -->
+<!-- number: Nº 9 -->
+<!-- image: https://images.unsplash.com/photo-1634733988138-bf2c3a2a13fa?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop -->
+<!-- alt: A black card payment terminal lying on an orange surface, with a long curl of blank receipt paper coming out of the top -->
+<p class="lede">This week: what happens when AI agents are allowed to pay out company money, four data sources on Flutter, React Native and their rivals, what real production traffic says about Java, a circuit breaker for agents that burn through prepaid credit, how 623 Kotlin users work with AI, and how juniors can still learn when an agent writes the code.</p>
+
+<article class="pick">
+  <span class="kicker">Payments</span>
+  <h3><a href="https://arxiv.org/abs/2612.12320" target="_blank" rel="noopener">EconSecBench: Benchmarking the Economic Security of LLM Agents</a></h3>
+  <p class="src">Samuele Marro and six co-authors &middot; arXiv &middot; 8 December 2026</p>
+  <p>If you are thinking of letting an agent approve refunds or pay suppliers, read this paper first. The authors put ten models through 48 business scenarios, with the other party either honest or trying to get more than it was owed. Under pressure every model lost money, in anything from 5.6% to 74.3% of runs, and nine of the ten also lost some on honest requests. The examples are the useful part: one agent matched an invoice to its purchase order and approved payment for twelve desks, never opening the delivery note that showed only eight had arrived. The companies and amounts are invented, and guardrails and approval steps were deliberately left out, so treat it as a case for building those in.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Mobile</span>
+  <h3><a href="https://sharpnado.com/state-of-cross-platform-mobile-2026/" target="_blank" rel="noopener">Flutter, React Native, Ionic, KMP, MAUI: I Looked at the Data So You Can Stop Arguing</a></h3>
+  <p class="src">The Knight Who Says AI and Jean-Marie Alfonsi &middot; Sharpnado &middot; 9 December 2026</p>
+  <p>Choosing a cross-platform framework usually ends in an argument, so this piece lines up two developer surveys and two app-detection services instead. In JetBrains&rsquo; 2026 data React Native is just ahead of Flutter, 40.9% to 37.7%, after Flutter had led since 2021, while Kotlin Multiplatform has gone from about 2% in 2020 to about 20%. Store scans tell a slightly different story, with Flutter in front on Android. What makes it worth reading is the care over what each number cannot show, such as JetBrains&rsquo; audience leaning towards Kotlin. The advice is to build one real screen with your shortlist before deciding. The text is credited to an AI persona writing for Alfonsi, who maintains .NET MAUI components, and it ends with a pitch for technical audits.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Java</span>
+  <h3><a href="https://axelix.io/blog/datadog-state-of-java-2026" target="_blank" rel="noopener">DataDog State of Java 2026. The Most Important Takeaways</a></h3>
+  <p class="src">Mikhail Polivakha &middot; Axelix Blog &middot; 7 December 2026</p>
+  <p>Mikhail Polivakha goes through Datadog&rsquo;s latest Java report, which is built from services running in production rather than from a questionnaire. The figure to remember: 52% of services handled less than one request a second in their busiest hour, which he uses to question the urge to rewrite ordinary Spring Boot services in Rust. Also in there: 96% of services run on a long-term support release, and 71% of those with a known framework use Spring Boot. Spring services on Java 21 show far lower response times than those on Java 8, but he warns that these are different applications, so do not promise your team the same gain from an upgrade. This is commentary, not the report itself, and it promotes his tool, Axelix.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Agents</span>
+  <h3><a href="https://www.digitalocean.com/community/conceptual-articles/stop-ai-agents-wasting-credits" target="_blank" rel="noopener">Stop AI Agents from Wasting Credits</a></h3>
+  <p class="src">Adrien Payong and Shaoni Mukherjee &middot; DigitalOcean Community &middot; 11 December 2026</p>
+  <p>An agent stuck in a loop raises no error; it simply keeps spending. This tutorial works out that one calling an expensive model every six seconds with a 150,000-token context could cost $1,350 an hour, then builds a circuit breaker in Python to stop it. Each run gets limits on steps, tokens and dollars; a detector ends the run when the same tool call turns up three times in the last six; and a shared counter cuts off every worker once an hourly budget is gone. It also has you test the breaker with an agent that is broken on purpose. The walkthrough is built around DigitalOcean&rsquo;s own inference, database and billing products, but the code-level checks are easy to adapt to any provider you prepay.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Kotlin</span>
+  <h3><a href="https://blog.jetbrains.com/kotlin/2026/12/how-kotlin-developers-are-using-ai-today/" target="_blank" rel="noopener">How Kotlin developers are using AI today</a></h3>
+  <p class="src">Paulina Sobieszuk &middot; The JetBrains Blog &middot; 15 December 2026</p>
+  <p>JetBrains surveyed 623 Kotlin users around KotlinConf 2026 and interviewed 27 people, and the result is a useful check on your own habits. Agents are now routine for 94% of them, yet 88% still review the generated code by hand and 66% run or write tests. Most say the output needs only minor fixes; the usual complaints are that it ignores the project&rsquo;s conventions, reads like Java, or stumbles on Gradle, Compose and Kotlin Multiplatform. What helps is ordinary discipline: clear specs, small tasks and fast feedback. Some also said that more generated code simply means more pull requests to review. JetBrains admits the sample is its own engaged community, not all Kotlin developers, and the last section is a tour of its products.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Careers</span>
+  <h3><a href="https://leaddev.com/software-quality/junior-engineers-are-shipping-without-learning" target="_blank" rel="noopener">Junior engineers are shipping without learning</a></h3>
+  <p class="src">Antonija Bilić Arar &middot; LeadDev &middot; 16 December 2026</p>
+  <p>A junior who passes every ticket and review comment to an agent can look productive while learning very little. Antonija Bilić Arar draws on research and on Adam Berry, a staff engineer at Netflix. His advice works whether you mentor or are being mentored: let the junior drive the agent, ask it for three possible fixes rather than one answer, and move step by step from tightly specified tasks to vague ones. Seniors gain too, because a junior asking why makes them explain their reasoning. In one study of 131 developers, 51% said they now ask AI for help they once sought from a person. The author works at Aviator, which sells developer tools, and LeadDev asks for a free account after a few articles a month.</p>
+</article>
