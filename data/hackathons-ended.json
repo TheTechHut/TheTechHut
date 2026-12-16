@@ -1,39 +1,39 @@
 {
- "updated": "2026-12-15T23:17:44.250Z",
+ "updated": "2026-12-16T14:31:02.782Z",
  "count": 89,
  "ended": [
   {
-   "ended": "2026-12-15",
-   "page": "creators-ai-winter-challenge-32133",
-   "title": "Creators AI Winter Challenge ",
-   "host": "Creators AI ",
+   "ended": "2026-12-16",
+   "page": "ml-empowerment-build-challenge-4-0-250k-in-prizes-31960",
+   "title": "ML Empowerment Build Challenge 4.0 (250K IN PRIZES!)",
+   "host": "ML Empowerment Foundation",
    "place": "Online",
-   "starts": "2026-11-19",
-   "ends": "2026-12-14",
-   "deadline": "2026-12-14",
-   "url": "https://creators-ai-winter-challenge.devpost.com/",
+   "starts": "2026-11-01",
+   "ends": "2026-12-16",
+   "deadline": "2026-12-16",
+   "url": "https://ml-build-challenge-4.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Enterprise",
-    "Fintech",
-    "Productivity"
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
    ]
   },
   {
-   "ended": "2026-12-15",
-   "page": "dev-winter-of-creativity-32134",
-   "title": "Dev Winter of Creativity",
-   "host": "Hackspire AI",
+   "ended": "2026-12-16",
+   "page": "silicon-valley-buildathon-32060",
+   "title": "Silicon Valley Buildathon",
+   "host": "Silicon Hacks Team",
    "place": "Online",
-   "starts": "2026-12-02",
-   "ends": "2026-12-14",
-   "deadline": "2026-12-14",
-   "url": "https://devwoc.devpost.com/",
+   "starts": "2026-11-08",
+   "ends": "2026-12-15",
+   "deadline": "2026-12-15",
+   "url": "https://silicon-valley-buildathon.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Enterprise",
-    "Low/No Code",
-    "Productivity"
+    "Open Ended",
+    "Beginner Friendly",
+    "Low/No Code"
    ]
   },
   {
