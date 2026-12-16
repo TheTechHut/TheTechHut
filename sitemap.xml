@@ -930,4 +930,10 @@
     <changefreq>never</changefreq>
     <priority>0.60</priority>
   </url>
+  <url>
+    <loc>https://thetechhut.co/blog/cbk-licensed-digital-lenders-list/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
 </urlset>
