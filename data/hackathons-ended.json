@@ -1,7 +1,24 @@
 {
- "updated": "2026-12-16T14:31:02.782Z",
- "count": 89,
+ "updated": "2026-12-17T09:58:30.560Z",
+ "count": 90,
  "ended": [
+  {
+   "ended": "2026-12-17",
+   "page": "meltdown-hacks-32339",
+   "title": "Meltdown Hacks",
+   "host": "Markham Hackers",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-16",
+   "deadline": "2026-12-16",
+   "url": "https://meltdown-hacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Gaming",
+    "Open Ended"
+   ]
+  },
   {
    "ended": "2026-12-16",
    "page": "ml-empowerment-build-challenge-4-0-250k-in-prizes-31960",
