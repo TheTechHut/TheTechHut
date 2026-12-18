@@ -206,3 +206,17 @@ class Unsplash(unittest.TestCase):
     def test_options_file_does_not_mark_photos_used(self):
         json.dump({'options': [{'id': 'photo-333-ccc'}]}, open(os.path.join(sa.PHOTOS, 'x.json'), 'w'))
         self.assertNotIn('photo-333-ccc', sa.used_photo_ids())
+
+
+class AfricaRule(unittest.TestCase):
+    def test_queries_always_name_africa(self):
+        self.assertEqual(sa.africanise('mobile money payment'), 'African mobile money payment')
+        self.assertEqual(sa.africanise('Nairobi traffic'), 'Nairobi traffic')
+        self.assertEqual(sa.africanise('kenyan market'), 'kenyan market')
+        self.assertEqual(sa.africanise('  fintech   Kenya '), 'fintech Kenya')
+
+    def test_pool_photos_are_listed_once(self):
+        pool = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'savannah-images.json')))
+        ids = [p['id'] for p in pool]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(p['alt'].endswith('; a stock image') for p in pool))

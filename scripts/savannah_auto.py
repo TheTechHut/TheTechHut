@@ -38,7 +38,7 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EDS = os.path.join(ROOT, 'blog', 'daily', '_src', 'editions')
-POOL = os.path.join(ROOT, 'data', 'savannah-images.json')
+POOL = os.path.join(ROOT, 'data', 'savannah-images.json')   # only photos of African people/places or neutral objects
 PHOTOS = os.path.join(ROOT, 'blog', 'daily', '_src', 'photos')   # Unsplash options per edition (never deployed)
 UTM = 'utm_source=the_tech_hut&utm_medium=referral'
 EAT = datetime.timezone(datetime.timedelta(hours=3))
@@ -268,12 +268,14 @@ Rules:
 - Each short story is 30-80 words. Headlines are sentence case, 6-14 words, and state what happened.
 - Do not repeat a story listed under "Already covered" unless there is real news since.
 - Write in your own words. Never copy more than 8 words in a row from a source, except inside a short attributed quote.
+- Photos must reflect Africa: African people, African places, or neutral objects. The photo_query must name Africa,
+  Kenya or a Kenyan place (e.g. "African woman mobile money", "Nairobi traffic", "Kenyan market").
 Return only one JSON object, no other text."""
 
 SCHEMA = """{
  "lede": "one sentence, 35-70 words, naming the lead and two other stories, joined with semicolons",
  "lead": {"topic": "one of TOPICS", "headline": "...", "dek": "...", "sources": ["S1", "S4"],
-          "photo_query": "2-4 plain words for a stock photo search; no people's names or brands (e.g. 'mobile money payment')"},
+          "photo_query": "2-5 plain words for a stock photo that shows Africa; no people's names or brands (e.g. 'African woman mobile money', 'Nairobi traffic')"},
  "stories": [ {"topic": "...", "headline": "...", "text": "...", "sources": ["S2"]} ],   // 2 to 4 stories
  "numbers": [ {"value": "116,116", "label": "under 6 words", "source": "S2"} ],          // exactly 4
  "seo": {
@@ -445,6 +447,15 @@ def pic_html(img):
         credit = ' data-credit="%s" data-credit-url="%s"' % (html.escape(img['name'], quote=True), html.escape(img['profile'], quote=True))
     return ('<div class="pic"><img src="%s" alt="%s"%s fetchpriority="high" decoding="async" onerror="this.remove()"></div>'
             % (html.escape(src, quote=True), html.escape(img['alt'], quote=True), credit))
+
+
+AFRICA = re.compile(r'afric|kenya|nairobi|mombasa|kisumu|nakuru|eldoret|lagos|accra|kampala|kigali|dar es salaam', re.I)
+
+
+def africanise(q):
+    """House rule: blog photos reflect Africa, so every Unsplash search names it."""
+    q = re.sub(r'\s+', ' ', q or '').strip()
+    return q if AFRICA.search(q) else ('African ' + q).strip()
 
 
 def unsplash_options(query, key, n=3):
@@ -621,10 +632,11 @@ def main(argv=None):
     auto = os.environ.get('SAVANNAH_AUTO_PUBLISH', '') == 'true' and not issues
     if ukey and not auto:              # a person will review, so the API may suggest photos
         topic = ed['lead'].get('topic', '')
-        for q in (ed['lead'].get('photo_query') or '', '%s Kenya' % topic.lower(), topic.lower()):
-            if not q.strip(): continue
+        for q in (ed['lead'].get('photo_query') or '', '%s Kenya' % topic.lower(), '%s Africa' % topic.lower(), 'Nairobi'):
+            q = africanise(q)
+            if q == 'African': continue
             try:
-                options = unsplash_options(q.strip(), ukey)
+                options = unsplash_options(q, ukey)
             except Exception as e:
                 warns.append('Unsplash search failed: %s' % e)
                 break

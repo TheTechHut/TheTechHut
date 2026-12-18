@@ -1,13 +1,253 @@
 [
- {"id": "photo-1741991110666-88115e724741", "alt": "Nairobi's skyline on a sunny day; a stock image", "topics": ["POLICY", "GOVERNMENT", "EVENTS", "WORLD", "TAX"]},
- {"id": "photo-1694434948850-ed51bd461733", "alt": "Office towers in Nairobi; a stock image", "topics": ["MARKETS", "BANKING", "FUNDING", "STARTUPS"]},
- {"id": "photo-1693902997450-7e912c0d3554", "alt": "Nairobi's skyline with KICC in the centre; a stock image", "topics": ["EVENTS", "GOVERNMENT", "POLICY"]},
- {"id": "photo-1781504842018-c51ce0dac23f", "alt": "Glass office buildings in Upper Hill, Nairobi; a stock image", "topics": ["BANKING", "MARKETS", "FUNDING"]},
- {"id": "photo-1693464550496-8a6b114585b8", "alt": "Westlands, Nairobi, behind a palm tree; a stock image", "topics": ["STARTUPS", "CAREERS", "JOBS"]},
- {"id": "photo-1533234944761-2f5337579079", "alt": "A smartphone next to banknotes; a stock image", "topics": ["FINTECH", "PAYMENTS", "BANKING", "CRYPTO"]},
- {"id": "photo-1644043350898-2f4ff1e17912", "alt": "Two people making a payment on their phones; a stock image", "topics": ["FINTECH", "PAYMENTS", "TELCOS", "ECOMMERCE"]},
- {"id": "photo-1528901166007-3784c7dd3653", "alt": "Developers coding together at a coworking space; a stock image", "topics": ["SKILLS", "CAREERS", "STARTUPS", "EDTECH"]},
- {"id": "photo-1483817101829-339b08e8d83f", "alt": "Code on a laptop screen in Nairobi; a stock image", "topics": ["SECURITY", "AI", "INFRASTRUCTURE"]},
- {"id": "photo-1780253256194-34e5867ccb8c", "alt": "A developer typing code on a laptop; a stock image", "topics": ["AI", "SKILLS", "JOBS"]},
- {"id": "photo-1603575448878-868a20723f5d", "alt": "A man coding on a laptop; a stock image", "topics": ["SECURITY", "AI", "CAREERS"]}
+ {
+  "id": "photo-1741991110666-88115e724741",
+  "alt": "Nairobi's skyline on a sunny day; a stock image",
+  "topics": [
+   "POLICY",
+   "GOVERNMENT",
+   "EVENTS",
+   "WORLD",
+   "TAX"
+  ]
+ },
+ {
+  "id": "photo-1694434948850-ed51bd461733",
+  "alt": "Office towers in Nairobi; a stock image",
+  "topics": [
+   "MARKETS",
+   "BANKING",
+   "FUNDING",
+   "STARTUPS"
+  ]
+ },
+ {
+  "id": "photo-1693902997450-7e912c0d3554",
+  "alt": "Nairobi's skyline with KICC in the centre; a stock image",
+  "topics": [
+   "EVENTS",
+   "GOVERNMENT",
+   "POLICY"
+  ]
+ },
+ {
+  "id": "photo-1781504842018-c51ce0dac23f",
+  "alt": "Glass office buildings in Upper Hill, Nairobi; a stock image",
+  "topics": [
+   "BANKING",
+   "MARKETS",
+   "FUNDING"
+  ]
+ },
+ {
+  "id": "photo-1693464550496-8a6b114585b8",
+  "alt": "Westlands, Nairobi, behind a palm tree; a stock image",
+  "topics": [
+   "STARTUPS",
+   "CAREERS",
+   "JOBS"
+  ]
+ },
+ {
+  "id": "photo-1533234944761-2f5337579079",
+  "alt": "A smartphone next to banknotes; a stock image",
+  "topics": [
+   "FINTECH",
+   "PAYMENTS",
+   "BANKING",
+   "CRYPTO"
+  ]
+ },
+ {
+  "id": "photo-1644043350898-2f4ff1e17912",
+  "alt": "Two people making a payment on their phones; a stock image",
+  "topics": [
+   "FINTECH",
+   "PAYMENTS",
+   "TELCOS",
+   "ECOMMERCE"
+  ]
+ },
+ {
+  "id": "photo-1528901166007-3784c7dd3653",
+  "alt": "Developers coding together at a coworking space; a stock image",
+  "topics": [
+   "SKILLS",
+   "CAREERS",
+   "STARTUPS",
+   "EDTECH"
+  ]
+ },
+ {
+  "id": "photo-1483817101829-339b08e8d83f",
+  "alt": "Code on a laptop screen in Nairobi; a stock image",
+  "topics": [
+   "SECURITY",
+   "AI",
+   "INFRASTRUCTURE"
+  ]
+ },
+ {
+  "id": "photo-1655720348616-184ae7fad7e3",
+  "alt": "A woman working on a laptop on an outdoor bench; a stock image",
+  "topics": [
+   "CAREERS",
+   "JOBS",
+   "SKILLS"
+  ]
+ },
+ {
+  "id": "photo-1615473659687-d88fa647684b",
+  "alt": "A girl working on a laptop on a sofa; a stock image",
+  "topics": [
+   "EDTECH",
+   "SKILLS"
+  ]
+ },
+ {
+  "id": "photo-1687422808278-d17b09489ed1",
+  "alt": "A man smiling at his phone in a kitchen; a stock image",
+  "topics": [
+   "FINTECH",
+   "PAYMENTS",
+   "TELCOS"
+  ]
+ },
+ {
+  "id": "photo-1794390884071-a228d24889ca",
+  "alt": "Nairobi's skyline seen from above; a stock image",
+  "topics": [
+   "POLICY",
+   "GOVERNMENT",
+   "MARKETS"
+  ]
+ },
+ {
+  "id": "photo-1777065851469-71aef898a26f",
+  "alt": "Shoppers and stalls at a busy open-air market; a stock image",
+  "topics": [
+   "ECOMMERCE",
+   "AGRITECH",
+   "PAYMENTS"
+  ]
+ },
+ {
+  "id": "photo-1734255026082-82fdc81991f0",
+  "alt": "A trader selling tomatoes at a roadside market; a stock image",
+  "topics": [
+   "AGRITECH",
+   "ECOMMERCE"
+  ]
+ },
+ {
+  "id": "photo-1575303093127-18b3c4ef8c41",
+  "alt": "A vendor sorting tomatoes at her market stall; a stock image",
+  "topics": [
+   "AGRITECH",
+   "FINTECH"
+  ]
+ },
+ {
+  "id": "photo-1694881227503-ddc502d4b4cc",
+  "alt": "A podcaster speaking into a microphone; a stock image",
+  "topics": [
+   "MEDIA",
+   "EVENTS"
+  ]
+ },
+ {
+  "id": "photo-1632454005865-1ea2afe2074f",
+  "alt": "A young man wearing headphones working at a computer; a stock image",
+  "topics": [
+   "AI",
+   "SKILLS",
+   "SECURITY"
+  ]
+ },
+ {
+  "id": "photo-1632800237110-f9c87acc2222",
+  "alt": "A young man recording at a microphone in front of a computer; a stock image",
+  "topics": [
+   "MEDIA",
+   "AI"
+  ]
+ },
+ {
+  "id": "photo-1765650113732-be18bf97956b",
+  "alt": "A smiling student carrying a backpack and notebooks; a stock image",
+  "topics": [
+   "SKILLS",
+   "EDTECH",
+   "CAREERS"
+  ]
+ },
+ {
+  "id": "photo-1720665858579-31418e1d5f6a",
+  "alt": "A man coding at a desktop computer; a stock image",
+  "topics": [
+   "SECURITY",
+   "INFRASTRUCTURE",
+   "AI"
+  ]
+ },
+ {
+  "id": "photo-1696963604975-4fe9a6477a44",
+  "alt": "Planes on the tarmac at an African airport; a stock image",
+  "topics": [
+   "MOBILITY",
+   "WORLD"
+  ]
+ },
+ {
+  "id": "photo-1684337399050-0412ebed8005",
+  "alt": "A smiling developer holding a laptop covered in stickers; a stock image",
+  "topics": [
+   "STARTUPS",
+   "AI",
+   "SKILLS"
+  ]
+ },
+ {
+  "id": "photo-1761370980973-a3e04e9f242b",
+  "alt": "A young man at a busy street market; a stock image",
+  "topics": [
+   "JOBS",
+   "CAREERS",
+   "WORLD"
+  ]
+ },
+ {
+  "id": "photo-1611348524140-53c9a25263d6",
+  "alt": "Nairobi's skyline at sunset; a stock image",
+  "topics": [
+   "MARKETS",
+   "BANKING",
+   "FUNDING"
+  ]
+ },
+ {
+  "id": "photo-1643913224222-17cc6adb2dfc",
+  "alt": "Central Nairobi with KICC and Parliament buildings; a stock image",
+  "topics": [
+   "GOVERNMENT",
+   "POLICY",
+   "EVENTS"
+  ]
+ },
+ {
+  "id": "photo-1781504841876-0718e1aeb9de",
+  "alt": "Office towers above the trees in Nairobi; a stock image",
+  "topics": [
+   "BANKING",
+   "STARTUPS",
+   "FUNDING"
+  ]
+ },
+ {
+  "id": "photo-1695252509752-4397f05bc59d",
+  "alt": "Glass office towers in Nairobi's central business district; a stock image",
+  "topics": [
+   "MARKETS",
+   "BANKING"
+  ]
+ }
 ]
