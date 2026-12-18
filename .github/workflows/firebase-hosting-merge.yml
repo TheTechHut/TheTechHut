@@ -6,6 +6,9 @@ name: Deploy to Firebase Hosting on merge
   push:
     branches:
       - chore/redesign
+  # daily-savannah.yml starts a deploy this way after it publishes an edition
+  # (a push made from a workflow does not start other workflows on its own).
+  workflow_dispatch:
 
 # One deploy at a time, shared with jobs-board.yml and jobs-snapshot.yml, so a
 # push cannot land on top of a data deploy (or the reverse).

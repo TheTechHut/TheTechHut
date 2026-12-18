@@ -1,0 +1,145 @@
+"""Tests for scripts/savannah_auto.py: python3 -m unittest scripts/tests/test_savannah_auto.py"""
+import datetime, json, os, re, sys, unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import savannah_auto as sa
+
+DATE = datetime.date(2026, 12, 18)
+SRCS = {
+    'S1': dict(outlet='TechTrends', url='https://techtrendske.co.ke/a', title='Safaricom launches cross-border M-PESA',
+               text='Safaricom says 1,250 merchants in Uganda and Tanzania can now accept M-PESA. "We want trade to be easier for small businesses" said the CEO.'),
+    'S1a': dict(outlet='Techweez', url='https://techweez.com/a', title='M-PESA goes cross-border',
+                text='Safaricom has opened M-PESA payments to 1,250 merchants.'),
+    'S2': dict(outlet='Tech-ish', url='https://tech-ish.com/b', title='Kenya Power and TESPOK clean up fibre',
+               text='Kenya Power and TESPOK will remove 300 kilometres of loose fibre cables from poles in Nairobi.'),
+    'S3': dict(outlet='TechCabal', url='https://techcabal.com/c', title='Kenyan startup raises $4 million',
+               text='Nairobi-based Lipa Later raised $4 million in a seed round led by 2 funds.'),
+}
+LEAD_DEK = ('Safaricom says 1,250 merchants in Uganda and Tanzania can now accept M-PESA from Kenyan customers. ' * 4 +
+            'Why it matters here: if you build payments for traders, cross-border flows are now a feature you can plan for.')
+
+
+def edition():
+    return {
+        'lede': 'Safaricom opens M-PESA to 1,250 merchants across the border; Kenya Power and TESPOK clear loose fibre in Nairobi; and Lipa Later raises $4 million in a seed round.',
+        'lead': {'topic': 'Fintech', 'headline': 'Safaricom opens M-PESA payments to merchants in Uganda and Tanzania',
+                 'dek': LEAD_DEK, 'sources': ['S1', 'S1a']},
+        'stories': [
+            {'topic': 'INFRASTRUCTURE', 'headline': 'Kenya Power and TESPOK will clear loose fibre cables',
+             'text': 'Kenya Power and TESPOK plan to remove 300 kilometres of loose fibre cables from electricity poles in Nairobi, a long-running safety complaint.', 'sources': ['S2']},
+            {'topic': 'FUNDING', 'headline': 'Lipa Later raises $4 million in a seed round',
+             'text': 'Nairobi-based Lipa Later raised $4 million in a seed round led by two funds, money it will use to grow its buy-now-pay-later service.', 'sources': ['S3']},
+        ],
+        'numbers': [{'value': '1,250', 'label': 'merchants', 'source': 'S1'}, {'value': '300 km', 'label': 'fibre to clear', 'source': 'S2'},
+                    {'value': '$4m', 'label': 'Lipa Later seed', 'source': 'S3'}, {'value': '2', 'label': 'funds led', 'source': 'S3'}],
+        'seo': {'seo_title': 'Safaricom Takes M-PESA Across Borders | The Daily Savannah',
+                'slug': 'safaricom-cross-border-mpesa',
+                'meta_description': 'Safaricom opens M-PESA to 1,250 merchants in Uganda and Tanzania; Kenya Power and TESPOK clear fibre; Lipa Later raises $4 million in a seed round.',
+                'faqs': [{'q': 'Can I pay with M-PESA in Uganda?', 'a': 'Yes, at some shops. Safaricom says **1,250 merchants** in Uganda and Tanzania can now accept M-PESA from Kenyan customers. Check with the shop before you pay and keep your receipt in case the payment needs to be traced later on.'}] * 3,
+                'summary': 'The Daily Savannah from The Tech Hut (thetechhut.co) reported on 18 December 2026 that Safaricom opened M-PESA to 1,250 merchants. It also covered fibre clean-up and a seed round.',
+                'cta': '/jobs', 'breakout': []},
+    }
+
+
+class Checks(unittest.TestCase):
+    def test_clean_edition_passes(self):
+        issues, _ = sa.check(edition(), SRCS, DATE, 99, set())
+        self.assertEqual(issues, [])
+
+    def test_invented_number_is_caught(self):
+        ed = edition()
+        ed['stories'][0]['text'] = ed['stories'][0]['text'].replace('300', '450')
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        self.assertTrue(any('450' in i for i in issues), issues)
+
+    def test_number_from_another_story_is_caught(self):
+        ed = edition()
+        ed['stories'][1]['text'] += ' It follows 1,250 other deals.'
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        self.assertTrue(any('1250' in i for i in issues), issues)
+
+    def test_invented_quote_is_caught(self):
+        ed = edition()
+        ed['lead']['dek'] = ed['lead']['dek'].replace('Why it matters', '"We will connect all of East Africa by March" said the CEO. Why it matters')
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        self.assertTrue(any('quote' in i for i in issues), issues)
+
+    def test_real_quote_passes(self):
+        ed = edition()
+        ed['lead']['dek'] = ed['lead']['dek'].replace('Why it matters', '"We want trade to be easier for small businesses," the CEO said. Why it matters')
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        self.assertEqual(issues, [])
+
+    def test_seo_rules(self):
+        ed = edition()
+        ed['seo']['seo_title'] = 'A very long title that goes on and on about M-PESA | The Daily Savannah'
+        ed['seo']['slug'] = 'Bad Slug'
+        ed['seo']['cta'] = '/nowhere'
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        joined = ' '.join(issues)
+        for word in ('seo_title', 'slug', 'cta'):
+            self.assertIn(word, joined)
+
+    def test_used_slug_and_unknown_source(self):
+        ed = edition()
+        ed['stories'][0]['sources'] = ['S9']
+        issues, _ = sa.check(ed, SRCS, DATE, 99, {'safaricom-cross-border-mpesa'})
+        self.assertTrue(any('already used' in i for i in issues))
+        self.assertTrue(any('unknown source S9' in i for i in issues))
+
+    def test_same_story_twice_is_caught(self):
+        ed = edition()
+        ed['stories'][0]['sources'] = ['S1a']
+        issues, _ = sa.check(ed, SRCS, DATE, 99, set())
+        self.assertTrue(any('repeats a source' in i for i in issues), issues)
+
+    def test_missing_field(self):
+        issues, _ = sa.check({'lede': 'x'}, SRCS, DATE, 99, set())
+        self.assertTrue(issues)
+
+
+class Render(unittest.TestCase):
+    def test_render_matches_the_edition_format(self):
+        img = {'id': 'photo-1234567890-abcdef', 'alt': 'A phone showing a payment'}
+        page = sa.render(edition(), SRCS, DATE, 99, img)
+        self.assertIn('<!-- date: Friday, 18 December 2026 -->', page)
+        self.assertIn('<!-- number: Edition Nº 99 -->', page)
+        self.assertIn('<span class="kicker">Featured · Fintech</span>', page)
+        self.assertEqual(page.count('<article class="story">'), 2)
+        self.assertIn('<p class="story-src">Sources: <a href="https://techtrendske.co.ke/a"', page)
+        self.assertIn('<div class="pic"><img src="https://images.unsplash.com/photo-1234567890-abcdef?', page)
+        seo = json.loads(re.search(r'id="seo">(.*?)</script>', page, re.S).group(1))
+        self.assertEqual(seo['slug'], 'safaricom-cross-border-mpesa')
+        # comments other than date/number must not reach the page body (build_daily.py strips them)
+        body = re.sub(r'<!--.*?-->', '', page, flags=re.S)
+        self.assertNotIn('<!--', body)
+
+    def test_text_is_escaped(self):
+        ed = edition()
+        ed['stories'][0]['headline'] = 'Fibre <script>alert(1)</script> clean-up'
+        page = sa.render(ed, SRCS, DATE, 99, None)
+        self.assertNotIn('<script>alert', page)
+        self.assertNotIn('class="pic"', page)
+
+    def test_whatsapp_post(self):
+        t = sa.whatsapp(edition(), DATE)
+        self.assertTrue(t.startswith('📰 The Daily Savannah, 18 December 2026: Safaricom opens'))
+        self.assertIn('https://thetechhut.co/blog/daily/2026-12-18-safaricom-cross-border-mpesa/', t)
+
+
+class Parsing(unittest.TestCase):
+    def test_parse_json_with_fences_and_thinking(self):
+        s = '<think>hmm {not json}</think>\nHere you go:\n```json\n{"a": 1}\n```'
+        self.assertEqual(sa.parse_json(s), {'a': 1})
+
+    def test_text_of_keeps_paragraphs_only(self):
+        t = sa.text_of('<nav><p>Menu item that is long enough to count</p></nav><p>Safaricom said on Tuesday that it will expand.</p><script>var x=1</script>')
+        self.assertEqual(t, 'Safaricom said on Tuesday that it will expand.')
+
+    def test_similar_titles(self):
+        self.assertGreater(sa.similar('Safaricom launches cross-border M-PESA payments', 'Safaricom cross-border M-PESA payments launch'), 0.6)
+        self.assertLess(sa.similar('Safaricom launches cross-border M-PESA', 'Kenya Power cleans fibre'), 0.3)
+
+
+if __name__ == '__main__':
+    unittest.main()

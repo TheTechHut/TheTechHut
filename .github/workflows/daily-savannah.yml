@@ -1,0 +1,133 @@
+# The Daily Savannah, written automatically every afternoon.
+#
+# scripts/savannah_auto.py reads the Kenyan tech outlets the Savannah cites, a free model on
+# OpenRouter writes the edition as JSON, and code checks every number, quote and source
+# before anything is saved. Then one of two things happens:
+#
+#   Review mode (default): the edition goes to a pull request against chore/redesign.
+#     Read it on GitHub, edit if needed, and merge: the merge deploys it.
+#   Auto mode: if every check passed, it is committed to chore/redesign and deployed.
+#     If any check failed it still goes to a pull request, with the problems listed.
+#     Turn it on with the repository variable SAVANNAH_AUTO_PUBLISH = true.
+#
+# Every run's summary page shows the lead, the problems, the sources and the WhatsApp post.
+#
+# Setup (Settings -> Secrets and variables -> Actions):
+#   secret   OPENROUTER_API_KEY     a key from openrouter.ai (free models need no credit;
+#                                   a one-off $10 top-up raises the free limit from 50 to 1,000 calls a day)
+#   variable OPENROUTER_MODEL       optional, e.g. qwen/qwen3-235b-a22b:free (comma-separate to give fallbacks)
+#   variable SAVANNAH_AUTO_PUBLISH  optional, "true" to publish without review when checks pass
+# And: Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
+#
+# Like the snapshot workflow, schedules only run from the default branch (chore/redesign).
+name: Daily Savannah
+
+'on':
+  schedule:
+    - cron: '41 13 * * *'      # 16:41 Nairobi time, ready for review before the 9 PM WhatsApp post
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Edition date, YYYY-MM-DD (blank = today in Nairobi)'
+        required: false
+        default: ''
+      force:
+        description: 'Rewrite the edition if one already exists for the date'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: daily-savannah
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/redesign
+
+      - name: Unit tests
+        run: python3 -m unittest scripts/tests/test_savannah_auto.py
+
+      - name: Write the edition
+        id: write
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          IN_DATE: ${{ github.event.inputs.date }}
+          IN_FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set +e
+          args="--report $RUNNER_TEMP/report.json --summary $GITHUB_STEP_SUMMARY"
+          [ -n "$IN_DATE" ] && args="$args --date $IN_DATE"
+          [ "$IN_FORCE" = "true" ] && args="$args --force"
+          python3 scripts/savannah_auto.py $args
+          code=$?
+          python3 - "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          print('status=%s' % r['status'])
+          print('date=%s' % r['date'])
+          print('number=%s' % r.get('number', ''))
+          print('headline=%s' % r.get('headline', '').replace('\n', ' '))
+          PY
+          exit $code
+
+      - name: Build the pages
+        if: steps.write.outputs.status == 'ok' || steps.write.outputs.status == 'review'
+        run: python3 scripts/build_daily.py
+
+      - name: Publish (all checks passed, auto mode on)
+        if: steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATE: ${{ steps.write.outputs.date }}
+          NUMBER: ${{ steps.write.outputs.number }}
+        run: |
+          git config user.name  "The Daily Savannah"
+          git config user.email "daily@thetechhut.co"
+          git add -A blog firebase.json sitemap.xml
+          git commit -m "Daily Savannah Nº $NUMBER, $DATE (automatic)"
+          git push origin chore/redesign
+          # A push made with GITHUB_TOKEN does not start other workflows, but a dispatch does.
+          gh workflow run firebase-hosting-merge.yml --ref chore/redesign
+
+      - name: Open a pull request for review
+        if: steps.write.outputs.status == 'review' || (steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH != 'true')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATE: ${{ steps.write.outputs.date }}
+          NUMBER: ${{ steps.write.outputs.number }}
+          HEADLINE: ${{ steps.write.outputs.headline }}
+          STATUS: ${{ steps.write.outputs.status }}
+        run: |
+          branch="savannah/$DATE"
+          git config user.name  "The Daily Savannah"
+          git config user.email "daily@thetechhut.co"
+          git checkout -B "$branch"
+          git add -A blog firebase.json sitemap.xml
+          git commit -m "Daily Savannah Nº $NUMBER, $DATE (draft)"
+          git push -f origin "$branch"
+          python3 - "$RUNNER_TEMP/report.json" > "$RUNNER_TEMP/body.md" <<'PY'
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          from savannah_auto import summary_md
+          r = json.load(open(sys.argv[1]))
+          print(summary_md(r))
+          print('Edit `blog/daily/_src/editions/%s.html` on this branch if anything is off, then merge. '
+                'Merging deploys the edition. Close the pull request to skip the day.' % r['date'])
+          PY
+          if [ "$STATUS" = "ok" ]; then title="Daily Savannah Nº $NUMBER, $DATE: $HEADLINE"; else title="[needs a look] Daily Savannah Nº $NUMBER, $DATE: $HEADLINE"; fi
+          if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base chore/redesign --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
