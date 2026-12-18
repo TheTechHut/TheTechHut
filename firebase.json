@@ -531,6 +531,21 @@
         "source": "/blog/daily/2026-12-15{,/}",
         "destination": "/blog/daily/2026-12-15-kenya-ai-bill-language-consent/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-16{,/}",
+        "destination": "/blog/daily/2026-12-16-kenya-ai-training-data-fines/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-17{,/}",
+        "destination": "/blog/daily/2026-12-17-mpesa-merchant-payments-abroad/",
+        "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-18{,/}",
+        "destination": "/blog/daily/2026-12-18-iebc-election-technology-policy-court/",
+        "type": 301
       }
     ],
     "rewrites": [
