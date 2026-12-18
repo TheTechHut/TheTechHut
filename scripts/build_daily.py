@@ -177,6 +177,11 @@ def load(slug):
     d['lead_title'] = m.group(1).strip() if m else d['datetext']
     m = re.search(r'<div class="pic"><img src="([^"]+)"[^>]*?alt="([^"]*)"', d['body'])
     d['img'], d['alt'] = (m.group(1), m.group(2)) if m else ('', 'The Daily Savannah')
+    # Unsplash API photos must credit the photographer (scripts/savannah_auto.py adds data-credit)
+    m = re.search(r'<div class="pic"><img [^>]*?data-credit="([^"]+)" data-credit-url="([^"]+)"', d['body'])
+    d['credit'] = ('<figcaption>Photo: <a href="%s" target="_blank" rel="noopener">%s</a> on '
+                   '<a href="https://unsplash.com/?utm_source=the_tech_hut&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>'
+                   % (m.group(2), m.group(1))) if m else ''
     d['count'] = d['body'].count('<article class="story">') + (1 if d['body'] else 0)
     d['allheads'] = re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', d['body'], re.S)
     d['heads'] = d['allheads'][:3]
@@ -290,7 +295,7 @@ for i, d in enumerate(eds):
 
 <main id="main">
   <header class="art-hero">
-    <figure class="pic"><img src="{d['img']}" alt="{html.escape(d['alt'], quote=True)}" fetchpriority="high" decoding="async" onerror="this.remove()"></figure>
+    <figure class="pic"><img src="{d['img']}" alt="{html.escape(d['alt'], quote=True)}" fetchpriority="high" decoding="async" onerror="this.remove()">{d['credit']}</figure>
     <div class="panel">
       <a class="cat" href="/blog/daily/">The Daily Savannah &middot; {html.escape(d['no'])}</a>
       <h1>{d['lead_title']}</h1>

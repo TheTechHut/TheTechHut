@@ -1,0 +1,61 @@
+# Switch the lead photo of a Daily Savannah draft by commenting on its pull request:
+#   /photo 2      (or /photo 1, /photo 3: the options listed in the pull request)
+# Only the repository's owner, members and collaborators can do this.
+# Needs the UNSPLASH_ACCESS_KEY secret (Unsplash is told which photo is used, as its API terms require).
+name: Daily Savannah photo
+
+'on':
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  photo:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/photo ') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the draft's branch
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          branch=$(gh pr view "$PR" -R "$REPO" --json headRefName -q .headRefName)
+          n=$(printf '%s' "$BODY" | head -1 | sed -nE 's#^/photo ([1-9])[[:space:]]*$#\1#p')
+          case "$branch" in savannah/20[0-9][0-9]-[01][0-9]-[0-3][0-9]) ;; *) echo "Not a Daily Savannah draft."; exit 0;; esac
+          [ -n "$n" ] || { echo "Write /photo followed by a number."; exit 0; }
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "date=${branch#savannah/}" >> "$GITHUB_OUTPUT"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.n != ''
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+
+      - name: Switch the photo
+        if: steps.pr.outputs.n != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          DATE: ${{ steps.pr.outputs.date }}
+          N: ${{ steps.pr.outputs.n }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          python3 scripts/savannah_auto.py --date "$DATE" --set-photo "$N"
+          python3 scripts/build_daily.py
+          git config user.name  "The Daily Savannah"
+          git config user.email "daily@thetechhut.co"
+          git add -A blog firebase.json sitemap.xml
+          git commit -m "Daily Savannah $DATE: lead photo option $N"
+          git push origin "$BRANCH"
+          gh pr comment "$PR" --body "Lead photo switched to option $N."

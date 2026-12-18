@@ -143,3 +143,66 @@ class Parsing(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Unsplash(unittest.TestCase):
+    RESULT = {'results': [
+        {'premium': True, 'urls': {'raw': 'https://images.unsplash.com/photo-111-aaa?ixid=x'}},
+        {'urls': {'raw': 'https://images.unsplash.com/photo-222-bbb?ixid=abc', 'small': 'https://images.unsplash.com/photo-222-bbb?w=400'},
+         'alt_description': 'a person paying with a phone', 'user': {'name': 'Jane Doe', 'links': {'html': 'https://unsplash.com/@jane'}},
+         'links': {'html': 'https://unsplash.com/photos/x', 'download_location': 'https://api.unsplash.com/photos/x/download?ixid=abc'}},
+        {'urls': {'raw': 'https://images.unsplash.com/photo-333-ccc?ixid=def'}, 'alt_description': None,
+         'user': {'name': 'Sam', 'links': {'html': 'https://unsplash.com/@sam'}},
+         'links': {'html': 'https://unsplash.com/photos/y', 'download_location': 'https://api.unsplash.com/photos/y/download'}},
+    ]}
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.saved = (sa.fetch, sa.ROOT, sa.EDS, sa.PHOTOS)
+        sa.ROOT = self.tmp
+        sa.EDS = os.path.join(self.tmp, 'blog', 'daily', '_src', 'editions')
+        sa.PHOTOS = os.path.join(self.tmp, 'blog', 'daily', '_src', 'photos')
+        os.makedirs(sa.EDS); os.makedirs(sa.PHOTOS)
+        self.calls = []
+
+        def fake(url, **k):
+            self.calls.append((url, k.get('headers', {})))
+            return json.dumps(self.RESULT).encode()
+        sa.fetch = fake
+
+    def tearDown(self):
+        sa.fetch, sa.ROOT, sa.EDS, sa.PHOTOS = self.saved
+
+    def test_options_skip_premium_and_used(self):
+        open(os.path.join(sa.EDS, '2026-12-01.html'), 'w').write('photo-333-ccc')
+        opts = sa.unsplash_options('mobile money', 'KEY')
+        self.assertEqual([o['id'] for o in opts], ['photo-222-bbb'])
+        self.assertEqual(opts[0]['alt'], 'A person paying with a phone; a stock image')
+        self.assertIn('utm_source=the_tech_hut', opts[0]['profile'])
+        self.assertEqual(self.calls[0][1]['Authorization'], 'Client-ID KEY')
+
+    def test_pic_keeps_api_url_and_credit(self):
+        opt = sa.unsplash_options('x', 'KEY')[0]
+        h = sa.pic_html(opt)
+        self.assertIn('src="https://images.unsplash.com/photo-222-bbb?ixid=abc&amp;q=80', h)
+        self.assertIn('data-credit="Jane Doe"', h)
+        self.assertIn('data-credit-url="https://unsplash.com/@jane?utm_source=the_tech_hut&amp;utm_medium=referral"', h)
+
+    def test_set_photo_switches_and_reports_use(self):
+        opts = sa.unsplash_options('x', 'KEY')
+        json.dump({'query': 'x', 'options': opts, 'chosen': 1}, open(os.path.join(sa.PHOTOS, '2026-12-18.json'), 'w'))
+        page = sa.render(edition(), SRCS, DATE, 99, opts[0])
+        open(os.path.join(sa.EDS, '2026-12-18.html'), 'w').write(page)
+        self.calls.clear()
+        sa.set_photo(DATE, 2, 'KEY')
+        out = open(os.path.join(sa.EDS, '2026-12-18.html')).read()
+        self.assertIn('photo-333-ccc', out)
+        self.assertNotIn('photo-222-bbb', out)
+        self.assertEqual(out.count('<div class="pic">'), 1)
+        self.assertEqual(self.calls[0][0], 'https://api.unsplash.com/photos/y/download')
+        self.assertEqual(json.load(open(os.path.join(sa.PHOTOS, '2026-12-18.json')))['chosen'], 2)
+
+    def test_options_file_does_not_mark_photos_used(self):
+        json.dump({'options': [{'id': 'photo-333-ccc'}]}, open(os.path.join(sa.PHOTOS, 'x.json'), 'w'))
+        self.assertNotIn('photo-333-ccc', sa.used_photo_ids())

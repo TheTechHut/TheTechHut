@@ -17,6 +17,10 @@
 #                                   a one-off $10 top-up raises the free limit from 50 to 1,000 calls a day)
 #   variable OPENROUTER_MODEL       optional, e.g. qwen/qwen3-235b-a22b:free (comma-separate to give fallbacks)
 #   variable SAVANNAH_AUTO_PUBLISH  optional, "true" to publish without review when checks pass
+#   secret   UNSPLASH_ACCESS_KEY    optional: 3 lead-photo options from the Unsplash API in each pull request
+#                                   (comment /photo 2 to switch; see savannah-photo.yml). Auto-published
+#                                   editions use data/savannah-images.json instead, since Unsplash asks
+#                                   for its API to be used with a person choosing.
 # And: Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
 #
 # Like the snapshot workflow, schedules only run from the default branch (chore/redesign).
@@ -62,6 +66,8 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          SAVANNAH_AUTO_PUBLISH: ${{ vars.SAVANNAH_AUTO_PUBLISH }}
           IN_DATE: ${{ github.event.inputs.date }}
           IN_FORCE: ${{ github.event.inputs.force }}
         run: |

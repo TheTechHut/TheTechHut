@@ -21,20 +21,26 @@ Output:
 
 Secrets / settings (never commit them):
   OPENROUTER_API_KEY   required, a GitHub Actions secret
+  UNSPLASH_ACCESS_KEY  optional: suggests 3 lead photos from the Unsplash API for review (Unsplash's
+                       guidelines ask for non-automated use, so photos are only taken from the API
+                       when a person reviews the edition; auto-published editions use data/savannah-images.json)
   OPENROUTER_MODEL     optional: comma-separated model ids to try first (e.g. "qwen/qwen3-235b-a22b:free").
                        Without it the newest free Qwen model is used, then other free models.
 
 Run locally:  OPENROUTER_API_KEY=... python3 scripts/savannah_auto.py --report /tmp/r.json
+Switch the lead photo to option 2 of 3:  python3 scripts/savannah_auto.py --date 2026-12-18 --set-photo 2
 Dry run without a model (prints the research only):  python3 scripts/savannah_auto.py --research-only
 """
 import argparse, datetime, email.utils, html, json, os, re, sys, time
-import urllib.error, urllib.request
+import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EDS = os.path.join(ROOT, 'blog', 'daily', '_src', 'editions')
 POOL = os.path.join(ROOT, 'data', 'savannah-images.json')
+PHOTOS = os.path.join(ROOT, 'blog', 'daily', '_src', 'photos')   # Unsplash options per edition (never deployed)
+UTM = 'utm_source=the_tech_hut&utm_medium=referral'
 EAT = datetime.timezone(datetime.timedelta(hours=3))
 UA = 'TheTechHutBot/1.0 (+https://thetechhut.co/blog/daily/; The Daily Savannah news digest)'
 SUFFIX = ' | The Daily Savannah'
@@ -266,7 +272,8 @@ Return only one JSON object, no other text."""
 
 SCHEMA = """{
  "lede": "one sentence, 35-70 words, naming the lead and two other stories, joined with semicolons",
- "lead": {"topic": "one of TOPICS", "headline": "...", "dek": "...", "sources": ["S1", "S4"]},
+ "lead": {"topic": "one of TOPICS", "headline": "...", "dek": "...", "sources": ["S1", "S4"],
+          "photo_query": "2-4 plain words for a stock photo search; no people's names or brands (e.g. 'mobile money payment')"},
  "stories": [ {"topic": "...", "headline": "...", "text": "...", "sources": ["S2"]} ],   // 2 to 4 stories
  "numbers": [ {"value": "116,116", "label": "under 6 words", "source": "S2"} ],          // exactly 4
  "seo": {
@@ -398,8 +405,7 @@ def render(ed, srcs, date, number, img):
     lead = ed['lead']
     pic = ''
     if img:
-        pic = ('\n      <div class="pic"><img src="https://images.unsplash.com/%s?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" '
-               'alt="%s" fetchpriority="high" decoding="async" onerror="this.remove()"></div>' % (img['id'], html.escape(img['alt'], quote=True)))
+        pic = '\n      ' + pic_html(img)
     kicker = lead.get('topic', 'News').upper()
     kicker = 'AI' if kicker == 'AI' else kicker.title()
     lids = [i for i in lead['sources'] if i in srcs]
@@ -430,9 +436,69 @@ def render(ed, srcs, date, number, img):
     return '\n'.join(out)
 
 
+def pic_html(img):
+    """The lead photo. Unsplash API photos keep the URL the API returned (with its ixid) and carry a credit."""
+    size = 'q=80&w=1200&h=750&auto=format&fit=crop'
+    src = img['src'] + ('&' if '?' in img['src'] else '?') + size if img.get('src') else 'https://images.unsplash.com/%s?%s' % (img['id'], size)
+    credit = ''
+    if img.get('name'):
+        credit = ' data-credit="%s" data-credit-url="%s"' % (html.escape(img['name'], quote=True), html.escape(img['profile'], quote=True))
+    return ('<div class="pic"><img src="%s" alt="%s"%s fetchpriority="high" decoding="async" onerror="this.remove()"></div>'
+            % (html.escape(src, quote=True), html.escape(img['alt'], quote=True), credit))
+
+
+def unsplash_options(query, key, n=3):
+    """Up to n free, unused landscape photos for the query, from the Unsplash API."""
+    url = 'https://api.unsplash.com/search/photos?' + urllib.parse.urlencode(
+        {'query': query, 'orientation': 'landscape', 'per_page': 20, 'content_filter': 'high'})
+    data = json.loads(fetch(url, headers={'Authorization': 'Client-ID ' + key, 'Accept-Version': 'v1'}))
+    used, out = used_photo_ids(), []
+    for p in data.get('results', []):
+        if p.get('premium') or p.get('plus'): continue          # Unsplash+ photos are not free to use
+        raw = p.get('urls', {}).get('raw', '')
+        m = re.search(r'(photo-[0-9]+-[0-9a-f]+)', raw)
+        if not m or m.group(1) in used: continue
+        alt = (p.get('alt_description') or query).strip().rstrip('.')
+        out.append(dict(id=m.group(1), src=raw, alt=alt[:1].upper() + alt[1:] + '; a stock image',
+                        name=p['user']['name'], profile=p['user']['links']['html'] + '?' + UTM,
+                        page=p['links']['html'] + '?' + UTM, download=p['links']['download_location'],
+                        thumb=p['urls'].get('small', raw)))
+        if len(out) == n: break
+    return out
+
+
+def track_download(opt, key):
+    """Unsplash asks to be told each time an API photo is used."""
+    if not (opt and opt.get('download') and key): return
+    try:
+        fetch(opt['download'], headers={'Authorization': 'Client-ID ' + key, 'Accept-Version': 'v1'})
+    except Exception as e:
+        print('Could not report the photo use to Unsplash: %s' % e)
+
+
+def set_photo(date, n, key):
+    """Put option n of the saved Unsplash options into the edition (the /photo N comment on a pull request)."""
+    opts = json.load(open(os.path.join(PHOTOS, date.isoformat() + '.json')))
+    if not 1 <= n <= len(opts['options']): sys.exit('There are %d photo options.' % len(opts['options']))
+    path = os.path.join(EDS, date.isoformat() + '.html')
+    page, opt = open(path).read(), opts['options'][n - 1]
+    new = pic_html(opt)
+    if '<div class="pic">' in page:
+        page = re.sub(r'<div class="pic">.*?</div>', lambda m: new, page, count=1, flags=re.S)
+    else:
+        page = page.replace('      </div>\n    </article>', '      </div>\n      %s\n    </article>' % new, 1)
+    open(path, 'w').write(page)
+    track_download(opt, key)
+    opts['chosen'] = n
+    with open(os.path.join(PHOTOS, date.isoformat() + '.json'), 'w') as f:
+        json.dump(opts, f, indent=1)
+    print('Lead photo is now option %d: %s by %s' % (n, opt['id'], opt['name']))
+
+
 def used_photo_ids():
     ids = set()
     for d, _, files in os.walk(os.path.join(ROOT, 'blog')):
+        if os.path.abspath(d).startswith(os.path.abspath(PHOTOS)): continue   # unchosen options stay available
         for f in files:
             if f.endswith(('.html', '.md', '.json')):
                 try:
@@ -483,11 +549,15 @@ def main(argv=None):
     ap.add_argument('--summary', default='', help='append a Markdown summary here (GITHUB_STEP_SUMMARY)')
     ap.add_argument('--force', action='store_true', help='replace an existing edition for the date')
     ap.add_argument('--research-only', action='store_true')
+    ap.add_argument('--set-photo', type=int, default=0, help='use Unsplash option N for the edition of --date')
     a = ap.parse_args(argv)
     now = datetime.datetime.now(EAT)
     date = datetime.date.fromisoformat(a.date) if a.date else now.date()
     end = min(now, datetime.datetime.combine(date, datetime.time(20, 0), EAT)).astimezone(datetime.timezone.utc)
     path = os.path.join(EDS, date.isoformat() + '.html')
+    if a.set_photo:
+        set_photo(date, a.set_photo, os.environ.get('UNSPLASH_ACCESS_KEY', ''))
+        return 0
     report = {'date': date.isoformat(), 'status': 'failed', 'issues': [], 'warnings': []}
 
     def done(code):
@@ -546,8 +616,28 @@ def main(argv=None):
         report['issues'] = ['no model returned a usable edition']
         return done(1)
     ed, issues, warns, model = best
+    options, img = [], None
+    ukey = os.environ.get('UNSPLASH_ACCESS_KEY', '')
+    auto = os.environ.get('SAVANNAH_AUTO_PUBLISH', '') == 'true' and not issues
+    if ukey and not auto:              # a person will review, so the API may suggest photos
+        topic = ed['lead'].get('topic', '')
+        for q in (ed['lead'].get('photo_query') or '', '%s Kenya' % topic.lower(), topic.lower()):
+            if not q.strip(): continue
+            try:
+                options = unsplash_options(q.strip(), ukey)
+            except Exception as e:
+                warns.append('Unsplash search failed: %s' % e)
+                break
+            if options: break
+        if options:
+            img = options[0]
+            track_download(img, ukey)
+            os.makedirs(PHOTOS, exist_ok=True)
+            with open(os.path.join(PHOTOS, date.isoformat() + '.json'), 'w') as f:
+                json.dump({'query': q, 'options': options, 'chosen': 1}, f, indent=1)
     try:
-        img = pick_image(ed['lead'].get('topic', ''))
+        if not img:
+            img = pick_image(ed['lead'].get('topic', ''))
         if not img: warns.append('no unused photo left in data/savannah-images.json: the edition has no lead image')
         page = render(ed, srcs, date, number, img)
     except Exception as e:
@@ -560,7 +650,8 @@ def main(argv=None):
                   slug=ed['seo'].get('slug', ''), headline=ed['lead'].get('headline', ''), whatsapp=whatsapp(ed, date),
                   sources=[{'id': i, 'outlet': srcs[i]['outlet'], 'title': srcs[i]['title'], 'url': srcs[i]['url']}
                            for i in sorted(cited) if i in srcs],
-                  image=(img or {}).get('id', ''))
+                  image=(img or {}).get('id', ''),
+                  photos=[{k: o[k] for k in ('id', 'name', 'page', 'thumb')} for o in options])
     return done(0)
 
 
@@ -571,6 +662,9 @@ def summary_md(r):
     if r['issues']: out += ['### Problems to fix', ''] + ['- ' + i for i in r['issues']] + ['']
     if r['warnings']: out += ['### Worth a look', ''] + ['- ' + w for w in r['warnings']] + ['']
     if r.get('sources'): out += ['### Sources used', ''] + ['- %s: [%s](%s)' % (s['outlet'], s['title'], s['url']) for s in r['sources']] + ['']
+    if r.get('photos'):
+        out += ['### Lead photo', '', 'Option 1 is in the edition. To switch, comment `/photo 2` or `/photo 3` on this pull request.', '']
+        out += ['%d. [![option %d](%s)](%s) by %s' % (i, i, p['thumb'], p['page'], p['name']) for i, p in enumerate(r['photos'], 1)] + ['']
     if r.get('whatsapp'): out += ['### WhatsApp post', '', '```', r['whatsapp'], '```', '']
     if r.get('feeds'): out += ['<details><summary>Feeds</summary>', ''] + ['- %s: %s' % kv for kv in r['feeds'].items()] + ['', '</details>', '']
     return '\n'.join(out) + '\n'
