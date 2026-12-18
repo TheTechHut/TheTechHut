@@ -1,7 +1,56 @@
 {
- "updated": "2026-12-17T09:58:30.560Z",
- "count": 90,
+ "updated": "2026-12-18T09:44:10.948Z",
+ "count": 93,
  "ended": [
+  {
+   "ended": "2026-12-18",
+   "page": "ai-agentathon-32407",
+   "title": "AI-Agentathon",
+   "host": "Artificial Intelligence Society",
+   "place": "Online",
+   "starts": "2026-12-16",
+   "ends": "2027-01-18",
+   "deadline": "2027-01-18",
+   "url": "https://ai-agentathon-32407.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-18",
+   "page": "arioron-think-2026-32066",
+   "title": "Arioron Think 2026",
+   "host": "Arioron",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-17",
+   "deadline": "2026-12-17",
+   "url": "https://arioron-think-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-18",
+   "page": "innovate-for-impact-32265",
+   "title": "Innovate for Impact",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-11-29",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "url": "https://innovate-for-impact-32265.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "AR/VR",
+    "Beginner Friendly",
+    "Education"
+   ]
+  },
   {
    "ended": "2026-12-17",
    "page": "meltdown-hacks-32339",
