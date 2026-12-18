@@ -1,39 +1,105 @@
 {
- "updated": "2026-12-15T23:17:44.250Z",
- "count": 89,
+ "updated": "2026-12-18T09:44:10.948Z",
+ "count": 93,
  "ended": [
   {
-   "ended": "2026-12-15",
-   "page": "creators-ai-winter-challenge-32133",
-   "title": "Creators AI Winter Challenge ",
-   "host": "Creators AI ",
+   "ended": "2026-12-18",
+   "page": "ai-agentathon-32407",
+   "title": "AI-Agentathon",
+   "host": "Artificial Intelligence Society",
    "place": "Online",
-   "starts": "2026-11-19",
-   "ends": "2026-12-14",
-   "deadline": "2026-12-14",
-   "url": "https://creators-ai-winter-challenge.devpost.com/",
+   "starts": "2026-12-16",
+   "ends": "2027-01-18",
+   "deadline": "2027-01-18",
+   "url": "https://ai-agentathon-32407.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Enterprise",
-    "Fintech",
-    "Productivity"
+    "Machine Learning/AI"
    ]
   },
   {
-   "ended": "2026-12-15",
-   "page": "dev-winter-of-creativity-32134",
-   "title": "Dev Winter of Creativity",
-   "host": "Hackspire AI",
+   "ended": "2026-12-18",
+   "page": "arioron-think-2026-32066",
+   "title": "Arioron Think 2026",
+   "host": "Arioron",
    "place": "Online",
-   "starts": "2026-12-02",
-   "ends": "2026-12-14",
-   "deadline": "2026-12-14",
-   "url": "https://devwoc.devpost.com/",
+   "starts": "2026-12-10",
+   "ends": "2026-12-17",
+   "deadline": "2026-12-17",
+   "url": "https://arioron-think-2026.devpost.com/",
    "source": "Devpost",
    "themes": [
-    "Enterprise",
-    "Low/No Code",
-    "Productivity"
+    "Beginner Friendly",
+    "Education",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-18",
+   "page": "innovate-for-impact-32265",
+   "title": "Innovate for Impact",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-11-29",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "url": "https://innovate-for-impact-32265.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "AR/VR",
+    "Beginner Friendly",
+    "Education"
+   ]
+  },
+  {
+   "ended": "2026-12-17",
+   "page": "meltdown-hacks-32339",
+   "title": "Meltdown Hacks",
+   "host": "Markham Hackers",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-16",
+   "deadline": "2026-12-16",
+   "url": "https://meltdown-hacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Gaming",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-16",
+   "page": "ml-empowerment-build-challenge-4-0-250k-in-prizes-31960",
+   "title": "ML Empowerment Build Challenge 4.0 (250K IN PRIZES!)",
+   "host": "ML Empowerment Foundation",
+   "place": "Online",
+   "starts": "2026-11-01",
+   "ends": "2026-12-16",
+   "deadline": "2026-12-16",
+   "url": "https://ml-build-challenge-4.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-16",
+   "page": "silicon-valley-buildathon-32060",
+   "title": "Silicon Valley Buildathon",
+   "host": "Silicon Hacks Team",
+   "place": "Online",
+   "starts": "2026-11-08",
+   "ends": "2026-12-15",
+   "deadline": "2026-12-15",
+   "url": "https://silicon-valley-buildathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Open Ended",
+    "Beginner Friendly",
+    "Low/No Code"
    ]
   },
   {

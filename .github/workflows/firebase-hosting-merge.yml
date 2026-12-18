@@ -28,7 +28,7 @@ jobs:
       # and the jobs page reads the feeds live as it always did.
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       # An article scheduled for today goes live with any deploy after midnight
       # Nairobi time, not only with the daily snapshot (GitHub often runs that
       # many hours late). Same dates in, same files out, so the snapshot's later

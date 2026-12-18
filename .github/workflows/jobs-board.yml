@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # An article scheduled for today goes live with any deploy after midnight
       # Nairobi time, not only with the daily snapshot (GitHub often runs that
