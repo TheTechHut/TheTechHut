@@ -225,7 +225,7 @@ def gather(end, hours=30, log=print):
 
 # Free OpenRouter models from general-purpose families. Others (tool-call routers, tiny or
 # experimental models) cannot write the edition's JSON and only waste a turn.
-FAMILIES = ['qwen', 'deepseek', 'llama', 'gpt-oss', 'glm', 'kimi', 'mistral', 'nemotron', 'gemma']
+FAMILIES = ['qwen', 'deepseek', 'llama', 'gpt-oss', 'glm', 'kimi', 'mistral', 'gemma']
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 
 
