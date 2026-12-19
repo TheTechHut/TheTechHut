@@ -126,7 +126,7 @@ jobs:
           git config user.email "daily@thetechhut.co"
           git add -A blog firebase.json sitemap.xml
           git commit -m "Daily Savannah Nº $NUMBER, $DATE (automatic)"
-          git pull --rebase origin chore/redesign     # another workflow may have pushed meanwhile
+          git pull --rebase --autostash origin chore/redesign     # another workflow may have pushed meanwhile
           git push origin chore/redesign
           # A push made with GITHUB_TOKEN does not start other workflows, but a dispatch does.
           gh workflow run firebase-hosting-merge.yml --ref chore/redesign
