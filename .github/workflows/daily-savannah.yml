@@ -4,11 +4,11 @@
 # OpenRouter writes the edition as JSON, and code checks every number, quote and source
 # before anything is saved. Then one of two things happens:
 #
-#   Review mode (default): the edition goes to a pull request against chore/redesign.
+#   Auto mode (default): if every check passed, it is committed to chore/redesign and deployed,
+#     with no pull request. If a check failed, it goes to a pull request instead, with the problems listed.
+#   Review mode: every edition goes to a pull request against chore/redesign.
 #     Read it on GitHub, edit if needed, and merge: the merge deploys it.
-#   Auto mode: if every check passed, it is committed to chore/redesign and deployed.
-#     If any check failed it still goes to a pull request, with the problems listed.
-#     Turn it on with the repository variable SAVANNAH_AUTO_PUBLISH = true.
+#     Switch to review mode with the repository variable SAVANNAH_AUTO_PUBLISH = false.
 #
 # Every run's summary page shows the lead, the problems, the sources and the WhatsApp post.
 #
@@ -17,7 +17,7 @@
 #                                   a one-off $10 top-up raises the free limit from 50 to 1,000 calls a day)
 #   variable OPENROUTER_FALLBACK_MODEL  optional: a paid model used only when every free model is busy
 #   variable OPENROUTER_MODEL       optional, e.g. qwen/qwen3-235b-a22b:free (comma-separate to give fallbacks)
-#   variable SAVANNAH_AUTO_PUBLISH  optional, "true" to publish without review when checks pass
+#   variable SAVANNAH_AUTO_PUBLISH  optional, "false" to send every edition to a pull request for review
 #   secret   UNSPLASH_ACCESS_KEY    optional: 3 lead-photo options from the Unsplash API in each pull request
 #                                   (comment /photo 2 to switch; see savannah-photo.yml). Auto-published
 #                                   editions use data/savannah-images.json instead, since Unsplash asks
@@ -87,7 +87,7 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           OPENROUTER_FALLBACK_MODEL: ${{ vars.OPENROUTER_FALLBACK_MODEL }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          SAVANNAH_AUTO_PUBLISH: ${{ vars.SAVANNAH_AUTO_PUBLISH }}
+          SAVANNAH_AUTO_PUBLISH: ${{ vars.SAVANNAH_AUTO_PUBLISH != 'false' && 'true' || 'false' }}
           IN_DATE: ${{ github.event.inputs.date }}
           IN_FORCE: ${{ github.event.inputs.force }}
         run: |
@@ -112,7 +112,7 @@ jobs:
         run: python3 scripts/build_daily.py
 
       - name: Publish (all checks passed, auto mode on)
-        if: steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH == 'true'
+        if: steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH != 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DATE: ${{ steps.write.outputs.date }}
@@ -122,12 +122,13 @@ jobs:
           git config user.email "daily@thetechhut.co"
           git add -A blog firebase.json sitemap.xml
           git commit -m "Daily Savannah Nº $NUMBER, $DATE (automatic)"
+          git pull --rebase origin chore/redesign     # another workflow may have pushed meanwhile
           git push origin chore/redesign
           # A push made with GITHUB_TOKEN does not start other workflows, but a dispatch does.
           gh workflow run firebase-hosting-merge.yml --ref chore/redesign
 
       - name: Open a pull request for review
-        if: steps.write.outputs.status == 'review' || (steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH != 'true')
+        if: steps.write.outputs.status == 'review' || (steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH == 'false')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DATE: ${{ steps.write.outputs.date }}

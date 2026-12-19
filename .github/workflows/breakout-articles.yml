@@ -13,10 +13,11 @@
 # are listed as "Missing facts" in the pull request; comment /source <link> to add one
 # (breakout-source.yml rewrites the article with it).
 #
-#   Review mode (default): the articles go to a pull request. Read them, edit the draft
+#   Auto mode (default): articles whose checks all passed are committed straight to chore/redesign
+#     and released on their dates; no pull request. If a check failed, they go to a pull request instead.
+#   Review mode: the articles go to a pull request. Read them, edit the draft
 #     or the built page if needed, and merge. Close the pull request to drop them.
-#   Auto mode: articles whose checks all passed are committed straight to chore/redesign.
-#     Turn it on with the repository variable BREAKOUT_AUTO_PUBLISH = true.
+#     Switch to review mode with the repository variable BREAKOUT_AUTO_PUBLISH = false.
 #
 # Uses the same secrets as daily-savannah.yml: OPENROUTER_API_KEY, optional
 # UNSPLASH_ACCESS_KEY and OPENROUTER_MODEL. Optional variable BREAKOUT_PER_RUN (default 1).
@@ -63,6 +64,7 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           OPENROUTER_FALLBACK_MODEL: ${{ vars.OPENROUTER_FALLBACK_MODEL }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          BREAKOUT_AUTO_PUBLISH: ${{ vars.BREAKOUT_AUTO_PUBLISH != 'false' && 'true' || 'false' }}
           IN_COUNT: ${{ github.event.inputs.count || vars.BREAKOUT_PER_RUN || '1' }}
           IN_DRAFT: ${{ github.event.inputs.draft }}
         run: |
@@ -76,16 +78,17 @@ jobs:
           exit $code
 
       - name: Publish (all checks passed, auto mode on)
-        if: steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH == 'true'
+        if: steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH != 'false'
         run: |
           git config user.name  "The Tech Hut"
           git config user.email "daily@thetechhut.co"
           git add -A blog
           git commit -m "Breakout articles scheduled $(date -u +%F) (automatic)"
+          git pull --rebase origin chore/redesign     # another workflow may have pushed meanwhile
           git push origin chore/redesign
 
       - name: Open a pull request for review
-        if: (steps.write.outputs.status == 'review' || steps.write.outputs.status == 'ok') && !(steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH == 'true')
+        if: (steps.write.outputs.status == 'review' || steps.write.outputs.status == 'ok') && !(steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH != 'false')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STATUS: ${{ steps.write.outputs.status }}

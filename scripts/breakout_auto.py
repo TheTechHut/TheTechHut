@@ -363,6 +363,10 @@ def related(d, n=3):
 def photo(art, ukey):
     """-> (image dict for the article, list of options). Unsplash first, then the pool."""
     options = []
+    auto = os.environ.get('BREAKOUT_AUTO_PUBLISH', '') == 'true'
+    if auto:                       # no one picks a photo in auto mode: use the curated African pool first
+        p = sa.pick_image({'Fintech': 'FINTECH', 'AI': 'AI', 'Careers': 'CAREERS'}.get(art.get('category'), ''))
+        if p: return p, []
     if ukey:
         for q in (art.get('photo_query') or '', '%s Kenya' % art.get('category', ''), 'Nairobi'):
             q = sa.africanise(q)

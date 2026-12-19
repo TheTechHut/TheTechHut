@@ -662,7 +662,9 @@ def main(argv=None):
     options, img = [], None
     ukey = os.environ.get('UNSPLASH_ACCESS_KEY', '')
     auto = os.environ.get('SAVANNAH_AUTO_PUBLISH', '') == 'true' and not issues
-    if ukey and not auto:              # a person will review, so the API may suggest photos
+    if auto:                           # nobody reviews: prefer the curated African pool
+        img = pick_image(ed['lead'].get('topic', ''))
+    if ukey and not img:               # review mode, or the pool is used up
         topic = ed['lead'].get('topic', '')
         for q in (ed['lead'].get('photo_query') or '', '%s Kenya' % topic.lower(), '%s Africa' % topic.lower(), 'Nairobi'):
             q = africanise(q)
