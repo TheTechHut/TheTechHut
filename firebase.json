@@ -546,6 +546,11 @@
         "source": "/blog/daily/2026-12-18{,/}",
         "destination": "/blog/daily/2026-12-18-iebc-election-technology-policy-court/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-19{,/}",
+        "destination": "/blog/daily/2026-12-19-intacel-gets-ca-licence-mvno/",
+        "type": 301
       }
     ],
     "rewrites": [
