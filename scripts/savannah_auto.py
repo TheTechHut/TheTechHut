@@ -239,9 +239,17 @@ def pick_models(key, log=print):
 
 def chat(key, model, messages):
     body = json.dumps({'model': model, 'messages': messages, 'temperature': 0.3, 'max_tokens': 7000}).encode()
-    raw = fetch('https://openrouter.ai/api/v1/chat/completions', timeout=240, data=body, headers={
-        'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
-        'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
+    try:
+        raw = fetch('https://openrouter.ai/api/v1/chat/completions', timeout=240, data=body, headers={
+            'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
+            'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
+    except urllib.error.HTTPError as e:            # OpenRouter explains the problem in the body; keep it
+        detail = e.read().decode('utf-8', 'replace')
+        try:
+            detail = json.loads(detail)['error']['message']
+        except Exception:
+            pass
+        raise RuntimeError('HTTP %s from OpenRouter: %s' % (e.code, str(detail)[:300]))
     r = json.loads(raw)
     if 'error' in r: raise RuntimeError(str(r['error'])[:200])
     return r['choices'][0]['message']['content'] or ''
@@ -603,8 +611,11 @@ def main(argv=None):
     msgs = [{'role': 'system', 'content': STYLE}, {'role': 'user', 'content': prompt(date, number, cands, recent)}]
     srcs = {p['sid']: p for c in cands for p in [c] + c.get('also', [])}
     slugs = existing_slugs()
-    best = None
-    for model in pick_models(key):
+    best, errors = None, []
+    models = pick_models(key)
+    if not models:
+        errors.append('no free OpenRouter model found (set the OPENROUTER_MODEL variable)')
+    for model in models:
         convo = list(msgs)
         for attempt in (1, 2):
             try:
@@ -612,6 +623,7 @@ def main(argv=None):
                 ed = parse_json(reply)
             except Exception as e:
                 print('%s attempt %d failed: %s' % (model, attempt, e))
+                errors.append('%s: %s' % (model, e))
                 time.sleep(5)
                 break
             issues, warns = check(ed, srcs, date, number, slugs)
@@ -624,7 +636,7 @@ def main(argv=None):
                        'source texts, and return the whole corrected JSON object:\n- ' + '\n- '.join(issues)}]
         if best and not best[1]: break
     if not best:
-        report['issues'] = ['no model returned a usable edition']
+        report['issues'] = ['no model returned a usable edition'] + errors[:6]
         return done(1)
     ed, issues, warns, model = best
     options, img = [], None

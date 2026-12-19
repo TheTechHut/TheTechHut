@@ -401,7 +401,7 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
         rep['issues'] = ['only %d readable sources; skipped' % len(srcs)]
         return rep
     msgs = [{'role': 'system', 'content': STYLE}, {'role': 'user', 'content': prompt(d, srcs, today)}]
-    best = None
+    best, errors = None, []
     for model in sa.pick_models(key):
         convo = list(msgs)
         for attempt in (1, 2):
@@ -409,7 +409,7 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
                 reply = sa.chat(key, model, convo)
                 art = sa.parse_json(reply)
             except Exception as e:
-                log('%s attempt %d failed: %s' % (model, attempt, e)); time.sleep(5); break
+                log('%s attempt %d failed: %s' % (model, attempt, e)); errors.append('%s: %s' % (model, e)); time.sleep(5); break
             issues, warns = check(art, d, srcs, today)
             log('%s attempt %d: %d issues, %d warnings' % (model, attempt, len(issues), len(warns)))
             if best is None or len(issues) < len(best[1]):
@@ -420,7 +420,7 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
                        'texts, and return the whole corrected JSON object:\n- ' + '\n- '.join(issues)}]
         if best and not best[1]: break
     if not best:
-        rep['issues'] = ['no model returned a usable article']
+        rep['issues'] = ['no model returned a usable article'] + errors[:6]
         return rep
     art, issues, warns, model = best
     try:
