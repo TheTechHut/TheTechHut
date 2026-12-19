@@ -89,3 +89,50 @@ class Scheduling(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WiderResearch(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.saved = (ba.sa.EDS, ba.ROOT, ba.sa.fetch)
+        eds = os.path.join(self.tmp, 'eds'); os.makedirs(eds)
+        open(os.path.join(eds, '2026-11-01.html'), 'w').write(
+            '<article class="story"><h3>HELB funding gap hits student loans</h3><p>HELB says it is KES 86.7 billion short and '
+            '380,000 students have no loans; TEFA will take over student loans.</p>'
+            '<p class="story-src"><a href="https://example.com/helb">Example</a></p></article>'
+            '<script type="application/json" id="seo">{"slug": "helb-gap"}</script>')
+        open(os.path.join(eds, '2026-12-17.html'), 'w').write('<article class="lead"><h3>HELB TEFA student loans</h3></article>')
+        ba.sa.EDS = eds
+        os.makedirs(os.path.join(self.tmp, 'data', 'snapshots'))
+        roles = [{'company': 'Kenya Power', 'title': 'Electrical Engineer', 'location': 'Nairobi, Kenya'},
+                 {'company': 'Kenya Power', 'title': 'Electrical Engineer II', 'location': 'Kisumu'},
+                 {'company': 'Safaricom', 'title': 'Senior Electrical Engineer', 'location': 'Nairobi'},
+                 {'company': 'Acme', 'title': 'Accountant', 'location': 'Nairobi'}]
+        json.dump({'date': '2026-12-18', 'count': 4, 'roles': roles}, open(os.path.join(self.tmp, 'data', 'snapshots', '2026-12-18.json'), 'w'))
+        ba.ROOT = self.tmp
+        ba.sa.fetch = lambda url, **k: b'<p>' + (b'The article says HELB and TEFA rules apply to all new student loans from January. ' * 8) + b'</p>'
+
+    def tearDown(self):
+        ba.sa.EDS, ba.ROOT, ba.sa.fetch = self.saved
+
+    def test_archive_finds_earlier_editions_on_the_topic(self):
+        d = {'file': '2026-12-17-helb-to-tefa.md', 'outline': ['What TEFA is'], 'meta': {'title': 'HELB Is Now TEFA: Student Loans', 'target_keywords': ['helb student loans']}}
+        out = ba.archive_sources(d, log=lambda *a: None)
+        self.assertEqual(out[0]['outlet'], 'The Daily Savannah, 2026-11-01')
+        self.assertIn('/blog/daily/2026-11-01-helb-gap/', out[0]['url'])
+        self.assertIn('86.7', out[0]['text'])
+        self.assertEqual(out[1]['url'], 'https://example.com/helb')
+
+    def test_own_data_counts_matching_roles(self):
+        d = {'file': 'x.md', 'outline': [], 'meta': {'title': 'Electrical Engineer Jobs at Kenya Power', 'target_keywords': ['electrical engineer jobs kenya']}}
+        out = ba.own_data(d, TODAY)
+        self.assertEqual(len(out), 1)
+        self.assertIn('3 of those roles', out[0]['text'])
+        self.assertIn('Kenya Power (2)', out[0]['text'])
+
+    def test_gaps_and_source_instructions_in_summary(self):
+        md = ba.summary_md([{'draft': 'x.md', 'title': 'T', 'status': 'review', 'issues': [], 'warnings': [],
+                             'gaps': ['Bolt Plus cancellation fees']}])
+        self.assertIn('Bolt Plus cancellation fees', md)
+        self.assertIn('/source', md)

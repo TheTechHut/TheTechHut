@@ -7,6 +7,12 @@
 # schedules it on the first day with room, 3 articles a day (publish_scheduled.py
 # releases it on that date). Photos come from the Unsplash API with the Africa rule.
 #
+# Research goes beyond the edition: earlier Daily Savannah stories on the same topic (and the
+# articles they cited), official pages (KRA, CBK, CMA, ODPC, PSC, HELB...) when the topic matches,
+# and The Tech Hut's own data (jobs board, remote scan, hackathon list). Facts no source covers
+# are listed as "Missing facts" in the pull request; comment /source <link> to add one
+# (breakout-source.yml rewrites the article with it).
+#
 #   Review mode (default): the articles go to a pull request. Read them, edit the draft
 #     or the built page if needed, and merge. Close the pull request to drop them.
 #   Auto mode: articles whose checks all passed are committed straight to chore/redesign.

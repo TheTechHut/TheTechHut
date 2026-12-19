@@ -48,6 +48,9 @@ Rules:
   No headings inside sections, no HTML, no images.
 - Link only to the source URLs given or to thetechhut.co pages.
 - Photos must reflect Africa: the photo_query names Africa, Kenya or a Kenyan place.
+- Prefer official sources for rules, fees and how-to steps. Use The Tech Hut's own data (jobs board, remote scan,
+  hackathon list) where it fits: it is original and readers cannot find it elsewhere. Say it is The Tech Hut's data.
+- List in "gaps" every fact the outline needs that no source gives. Do not fill a gap from memory.
 Return only one JSON object, no other text."""
 
 SCHEMA = """{
@@ -61,7 +64,8 @@ SCHEMA = """{
  "quick_answers": [ {"q": "a question Kenyans search for?", "a": "one or two sentences"} ],   // exactly 3
  "sources": ["S1", "S3"],          // the ids you used
  "photo_query": "2-5 words for a stock photo that shows Africa",
- "alt": "what a good photo for this article would show, max 90 characters"
+ "alt": "what a good photo for this article would show, max 90 characters",
+ "gaps": ["each fact a reader would need that NO source gives, e.g. 'Bolt Plus cancellation fees'"]
 }"""
 
 
@@ -75,21 +79,145 @@ def front(path):
     return meta, m.group(1), m.group(2)
 
 
-def pending():
+def pending(rewrite=''):
+    """Drafts still to write. With rewrite=<file>, that draft even if written (a /source rewrite),
+    as long as its article is not live yet."""
     sched = {x['slug'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))}
     out = []
     for f in sorted(os.listdir(DRAFTS)):
         if not f.endswith('.md'): continue
         meta, _, body = front(os.path.join(DRAFTS, f))
-        if meta.get('status') == 'written': continue
-        if meta.get('slug') in sched or os.path.exists(os.path.join(ROOT, 'blog', meta.get('slug', '_'), 'index.html')): continue
-        outline = re.findall(r'^## (.+)$', body, re.M)
+        live = os.path.exists(os.path.join(ROOT, 'blog', meta.get('slug', '_'), 'index.html'))
+        if f == rewrite:
+            if live: continue
+        elif meta.get('status') == 'written' or meta.get('slug') in sched or live:
+            continue
+        outline = [h for h in re.findall(r'^## (.+)$', body, re.M) if h.strip().lower() != 'quick answers']
         out.append(dict(file=f, meta=meta, outline=outline))
     return out
 
 
-def research(d, log=print):
-    """Sources: every story the source edition cited, then the edition itself."""
+STOP = {'kenya', 'kenyan', 'kenyans', 'with', 'what', 'your', 'from', 'that', 'this', 'how', 'and', 'the', 'for', 'jobs',
+        'explained', 'guide', 'apply', 'means', 'what', 'into', 'about', '2026', '2027', 'more', 'does', 'they'}
+
+
+def topic_words(d):
+    m = d['meta']
+    return sa.words(m.get('title', '') + ' ' + ' '.join(m.get('target_keywords', [])) + ' ' + ' '.join(d['outline'])) - STOP
+
+
+def fetch_text(url, log=print, limit=5000):
+    try:
+        return sa.text_of(sa.fetch(url).decode('utf-8', 'replace'), limit=limit)
+    except Exception as e:
+        log('  could not read %s: %s' % (url, e))
+        return ''
+
+
+def archive_sources(d, n=4, log=print):
+    """The same topic in earlier Daily Savannah editions: the edition's own summary plus the article it cited."""
+    own = d['file'][:10]
+    kw = topic_words(d)
+    hits = []
+    for path in sa.past_editions():
+        date = os.path.basename(path)[:10]
+        if date == own: continue
+        ed = re.sub(r'<script.*?</script>', '', open(path).read(), flags=re.S)
+        slug = re.search(r'"slug":\s*"([a-z0-9-]+)"', open(path).read())
+        page = '%s/blog/daily/%s/' % (sa.SITE, date + ('-' + slug.group(1) if slug else ''))
+        for block in re.findall(r'<article class="(?:lead|story)">(.*?)</article>', ed, re.S):
+            text = sa.strip_tags(block)
+            score = len(kw & sa.words(text))
+            if score >= 3:
+                links = re.findall(r'<a href="(https?://[^"]+)"[^>]*>([^<]+)</a>', block)
+                hits.append((score, date, page, text, links))
+    hits.sort(key=lambda h: (-h[0], h[1]))
+    out, seen = [], set()
+    for score, date, page, text, links in hits:
+        if date in seen: continue
+        seen.add(date)
+        out.append(dict(outlet='The Daily Savannah, %s' % date, url=page, title='The Daily Savannah, %s' % date, text=text))
+        if links and len(out) < n * 2:
+            url, outlet = links[0]
+            t = fetch_text(url, log)
+            if len(t) >= 300:
+                out.append(dict(outlet=html.unescape(outlet), url=url, title=outlet, text=t))
+        if len(seen) >= n: break
+    return out
+
+
+def own_data(d, today):
+    """Numbers only The Tech Hut has: the jobs board, the remote scan and the hackathon list."""
+    out = []
+    text = (d['meta'].get('title', '') + ' ' + ' '.join(d['meta'].get('target_keywords', []))).lower()
+    kw = sa.words(text) - STOP          # title and keywords only: outline words are too generic for job titles
+    snaps = sorted(f for f in os.listdir(os.path.join(ROOT, 'data', 'snapshots')) if f.endswith('.json')) \
+        if os.path.isdir(os.path.join(ROOT, 'data', 'snapshots')) else []
+    if snaps:
+        snap = json.load(open(os.path.join(ROOT, 'data', 'snapshots', snaps[-1])))
+        roles = snap.get('roles', [])
+        match = [r for r in roles if kw & sa.words(r.get('title', ''))]
+        if len(match) >= 3:
+            ke = [r for r in match if re.search(r'kenya|nairobi|mombasa|kisumu', r.get('location', ''), re.I)]
+            top = {}
+            for r in match: top[r['company']] = top.get(r['company'], 0) + 1
+            lines = ['The Tech Hut jobs board snapshot for %s read %d open roles from employers\' own hiring systems.'
+                     % (snap.get('date'), snap.get('count', len(roles))),
+                     '%d of those roles have titles matching this topic; %d of them are based in Kenya.' % (len(match), len(ke)),
+                     'Employers with the most matching roles: %s.' % ', '.join('%s (%d)' % kv for kv in sorted(top.items(), key=lambda x: -x[1])[:5]),
+                     'Examples: %s.' % '; '.join('%s at %s (%s)' % (r['title'].strip(), r['company'], (r.get('location') or '')[:40]) for r in (ke or match)[:5])]
+            out.append(dict(outlet='The Tech Hut jobs board', url=sa.SITE + '/jobs/', title='Jobs board snapshot %s' % snap.get('date'),
+                            text=' '.join(lines)))
+    rs = os.path.join(ROOT, 'data', 'remote-summary.json')
+    if 'remote' in text and os.path.exists(rs):
+        r = json.load(open(rs))
+        out.append(dict(outlet='The Tech Hut remote scan', url=sa.SITE + '/remote/', title='Remote roles open to Kenya',
+                        text='On %s The Tech Hut scanned %d remote roles and found %d open to people in Kenya, at %d companies. '
+                             'Companies with the most eligible roles: %s.' % (
+                                 r.get('updated'), r.get('roles_scanned', 0), r.get('role_count', 0), r.get('company_count', 0),
+                                 ', '.join('%s (%d)' % (c['company'], c.get('eligible', 0)) for c in r.get('companies', [])[:5]))))
+    hk = os.path.join(ROOT, 'data', 'hackathons.json')
+    if re.search(r'hackathon|prize|pitch|startup', text) and os.path.exists(hk):
+        h = json.load(open(hk))
+        live = [x for x in h.get('hackathons', []) if (x.get('deadline') or '') >= today.isoformat()]
+        out.append(dict(outlet='The Tech Hut hackathon list', url=sa.SITE + '/hackathons/', title='Open hackathons',
+                        text='The Tech Hut lists %d hackathons still open on %s. Examples: %s.' % (
+                            len(live), today.isoformat(),
+                            '; '.join('%s (%s, closes %s)' % (x.get('title', ''), x.get('prize') or 'no cash prize listed', x.get('deadline'))
+                                      for x in sorted(live, key=lambda x: x.get('deadline', ''))[:5]))))
+    return out
+
+
+# Official pages read when a draft's topic matches. Homepages and how-to pages of the bodies that set the rules.
+OFFICIAL = [
+    (r'\bkra\b|etims|itax|\btax', ['https://www.kra.go.ke/']),
+    (r'helb|tefa|student loan', ['https://www.helb.co.ke/']),
+    (r'internship|public service|\bpsc\b|kmtc', ['https://www.publicservice.go.ke/']),
+    (r'kenya power|kplc|power rationing', ['https://www.kplc.co.ke/careers']),
+    (r'\bcbk\b|central bank|digital lender|payment bill', ['https://www.centralbank.go.ke/']),
+    (r'\bcma\b|money market|unit trust|\bnse\b|shares|\bipo\b|\betf\b', ['https://www.cma.or.ke/']),
+    (r'data protection|odpc|privacy|personal data|age verification', ['https://www.odpc.go.ke/']),
+    (r'safaricom|m-pesa|mpesa|fuliza', ['https://www.safaricom.co.ke/']),
+    (r'communications authority|broadband|home internet|internet bill', ['https://www.ca.go.ke/']),
+    (r'kenic|\.ke domain', ['https://kenic.or.ke/']),
+]
+
+
+def official_sources(d, log=print):
+    text = (d['meta'].get('title', '') + ' ' + ' '.join(d['meta'].get('target_keywords', [])) + ' ' + ' '.join(d['outline'])).lower()
+    out = []
+    for pat, urls in OFFICIAL:
+        if re.search(pat, text):
+            for u in urls:
+                t = fetch_text(u, log)
+                if len(t) >= 300:
+                    out.append(dict(outlet='Official: ' + re.sub(r'^https?://(www\.)?', '', u).split('/')[0], url=u, title=u, text=t))
+    return out[:3]
+
+
+def research(d, log=print, extra=(), today=None):
+    """Sources, in order: the stories the edition cited, the edition, any URLs you supplied, official pages,
+    the same topic in earlier editions, and The Tech Hut's own data."""
     date = d['file'][:10]
     path = os.path.join(EDS, date + '.html')
     srcs = []
@@ -114,6 +242,20 @@ def research(d, log=print):
         edition_text = sa.strip_tags(re.sub(r'<script.*?</script>', '', ed, flags=re.S))
         srcs.append(dict(outlet='The Daily Savannah', url=sa.SITE + d['meta'].get('source_edition', '/blog/daily/'),
                          title='The Daily Savannah, %s' % date, text=edition_text[:5000]))
+    for u in extra:
+        t = fetch_text(u, log, limit=8000)
+        if len(t) >= 200:
+            srcs.append(dict(outlet=re.sub(r'^https?://(www\.)?', '', u).split('/')[0], url=u, title=u, text=t, supplied=True))
+        else:
+            log('  supplied source %s gave no readable text' % u)
+    srcs += official_sources(d, log)
+    srcs += archive_sources(d, log=log)
+    srcs += own_data(d, today or datetime.date.today())
+    seen, uniq = set(), []
+    for s in srcs:
+        if s['url'] in seen and not s['url'].startswith(sa.SITE): continue
+        seen.add(s['url']); uniq.append(s)
+    srcs = uniq[:14]
     for i, s in enumerate(srcs, 1):
         s['sid'] = 'S%d' % i
     return {s['sid']: s for s in srcs}
@@ -236,10 +378,24 @@ def photo(art, ukey):
     return p, []
 
 
-def write_one(d, key, ukey, today, log=print):
+def existing(slug):
+    """For a rewrite: the scheduled date, image and credit already chosen for this article."""
+    for x in json.load(open(os.path.join(SCHED, 'schedule.json'))):
+        if x['slug'] == slug:
+            img = re.sub(r'[?&]q=80&w=800&auto=format&fit=crop$', '', x['card']['image'])
+            page = os.path.join(SCHED, slug, 'index.html')
+            s = open(page).read() if os.path.exists(page) else ''
+            alt = re.search(r'<figure class="pic"><img [^>]*alt="([^"]*)"', s)
+            cred = re.search(r'Photo: <a href="([^"]+)"[^>]*>([^<]+)</a> on <a', s)
+            return dict(date=x['date'], image=img, alt=html.unescape(alt.group(1)) if alt else '',
+                        credit={'name': html.unescape(cred.group(2)), 'url': html.unescape(cred.group(1))} if cred else None)
+    return None
+
+
+def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
     rep = {'draft': d['file'], 'slug': d['meta'].get('slug'), 'title': d['meta'].get('title'), 'status': 'failed',
            'issues': [], 'warnings': []}
-    srcs = research(d, log)
+    srcs = research(d, log, extra=extra, today=today)
     rep['sources'] = [{'outlet': s['outlet'], 'url': s['url']} for s in srcs.values()]
     if len(srcs) < 2:
         rep['issues'] = ['only %d readable sources; skipped' % len(srcs)]
@@ -272,29 +428,35 @@ def write_one(d, key, ukey, today, log=print):
     except Exception as e:
         rep['issues'] = issues + ['could not assemble the article: %s' % e]
         return rep
-    img, options = photo(art, ukey)
+    keep = existing(d['meta'].get('slug')) if rewrite else None
+    img, options = ({'src': keep['image'], 'alt': keep['alt'], 'id': ''}, []) if keep else photo(art, ukey)
     if not img:
         rep['issues'] = issues + ['no photo available (set UNSPLASH_ACCESS_KEY or add African photos to data/savannah-images.json)']
         return rep
     mark_written(d, md_body, today)
-    date = next_date(today)
+    date = datetime.date.fromisoformat(keep['date']) if keep else next_date(today)
     spec = {'draft': d['file'], 'date': date.isoformat(), 'title': art.get('seo_title') or d['meta']['title'],
             'description': art['description'], 'standfirst': art['standfirst'], 'category': art['category'],
             'label': art.get('label') or art['category'],
             'image': img.get('src') or 'https://images.unsplash.com/' + img['id'],
             'alt': (img.get('alt') or art.get('alt') or '').replace('; a stock image', ''), 'related': related(d)}
-    if img.get('name'):
+    if keep and keep.get('credit'):
+        spec['credit'] = keep['credit']
+    elif img.get('name'):
         spec['credit'] = {'name': img['name'], 'url': img['profile']}
         sa.track_download(img, ukey)
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump([spec], f, indent=1)
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'breakout_to_post.py'), f.name], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'breakout_to_post.py'), f.name] + (['--force'] if rewrite else []),
+                       capture_output=True, text=True)
     os.remove(f.name)
     if r.returncode:
         rep['issues'] = issues + ['breakout_to_post.py failed: %s' % (r.stderr or r.stdout)[-300:]]
         return rep
     rep.update(status='ok' if not issues else 'review', issues=issues, warnings=warns, model=model, date=date.isoformat(),
                photos=[{k: o[k] for k in ('id', 'name', 'page', 'thumb')} for o in options],
+               gaps=[g for g in art.get('gaps', []) if isinstance(g, str) and g.strip()][:10],
+               used=sorted({srcs[s]['outlet'].split(',')[0] for s in art.get('sources', []) if s in srcs}),
                sources=[{'outlet': srcs[s]['outlet'], 'url': srcs[s]['url']} for s in art.get('sources', []) if s in srcs])
     return rep
 
@@ -307,6 +469,12 @@ def summary_md(reports):
         if r.get('date'): out += ['Scheduled for **%s** at `/blog/%s/`. Model: `%s`' % (r['date'], r['slug'], r.get('model', '')), '']
         if r['issues']: out += ['### Problems to fix', ''] + ['- ' + i for i in r['issues']] + ['']
         if r['warnings']: out += ['### Worth a look', ''] + ['- ' + w for w in r['warnings']] + ['']
+        if r.get('gaps'):
+            out += ['### Missing facts', '', 'No source covered these, so the article says they are not public:', '']
+            out += ['- ' + g for g in r['gaps']]
+            out += ['', 'To fill one, comment `/source <link>` on this pull request with a page that has the fact '
+                    '(add the article\'s slug first if this pull request has more than one article). '
+                    'The article is rewritten with that page as an extra source and re-checked.', '']
         if r.get('photos'):
             out += ['### Photo options', '', 'Option 1 is used. To change it, replace the image URL in the article and in schedule.json.', '']
             out += ['%d. [![option %d](%s)](%s) by %s (`%s`)' % (i, i, p['thumb'], p['page'], p['name'], p['id']) for i, p in enumerate(r['photos'], 1)] + ['']
@@ -321,8 +489,12 @@ def main(argv=None):
     ap.add_argument('--report', default='')
     ap.add_argument('--summary', default='')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--source', action='append', default=[], help='an extra source URL (repeatable); with --draft, rewrites it')
     a = ap.parse_args(argv)
-    todo = pending()
+    for u in a.source:
+        if not re.match(r'https?://[^\s<>"]+$', u): print('Not a link: %s' % u); return 1
+    rewrite = bool(a.source and a.draft)
+    todo = pending(rewrite=a.draft if rewrite else '')
     if a.draft: todo = [d for d in todo if d['file'] == a.draft]
     if a.list:
         for d in todo: print('%s  %s' % (d['file'], d['meta'].get('title')))
@@ -334,7 +506,7 @@ def main(argv=None):
     reports = []
     for d in todo[:a.count]:
         print('Writing %s' % d['file'])
-        reports.append(write_one(d, key, os.environ.get('UNSPLASH_ACCESS_KEY', ''), today))
+        reports.append(write_one(d, key, os.environ.get('UNSPLASH_ACCESS_KEY', ''), today, extra=a.source, rewrite=rewrite))
     status = 'none' if not reports else ('ok' if all(r['status'] == 'ok' for r in reports) else
                                          'review' if any(r['status'] in ('ok', 'review') for r in reports) else 'failed')
     if a.report:

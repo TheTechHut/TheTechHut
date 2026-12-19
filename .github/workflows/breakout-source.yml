@@ -1,0 +1,87 @@
+# Add a source to a breakout article in review, by commenting on its pull request:
+#   /source https://www.kra.go.ke/some-page                 (pull request with one article)
+#   /source helb-to-tefa-student-loans https://...          (name the article if there are several)
+# The writer re-reads everything plus that page, rewrites the article, re-runs the checks and
+# pushes the new version to the same pull request. Its scheduled date and photo stay the same.
+# Only the repository's owner, members and collaborators can do this.
+name: Breakout source
+
+'on':
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  rewrite:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/source ') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Find the pull request's branch
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          branch=$(gh pr view "$PR" -R "$REPO" --json headRefName -q .headRefName)
+          case "$branch" in breakout/*) echo "branch=$branch" >> "$GITHUB_OUTPUT";; *) echo "Not a breakout pull request.";; esac
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.branch != ''
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+          fetch-depth: 0
+
+      - name: Rewrite with the new source
+        if: steps.pr.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          BODY: ${{ github.event.comment.body }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          git fetch origin chore/redesign
+          git diff --name-only origin/chore/redesign...HEAD -- 'blog/daily/_src/drafts/breakout/*.md' > "$RUNNER_TEMP/drafts.txt"
+          python3 - "$RUNNER_TEMP/drafts.txt" > "$RUNNER_TEMP/job.txt" <<'PY'
+          import os, re, sys
+          drafts = [os.path.basename(l.strip()) for l in open(sys.argv[1]) if l.strip()]
+          words = os.environ['BODY'].strip().splitlines()[0].split()[1:]
+          url = next((w for w in words if re.match(r'https?://[^\s<>"]+$', w)), '')
+          slug = next((w for w in words if not w.startswith('http')), '')
+          pick = [d for d in drafts if slug and d[11:-3] == slug] if slug else drafts
+          if not url or len(pick) != 1:
+              print('ERROR Write /source <link>, adding the article slug first if this pull request has more than one: %s'
+                    % ', '.join(d[11:-3] for d in drafts))
+          else:
+              print(pick[0]); print(url)
+          PY
+          if grep -q '^ERROR' "$RUNNER_TEMP/job.txt"; then
+            gh pr comment "$PR" --body "$(sed 's/^ERROR //' "$RUNNER_TEMP/job.txt")"; exit 0
+          fi
+          draft=$(sed -n 1p "$RUNNER_TEMP/job.txt"); url=$(sed -n 2p "$RUNNER_TEMP/job.txt")
+          python3 scripts/breakout_auto.py --draft "$draft" --source "$url" --report "$RUNNER_TEMP/report.json"
+          git config user.name  "The Tech Hut"
+          git config user.email "daily@thetechhut.co"
+          git add -A blog
+          if git diff --cached --quiet; then
+            gh pr comment "$PR" --body "Could not rewrite $draft with that source; see the Action log."; exit 0
+          fi
+          git commit -m "Breakout: rewrite ${draft%.md} with an added source"
+          git push origin "$BRANCH"
+          python3 - "$RUNNER_TEMP/report.json" > "$RUNNER_TEMP/body.md" <<'PY'
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          from breakout_auto import summary_md
+          print('Rewritten with the added source.\n')
+          print(summary_md(json.load(open(sys.argv[1]))['articles']))
+          PY
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/body.md"
