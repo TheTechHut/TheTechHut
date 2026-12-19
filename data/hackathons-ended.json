@@ -1,7 +1,58 @@
 {
- "updated": "2026-12-18T09:44:10.948Z",
- "count": 93,
+ "updated": "2026-12-19T09:20:22.137Z",
+ "count": 96,
  "ended": [
+  {
+   "ended": "2026-12-19",
+   "page": "ai-agents-for-founders-challenge-hetic-2026-31480",
+   "title": "AI Agents for Founders Challenge — HETIC 2026",
+   "host": "HETIC",
+   "place": "Online",
+   "starts": "2026-11-04",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "url": "https://ai-agents-founders-hetic-26.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Low/No Code",
+    "Machine Learning/AI",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-19",
+   "page": "hack4service-acesshack-32318",
+   "title": "Hack4Service: AcessHack",
+   "host": "Hack4Service",
+   "place": "Online",
+   "starts": "2026-12-07",
+   "ends": "2026-12-18",
+   "deadline": "2026-12-18",
+   "url": "https://hack4service-neurohack.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Design",
+    "Education",
+    "Health"
+   ]
+  },
+  {
+   "ended": "2026-12-19",
+   "page": "ryze-hacks-2026-32057",
+   "title": "Ryze Hacks 2026",
+   "host": "ryze",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-19",
+   "deadline": "2026-12-19",
+   "url": "https://ryzehacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Beginner Friendly",
+    "Productivity"
+   ]
+  },
   {
    "ended": "2026-12-18",
    "page": "ai-agentathon-32407",
