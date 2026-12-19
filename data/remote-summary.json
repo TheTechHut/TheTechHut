@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-18",
- "company_count": 55,
+ "updated": "2026-12-19",
+ "company_count": 57,
  "role_count": 543,
- "local_role_count": 152,
- "roles_scanned": 3585,
+ "local_role_count": 148,
+ "roles_scanned": 3566,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -13,7 +13,7 @@
    "company": "Canonical",
    "platform": "greenhouse",
    "eligible": 238,
-   "total": 322,
+   "total": 320,
    "locations": [
     "Home based - EMEA",
     "Home based - EMEA; Office Based - London, UK",
@@ -26,8 +26,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 66,
-   "total": 66,
+   "eligible": 71,
+   "total": 72,
    "locations": [
     "Worldwide"
    ]
@@ -36,7 +36,7 @@
    "company": "Supabase",
    "platform": "ashby",
    "eligible": 51,
-   "total": 83,
+   "total": 85,
    "locations": [
     "Remote, Global",
     "Remote, EMEA",
@@ -47,8 +47,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 49,
-   "total": 49,
+   "eligible": 45,
+   "total": 45,
    "locations": [
     "Worldwide"
    ]
@@ -83,29 +83,14 @@
   {
    "company": "ConsenSys",
    "platform": "greenhouse",
-   "eligible": 8,
-   "total": 10,
+   "eligible": 7,
+   "total": 9,
    "locations": [
     "EMEA - Remote, UNITED STATES - Remote",
     "UNITED STATES - Remote, EMEA - Remote, CANADA - Remote, LATAM - Remote",
-    "UNITED STATES - Remote, EMEA - Remote",
     "EMEA - Remote",
     "UNITED STATES - Remote, EMEA - Remote, LATAM - Remote, CANADA - Remote",
     "United States - Remote, EMEA - Remote"
-   ]
-  },
-  {
-   "company": "Oyster",
-   "platform": "ashby",
-   "eligible": 7,
-   "total": 17,
-   "locations": [
-    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
-    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
-    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
-    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
-    "EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada",
-    "EMEA; Romania; Hungary; Slovakia; Poland; South Africa"
    ]
   },
   {
@@ -115,6 +100,20 @@
    "total": 7,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "Oyster",
+   "platform": "ashby",
+   "eligible": 6,
+   "total": 16,
+   "locations": [
+    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
+    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
+    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
+    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
+    "EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada",
+    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
    ]
   },
   {
@@ -145,19 +144,10 @@
    ]
   },
   {
-   "company": "Keepgo",
+   "company": "Bjak",
    "platform": "himalayas",
    "eligible": 4,
    "total": 4,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Invisible Technologies",
-   "platform": "himalayas",
-   "eligible": 3,
-   "total": 3,
    "locations": [
     "Worldwide"
    ]
@@ -211,19 +201,27 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 276,
+   "total": 263,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
    ]
   },
   {
-   "company": "Turing",
-   "platform": "greenhouse",
+   "company": "Wansom AI",
+   "platform": "himalayas",
    "eligible": 2,
-   "total": 43,
+   "total": 2,
    "locations": [
-    "Global - Remote",
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Keepgo",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
     "Worldwide"
    ]
   },
@@ -294,7 +292,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 190,
+   "total": 191,
    "locations": [
     "Global"
    ]
@@ -306,6 +304,24 @@
    "total": 26,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Bitrise",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Modali Consulting",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -426,6 +442,15 @@
    ]
   },
   {
+   "company": "Turing",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 40,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "TECHFUND",
    "platform": "himalayas",
    "eligible": 1,
@@ -462,15 +487,6 @@
    ]
   },
   {
-   "company": "Duolingo",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "YallaPlay",
    "platform": "himalayas",
    "eligible": 1,
@@ -489,6 +505,24 @@
    ]
   },
   {
+   "company": "Colonist",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "EDB",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA"
+   ]
+  },
+  {
    "company": "Flex",
    "platform": "jobicy",
    "eligible": 1,
@@ -499,24 +533,6 @@
   },
   {
    "company": "Softgic",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Anywhere"
-   ]
-  },
-  {
-   "company": "Carrot",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Anywhere"
-   ]
-  },
-  {
-   "company": "Databento",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,
