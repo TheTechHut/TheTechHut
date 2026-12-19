@@ -1,0 +1,104 @@
+# Breakout articles, written automatically.
+#
+# The Daily Savannah leaves a draft outline for each evergreen article idea in
+# blog/daily/_src/drafts/breakout/. Each run, scripts/breakout_auto.py takes the oldest
+# pending drafts, reads the sources their edition cited, has a free OpenRouter model
+# write the article, checks every number, quote and link against the sources, and
+# schedules it for the day after the last scheduled article (publish_scheduled.py
+# releases it on that date). Photos come from the Unsplash API with the Africa rule.
+#
+#   Review mode (default): the articles go to a pull request. Read them, edit the draft
+#     or the built page if needed, and merge. Close the pull request to drop them.
+#   Auto mode: articles whose checks all passed are committed straight to chore/redesign.
+#     Turn it on with the repository variable BREAKOUT_AUTO_PUBLISH = true.
+#
+# Uses the same secrets as daily-savannah.yml: OPENROUTER_API_KEY, optional
+# UNSPLASH_ACCESS_KEY and OPENROUTER_MODEL. Optional variable BREAKOUT_PER_RUN (default 1).
+name: Breakout articles
+
+'on':
+  schedule:
+    - cron: '23 7 * * *'       # 10:23 Nairobi time
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'How many articles to write this run'
+        required: false
+        default: '1'
+      draft:
+        description: 'Write this draft file (e.g. 2026-12-17-pay-with-mpesa-abroad.md) instead of the oldest'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: breakout-articles
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/redesign
+
+      - name: Unit tests
+        run: python3 -m unittest scripts/tests/test_breakout_auto.py scripts/tests/test_savannah_auto.py
+
+      - name: Write the articles
+        id: write
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          IN_COUNT: ${{ github.event.inputs.count || vars.BREAKOUT_PER_RUN || '1' }}
+          IN_DRAFT: ${{ github.event.inputs.draft }}
+        run: |
+          set +e
+          case "$IN_COUNT" in ''|*[!0-9]*) IN_COUNT=1;; esac
+          args="--count $IN_COUNT --report $RUNNER_TEMP/report.json --summary $GITHUB_STEP_SUMMARY"
+          case "$IN_DRAFT" in '') ;; *[!A-Za-z0-9.-]*) echo "Bad draft name"; exit 1;; *) args="$args --draft $IN_DRAFT";; esac
+          python3 scripts/breakout_auto.py $args
+          code=$?
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('status=%s' % r['status']); print('n=%d' % sum(a['status']!='failed' for a in r['articles']))" "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Publish (all checks passed, auto mode on)
+        if: steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH == 'true'
+        run: |
+          git config user.name  "The Tech Hut"
+          git config user.email "daily@thetechhut.co"
+          git add -A blog
+          git commit -m "Breakout articles scheduled $(date -u +%F) (automatic)"
+          git push origin chore/redesign
+
+      - name: Open a pull request for review
+        if: (steps.write.outputs.status == 'review' || steps.write.outputs.status == 'ok') && !(steps.write.outputs.status == 'ok' && vars.BREAKOUT_AUTO_PUBLISH == 'true')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ steps.write.outputs.status }}
+        run: |
+          branch="breakout/$(date -u +%F-%H%M)"
+          git config user.name  "The Tech Hut"
+          git config user.email "daily@thetechhut.co"
+          git checkout -B "$branch"
+          git add -A blog
+          git commit -m "Breakout articles (draft)"
+          git push -f origin "$branch"
+          python3 - "$RUNNER_TEMP/report.json" > "$RUNNER_TEMP/body.md" <<'PY'
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          from breakout_auto import summary_md
+          r = json.load(open(sys.argv[1]))
+          print(summary_md(r['articles']))
+          print('Each article is in `blog/_src/scheduled/<slug>/index.html` and its text in the breakout draft. '
+                'Edit on this branch if anything is off, then merge to schedule it. Close the pull request to drop it.')
+          PY
+          titles=$(python3 -c "import json,sys; print('; '.join(a['title'] for a in json.load(open(sys.argv[1]))['articles'] if a['status']!='failed')[:200])" "$RUNNER_TEMP/report.json")
+          prefix=""; [ "$STATUS" = "ok" ] || prefix="[needs a look] "
+          gh pr create --base chore/redesign --head "$branch" --title "${prefix}Breakout: $titles" --body-file "$RUNNER_TEMP/body.md"

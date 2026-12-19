@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Write breakout articles automatically (GitHub Actions: breakout-articles.yml).
+
+The Daily Savannah leaves a breakout draft for each evergreen article idea
+(blog/daily/_src/drafts/breakout/<date>-<slug>.md: a title, keywords and an
+outline of headings with TODO under each). This script turns the oldest-pending
+drafts into finished, scheduled articles:
+
+  1. Research (code). Read the sources the edition cited, plus the edition itself,
+     and keep their text so every fact can be checked.
+  2. Write (free model on OpenRouter). The model returns JSON: SEO fields, an intro,
+     one section per outline heading, three quick answers and the sources it used.
+  3. Check (code). Every number and quote must be in the source text, links must be
+     to sources or to thetechhut.co, lengths must fit. Problems go back once.
+  4. Schedule. The draft is marked written, scripts/breakout_to_post.py builds the
+     page, and it is dated the day after the last scheduled article.
+
+Photos follow the house rule: Africa. With UNSPLASH_ACCESS_KEY the Unsplash API
+suggests 3 photos (search always names Africa) and the article credits the
+photographer; otherwise data/savannah-images.json is used.
+
+    OPENROUTER_API_KEY=... python3 scripts/breakout_auto.py --count 1 --report /tmp/r.json
+    python3 scripts/breakout_auto.py --list            # show the pending drafts, write nothing
+"""
+import argparse, datetime, html, json, os, re, subprocess, sys, tempfile, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import savannah_auto as sa
+
+ROOT = sa.ROOT
+DRAFTS = os.path.join(ROOT, 'blog', 'daily', '_src', 'drafts', 'breakout')
+SCHED = os.path.join(ROOT, 'blog', '_src', 'scheduled')
+EDS = sa.EDS
+CATS = {'Fintech': 'Fintech', 'Careers': 'Careers', 'AI': 'AI'}
+SMALL = {str(i) for i in range(0, 11)}
+
+STYLE = """You write evergreen explainers for The Tech Hut (thetechhut.co), read by Kenyan developers, students and
+tech workers on their phones.
+
+Rules:
+- Use ONLY facts in the source texts you are given. Never add numbers, prices, dates, names, phone codes or quotes
+  that are not in them. If a source does not say something the outline asks for, say plainly that it is not public yet.
+- Copy numbers exactly as the source gives them. Attribute claims ("Safaricom says").
+- Plain words, UK spelling, short sentences, one idea per sentence. No hype, no exclamation marks, no emojis.
+- Never use: game-changer, revolutionise, delve, landscape, seamless, cutting-edge, groundbreaking, in today's.
+- Write in your own words. Never copy more than 8 words in a row from a source except a short attributed quote.
+- Markdown only: paragraphs, "- " lists, "1. " lists, | tables |, **bold** for key facts, [text](url) links.
+  No headings inside sections, no HTML, no images.
+- Link only to the source URLs given or to thetechhut.co pages.
+- Photos must reflect Africa: the photo_query names Africa, Kenya or a Kenyan place.
+Return only one JSON object, no other text."""
+
+SCHEMA = """{
+ "seo_title": "max 60 characters, for the browser tab",
+ "description": "140-160 characters for search results",
+ "standfirst": "one or two sentences under the headline, max 220 characters",
+ "category": "Fintech | Careers | AI",
+ "label": "category, a short topic, e.g. 'Fintech &middot; Payments'",
+ "intro": "one paragraph of 50-90 words answering the headline directly, with 2-4 **bold** key facts",
+ "sections": [ {"heading": "the outline heading", "markdown": "80-250 words"} ],   // one per outline heading, same order
+ "quick_answers": [ {"q": "a question Kenyans search for?", "a": "one or two sentences"} ],   // exactly 3
+ "sources": ["S1", "S3"],          // the ids you used
+ "photo_query": "2-5 words for a stock photo that shows Africa",
+ "alt": "what a good photo for this article would show, max 90 characters"
+}"""
+
+
+def front(path):
+    s = open(path).read()
+    m = re.match(r'---\n(.*?)\n---\n(.*)', s, re.S)
+    meta = {}
+    for l in m.group(1).split('\n'):
+        k, _, v = l.partition(': ')
+        meta[k] = json.loads(v) if v.startswith(('"', '[')) else v
+    return meta, m.group(1), m.group(2)
+
+
+def pending():
+    sched = {x['slug'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))}
+    out = []
+    for f in sorted(os.listdir(DRAFTS)):
+        if not f.endswith('.md'): continue
+        meta, _, body = front(os.path.join(DRAFTS, f))
+        if meta.get('status') == 'written': continue
+        if meta.get('slug') in sched or os.path.exists(os.path.join(ROOT, 'blog', meta.get('slug', '_'), 'index.html')): continue
+        outline = re.findall(r'^## (.+)$', body, re.M)
+        out.append(dict(file=f, meta=meta, outline=outline))
+    return out
+
+
+def research(d, log=print):
+    """Sources: every story the source edition cited, then the edition itself."""
+    date = d['file'][:10]
+    path = os.path.join(EDS, date + '.html')
+    srcs = []
+    if os.path.exists(path):
+        ed = open(path).read()
+        seen = set()
+        links = re.findall(r'<a href="(https?://[^"]+)"[^>]*>([^<]+)</a>', ed)
+        kw = sa.words(d['meta'].get('title', '') + ' ' + ' '.join(d['meta'].get('target_keywords', [])))
+        # stories closest to the breakout's topic first
+        def score(u):
+            block = ed[max(0, ed.find(u) - 1500):ed.find(u)]
+            return -len(kw & sa.words(block))
+        for url, outlet in sorted(links, key=lambda x: score(x[0])):
+            if url in seen or len(srcs) >= 6: continue
+            seen.add(url)
+            try:
+                text = sa.text_of(sa.fetch(url).decode('utf-8', 'replace'), limit=5000)
+            except Exception as e:
+                log('  could not read %s: %s' % (url, e)); continue
+            if len(text) < 300: continue
+            srcs.append(dict(outlet=html.unescape(outlet), url=url, title=outlet, text=text))
+        edition_text = sa.strip_tags(re.sub(r'<script.*?</script>', '', ed, flags=re.S))
+        srcs.append(dict(outlet='The Daily Savannah', url=sa.SITE + d['meta'].get('source_edition', '/blog/daily/'),
+                         title='The Daily Savannah, %s' % date, text=edition_text[:5000]))
+    for i, s in enumerate(srcs, 1):
+        s['sid'] = 'S%d' % i
+    return {s['sid']: s for s in srcs}
+
+
+def prompt(d, srcs, today):
+    m = d['meta']
+    lines = ['### %s | %s | %s\n%s' % (k, s['outlet'], s['url'], s['text'][:3500]) for k, s in srcs.items()]
+    return ('Article title: %s\nSearch intent: %s\nTarget keywords: %s\nOutline headings (keep them, in order): %s\n'
+            'Today: %s\n\nJSON shape:\n%s\n\nSources (cite by id; link with their URL):\n\n%s'
+            % (m.get('title'), m.get('search_intent'), ', '.join(m.get('target_keywords', [])),
+               ' | '.join(d['outline']), today.strftime('%-d %B %Y'), SCHEMA, '\n\n'.join(lines)))
+
+
+def check(art, d, srcs, today):
+    issues, warns = [], []
+    I, W = issues.append, warns.append
+    try:
+        secs, qa = art['sections'], art['quick_answers']
+    except (KeyError, TypeError) as e:
+        return ['missing field %s' % e], []
+    pool = sa._num(' '.join(s['text'] + ' ' + s['title'] for s in srcs.values()))
+    lowpool = re.sub(r'\W+', ' ', ' '.join(s['text'] for s in srcs.values())).lower()
+    free = SMALL | {str(today.year), str(today.year + 1), str(today.year - 1)}
+    urls = {s['url'] for s in srcs.values()}
+    texts = [('intro', art.get('intro', ''))] + [('section "%s"' % x.get('heading', '?'), x.get('markdown', '')) for x in secs] + \
+            [('quick answer', q.get('q', '') + ' ' + q.get('a', '')) for q in qa] + \
+            [('description', art.get('description', '')), ('standfirst', art.get('standfirst', ''))]
+    for where, t in texts:
+        plain = re.sub(r'\]\([^)]*\)', ']', t)                       # numbers inside link URLs don't count
+        for n in sa.NUM.findall(sa._num(plain)):
+            if n not in free and n not in pool:
+                I('%s: the number %s is not in the sources' % (where, n))
+        for q in re.findall(r'[“"]([^”"]{25,})[”"]', plain):
+            if re.sub(r'\W+', ' ', q).lower().strip() not in lowpool:
+                I('%s: quote not found in the sources: "%s"' % (where, q[:60]))
+        for u in re.findall(r'\]\(([^)\s]+)\)', t):
+            if not (u in urls or u.startswith('/') or u.startswith(sa.SITE)):
+                I('%s: link to %s is not one of the sources' % (where, u))
+        if re.search(r'<[a-z/][^>]*>|^#', t, re.M): I('%s: contains HTML or a heading' % where)
+        if 'TODO' in t: I('%s: still says TODO' % where)
+        for b in sa.BANNED:
+            if b in t.lower(): W('%s: avoid "%s"' % (where, b))
+    heads = [x.get('heading', '').strip().lower() for x in secs]
+    want = [h.strip().lower() for h in d['outline']]
+    if heads != want: W('section headings differ from the outline: %s' % ' | '.join(x.get('heading', '') for x in secs))
+    words = sum(len(t.split()) for _, t in texts[:len(secs) + 1])
+    if not 500 <= words <= 1900: I('the article is %d words (aim for 700-1500)' % words)
+    if len(qa) != 3: I('%d quick answers (need 3)' % len(qa))
+    if len(art.get('seo_title', '')) > 62: I('seo_title is %d characters (max 60)' % len(art.get('seo_title', '')))
+    if not 120 <= len(art.get('description', '')) <= 170: I('description is %d characters (aim 140-160)' % len(art.get('description', '')))
+    if len(art.get('standfirst', '')) > 260: W('standfirst is long')
+    if art.get('category') not in CATS: I('category %r is not Fintech, Careers or AI' % art.get('category'))
+    if not [s for s in art.get('sources', []) if s in srcs]: I('no valid sources listed')
+    return issues, warns
+
+
+def to_markdown(art, srcs, today):
+    out = [art['intro'].strip(), '']
+    for x in art['sections']:
+        out += ['## ' + x['heading'].strip(), '', x['markdown'].strip(), '']
+    out += ['## Quick answers', '']
+    for q in art['quick_answers']:
+        qq = q['q'].strip()
+        out += ['**%s** %s' % (qq if qq.endswith('?') else qq + '?', q['a'].strip()), '']
+    out += ['_Last checked %s. Figures can change; check the sources below for the latest._' % today.strftime('%-d %B %Y'), '']
+    used = [srcs[s] for s in art.get('sources', []) if s in srcs]
+    out += ['**Sources:** ' + ' · '.join('[%s](%s)' % (s['outlet'], s['url']) for s in used), '']
+    return '\n'.join(out)
+
+
+def mark_written(d, md_body, today):
+    path = os.path.join(DRAFTS, d['file'])
+    meta, raw_front, body = front(path)
+    head = re.match(r'\s*(# .*\n\s*\n_Originally reported in .*?\n)', body)
+    top = head.group(1) if head else '# %s\n\n' % meta.get('title', '')
+    raw_front = re.sub(r'\n(status|written): .*', '', raw_front) + '\nstatus: written\nwritten: %s' % today.isoformat()
+    open(path, 'w').write('---\n%s\n---\n\n%s\n%s' % (raw_front.strip('\n'), top.strip('\n') + '\n', md_body))
+
+
+def next_date(today):
+    dates = [x['date'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))]
+    last = max([datetime.date.fromisoformat(x) for x in dates] + [today])
+    return last + datetime.timedelta(days=1)
+
+
+def related(d, n=3):
+    kw = sa.words(d['meta'].get('title', '') + ' ' + ' '.join(d['meta'].get('target_keywords', [])))
+    cands = []
+    for x in json.load(open(os.path.join(SCHED, 'schedule.json'))):
+        if x['slug'] == d['meta'].get('slug'): continue
+        cands.append((len(kw & sa.words(x['card']['title'])), x['slug']))
+    cands.sort(reverse=True)
+    return [s for score, s in cands[:n] if score > 0]
+
+
+def photo(art, ukey):
+    """-> (image dict for the article, list of options). Unsplash first, then the pool."""
+    options = []
+    if ukey:
+        for q in (art.get('photo_query') or '', '%s Kenya' % art.get('category', ''), 'Nairobi'):
+            q = sa.africanise(q)
+            if q == 'African': continue
+            try:
+                options = sa.unsplash_options(q, ukey)
+            except Exception as e:
+                print('Unsplash search failed: %s' % e); break
+            if options: break
+    if options:
+        return options[0], options
+    p = sa.pick_image({'Fintech': 'FINTECH', 'AI': 'AI', 'Careers': 'CAREERS'}.get(art.get('category'), ''))
+    return p, []
+
+
+def write_one(d, key, ukey, today, log=print):
+    rep = {'draft': d['file'], 'slug': d['meta'].get('slug'), 'title': d['meta'].get('title'), 'status': 'failed',
+           'issues': [], 'warnings': []}
+    srcs = research(d, log)
+    rep['sources'] = [{'outlet': s['outlet'], 'url': s['url']} for s in srcs.values()]
+    if len(srcs) < 2:
+        rep['issues'] = ['only %d readable sources; skipped' % len(srcs)]
+        return rep
+    msgs = [{'role': 'system', 'content': STYLE}, {'role': 'user', 'content': prompt(d, srcs, today)}]
+    best = None
+    for model in sa.pick_models(key):
+        convo = list(msgs)
+        for attempt in (1, 2):
+            try:
+                reply = sa.chat(key, model, convo)
+                art = sa.parse_json(reply)
+            except Exception as e:
+                log('%s attempt %d failed: %s' % (model, attempt, e)); time.sleep(5); break
+            issues, warns = check(art, d, srcs, today)
+            log('%s attempt %d: %d issues, %d warnings' % (model, attempt, len(issues), len(warns)))
+            if best is None or len(issues) < len(best[1]):
+                best = (art, issues, warns, model)
+            if not issues: break
+            convo += [{'role': 'assistant', 'content': reply},
+                      {'role': 'user', 'content': 'The checker found these problems. Fix every one using only the source '
+                       'texts, and return the whole corrected JSON object:\n- ' + '\n- '.join(issues)}]
+        if best and not best[1]: break
+    if not best:
+        rep['issues'] = ['no model returned a usable article']
+        return rep
+    art, issues, warns, model = best
+    try:
+        md_body = to_markdown(art, srcs, today)
+    except Exception as e:
+        rep['issues'] = issues + ['could not assemble the article: %s' % e]
+        return rep
+    img, options = photo(art, ukey)
+    if not img:
+        rep['issues'] = issues + ['no photo available (set UNSPLASH_ACCESS_KEY or add African photos to data/savannah-images.json)']
+        return rep
+    mark_written(d, md_body, today)
+    date = next_date(today)
+    spec = {'draft': d['file'], 'date': date.isoformat(), 'title': art.get('seo_title') or d['meta']['title'],
+            'description': art['description'], 'standfirst': art['standfirst'], 'category': art['category'],
+            'label': art.get('label') or art['category'],
+            'image': img.get('src') or 'https://images.unsplash.com/' + img['id'],
+            'alt': (img.get('alt') or art.get('alt') or '').replace('; a stock image', ''), 'related': related(d)}
+    if img.get('name'):
+        spec['credit'] = {'name': img['name'], 'url': img['profile']}
+        sa.track_download(img, ukey)
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+        json.dump([spec], f, indent=1)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'breakout_to_post.py'), f.name], capture_output=True, text=True)
+    os.remove(f.name)
+    if r.returncode:
+        rep['issues'] = issues + ['breakout_to_post.py failed: %s' % (r.stderr or r.stdout)[-300:]]
+        return rep
+    rep.update(status='ok' if not issues else 'review', issues=issues, warnings=warns, model=model, date=date.isoformat(),
+               photos=[{k: o[k] for k in ('id', 'name', 'page', 'thumb')} for o in options],
+               sources=[{'outlet': srcs[s]['outlet'], 'url': srcs[s]['url']} for s in art.get('sources', []) if s in srcs])
+    return rep
+
+
+def summary_md(reports):
+    out = []
+    for r in reports:
+        st = {'ok': 'checks passed', 'review': 'needs a look', 'failed': 'not written'}[r['status']]
+        out += ['## %s: %s' % (r.get('title', r['draft']), st), '']
+        if r.get('date'): out += ['Scheduled for **%s** at `/blog/%s/`. Model: `%s`' % (r['date'], r['slug'], r.get('model', '')), '']
+        if r['issues']: out += ['### Problems to fix', ''] + ['- ' + i for i in r['issues']] + ['']
+        if r['warnings']: out += ['### Worth a look', ''] + ['- ' + w for w in r['warnings']] + ['']
+        if r.get('photos'):
+            out += ['### Photo options', '', 'Option 1 is used. To change it, replace the image URL in the article and in schedule.json.', '']
+            out += ['%d. [![option %d](%s)](%s) by %s (`%s`)' % (i, i, p['thumb'], p['page'], p['name'], p['id']) for i, p in enumerate(r['photos'], 1)] + ['']
+        if r.get('sources'): out += ['### Sources', ''] + ['- [%s](%s)' % (s['outlet'], s['url']) for s in r['sources']] + ['']
+    return '\n'.join(out) + '\n'
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--count', type=int, default=1)
+    ap.add_argument('--draft', default='', help='write this draft file instead of the oldest pending ones')
+    ap.add_argument('--report', default='')
+    ap.add_argument('--summary', default='')
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args(argv)
+    todo = pending()
+    if a.draft: todo = [d for d in todo if d['file'] == a.draft]
+    if a.list:
+        for d in todo: print('%s  %s' % (d['file'], d['meta'].get('title')))
+        print('%d pending' % len(todo)); return 0
+    key = os.environ.get('OPENROUTER_API_KEY', '')
+    if not key:
+        print('OPENROUTER_API_KEY is not set'); return 1
+    today = datetime.datetime.now(sa.EAT).date()
+    reports = []
+    for d in todo[:a.count]:
+        print('Writing %s' % d['file'])
+        reports.append(write_one(d, key, os.environ.get('UNSPLASH_ACCESS_KEY', ''), today))
+    status = 'none' if not reports else ('ok' if all(r['status'] == 'ok' for r in reports) else
+                                         'review' if any(r['status'] in ('ok', 'review') for r in reports) else 'failed')
+    if a.report:
+        json.dump({'status': status, 'articles': reports}, open(a.report, 'w'), indent=1, ensure_ascii=False)
+    if a.summary:
+        with open(a.summary, 'a') as f: f.write(summary_md(reports) if reports else 'No pending breakout drafts.\n')
+    return 0 if status != 'failed' else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -19,6 +19,7 @@ spec.json: [{ "draft": "2026-11-25-hustler-fund-bridge-loan.md", "date": "2026-1
               "standfirst": "one or two sentences under the headline",
               "category": "Fintech" | "Careers" | "AI", "label": "Fintech &middot; Loans",
               "image": "https://images.unsplash.com/photo-...", "alt": "...",
+              "credit": { "name": "Photographer", "url": "https://unsplash.com/@..." },   (optional; required for Unsplash API photos)
               "related": ["blog-slug", ...],
               "sponsor": { "name": "PesaLens", "url": "https://pesalens.co.ke" } }]   (optional)
 A "sponsor" makes it a paid article: it is labelled Sponsored above the headline,
@@ -132,7 +133,8 @@ def build(spec, titles):
     key = CAT_KEY.get(spec['category'], 'careers')   # highlight this article's section in the blog bar
     body_top = body_top.replace('<a class="cat on" href="/blog/#c=', '<a class="cat" href="/blog/#c=').replace(
         '<a class="cat" href="/blog/#c=%s">' % key, '<a class="cat on" href="/blog/#c=%s">' % key)
-    img = spec['image'] + '?q=80&w=1200&auto=format&fit=crop'
+    sep = '&' if '?' in spec['image'] else '?'          # Unsplash API URLs already carry ?ixid=...
+    img = spec['image'] + sep + 'q=80&w=1200&auto=format&fit=crop'
     e = lambda x: html.escape(x, quote=True)
     ld = [{'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': meta['title'], 'description': spec['description'],
            'image': img, 'datePublished': '{{DATE_ISO}}', 'dateModified': '{{DATE_ISO}}',
@@ -190,7 +192,7 @@ def build(spec, titles):
 %(content)s
 <p><a class="btn mint" href="%(cu)s"%(cx)s>%(cl)s</a></p>
 %(sources)s
-%(disclose)s<p class="callout note">%(note)s Photo: Unsplash.</p>
+%(disclose)s<p class="callout note">%(note)s %(credit)s</p>
       </div>
       <a class="backlink" href="/blog/">&larr; Back to the blog</a>
     </div>
@@ -212,7 +214,9 @@ def build(spec, titles):
 </main>''' % {'img': e(img), 'alt': e(spec['alt']), 'ck': CAT_KEY.get(spec['category'], 'careers'), 'label': spec['label'],
               'h1': html.escape(meta['title']), 'sf': html.escape(spec['standfirst']), 'content': content,
               'cu': cta[0], 'cx': ' target="_blank" rel="noopener"' if ext else '', 'cl': cta[1], 'sources': sources,
-              'note': note, 'related': related, 'tag': tag, 'disclose': disclose}
+              'note': note, 'related': related, 'tag': tag, 'disclose': disclose,
+              'credit': ('Photo: <a href="%s" target="_blank" rel="noopener">%s</a> on <a href="https://unsplash.com/?utm_source=the_tech_hut&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>.'
+                         % (e(spec['credit']['url']), html.escape(spec['credit']['name']))) if spec.get('credit') else 'Photo: Unsplash.'}
     return slug, head + head_tail + '</head>\n' + body_top + main + foot, meta
 
 
@@ -247,7 +251,7 @@ def main():
         schedule = [x for x in schedule if x['slug'] != slug]
         schedule.append({'slug': slug, 'date': s['date'], 'card': {
             'title': meta['title'], 'excerpt': s['standfirst'], 'category': s['category'],
-            'image': s['image'] + '?q=80&w=800&auto=format&fit=crop'}})
+            'image': s['image'] + ('&' if '?' in s['image'] else '?') + 'q=80&w=800&auto=format&fit=crop'}})
         if s.get('sponsor'):
             schedule[-1]['card']['sponsored'] = s['sponsor']['name']
         print('scheduled %s for %s' % (slug, s['date']))
