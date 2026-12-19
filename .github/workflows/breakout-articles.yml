@@ -4,7 +4,7 @@
 # blog/daily/_src/drafts/breakout/. Each run, scripts/breakout_auto.py takes the oldest
 # pending drafts, reads the sources their edition cited, has a free OpenRouter model
 # write the article, checks every number, quote and link against the sources, and
-# schedules it for the day after the last scheduled article (publish_scheduled.py
+# schedules it on the first day with room, 3 articles a day (publish_scheduled.py
 # releases it on that date). Photos come from the Unsplash API with the Africa rule.
 #
 #   Review mode (default): the articles go to a pull request. Read them, edit the draft

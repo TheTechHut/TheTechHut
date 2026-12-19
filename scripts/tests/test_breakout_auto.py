@@ -71,5 +71,21 @@ class Markdown(unittest.TestCase):
         self.assertIn('**Sources:** [Techweez](https://techweez.com/a) · [Tech-ish]', md)
 
 
+
+class Scheduling(unittest.TestCase):
+    def test_next_date_fills_days_to_three(self):
+        import tempfile
+        tmp = tempfile.mkdtemp(); saved = ba.SCHED; ba.SCHED = tmp
+        try:
+            sched = [{'slug': 'a%d' % i, 'date': '2026-12-20'} for i in range(3)] + [{'slug': 'b', 'date': '2026-12-21'}]
+            json.dump(sched, open(os.path.join(tmp, 'schedule.json'), 'w'))
+            self.assertEqual(ba.next_date(TODAY), datetime.date(2026, 12, 21))
+            sched += [{'slug': 'c%d' % i, 'date': '2026-12-21'} for i in range(2)]
+            json.dump(sched, open(os.path.join(tmp, 'schedule.json'), 'w'))
+            self.assertEqual(ba.next_date(TODAY), datetime.date(2026, 12, 22))
+        finally:
+            ba.SCHED = saved
+
+
 if __name__ == '__main__':
     unittest.main()

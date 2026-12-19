@@ -13,7 +13,7 @@ drafts into finished, scheduled articles:
   3. Check (code). Every number and quote must be in the source text, links must be
      to sources or to thetechhut.co, lengths must fit. Problems go back once.
   4. Schedule. The draft is marked written, scripts/breakout_to_post.py builds the
-     page, and it is dated the day after the last scheduled article.
+     page, and it is dated on the first day with room (ARTICLES_PER_DAY, default 3).
 
 Photos follow the house rule: Africa. With UNSPLASH_ACCESS_KEY the Unsplash API
 suggests 3 photos (search always names Africa) and the article credits the
@@ -194,10 +194,18 @@ def mark_written(d, md_body, today):
     open(path, 'w').write('---\n%s\n---\n\n%s\n%s' % (raw_front.strip('\n'), top.strip('\n') + '\n', md_body))
 
 
+PER_DAY = int(os.environ.get('ARTICLES_PER_DAY', '3') or 3)   # blog articles released per day
+
+
 def next_date(today):
-    dates = [x['date'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))]
-    last = max([datetime.date.fromisoformat(x) for x in dates] + [today])
-    return last + datetime.timedelta(days=1)
+    """The first day after today that still has room for an article (PER_DAY a day)."""
+    count = {}
+    for x in json.load(open(os.path.join(SCHED, 'schedule.json'))):
+        count[x['date']] = count.get(x['date'], 0) + 1
+    d = today + datetime.timedelta(days=1)
+    while count.get(d.isoformat(), 0) >= PER_DAY:
+        d += datetime.timedelta(days=1)
+    return d
 
 
 def related(d, n=3):
