@@ -15,6 +15,8 @@
 # Setup (Settings -> Secrets and variables -> Actions):
 #   secret   OPENROUTER_API_KEY     a key from openrouter.ai (free models need no credit;
 #                                   a one-off $10 top-up raises the free limit from 50 to 1,000 calls a day)
+#   secret   GEMINI_API_KEY         recommended: a free key from aistudio.google.com/apikey; Gemini is tried
+#                                   first and is rarely busy, unlike OpenRouter's free models
 #   variable OPENROUTER_FALLBACK_MODEL  optional: a paid model used only when every free model is busy
 #   variable OPENROUTER_MODEL       optional, e.g. qwen/qwen3-235b-a22b:free (comma-separate to give fallbacks)
 #   variable SAVANNAH_AUTO_PUBLISH  optional, "false" to send every edition to a pull request for review
@@ -84,6 +86,8 @@ jobs:
         if: steps.done.outputs.skip != 'yes'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           OPENROUTER_FALLBACK_MODEL: ${{ vars.OPENROUTER_FALLBACK_MODEL }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}

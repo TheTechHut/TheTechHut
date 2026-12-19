@@ -504,8 +504,8 @@ def main(argv=None):
         for d in todo: print('%s  %s' % (d['file'], d['meta'].get('title')))
         print('%d pending' % len(todo)); return 0
     key = os.environ.get('OPENROUTER_API_KEY', '')
-    if not key:
-        print('OPENROUTER_API_KEY is not set'); return 1
+    if not key and not os.environ.get('GEMINI_API_KEY'):
+        print('neither OPENROUTER_API_KEY nor GEMINI_API_KEY is set'); return 1
     today = datetime.datetime.now(sa.EAT).date()
     reports = []
     for d in todo[:a.count]:

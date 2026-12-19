@@ -171,6 +171,54 @@ class Retries(unittest.TestCase):
             sa.fetch = saved
 
 
+class Models(unittest.TestCase):
+    LIST = {'data': [
+        {'id': 'google/gemma-4-31b-it:free', 'context_length': 128000, 'created': 5},
+        {'id': 'google/gemma-4-26b-a4b-it:free', 'context_length': 128000, 'created': 4},
+        {'id': 'qwen/qwen3-235b-a22b:free', 'context_length': 128000, 'created': 3},
+        {'id': 'scaledown/toolcall-fast:free', 'context_length': 128000, 'created': 9},
+        {'id': 'recursive/flint-v1.1:free', 'context_length': 128000, 'created': 9},
+        {'id': 'meta-llama/llama-3.3-70b-instruct:free', 'context_length': 128000, 'created': 2},
+        {'id': 'openai/gpt-4o', 'context_length': 128000, 'created': 9}]}
+
+    def run_pick(self, env):
+        saved, old = sa.fetch, dict(os.environ)
+        sa.fetch = lambda url, **k: json.dumps(self.LIST if 'openrouter' in url else
+                                               {'data': [{'id': 'models/gemini-2.5-flash'}, {'id': 'models/gemini-3.0-flash-preview'},
+                                                         {'id': 'models/gemini-2.5-flash-lite'}]}).encode()
+        for k in ('GEMINI_API_KEY', 'GEMINI_MODEL', 'OPENROUTER_MODEL', 'OPENROUTER_FALLBACK_MODEL'): os.environ.pop(k, None)
+        os.environ.update(env)
+        try:
+            return sa.pick_models('k', log=lambda *a: None)
+        finally:
+            sa.fetch = saved; os.environ.clear(); os.environ.update(old)
+
+    def test_only_general_models_one_per_family_first(self):
+        m = self.run_pick({})
+        self.assertEqual(m[:3], ['qwen/qwen3-235b-a22b:free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-4-31b-it:free'])
+        self.assertNotIn('scaledown/toolcall-fast:free', m)
+        self.assertNotIn('recursive/flint-v1.1:free', m)
+        self.assertNotIn('openai/gpt-4o', m)
+
+    def test_gemini_first_when_key_set(self):
+        self.assertEqual(self.run_pick({'GEMINI_API_KEY': 'g'})[0], 'gemini:gemini-3.0-flash-preview')
+        self.assertEqual(self.run_pick({'GEMINI_API_KEY': 'g', 'GEMINI_MODEL': 'gemini-2.5-pro'})[0], 'gemini:gemini-2.5-pro')
+
+    def test_gemini_call_goes_to_google(self):
+        seen = {}
+        def fake(url, **k):
+            seen['url'], seen['auth'], seen['body'] = url, k['headers']['Authorization'], json.loads(k['data'])
+            return json.dumps({'choices': [{'message': {'content': 'hi'}}]}).encode()
+        saved = sa.fetch; sa.fetch = fake; os.environ['GEMINI_API_KEY'] = 'g'
+        try:
+            self.assertEqual(sa.chat('or', 'gemini:gemini-2.5-flash', []), 'hi')
+        finally:
+            sa.fetch = saved; os.environ.pop('GEMINI_API_KEY')
+        self.assertTrue(seen['url'].startswith('https://generativelanguage.googleapis.com/'))
+        self.assertEqual(seen['auth'], 'Bearer g')
+        self.assertEqual(seen['body']['model'], 'gemini-2.5-flash')
+
+
 if __name__ == '__main__':
     unittest.main()
 

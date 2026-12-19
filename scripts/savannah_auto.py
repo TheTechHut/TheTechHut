@@ -24,6 +24,9 @@ Secrets / settings (never commit them):
   UNSPLASH_ACCESS_KEY  optional: suggests 3 lead photos from the Unsplash API for review (Unsplash's
                        guidelines ask for non-automated use, so photos are only taken from the API
                        when a person reviews the edition; auto-published editions use data/savannah-images.json)
+  GEMINI_API_KEY       optional, a GitHub Actions secret: a free Google AI Studio key (aistudio.google.com/apikey).
+                       Gemini is then tried first; it is far less often busy than OpenRouter's free models.
+  GEMINI_MODEL         optional: the Gemini model (default: the newest gemini-X-flash the key can use)
   OPENROUTER_FALLBACK_MODEL  optional: a paid model tried only when every free model is busy or failing
   OPENROUTER_MODEL     optional: comma-separated model ids to try first (e.g. "qwen/qwen3-235b-a22b:free").
                        Without it the newest free Qwen model is used, then other free models.
@@ -220,22 +223,53 @@ def gather(end, hours=30, log=print):
 
 # ---------------------------------------------------------------- the model
 
-def pick_models(key, log=print):
-    first = [m.strip() for m in os.environ.get('OPENROUTER_MODEL', '').split(',') if m.strip()]
-    free = []
+# Free OpenRouter models from general-purpose families. Others (tool-call routers, tiny or
+# experimental models) cannot write the edition's JSON and only waste a turn.
+FAMILIES = ['qwen', 'deepseek', 'llama', 'gpt-oss', 'glm', 'kimi', 'mistral', 'nemotron', 'gemma']
+GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/'
+
+
+def gemini_model(log=print):
+    """The Gemini model to use through Google AI Studio's free tier, or '' when GEMINI_API_KEY is not set."""
+    gkey = os.environ.get('GEMINI_API_KEY', '').strip()
+    if not gkey: return ''
+    if os.environ.get('GEMINI_MODEL', '').strip(): return os.environ['GEMINI_MODEL'].strip()
     try:
-        data = json.loads(fetch('https://openrouter.ai/api/v1/models', headers={'Authorization': 'Bearer ' + key}))
-        for m in data.get('data', []):
-            if m['id'].endswith(':free') and (m.get('context_length') or 0) >= 32000:
-                free.append((m['id'], m.get('created', 0)))
+        data = json.loads(fetch(GEMINI + 'models', headers={'Authorization': 'Bearer ' + gkey}))
+        ids = [m['id'].split('/')[-1] for m in data.get('data', [])]
     except Exception as e:
-        log('Could not list OpenRouter models: %s' % e)
-    rank = lambda mid: next((i for i, k in enumerate(['qwen', 'deepseek', 'llama', 'gemma', 'mistral']) if k in mid), 9)
-    free.sort(key=lambda x: (rank(x[0]), -x[1]))
+        log('Could not list Gemini models: %s' % e)
+        return 'gemini-2.5-flash'
+    ok = [i for i in ids if re.fullmatch(r'gemini-[\d.]+-flash(-preview)?', i)]
+    ver = lambda i: [float(x) for x in re.findall(r'[\d.]+', i)[:1]] + [0 if 'preview' in i else 1]
+    return max(ok, key=ver) if ok else 'gemini-2.5-flash'
+
+
+def pick_models(key, log=print):
+    """Models to try in order: OPENROUTER_MODEL, Gemini (if GEMINI_API_KEY is set), the best free
+    OpenRouter model of each family (so one busy provider does not sink them all), then the paid fallback."""
+    first = [m.strip() for m in os.environ.get('OPENROUTER_MODEL', '').split(',') if m.strip()]
+    g = gemini_model(log)
+    if g: first.append('gemini:' + g)
+    free = []
+    if key:
+        try:
+            data = json.loads(fetch('https://openrouter.ai/api/v1/models', headers={'Authorization': 'Bearer ' + key}))
+            for m in data.get('data', []):
+                if m['id'].endswith(':free') and (m.get('context_length') or 0) >= 32000:
+                    free.append((m['id'], m.get('created', 0)))
+        except Exception as e:
+            log('Could not list OpenRouter models: %s' % e)
+    family = lambda mid: next((i for i, k in enumerate(FAMILIES) if k in mid.lower()), None)
+    free = [f for f in free if family(f[0]) is not None]
+    free.sort(key=lambda x: (family(x[0]), -x[1]))
+    seen, lead, rest = set(), [], []
+    for m, _ in free:                       # newest of each family first, then the others
+        (rest if family(m) in seen else lead).append(m); seen.add(family(m))
     out = []
-    for m in first + [m for m, _ in free]:
+    for m in first + lead + rest:
         if m not in out: out.append(m)
-    out = out[:6]
+    out = out[:len(first) + 6]
     # Optional paid model, tried only after every free one failed (free models are often rate-limited).
     fallback = os.environ.get('OPENROUTER_FALLBACK_MODEL', '').strip()
     if fallback and fallback not in out: out.append(fallback)
@@ -246,18 +280,27 @@ RETRY_WAITS = (20, 45)     # seconds to wait before retrying a busy free model (
 
 
 def chat(key, model, messages, waits=None):
-    body = json.dumps({'model': model, 'messages': messages, 'temperature': 0.3, 'max_tokens': 7000}).encode()
+    if model.startswith('gemini:'):        # Google AI Studio, through its OpenAI-compatible endpoint
+        url, who = GEMINI + 'chat/completions', 'Gemini'
+        auth = os.environ.get('GEMINI_API_KEY', '').strip()
+        body = {'model': model[7:], 'messages': messages, 'temperature': 0.3, 'max_tokens': 16000}
+    else:
+        url, who, auth = 'https://openrouter.ai/api/v1/chat/completions', 'OpenRouter', key
+        body = {'model': model, 'messages': messages, 'temperature': 0.3, 'max_tokens': 7000}
+    body = json.dumps(body).encode()
     waits = RETRY_WAITS if waits is None else waits
     for attempt in range(len(waits) + 1):
         try:
-            raw = fetch('https://openrouter.ai/api/v1/chat/completions', timeout=240, data=body, headers={
-                'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
+            raw = fetch(url, timeout=240, data=body, headers={
+                'Authorization': 'Bearer ' + auth, 'Content-Type': 'application/json',
                 'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
             break
         except urllib.error.HTTPError as e:            # OpenRouter explains the problem in the body; keep it
             detail = e.read().decode('utf-8', 'replace')
             try:
-                detail = json.loads(detail)['error']['message']
+                detail = json.loads(detail)
+                if isinstance(detail, list): detail = detail[0]
+                detail = detail['error']['message']
             except Exception:
                 pass
             if e.code in (429, 502, 503) and attempt < len(waits):
@@ -269,7 +312,7 @@ def chat(key, model, messages, waits=None):
                 print('  %s is busy (HTTP %s); retrying in %ds' % (model, e.code, wait))
                 time.sleep(wait)
                 continue
-            raise RuntimeError('HTTP %s from OpenRouter: %s' % (e.code, str(detail)[:300]))
+            raise RuntimeError('HTTP %s from %s: %s' % (e.code, who, str(detail)[:300]))
     r = json.loads(raw)
     if 'error' in r: raise RuntimeError(str(r['error'])[:200])
     return r['choices'][0]['message']['content'] or ''
@@ -621,8 +664,8 @@ def main(argv=None):
         report['issues'] = ['only %d new stories found; no edition written' % len(cands)]
         return done(1)
     key = os.environ.get('OPENROUTER_API_KEY', '')
-    if not key:
-        report['issues'] = ['OPENROUTER_API_KEY is not set']
+    if not key and not os.environ.get('GEMINI_API_KEY'):
+        report['issues'] = ['neither OPENROUTER_API_KEY nor GEMINI_API_KEY is set']
         return done(1)
     number = last_number() + 1
     recent = []
@@ -634,7 +677,7 @@ def main(argv=None):
     best, errors = None, []
     models = pick_models(key)
     if not models:
-        errors.append('no free OpenRouter model found (set the OPENROUTER_MODEL variable)')
+        errors.append('no model found (set GEMINI_API_KEY or the OPENROUTER_MODEL variable)')
     for model in models:
         convo = list(msgs)
         for attempt in (1, 2):
