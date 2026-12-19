@@ -15,6 +15,7 @@
 # Setup (Settings -> Secrets and variables -> Actions):
 #   secret   OPENROUTER_API_KEY     a key from openrouter.ai (free models need no credit;
 #                                   a one-off $10 top-up raises the free limit from 50 to 1,000 calls a day)
+#   variable OPENROUTER_FALLBACK_MODEL  optional: a paid model used only when every free model is busy
 #   variable OPENROUTER_MODEL       optional, e.g. qwen/qwen3-235b-a22b:free (comma-separate to give fallbacks)
 #   variable SAVANNAH_AUTO_PUBLISH  optional, "true" to publish without review when checks pass
 #   secret   UNSPLASH_ACCESS_KEY    optional: 3 lead-photo options from the Unsplash API in each pull request
@@ -29,6 +30,10 @@ name: Daily Savannah
 'on':
   schedule:
     - cron: '41 13 * * *'      # 16:41 Nairobi time, ready for review before the 9 PM WhatsApp post
+    # Retries, in case free models were busy (HTTP 429). Each one stops at once if the day's
+    # edition is already on chore/redesign or waiting in a savannah/<date> pull request.
+    - cron: '53 14 * * *'      # 17:53 Nairobi time
+    - cron: '7 16 * * *'       # 19:07 Nairobi time
   workflow_dispatch:
     inputs:
       date:
@@ -58,14 +63,29 @@ jobs:
         with:
           ref: chore/redesign
 
+      - name: Already written today?
+        id: done
+        env:
+          IN_DATE: ${{ github.event.inputs.date }}
+          IN_FORCE: ${{ github.event.inputs.force }}
+        run: |
+          d="${IN_DATE:-$(TZ=Africa/Nairobi date +%F)}"
+          if [ "$IN_FORCE" != "true" ] && { [ -f "blog/daily/_src/editions/$d.html" ] || git ls-remote --exit-code --heads origin "savannah/$d" >/dev/null; }; then
+            echo "The $d edition is already written or waiting for review; nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Unit tests
+        if: steps.done.outputs.skip != 'yes'
         run: python3 -m unittest scripts/tests/test_savannah_auto.py
 
       - name: Write the edition
         id: write
+        if: steps.done.outputs.skip != 'yes'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          OPENROUTER_FALLBACK_MODEL: ${{ vars.OPENROUTER_FALLBACK_MODEL }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SAVANNAH_AUTO_PUBLISH: ${{ vars.SAVANNAH_AUTO_PUBLISH }}
           IN_DATE: ${{ github.event.inputs.date }}

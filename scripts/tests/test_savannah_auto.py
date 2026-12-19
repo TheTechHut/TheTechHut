@@ -141,6 +141,36 @@ class Parsing(unittest.TestCase):
         self.assertLess(sa.similar('Safaricom launches cross-border M-PESA', 'Kenya Power cleans fibre'), 0.3)
 
 
+
+class Retries(unittest.TestCase):
+    def test_busy_model_is_retried_then_succeeds(self):
+        import io, urllib.error
+        calls = []
+        def fake(url, **k):
+            calls.append(url)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(url, 429, 'Too Many Requests', {}, io.BytesIO(b'{"error":{"message":"rate limited"}}'))
+            return json.dumps({'choices': [{'message': {'content': '{"ok": 1}'}}]}).encode()
+        saved = sa.fetch; sa.fetch = fake
+        try:
+            self.assertEqual(sa.chat('k', 'm:free', [], waits=(0, 0)), '{"ok": 1}')
+            self.assertEqual(len(calls), 3)
+        finally:
+            sa.fetch = saved
+
+    def test_error_message_is_kept(self):
+        import io, urllib.error
+        def fake(url, **k):
+            raise urllib.error.HTTPError(url, 401, 'Unauthorized', {}, io.BytesIO(b'{"error":{"message":"No auth credentials found"}}'))
+        saved = sa.fetch; sa.fetch = fake
+        try:
+            with self.assertRaises(RuntimeError) as c:
+                sa.chat('k', 'm', [], waits=(0,))
+            self.assertIn('No auth credentials found', str(c.exception))
+        finally:
+            sa.fetch = saved
+
+
 if __name__ == '__main__':
     unittest.main()
 

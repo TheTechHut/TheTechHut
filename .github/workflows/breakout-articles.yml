@@ -61,6 +61,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          OPENROUTER_FALLBACK_MODEL: ${{ vars.OPENROUTER_FALLBACK_MODEL }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           IN_COUNT: ${{ github.event.inputs.count || vars.BREAKOUT_PER_RUN || '1' }}
           IN_DRAFT: ${{ github.event.inputs.draft }}

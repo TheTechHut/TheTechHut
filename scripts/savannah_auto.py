@@ -24,6 +24,7 @@ Secrets / settings (never commit them):
   UNSPLASH_ACCESS_KEY  optional: suggests 3 lead photos from the Unsplash API for review (Unsplash's
                        guidelines ask for non-automated use, so photos are only taken from the API
                        when a person reviews the edition; auto-published editions use data/savannah-images.json)
+  OPENROUTER_FALLBACK_MODEL  optional: a paid model tried only when every free model is busy or failing
   OPENROUTER_MODEL     optional: comma-separated model ids to try first (e.g. "qwen/qwen3-235b-a22b:free").
                        Without it the newest free Qwen model is used, then other free models.
 
@@ -234,22 +235,41 @@ def pick_models(key, log=print):
     out = []
     for m in first + [m for m, _ in free]:
         if m not in out: out.append(m)
-    return out[:3]
+    out = out[:6]
+    # Optional paid model, tried only after every free one failed (free models are often rate-limited).
+    fallback = os.environ.get('OPENROUTER_FALLBACK_MODEL', '').strip()
+    if fallback and fallback not in out: out.append(fallback)
+    return out
 
 
-def chat(key, model, messages):
+RETRY_WAITS = (20, 45)     # seconds to wait before retrying a busy free model (HTTP 429/502/503)
+
+
+def chat(key, model, messages, waits=None):
     body = json.dumps({'model': model, 'messages': messages, 'temperature': 0.3, 'max_tokens': 7000}).encode()
-    try:
-        raw = fetch('https://openrouter.ai/api/v1/chat/completions', timeout=240, data=body, headers={
-            'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
-            'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
-    except urllib.error.HTTPError as e:            # OpenRouter explains the problem in the body; keep it
-        detail = e.read().decode('utf-8', 'replace')
+    waits = RETRY_WAITS if waits is None else waits
+    for attempt in range(len(waits) + 1):
         try:
-            detail = json.loads(detail)['error']['message']
-        except Exception:
-            pass
-        raise RuntimeError('HTTP %s from OpenRouter: %s' % (e.code, str(detail)[:300]))
+            raw = fetch('https://openrouter.ai/api/v1/chat/completions', timeout=240, data=body, headers={
+                'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
+                'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
+            break
+        except urllib.error.HTTPError as e:            # OpenRouter explains the problem in the body; keep it
+            detail = e.read().decode('utf-8', 'replace')
+            try:
+                detail = json.loads(detail)['error']['message']
+            except Exception:
+                pass
+            if e.code in (429, 502, 503) and attempt < len(waits):
+                wait = waits[attempt]
+                try:
+                    wait = max(wait, min(120, int(e.headers.get('Retry-After') or 0)))
+                except Exception:
+                    pass
+                print('  %s is busy (HTTP %s); retrying in %ds' % (model, e.code, wait))
+                time.sleep(wait)
+                continue
+            raise RuntimeError('HTTP %s from OpenRouter: %s' % (e.code, str(detail)[:300]))
     r = json.loads(raw)
     if 'error' in r: raise RuntimeError(str(r['error'])[:200])
     return r['choices'][0]['message']['content'] or ''
