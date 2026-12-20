@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-19",
- "company_count": 57,
- "role_count": 543,
- "local_role_count": 148,
- "roles_scanned": 3566,
+ "updated": "2026-12-20",
+ "company_count": 60,
+ "role_count": 535,
+ "local_role_count": 156,
+ "roles_scanned": 3558,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -26,8 +26,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 71,
-   "total": 72,
+   "eligible": 66,
+   "total": 66,
    "locations": [
     "Worldwide"
    ]
@@ -35,8 +35,8 @@
   {
    "company": "Supabase",
    "platform": "ashby",
-   "eligible": 51,
-   "total": 85,
+   "eligible": 50,
+   "total": 84,
    "locations": [
     "Remote, Global",
     "Remote, EMEA",
@@ -47,8 +47,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 45,
-   "total": 45,
+   "eligible": 43,
+   "total": 43,
    "locations": [
     "Worldwide"
    ]
@@ -74,8 +74,8 @@
   {
    "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 10,
-   "total": 10,
+   "eligible": 12,
+   "total": 12,
    "locations": [
     "Worldwide"
    ]
@@ -91,15 +91,6 @@
     "EMEA - Remote",
     "UNITED STATES - Remote, EMEA - Remote, LATAM - Remote, CANADA - Remote",
     "United States - Remote, EMEA - Remote"
-   ]
-  },
-  {
-   "company": "Clera",
-   "platform": "himalayas",
-   "eligible": 7,
-   "total": 7,
-   "locations": [
-    "Worldwide"
    ]
   },
   {
@@ -144,7 +135,7 @@
    ]
   },
   {
-   "company": "Bjak",
+   "company": "Clera",
    "platform": "himalayas",
    "eligible": 4,
    "total": 4,
@@ -205,6 +196,15 @@
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
+   ]
+  },
+  {
+   "company": "Deccan AI",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -292,7 +292,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 191,
+   "total": 192,
    "locations": [
     "Global"
    ]
@@ -304,6 +304,42 @@
    "total": 26,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Elvoro",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Enveritas",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Snackathon Foods",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Banco Plata, S.A., Instituci\u00f3n de Banca M\u00faltiple",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -326,15 +362,6 @@
   },
   {
    "company": "Scopic",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Wendt Partners",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -505,12 +532,30 @@
    ]
   },
   {
-   "company": "Colonist",
-   "platform": "himalayas",
+   "company": "Softgic",
+   "platform": "jobicy",
    "eligible": 1,
    "total": 1,
    "locations": [
-    "Worldwide"
+    "Anywhere"
+   ]
+  },
+  {
+   "company": "OKX",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 2,
+   "locations": [
+    "EMEA"
+   ]
+  },
+  {
+   "company": "Databento",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA"
    ]
   },
   {
@@ -520,24 +565,6 @@
    "total": 1,
    "locations": [
     "EMEA"
-   ]
-  },
-  {
-   "company": "Flex",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Anywhere"
-   ]
-  },
-  {
-   "company": "Softgic",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Anywhere"
    ]
   }
  ]
