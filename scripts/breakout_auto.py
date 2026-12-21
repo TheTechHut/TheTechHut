@@ -275,6 +275,29 @@ def prompt(d, srcs, today):
                ' | '.join(d['outline']), today.strftime('%-d %B %Y'), SCHEMA, '\n\n'.join(lines)))
 
 
+SCALE = {'thousand': 1e3, 'k': 1e3, 'million': 1e6, 'mn': 1e6, 'm': 1e6, 'billion': 1e9, 'bn': 1e9, 'b': 1e9,
+         'trillion': 1e12, 'tn': 1e12}
+VAL = re.compile(r'(\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|mn|bn|tn|k|m|b)\b)?', re.I)
+
+
+def values(text):
+    """Every number in a text as a value, with its scale word applied: '2.7 billion' -> 2.7e9."""
+    return [float(n) * SCALE.get((w or '').lower(), 1) for n, w in VAL.findall(sa._num(text))]
+
+
+def rounded_from(n, word, vals):
+    """True when n (with its scale word) is a source number rounded or cut short: '2.69 billion' or '2.7 billion'
+    for 2,696,335,021, or '85%' for 85.4%. It must keep at least two significant digits, so
+    '3 billion' or a number worked out from the sources ('29 million a day') still fails."""
+    if len(n.replace('.', '').lstrip('0')) < 2:
+        return False
+    scale = SCALE.get((word or '').lower(), 1)
+    step = 10 ** -(len(n.split('.')[1]) if '.' in n else 0) * scale      # the size of the last digit
+    v = float(n) * scale
+    eps = step * 1e-9
+    return any(-step / 2 - eps <= x - v < step + eps for x in vals)     # rounded, or cut off ('over 2.69 billion')
+
+
 def check(art, d, srcs, today):
     issues, warns = [], []
     I, W = issues.append, warns.append
@@ -285,14 +308,15 @@ def check(art, d, srcs, today):
     pool = sa._num(' '.join(s['text'] + ' ' + s['title'] for s in srcs.values()))
     lowpool = re.sub(r'\W+', ' ', ' '.join(s['text'] for s in srcs.values())).lower()
     free = SMALL | {str(today.year), str(today.year + 1), str(today.year - 1)}
+    vals = values(' '.join(s['text'] + ' ' + s['title'] for s in srcs.values()))
     urls = {s['url'] for s in srcs.values()}
     texts = [('intro', art.get('intro', ''))] + [('section "%s"' % x.get('heading', '?'), x.get('markdown', '')) for x in secs] + \
             [('quick answer', q.get('q', '') + ' ' + q.get('a', '')) for q in qa] + \
             [('description', art.get('description', '')), ('standfirst', art.get('standfirst', ''))]
     for where, t in texts:
         plain = re.sub(r'\]\([^)]*\)', ']', t)                       # numbers inside link URLs don't count
-        for n in sa.NUM.findall(sa._num(plain)):
-            if n not in free and n not in pool:
+        for n, word in VAL.findall(sa._num(plain)):
+            if n not in free and n not in pool and not rounded_from(n, word, vals):
                 I('%s: the number %s is not in the sources' % (where, n))
         for q in re.findall(r'[“"]([^”"]{25,})[”"]', plain):
             if re.sub(r'\W+', ' ', q).lower().strip() not in lowpool:

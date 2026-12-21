@@ -117,6 +117,18 @@ class FailedChecks(unittest.TestCase):
             else: os.environ['BREAKOUT_AUTO_PUBLISH'] = old
 
 
+class RoundedNumbers(unittest.TestCase):
+    VALS = ba.values('Kenya logged 2,696,335,021 threat events, 27,435,527 web attacks, a rise of 85.4%, and 2.7bn in total.')
+
+    def test_rounded_forms_pass(self):
+        for n, w in [('2.69', 'billion'), ('2.7', 'billion'), ('27.4', 'million'), ('85', ''), ('2.70', 'bn')]:
+            self.assertTrue(ba.rounded_from(n, w, self.VALS), (n, w))
+
+    def test_invented_or_coarse_numbers_fail(self):
+        for n, w in [('29', 'million'), ('3', 'billion'), ('2.5', 'billion'), ('86', ''), ('2.68', 'billion')]:
+            self.assertFalse(ba.rounded_from(n, w, self.VALS), (n, w))
+
+
 if __name__ == '__main__':
     unittest.main()
 
