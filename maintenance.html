@@ -119,7 +119,7 @@ h1 span{display:block;background:linear-gradient(95deg,#159d7f,#18b68a,#0f816d);
 </footer>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.13.0/lottie_light.min.js"></script>
 <script>
-(function(){
+window.addEventListener('DOMContentLoaded',function(){
   var motion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(motion)return;
   var card=document.getElementById('motion-card');
@@ -135,7 +135,7 @@ h1 span{display:block;background:linear-gradient(95deg,#159d7f,#18b68a,#0f816d);
       animation.addEventListener('DOMLoaded',function(){card.classList.add('is-animated');});
       animation.addEventListener('data_failed',function(){card.classList.remove('is-animated');});
     }).catch(function(){ /* Keep static SVG visible if the player or asset cannot load. */ });
-})();
+});
 </script>
 </body>
 </html>
