@@ -113,4 +113,12 @@ jobs:
           PY
           titles=$(python3 -c "import json,sys; print('; '.join(a['title'] for a in json.load(open(sys.argv[1]))['articles'] if a['status']!='failed')[:200])" "$RUNNER_TEMP/report.json")
           prefix=""; [ "$STATUS" = "ok" ] || prefix="[needs a look] "
-          gh pr create --base chore/redesign --head "$branch" --title "${prefix}Breakout: $titles" --body-file "$RUNNER_TEMP/body.md"
+          # Organisation settings may not let Actions open pull requests. Then the branch is still
+          # pushed: link to it from the run summary instead of failing the run.
+          if ! gh pr create --base chore/redesign --head "$branch" --title "${prefix}Breakout: $titles" --body-file "$RUNNER_TEMP/body.md"; then
+            { echo "### Open the pull request yourself"
+              echo "GitHub Actions is not allowed to open pull requests in this repository, so the draft is on the branch \`$branch\`."
+              echo "[Open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/chore/redesign...$branch?expand=1&title=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "${prefix}Breakout: $titles"))"
+              echo; cat "$RUNNER_TEMP/body.md"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Could not open a pull request; the run summary links to the branch $branch."
+          fi

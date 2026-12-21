@@ -51,6 +51,8 @@ Rules:
 - Prefer official sources for rules, fees and how-to steps. Use The Tech Hut's own data (jobs board, remote scan,
   hackathon list) where it fits: it is original and readers cannot find it elsewhere. Say it is The Tech Hut's data.
 - List in "gaps" every fact the outline needs that no source gives. Do not fill a gap from memory.
+- Never tell the reader what the sources leave out ("the reports do not detail...", "no figures were
+  published for..."). Put that in "gaps" only, and write the article around what the sources do say.
 Return only one JSON object, no other text."""
 
 SCHEMA = """{

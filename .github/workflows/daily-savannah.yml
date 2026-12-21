@@ -160,5 +160,12 @@ jobs:
           if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
             gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr create --base chore/redesign --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            # Organisation settings may not let Actions open pull requests: link to the branch instead.
+            if ! gh pr create --base chore/redesign --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"; then
+              { echo "### Open the pull request yourself"
+                echo "GitHub Actions is not allowed to open pull requests in this repository, so the edition is on the branch \`$branch\`."
+                echo "[Open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/chore/redesign...$branch?expand=1)"
+                echo; cat "$RUNNER_TEMP/body.md"; } >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning::Could not open a pull request; the run summary links to the branch $branch."
+            fi
           fi
