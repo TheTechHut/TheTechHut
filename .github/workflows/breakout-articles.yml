@@ -13,9 +13,11 @@
 # are listed as "Missing facts" in the pull request; comment /source <link> to add one
 # (breakout-source.yml rewrites the article with it).
 #
-#   Auto mode (default): every article written is committed straight to chore/redesign and released
-#     on its date; no pull request. Articles with a failed check are published too: the run summary
-#     lists their problems, so read it and fix the draft on chore/redesign if needed.
+#   Auto mode (default): every article that passes its checks is committed straight to chore/redesign
+#     and released on its date; no pull request. An article that still fails a check (a number, quote
+#     or link not in the sources, wrong length...) after every model's retries is NOT published: the
+#     run fails, the summary lists the problems, and the draft is marked status: failed-checks so the
+#     next runs move on. Rerun it by name (Run workflow, draft = its file) once fixed.
 #   Review mode: the articles go to a pull request. Read them, edit the draft
 #     or the built page if needed, and merge. Close the pull request to drop them.
 #     Switch to review mode with the repository variable BREAKOUT_AUTO_PUBLISH = false.
@@ -77,15 +79,15 @@ jobs:
           case "$IN_DRAFT" in '') ;; *[!A-Za-z0-9.-]*) echo "Bad draft name"; exit 1;; *) args="$args --draft $IN_DRAFT";; esac
           python3 scripts/breakout_auto.py $args
           code=$?
-          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('status=%s' % r['status']); print('n=%d' % sum(a['status']!='failed' for a in r['articles']))" "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT"
-          exit $code
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('status=%s' % r['status']); print('n=%d' % sum(a['status']!='failed' for a in r['articles'])); print('failed=%d' % r.get('failed', 0))" "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0       # publish what passed first; the last step fails the run if any article failed
 
       - name: Publish (auto mode on)
-        if: (steps.write.outputs.status == 'ok' || steps.write.outputs.status == 'review') && vars.BREAKOUT_AUTO_PUBLISH != 'false'
-        env:
-          STATUS: ${{ steps.write.outputs.status }}
+        if: vars.BREAKOUT_AUTO_PUBLISH != 'false'
         run: |
-          [ "$STATUS" = "ok" ] || echo "::warning::Published with problems the checks found; see the run summary and fix the draft if needed."
+          # Articles that passed, plus failed drafts marked status: failed-checks so later runs skip them.
+          if [ -z "$(git status --porcelain blog)" ]; then echo "Nothing to publish."; exit 0; fi
           git config user.name  "The Tech Hut"
           git config user.email "daily@thetechhut.co"
           git add -A blog
@@ -126,3 +128,11 @@ jobs:
               echo; cat "$RUNNER_TEMP/body.md"; } >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Could not open a pull request; the run summary links to the branch $branch."
           fi
+
+      - name: Fail the run if an article failed
+        if: steps.write.outputs.code != '0'
+        env:
+          FAILED: ${{ steps.write.outputs.failed }}
+        run: |
+          echo "::error::$FAILED article(s) failed their checks or could not be written and were not published. See the run summary."
+          exit 1

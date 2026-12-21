@@ -87,6 +87,36 @@ class Scheduling(unittest.TestCase):
             ba.SCHED = saved
 
 
+class FailedChecks(unittest.TestCase):
+    def test_failed_draft_is_skipped_unless_named(self):
+        import tempfile, datetime
+        tmp = tempfile.mkdtemp(); sched = tempfile.mkdtemp()
+        saved = ba.DRAFTS, ba.SCHED, ba.ROOT
+        ba.DRAFTS, ba.SCHED, ba.ROOT = tmp, sched, tmp
+        json.dump([], open(os.path.join(sched, 'schedule.json'), 'w'))
+        for f in ('2026-12-01-a.md', '2026-12-02-b.md'):
+            open(os.path.join(tmp, f), 'w').write('---\ntitle: "T"\nslug: %s\nstatus: draft\n---\n\n# T\n\n## One\n' % f[11:-3])
+        try:
+            ba.mark_failed({'file': '2026-12-01-a.md'}, datetime.date(2026, 12, 21))
+            body = open(os.path.join(tmp, '2026-12-01-a.md')).read()
+            self.assertIn('status: failed-checks', body)
+            self.assertIn('failed: 2026-12-21', body)
+            self.assertIn('## One', body)
+            self.assertEqual([d['file'] for d in ba.pending()], ['2026-12-02-b.md'])
+            self.assertEqual([d['file'] for d in ba.pending(only='2026-12-01-a.md')], ['2026-12-01-a.md', '2026-12-02-b.md'])
+        finally:
+            ba.DRAFTS, ba.SCHED, ba.ROOT = saved
+
+    def test_strict_only_in_auto_mode(self):
+        old = os.environ.get('BREAKOUT_AUTO_PUBLISH')
+        try:
+            os.environ['BREAKOUT_AUTO_PUBLISH'] = 'true'; self.assertTrue(ba.STRICT())
+            os.environ['BREAKOUT_AUTO_PUBLISH'] = 'false'; self.assertFalse(ba.STRICT())
+        finally:
+            if old is None: os.environ.pop('BREAKOUT_AUTO_PUBLISH', None)
+            else: os.environ['BREAKOUT_AUTO_PUBLISH'] = old
+
+
 if __name__ == '__main__':
     unittest.main()
 

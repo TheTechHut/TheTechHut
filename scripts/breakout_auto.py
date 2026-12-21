@@ -81,9 +81,10 @@ def front(path):
     return meta, m.group(1), m.group(2)
 
 
-def pending(rewrite=''):
+def pending(rewrite='', only=''):
     """Drafts still to write. With rewrite=<file>, that draft even if written (a /source rewrite),
-    as long as its article is not live yet."""
+    as long as its article is not live yet. Drafts that failed their checks (status: failed-checks)
+    are skipped, so one bad draft does not block the queue, unless named with only=<file>."""
     sched = {x['slug'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))}
     out = []
     for f in sorted(os.listdir(DRAFTS)):
@@ -93,6 +94,8 @@ def pending(rewrite=''):
         if f == rewrite:
             if live: continue
         elif meta.get('status') == 'written' or meta.get('slug') in sched or live:
+            continue
+        elif meta.get('status') == 'failed-checks' and f != only:
             continue
         outline = [h for h in re.findall(r'^## (.+)$', body, re.M) if h.strip().lower() != 'quick answers']
         out.append(dict(file=f, meta=meta, outline=outline))
@@ -338,6 +341,17 @@ def mark_written(d, md_body, today):
     open(path, 'w').write('---\n%s\n---\n\n%s\n%s' % (raw_front.strip('\n'), top.strip('\n') + '\n', md_body))
 
 
+STRICT = lambda: os.environ.get('BREAKOUT_AUTO_PUBLISH', '') == 'true'   # auto mode: failed checks block publishing
+
+
+def mark_failed(d, today):
+    """Mark a draft whose article failed its checks, so later runs skip it until it is rerun by name."""
+    path = os.path.join(DRAFTS, d['file'])
+    meta, raw_front, body = front(path)
+    raw_front = re.sub(r'\n(status|failed): .*', '', raw_front) + '\nstatus: failed-checks\nfailed: %s' % today.isoformat()
+    open(path, 'w').write('---\n%s\n---\n%s' % (raw_front.strip('\n'), body))
+
+
 PER_DAY = int(os.environ.get('ARTICLES_PER_DAY', '3') or 3)   # blog articles released per day
 
 
@@ -429,6 +443,13 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
         rep['issues'] = ['no model returned a usable article'] + errors[:6]
         return rep
     art, issues, warns, model = best
+    if issues and STRICT():
+        # Auto mode publishes without review, so an article that still fails a check after every
+        # model's retries is not published. The draft is set aside to fix and rerun by name.
+        mark_failed(d, today)
+        rep.update(issues=issues, warnings=warns, model=model, failed_checks=True,
+                   gaps=[g for g in art.get('gaps', []) if isinstance(g, str) and g.strip()][:10])
+        return rep
     try:
         md_body = to_markdown(art, srcs, today)
     except Exception as e:
@@ -471,9 +492,13 @@ def summary_md(reports):
     out = []
     for r in reports:
         st = {'ok': 'checks passed', 'review': 'needs a look', 'failed': 'not written'}[r['status']]
+        if r.get('failed_checks'): st = 'failed its checks, not published'
         out += ['## %s: %s' % (r.get('title', r['draft']), st), '']
         if r.get('date'): out += ['Scheduled for **%s** at `/blog/%s/`. Model: `%s`' % (r['date'], r['slug'], r.get('model', '')), '']
         if r['issues']: out += ['### Problems to fix', ''] + ['- ' + i for i in r['issues']] + ['']
+        if r.get('failed_checks'):
+            out += ['The draft is marked `status: failed-checks`, so later runs skip it. To try again, run '
+                    '**Actions → Breakout articles → Run workflow** with draft `%s`, or fix or remove the draft.' % r['draft'], '']
         if r['warnings']: out += ['### Worth a look', ''] + ['- ' + w for w in r['warnings']] + ['']
         if r.get('gaps'):
             out += ['### Missing facts', '', 'No source covered these, so the article says they are not public:', '']
@@ -500,7 +525,7 @@ def main(argv=None):
     for u in a.source:
         if not re.match(r'https?://[^\s<>"]+$', u): print('Not a link: %s' % u); return 1
     rewrite = bool(a.source and a.draft)
-    todo = pending(rewrite=a.draft if rewrite else '')
+    todo = pending(rewrite=a.draft if rewrite else '', only=a.draft or '')
     if a.draft: todo = [d for d in todo if d['file'] == a.draft]
     if a.list:
         for d in todo: print('%s  %s' % (d['file'], d['meta'].get('title')))
@@ -516,10 +541,11 @@ def main(argv=None):
     status = 'none' if not reports else ('ok' if all(r['status'] == 'ok' for r in reports) else
                                          'review' if any(r['status'] in ('ok', 'review') for r in reports) else 'failed')
     if a.report:
-        json.dump({'status': status, 'articles': reports}, open(a.report, 'w'), indent=1, ensure_ascii=False)
+        json.dump({'status': status, 'articles': reports, 'failed': sum(r['status'] == 'failed' for r in reports)},
+                  open(a.report, 'w'), indent=1, ensure_ascii=False)
     if a.summary:
         with open(a.summary, 'a') as f: f.write(summary_md(reports) if reports else 'No pending breakout drafts.\n')
-    return 0 if status != 'failed' else 1
+    return 1 if any(r['status'] == 'failed' for r in reports) else 0
 
 
 if __name__ == '__main__':
