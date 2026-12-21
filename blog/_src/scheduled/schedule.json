@@ -1695,5 +1695,25 @@
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1771327385095-acd5907e3f9e?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "kenya-mvno-licensing-guide",
+  "date": "2027-02-05",
+  "card": {
+   "title": "How Mobile Virtual Network Operators Work Under Kenyan Telecom Regulations",
+   "excerpt": "Kenyan virtual operators use CA Applications Service Provider licences to offer mobile services over leased carrier networks without owning spectrum.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1694434948850-ed51bd461733?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kenya-cyber-threats-web-security-guide",
+  "date": "2027-02-05",
+  "card": {
+   "title": "How Kenyan Developers Can Protect Web Apps Against Brute Force Attacks",
+   "excerpt": "Official data shows an 85% jump in brute force attacks on Kenyan systems. Here is how developers can lock down logins, APIs, and administrative panels.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1655720348616-184ae7fad7e3?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]

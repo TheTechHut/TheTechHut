@@ -1,7 +1,119 @@
 {
- "updated": "2026-12-19T09:20:22.137Z",
- "count": 96,
+ "updated": "2026-12-21T10:44:29.884Z",
+ "count": 102,
  "ended": [
+  {
+   "ended": "2026-12-21",
+   "page": "accessed-hacks-31795",
+   "title": "AccessED Hacks",
+   "host": "AccessEDnpo",
+   "place": "Online",
+   "starts": "2026-10-17",
+   "ends": "2026-12-20",
+   "deadline": "2026-12-20",
+   "url": "https://accessed-hacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-21",
+   "page": "arbiter-hacks-v1-30789",
+   "title": "Arbiter Hacks V1",
+   "host": "Arbiter ",
+   "place": "Online",
+   "starts": "2026-10-20",
+   "ends": "2026-12-21",
+   "deadline": "2026-12-21",
+   "url": "https://arbiter-hacks-v1.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-21",
+   "page": "hackstead-winterfest-32161",
+   "title": "Hackstead: Winterfest",
+   "host": "Hackstead",
+   "place": "Online",
+   "starts": "2026-12-06",
+   "ends": "2026-12-20",
+   "deadline": "2026-12-20",
+   "url": "https://hackstead.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-21",
+   "page": "ovo-hack-48-32132",
+   "title": "OVO Hack 48",
+   "host": "Ovo Talent",
+   "place": "Online",
+   "starts": "2026-12-18",
+   "ends": "2026-12-20",
+   "deadline": "2026-12-20",
+   "url": "https://ovo-hack-48.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-21",
+   "page": "stem2connect-ai-hackathon-31789",
+   "title": "STEM2Connect AI Hackathon",
+   "host": "STEM2Connect",
+   "place": "Online",
+   "starts": "2026-10-17",
+   "ends": "2026-12-20",
+   "deadline": "2026-12-20",
+   "url": "https://stem2connect-online-hackathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Web"
+   ]
+  },
+  {
+   "ended": "2026-12-20",
+   "page": "chain-forge-b922c3ed",
+   "title": "Chain Forge",
+   "place": "Online",
+   "starts": "2026-12-18",
+   "ends": "2026-12-19",
+   "deadline": "2026-12-19",
+   "url": "https://chain-forge.devfolio.co/",
+   "source": "Devfolio"
+  },
+  {
+   "ended": "2026-12-20",
+   "page": "stem-for-tomorrow-32261",
+   "title": "STEM For Tomorrow",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-11-30",
+   "ends": "2026-12-20",
+   "deadline": "2026-12-20",
+   "url": "https://stem-for-tomorrow.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "AR/VR",
+    "Beginner Friendly",
+    "Social Good"
+   ]
+  },
   {
    "ended": "2026-12-19",
    "page": "ai-agents-for-founders-challenge-hetic-2026-31480",
@@ -901,23 +1013,6 @@
     "Education",
     "Machine Learning/AI",
     "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-11-30",
-   "page": "stem2connect-ai-hackathon-31789",
-   "title": "STEM2Connect AI Hackathon",
-   "host": "STEM2Connect",
-   "place": "Online",
-   "starts": "2026-10-17",
-   "ends": "2026-12-04",
-   "deadline": "2026-12-04",
-   "url": "https://stem2connect-online-hackathon.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Beginner Friendly",
-    "Education",
-    "Web"
    ]
   },
   {

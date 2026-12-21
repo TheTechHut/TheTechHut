@@ -551,6 +551,11 @@
         "source": "/blog/daily/2026-12-19{,/}",
         "destination": "/blog/daily/2026-12-19-intacel-gets-ca-licence-mvno/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-20{,/}",
+        "destination": "/blog/daily/2026-12-20-microsoft-nairobi-adc-engineers-exit/",
+        "type": 301
       }
     ],
     "rewrites": [
