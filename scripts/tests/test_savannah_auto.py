@@ -219,6 +219,15 @@ class Models(unittest.TestCase):
         self.assertEqual(seen['body']['model'], 'gemini-2.5-flash')
 
 
+class RoundedNumbers(unittest.TestCase):
+    def test_rounded_source_number_passes_invented_fails(self):
+        vals = sa.values('The CA logged 2,696,335,021 events and 44,949,518 brute force attacks.')
+        self.assertTrue(sa.rounded_from('2.7', 'billion', vals))
+        self.assertTrue(sa.rounded_from('44.9', 'million', vals))
+        self.assertFalse(sa.rounded_from('29', 'million', vals))
+        self.assertFalse(sa.rounded_from('3', 'billion', vals))
+
+
 if __name__ == '__main__':
     unittest.main()
 

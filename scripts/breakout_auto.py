@@ -275,27 +275,8 @@ def prompt(d, srcs, today):
                ' | '.join(d['outline']), today.strftime('%-d %B %Y'), SCHEMA, '\n\n'.join(lines)))
 
 
-SCALE = {'thousand': 1e3, 'k': 1e3, 'million': 1e6, 'mn': 1e6, 'm': 1e6, 'billion': 1e9, 'bn': 1e9, 'b': 1e9,
-         'trillion': 1e12, 'tn': 1e12}
-VAL = re.compile(r'(\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|mn|bn|tn|k|m|b)\b)?', re.I)
-
-
-def values(text):
-    """Every number in a text as a value, with its scale word applied: '2.7 billion' -> 2.7e9."""
-    return [float(n) * SCALE.get((w or '').lower(), 1) for n, w in VAL.findall(sa._num(text))]
-
-
-def rounded_from(n, word, vals):
-    """True when n (with its scale word) is a source number rounded or cut short: '2.69 billion' or '2.7 billion'
-    for 2,696,335,021, or '85%' for 85.4%. It must keep at least two significant digits, so
-    '3 billion' or a number worked out from the sources ('29 million a day') still fails."""
-    if len(n.replace('.', '').lstrip('0')) < 2:
-        return False
-    scale = SCALE.get((word or '').lower(), 1)
-    step = 10 ** -(len(n.split('.')[1]) if '.' in n else 0) * scale      # the size of the last digit
-    v = float(n) * scale
-    eps = step * 1e-9
-    return any(-step / 2 - eps <= x - v < step + eps for x in vals)     # rounded, or cut off ('over 2.69 billion')
+# Rounded numbers: shared with the Daily Savannah checker (savannah_auto.py).
+SCALE, VAL, values, rounded_from = sa.SCALE, sa.VAL, sa.values, sa.rounded_from
 
 
 def check(art, d, srcs, today):

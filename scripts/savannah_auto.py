@@ -386,6 +386,29 @@ def _num(t):
 NUM = re.compile(r'\d+(?:\.\d+)?')
 
 
+SCALE = {'thousand': 1e3, 'k': 1e3, 'million': 1e6, 'mn': 1e6, 'm': 1e6, 'billion': 1e9, 'bn': 1e9, 'b': 1e9,
+         'trillion': 1e12, 'tn': 1e12}
+VAL = re.compile(r'(\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|mn|bn|tn|k|m|b)\b)?', re.I)
+
+
+def values(text):
+    """Every number in a text as a value, with its scale word applied: '2.7 billion' -> 2.7e9."""
+    return [float(n) * SCALE.get((w or '').lower(), 1) for n, w in VAL.findall(_num(text))]
+
+
+def rounded_from(n, word, vals):
+    """True when n (with its scale word) is a source number rounded or cut short: '2.69 billion' or '2.7 billion'
+    for 2,696,335,021, or '85%' for 85.4%. It must keep at least two significant digits, so
+    '3 billion' or a number worked out from the sources ('29 million a day') still fails."""
+    if len(n.replace('.', '').lstrip('0')) < 2:
+        return False
+    scale = SCALE.get((word or '').lower(), 1)
+    step = 10 ** -(len(n.split('.')[1]) if '.' in n else 0) * scale      # the size of the last digit
+    v = float(n) * scale
+    eps = step * 1e-9
+    return any(-step / 2 - eps <= x - v < step + eps for x in vals)     # rounded, or cut off ('over 2.69 billion')
+
+
 def check(ed, srcs, date, number, existing_slugs):
     """Return (issues, warnings). Issues block automatic publishing."""
     issues, warns = [], []
@@ -401,8 +424,9 @@ def check(ed, srcs, date, number, existing_slugs):
     def facts(text, ids, where):
         pool = ' '.join(srcs[i]['text'] + ' ' + srcs[i]['title'] for i in ids if i in srcs) if ids else every
         pool_n = _num(pool)
-        for n in NUM.findall(_num(text)):
-            if n in allowed_free or n in pool_n: continue
+        vals = values(pool)
+        for n, word in VAL.findall(_num(text)):
+            if n in allowed_free or n in pool_n or rounded_from(n, word, vals): continue
             I('%s: the number %s is not in its sources' % (where, n))
         for q in re.findall(r'[“"]([^”"]{25,})[”"]', text):
             if re.sub(r'\W+', ' ', q).lower().strip() not in re.sub(r'\W+', ' ', pool).lower():
