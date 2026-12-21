@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-20",
- "company_count": 60,
- "role_count": 535,
- "local_role_count": 156,
- "roles_scanned": 3558,
+ "updated": "2026-12-21",
+ "company_count": 63,
+ "role_count": 533,
+ "local_role_count": 159,
+ "roles_scanned": 3553,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -12,8 +12,8 @@
   {
    "company": "Canonical",
    "platform": "greenhouse",
-   "eligible": 238,
-   "total": 320,
+   "eligible": 237,
+   "total": 319,
    "locations": [
     "Home based - EMEA",
     "Home based - EMEA; Office Based - London, UK",
@@ -26,8 +26,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 66,
-   "total": 66,
+   "eligible": 65,
+   "total": 65,
    "locations": [
     "Worldwide"
    ]
@@ -35,20 +35,19 @@
   {
    "company": "Supabase",
    "platform": "ashby",
-   "eligible": 50,
-   "total": 84,
+   "eligible": 49,
+   "total": 83,
    "locations": [
     "Remote, Global",
     "Remote, EMEA",
-    "Remote, EMEA; Europe",
-    "Anywhere"
+    "Remote, EMEA; Europe"
    ]
   },
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 43,
-   "total": 43,
+   "eligible": 42,
+   "total": 42,
    "locations": [
     "Worldwide"
    ]
@@ -63,19 +62,19 @@
    ]
   },
   {
-   "company": "Alignerr",
+   "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 13,
-   "total": 13,
+   "eligible": 12,
+   "total": 12,
    "locations": [
     "Worldwide"
    ]
   },
   {
-   "company": "Xperteez Technology",
+   "company": "Alignerr",
    "platform": "himalayas",
-   "eligible": 12,
-   "total": 12,
+   "eligible": 9,
+   "total": 9,
    "locations": [
     "Worldwide"
    ]
@@ -94,17 +93,12 @@
    ]
   },
   {
-   "company": "Oyster",
-   "platform": "ashby",
-   "eligible": 6,
-   "total": 16,
+   "company": "Clera",
+   "platform": "himalayas",
+   "eligible": 7,
+   "total": 7,
    "locations": [
-    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
-    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
-    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
-    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
-    "EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada",
-    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
+    "Worldwide"
    ]
   },
   {
@@ -114,6 +108,19 @@
    "total": 7,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Oyster",
+   "platform": "ashby",
+   "eligible": 5,
+   "total": 15,
+   "locations": [
+    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
+    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
+    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
+    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
+    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
    ]
   },
   {
@@ -130,15 +137,6 @@
    "platform": "himalayas",
    "eligible": 5,
    "total": 5,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Clera",
-   "platform": "himalayas",
-   "eligible": 4,
-   "total": 4,
    "locations": [
     "Worldwide"
    ]
@@ -192,7 +190,7 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 263,
+   "total": 258,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
@@ -268,6 +266,16 @@
    "total": 2,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "RevenueCat",
+   "platform": "jobicy",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "APAC,  EMEA,  LATAM,  Canada,  USA",
+    "EMEA,  LATAM,  Canada,  USA"
    ]
   },
   {
@@ -529,6 +537,24 @@
    "total": 1,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "FirstPrinciples",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Anywhere"
+   ]
+  },
+  {
+   "company": "Testlio",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA,  USA"
    ]
   },
   {
