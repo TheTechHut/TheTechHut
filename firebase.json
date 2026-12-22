@@ -561,6 +561,11 @@
         "source": "/blog/daily/2026-12-22{,/}",
         "destination": "/blog/daily/2026-12-22-kenya-joins-waico-founding-member/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-23{,/}",
+        "destination": "/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/",
+        "type": 301
       }
     ],
     "rewrites": [
