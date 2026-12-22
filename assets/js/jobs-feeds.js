@@ -468,14 +468,21 @@
     { name: 'MTN',               ats: 'oracle',     host: 'ehle.fa.em2.oraclecloud.com', site: 'CX_1', server: true },
     { name: 'Airtel Africa',     ats: 'oracle',     host: 'erey.fa.em3.oraclecloud.com', site: 'CX_1', server: true },
     // Vodafone's SuccessFactors site, searched for its African markets (Vodafone Egypt, Vodacom
-    // Tanzania and DRC). Vodacom South Africa moved to its own careers site, not read yet.
+    // Tanzania and DRC). Checked 23 Dec 2026: Vodacom South Africa no longer posts here (a search
+    // for ZA, Midrand or South Africa finds nothing, and jobs.vodafone.com has 0 South African
+    // roles) and vodacom.com's careers pages fail with a revoked certificate, so it is not read.
     { name: 'Vodacom / Vodafone', ats: 'successfactors', host: 'opportunities.vodafone.com', mode: 'search', locations: ['EG', 'TZ', 'CD', 'MZ', 'LS'], server: true },
     // Odoo lists jobs by country; Kenya (country_id 110, its Nairobi office) is its only African one.
     { name: 'Odoo',              ats: 'html', url: 'https://www.odoo.com/jobs?country_id=110', side: 'after',
       link: '^/jobs/[a-z0-9-]+-\\d+$', title: '<h3[^>]*>([^<]+)</h3>', location: 'Nairobi, Kenya', server: true },
     // Remote-first employers: only roles open to remote work or based in Africa are kept.
     { name: 'Automattic',        ats: 'greenhouse', slug: 'automatticcareers', africa: true },
-    { name: 'Deel',              ats: 'ashby',      slug: 'deel', africa: true }
+    { name: 'Deel',              ats: 'ashby',      slug: 'deel', africa: true },
+    // Added 23 Dec 2026, third batch (each board answered from a browser that day).
+    // Flutterwave's careers page lists its BambooHR board (flutterwavego); BCX is Telkom's IT arm.
+    { name: 'Flutterwave',       ats: 'bamboohr',   slug: 'flutterwavego', server: true },
+    { name: 'BCX (Telkom)',      ats: 'smartrecruiters', slug: 'BCX' },
+    { name: 'PalmPay',           ats: 'smartrecruiters', slug: 'PalmPay' }
   ];
   var IN_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
   var PER_COMPANY = 25;          // one big global board must not swamp the page

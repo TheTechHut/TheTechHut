@@ -116,6 +116,11 @@ async function t(name, fn) {
   await t('Boards dropped on 23 Dec are gone', async function () {
     ['Cellulant', 'Wasoko', 'Gebeya'].forEach(function (n) { assert.ok(!F.COMPANIES.some(function (x) { return x.name === n; }), n); });
   });
+  await t('Flutterwave, BCX (Telkom) and PalmPay boards are configured', async function () {
+    assert.strictEqual(co('Flutterwave').ats, 'bamboohr'); assert.strictEqual(co('Flutterwave').slug, 'flutterwavego');
+    assert.ok(co('Flutterwave').server, 'BambooHR is read server-side');
+    assert.strictEqual(co('BCX (Telkom)').slug, 'BCX'); assert.strictEqual(co('PalmPay').ats, 'smartrecruiters');
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);
 })();

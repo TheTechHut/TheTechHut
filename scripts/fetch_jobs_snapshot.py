@@ -179,6 +179,8 @@ PROBATION = [
     ('Twilio',               'greenhouse', 'twilio'),
     ('Palantir',             'lever',      'palantir'),
     ('Automattic',           'greenhouse', 'automatticcareers'),   # fully remote, 80+ countries
+    ('BCX (Telkom)',         'smartrecruiters', 'BCX'),
+    ('PalmPay',              'smartrecruiters', 'PalmPay'),
 ]
 
 # ---- Himalayas -----------------------------------------------------------
