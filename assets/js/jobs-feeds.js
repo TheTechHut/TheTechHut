@@ -441,9 +441,12 @@
     // Mogo Kenya (Eleving Group) lists its openings on Sage HR's careers page.
     { name: 'Mogo',              ats: 'html', url: 'https://talent.sage.hr/31eacf63-d744-4422-9045-e015f302b895/vacancies',
       link: '/jobs/[0-9a-f-]{36}/?$', location: 'Nairobi, Kenya', server: true },
-    // TotalEnergies' portal filtered to Kenya (country id 41621 in its search).
-    { name: 'TotalEnergies',     ats: 'html', url: 'https://jobs.totalenergies.com/en_US/careers/SearchJobs/?3834=%5B41621%5D&3834_format=3639&listFilterMode=1&jobRecordsPerPage=50',
-      link: '/careers/JobDetail/[^/"]+/\\d+$', location: 'Kenya', server: true },
+    // TotalEnergies' portal (Avature), filtered to every African country it lists (43 of them;
+    // ids read from its Country filter on 23 Dec 2026). 20 roles a page, paged by jobOffset.
+    { name: 'TotalEnergies',     ats: 'html', paged: { param: 'jobOffset', size: 20, max: 15 },
+      url: 'https://jobs.totalenergies.com/en_US/careers/SearchJobs/?3834=%5B41576%2C41639%2C41659%2C41640%2C41590%2C41660%2C41684%2C41570%2C41571%2C41581%2C41645%2C41587%2C41665%2C41596%2C41582%2C41595%2C41621%2C41614%2C41648%2C41671%2C41610%2C41674%2C41611%2C41624%2C41649%2C41623%2C41601%2C41650%2C41677%2C41675%2C41591%2C41636%2C41680%2C41653%2C41616%2C41697%2C41689%2C41690%2C41682%2C41700%2C41705%2C41692%2C41698%5D&3834_format=3639&listFilterMode=1&jobRecordsPerPage=20',
+      link: '/careers/JobDetail/[^/"]+/\\d+(?:[?#]|$)', side: 'after', place: 'list-item-jobCountry">([^<]+)<',
+      posted: 'list-item-jobCreationDate">(\\d{2}-\\d{2}-\\d{4})<', server: true },
     // Global tech companies. africa: only their roles in Africa or open to remote work are kept,
     // so a 700-role board does not fill the page with London and San Francisco.
     { name: 'Anthropic',         ats: 'greenhouse', slug: 'anthropic', africa: true },
@@ -1015,6 +1018,23 @@
   var CTA = /^(read more|learn more|tell me more|more details?|apply|view|details|explore|see more|click here|find out more)\b/i;
   var CLOSES = '(?:closing date|date closing|application deadline|deadline|closes|close date|apply by)\\s*:?\\s*(?:<[^>]*>\\s*)*([A-Za-z0-9 ,/.-]{5,24}?\\d{4})';
   var POSTED = '(?:date posted|posted on|posted)\\s*:?\\s*(?:<[^>]*>\\s*)*([A-Za-z0-9 ,/.-]{5,24}?\\d{4})';
+  // A careers page split into pages (co.paged: { param, size, max }): read page after page
+  // until one comes back empty, as one employer.
+  function loadPagedHTML(co) {
+    var out = [], answered = false, ids = {};
+    function page(n) {
+      var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; });
+      c.url = co.url + (co.url.indexOf('?') < 0 ? '?' : '&') + co.paged.param + '=' + n * co.paged.size;
+      return loadHTML(c).then(function (rows) {
+        if (rows === null) { if (!answered) co._why = c._why; return; }
+        answered = true;
+        var fresh = rows.filter(function (r) { if (ids[r.url]) return false; ids[r.url] = 1; return true; });
+        out = out.concat(fresh);
+        if (fresh.length && n + 1 < co.paged.max) return pause(1000).then(function () { return page(n + 1); });
+      });
+    }
+    return page(0).then(function () { return answered ? out : null; });
+  }
   function loadHTML(co) {
     var today = new Date().toISOString().slice(0, 10);
     return getJSON(co.url, null, true).then(function (html) {
@@ -1147,7 +1167,7 @@
     if (co.server && IN_BROWSER) return Promise.resolve([]);
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
                 : co.ats === 'psc' ? loadPSC : co.ats === 'digitalent' ? loadDigitalent
-                : co.ats === 'html' ? loadHTML
+                : co.ats === 'html' ? (co.paged ? loadPagedHTML : loadHTML)
                 : co.ats === 'amazon' ? loadAmazon : co.ats === 'microsoft' ? loadMicrosoft : co.ats === 'jsonfeed' ? loadJSONFeed
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;

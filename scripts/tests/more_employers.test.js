@@ -28,6 +28,18 @@ var ANSWERS = {
     { id: 2, title: 'Software Engineer', location: { name: 'Remote' }, absolute_url: 'https://job-boards.greenhouse.io/anthropic/jobs/2', updated_at: '2026-12-20T00:00:00Z' },
     { id: 3, title: 'Data Scientist', location: { name: 'Nairobi, Kenya' }, absolute_url: 'https://job-boards.greenhouse.io/anthropic/jobs/3', updated_at: '2026-12-20T00:00:00Z' }] }
 };
+function teItem(n, title, country, day) {
+  return '<div class="article article--result" id="article--' + n + '"><div class="article__header"><div class="article__header__text">' +
+    '<h3 class="article__header__text__title title title--04"><a class="link" href="https://jobs.totalenergies.com/en_US/careers/JobDetail/' +
+    title.replace(/[^A-Za-z]+/g, '-') + '/' + (88000 + n) + '"> ' + title + ' </a></h3><ul class="list article__header__text__subtitle">' +
+    '<li class="list-item list-item-jobCreationDate">' + day + '</li><li class="list-item list-item-jobCountry">' + country + '</li>' +
+    '<li class="list-item list-item-employmentType">Regular position</li></ul></div></div>' +
+    '<a href="https://jobs.totalenergies.com/en_US/careers/ApplicationMethods?jobId=' + (88000 + n) + '">Apply</a></div>';
+}
+var TE = F.COMPANIES.find(function (x) { return x.name === 'TotalEnergies'; });
+ANSWERS[TE.url + '&jobOffset=0'] = teItem(1, 'IT Support Officer', 'Uganda', '21-12-2026') + teItem(2, 'Station Manager', 'Kenya', '20-12-2026');
+ANSWERS[TE.url + '&jobOffset=20'] = teItem(3, 'Data Analyst', 'Nigeria', '19-12-2026');
+ANSWERS[TE.url + '&jobOffset=40'] = '<p>No jobs found</p>';
 function reply(body) {
   return Promise.resolve({ ok: true, status: 200, headers: { get: function () { return ''; } },
     json: function () { return Promise.resolve(typeof body === 'string' ? JSON.parse(body) : body); },
@@ -70,6 +82,12 @@ async function t(name, fn) {
   await t('Global boards keep only Africa and remote roles', async function () {
     var j = await F._loadOne(co('Anthropic'));
     assert.deepStrictEqual(j.map(function (x) { return x.location; }).sort(), ['Nairobi, Kenya', 'Remote']);
+  });
+  await t('TotalEnergies: every African country, page after page, country and date from each listing', async function () {
+    assert.ok(/3834=%5B[0-9%C]+%5D/.test(TE.url) && (TE.url.match(/%2C/g) || []).length === 42, '43 country ids');
+    var j = await F._loadOne(TE);
+    assert.deepStrictEqual(j.map(function (x) { return x.title + ' / ' + x.location + ' / ' + x.date; }).sort(),
+      ['Data Analyst / Nigeria / 2026-12-19', 'IT Support Officer / Uganda / 2026-12-21']);
   });
   await t('Boards dropped on 23 Dec are gone', async function () {
     ['Cellulant', 'Wasoko', 'Gebeya'].forEach(function (n) { assert.ok(!F.COMPANIES.some(function (x) { return x.name === n; }), n); });
