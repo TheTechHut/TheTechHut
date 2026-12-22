@@ -178,6 +178,7 @@ PROBATION = [
     ('Okta',                 'greenhouse', 'okta'),
     ('Twilio',               'greenhouse', 'twilio'),
     ('Palantir',             'lever',      'palantir'),
+    ('Automattic',           'greenhouse', 'automatticcareers'),   # fully remote, 80+ countries
 ]
 
 # ---- Himalayas -----------------------------------------------------------

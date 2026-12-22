@@ -462,7 +462,20 @@
     // Amazon and AWS: amazon.jobs' own search, one request per country.
     { name: 'Amazon (AWS)',      ats: 'amazon',     countries: ['KEN', 'ZAF', 'NGA', 'EGY', 'MAR', 'GHA', 'RWA'], server: true },
     // Microsoft's careers site search (apply.careers.microsoft.com), one request per country.
-    { name: 'Microsoft',         ats: 'microsoft',  places: ['Kenya', 'Nigeria', 'South Africa', 'Egypt', 'Morocco'], server: true }
+    { name: 'Microsoft',         ats: 'microsoft',  places: ['Kenya', 'Nigeria', 'South Africa', 'Egypt', 'Morocco'], server: true },
+    // Added 23 Dec 2026, second batch.
+    // MTN Group and Airtel Africa both hire through Oracle Recruiting Cloud (site CX_1), all their markets in one list.
+    { name: 'MTN',               ats: 'oracle',     host: 'ehle.fa.em2.oraclecloud.com', site: 'CX_1', server: true },
+    { name: 'Airtel Africa',     ats: 'oracle',     host: 'erey.fa.em3.oraclecloud.com', site: 'CX_1', server: true },
+    // Vodafone's SuccessFactors site, searched for its African markets (Vodafone Egypt, Vodacom
+    // Tanzania and DRC). Vodacom South Africa moved to its own careers site, not read yet.
+    { name: 'Vodacom / Vodafone', ats: 'successfactors', host: 'opportunities.vodafone.com', mode: 'search', locations: ['EG', 'TZ', 'CD', 'MZ', 'LS'], server: true },
+    // Odoo lists jobs by country; Kenya (country_id 110, its Nairobi office) is its only African one.
+    { name: 'Odoo',              ats: 'html', url: 'https://www.odoo.com/jobs?country_id=110', side: 'after',
+      link: '^/jobs/[a-z0-9-]+-\\d+$', title: '<h3[^>]*>([^<]+)</h3>', location: 'Nairobi, Kenya', server: true },
+    // Remote-first employers: only roles open to remote work or based in Africa are kept.
+    { name: 'Automattic',        ats: 'greenhouse', slug: 'automatticcareers', africa: true },
+    { name: 'Deel',              ats: 'ashby',      slug: 'deel', africa: true }
   ];
   var IN_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
   var PER_COMPANY = 25;          // one big global board must not swamp the page
@@ -802,7 +815,8 @@
   // SuccessFactors' Google-jobs feed is RSS; read with plain patterns, since the
   // build has no XML parser. Titles end "(City, CC)", which is dropped.
   var CC = { ZA: 'South Africa', NA: 'Namibia', BW: 'Botswana', LS: 'Lesotho', SZ: 'Eswatini', KE: 'Kenya',
-             ZW: 'Zimbabwe', MZ: 'Mozambique', ZM: 'Zambia', MW: 'Malawi', UG: 'Uganda', TZ: 'Tanzania', GB: 'United Kingdom' };
+             ZW: 'Zimbabwe', MZ: 'Mozambique', ZM: 'Zambia', MW: 'Malawi', UG: 'Uganda', TZ: 'Tanzania', GB: 'United Kingdom',
+             EG: 'Egypt', CD: 'DR Congo', NG: 'Nigeria', GH: 'Ghana', RW: 'Rwanda', ET: 'Ethiopia', MA: 'Morocco' };
   function fromSuccessFactors(xml, co) {
     var items = String(xml || '').split('<item>').slice(1);
     function tag(it, t) {
@@ -1113,15 +1127,18 @@
   // SuccessFactors search results, newest first, 25 rows a page.
   function loadSFSearch(co) {
     var rows = [];
-    function page(n) {
-      return getJSON('https://' + co.host + '/search/?q=&sortColumn=referencedate&sortDirection=desc&startrow=' + n * 25, null, true)
+    // co.locations: run the site's own location search once for each (a global site such as
+    // Vodafone's, read only for its African markets); without it, the newest roles site-wide.
+    function page(n, where) {
+      return getJSON('https://' + co.host + '/search/?q=' + (where ? '&locationsearch=' + encodeURIComponent(where) : '') +
+                     '&sortColumn=referencedate&sortDirection=desc&startrow=' + n * 25, null, true)
         .then(function (html) {
           var got = String(html || '').split('class="data-row').slice(1);
           rows = rows.concat(got);
-          if (got.length === 25 && n < 7) return page(n + 1);
+          if (got.length === 25 && n < 7) return page(n + 1, where);
         });
     }
-    return page(0).then(function () {
+    return (co.locations || ['']).reduce(function (p, w) { return p.then(function () { return page(0, w); }); }, Promise.resolve()).then(function () {
       var seen = {};
       return rows.map(function (r) {
         var a = /<a[^>]*href="(\/job\/[^"]+)"[^>]*class="jobTitle-link"[^>]*>([^<]+)<|<a[^>]*class="jobTitle-link"[^>]*href="(\/job\/[^"]+)"[^>]*>([^<]+)</.exec(r);
@@ -1130,7 +1147,7 @@
         var id = (/\/(\d+)\/?$/.exec(href) || [])[1] || href;
         if (seen[id]) return null; seen[id] = 1;
         var loc = (/class="jobLocation[^"]*">\s*([^<\s][^<]*)</.exec(r) || [])[1] || 'South Africa';
-        loc = clean(loc).replace(/,\s*([A-Z]{2})$/, function (m, c) { return ', ' + (CC[c] || c); });
+        loc = clean(loc).replace(/,\s*([A-Z]{2})$/, function (m, c) { return ', ' + (CC[c] || c); }).replace(/^([A-Z]{2})$/, function (m, c) { return CC[c] || c; });
         var date = dayOf((/class="jobDate[^"]*">\s*([^<]+)</.exec(r) || [])[1]);
         return job('sf', co, id, title, loc, date, 'https://' + co.host + decode(href));
       }).filter(Boolean);

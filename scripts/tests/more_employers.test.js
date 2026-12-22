@@ -40,6 +40,18 @@ var TE = F.COMPANIES.find(function (x) { return x.name === 'TotalEnergies'; });
 ANSWERS[TE.url + '&jobOffset=0'] = teItem(1, 'IT Support Officer', 'Uganda', '21-12-2026') + teItem(2, 'Station Manager', 'Kenya', '20-12-2026');
 ANSWERS[TE.url + '&jobOffset=20'] = teItem(3, 'Data Analyst', 'Nigeria', '19-12-2026');
 ANSWERS[TE.url + '&jobOffset=40'] = '<p>No jobs found</p>';
+function sfRow(title, id, loc) {
+  return '<tr class="data-row"><td><span><a href="/job/' + title.replace(/ /g, '-') + '/' + id + '/" class="jobTitle-link">' + title + '</a></span></td>' +
+    '<td><span class="jobLocation">' + loc + '</span></td><td><span class="jobDate">Dec 20, 2026</span></td></tr>';
+}
+var VF = 'https://opportunities.vodafone.com/search/?q=&locationsearch=';
+var VT = '&sortColumn=referencedate&sortDirection=desc&startrow=0';
+ANSWERS[VF + 'EG' + VT] = sfRow('Senior Software Engineer', '901', 'Cairo, EG') + sfRow('Retail Store Manager', '902', 'Giza, EG');
+ANSWERS[VF + 'TZ' + VT] = sfRow('Network Engineer', '903', 'Dar es Salaam, TZ');
+ANSWERS[VF + 'CD' + VT] = sfRow('Data Analyst', '904', 'CD');
+ANSWERS['https://www.odoo.com/jobs?country_id=110'] = '<div class="card"><a class="text-decoration-none" href="/jobs/full-stack-developer-1700"><div class="card-body">' +
+  '<h3 class="text-900 mb-0">Full Stack Developer</h3><span>Nairobi, Kenya</span></div></a></div>' +
+  '<div class="card"><a href="/jobs/sales-executive-706"><h3 class="text-900 mb-0">Sales Executive</h3></a></div>';
 function reply(body) {
   return Promise.resolve({ ok: true, status: 200, headers: { get: function () { return ''; } },
     json: function () { return Promise.resolve(typeof body === 'string' ? JSON.parse(body) : body); },
@@ -88,6 +100,18 @@ async function t(name, fn) {
     var j = await F._loadOne(TE);
     assert.deepStrictEqual(j.map(function (x) { return x.title + ' / ' + x.location + ' / ' + x.date; }).sort(),
       ['Data Analyst / Nigeria / 2026-12-19', 'IT Support Officer / Uganda / 2026-12-21']);
+  });
+  await t('Vodafone: searched for its African markets only, country codes named', async function () {
+    var j = await F._loadOne(co('Vodacom / Vodafone'));
+    assert.deepStrictEqual(j.map(function (x) { return x.title + ' / ' + x.location; }).sort(),
+      ['Data Analyst / DR Congo', 'Network Engineer / Dar es Salaam, Tanzania', 'Senior Software Engineer / Cairo, Egypt']);
+  });
+  await t('Odoo (Kenya): titles from inside the link, tech roles only', async function () {
+    var j = await F._loadOne(co('Odoo'));
+    assert.deepStrictEqual(j.map(function (x) { return x.title + ' / ' + x.url; }), ['Full Stack Developer / https://www.odoo.com/jobs/full-stack-developer-1700']);
+  });
+  await t('MTN and Airtel Africa are read from their Oracle sites', async function () {
+    assert.strictEqual(co('MTN').host, 'ehle.fa.em2.oraclecloud.com'); assert.strictEqual(co('Airtel Africa').site, 'CX_1');
   });
   await t('Boards dropped on 23 Dec are gone', async function () {
     ['Cellulant', 'Wasoko', 'Gebeya'].forEach(function (n) { assert.ok(!F.COMPANIES.some(function (x) { return x.name === n; }), n); });
