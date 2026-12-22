@@ -60,6 +60,7 @@
 import { handleNewsletter, newsletterConfigured } from './newsletter.js';
 import { handleGames } from './games.js';
 import { handleMarket, settle as settleMarket } from './market.js';
+import { autoRemind } from './abandoned.js';
 import { handleAdmin } from './admin.js';
 import { handleEvents } from './events.js';
 import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard.js';
@@ -525,5 +526,11 @@ export default {
       return json({ error: 'server error' }, 500, origin);
     }
     return json({ error: 'not found' }, 404, origin);
+  },
+
+  // Cron (wrangler.toml [triggers]): automatic reminders for unfinished checkouts. See abandoned.js.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(autoRemind(env, PRODUCTS, Date.now()).then((r) => console.log('checkout reminders', JSON.stringify(r)),
+      (e) => console.log('checkout reminders failed', String(e && e.message || e))));
   },
 };

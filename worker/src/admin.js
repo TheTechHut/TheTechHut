@@ -16,7 +16,7 @@
  *   /admin/resend        { session, uid, pid, who }  -> { ok }       resend a purchase email (buyer | seller)
  *   /admin/event-delete  { session, id }             -> { ok }       remove an event posted on /events/
  *   /admin/abandoned     { session }                 -> { checkouts }  unfinished Paystack checkouts (see abandoned.js)
- *   /admin/remind        { session, keys, test? }    -> { sent, skipped, failed }  email chosen ones, once each
+ *   /admin/remind        { session, keys }           -> sample reminder to the signed-in admin (sending is automatic)
  *
  * Every section of the overview is read separately, so one failing source
  * (Paystack, Brevo, Luma) shows as an error on its card and the rest load.
@@ -252,8 +252,8 @@ export async function handleAdmin(req, env, url, origin, deps) {
     return json(await settled(async () => ({ checkouts: await abandonedList(env, deps.products || {}, now) })), 200, origin);
   }
   if (route === 'remind') {
-    // Sent only when an admin presses Send; a test goes to the signed-in admin alone.
-    const r = await settled(() => sendReminders(env, deps.products || {}, now, b.keys, b.test ? s.e : null));
+    // Reminders go out automatically (abandoned.js autoRemind); from the dashboard only a sample to yourself.
+    const r = await settled(() => sendReminders(env, deps.products || {}, now, b.keys, s.e));
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'event-delete') {

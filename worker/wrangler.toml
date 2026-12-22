@@ -112,3 +112,8 @@ GOOGLE_CLIENT_ID = "789355539846-91igvf3r339pv2k7acvvj0au6r4gtfc4.apps.googleuse
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "thetechhut-media"
+
+# Automatic reminders for unfinished Paystack checkouts (src/abandoned.js), every 3 hours.
+# Pause them with the variable CHECKOUT_REMINDERS = "off".
+[triggers]
+crons = ["17 */3 * * *"]

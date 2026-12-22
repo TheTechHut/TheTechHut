@@ -6,19 +6,23 @@
  * one per person and product, and leaves out:
  *   - checkouts younger than WAIT_MIN minutes (they may still be paying),
  *   - anyone who paid for the same product afterwards.
- * An admin picks which to remind and presses Send; nothing is ever emailed on its own.
- * Each person gets at most one reminder per product, recorded in the EVENTS object
- * ('mark' / 'marks' ops), so a second press or a second admin cannot send it twice.
+ * Reminders go out on their own: the Worker's cron (wrangler.toml [triggers]) calls
+ * autoRemind every few hours, which emails each checkout that is between AUTO_MIN_HOURS and
+ * AUTO_MAX_HOURS old. Each person gets at most one reminder per product, ever, recorded in
+ * the EVENTS object ('mark' / 'marks' ops), so overlapping runs cannot send it twice.
+ * The site's own admins (SITE_ADMINS) are never reminded: their test checkouts are not sales.
+ * Set the Worker variable CHECKOUT_REMINDERS = off to pause them.
  *
  * Routes (mounted in admin.js, admin session required):
- *   /admin/abandoned  { session }                         -> { checkouts }
- *   /admin/remind     { session, keys: [..], test? }      -> { sent, skipped, failed }
+ *   /admin/abandoned  { session }                         -> { checkouts }   what the dashboard shows
+ *   /admin/remind     { session, keys: [..], test: true } -> a sample to the signed-in admin only
  */
 const PAYSTACK = 'https://api.paystack.co';
 const BREVO = 'https://api.brevo.com/v3';
 const SITE = 'https://thetechhut.co';
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN;
 export const WINDOW_DAYS = 14, WAIT_MIN = 60, MAX_PER_SEND = 25;
+export const AUTO_MIN_HOURS = 2, AUTO_MAX_HOURS = 72;     // remind after 2 hours, never after 3 days
 
 // Where each product is bought, so the reminder takes people straight back to its button.
 export const PAGES = {
@@ -122,6 +126,24 @@ export async function sendReminders(env, products, now, keys, testTo) {
     if (m.error) { res.skipped++; continue; }
     if (await send(env, c.email, reminderEmail(c))) res.sent++;
     else { res.failed++; await events(env, { op: 'unmark', k: 'remind:' + c.key }); }
+  }
+  return res;
+}
+
+
+/** The cron's job: remind every checkout abandoned 2 to 72 hours ago, once each. */
+export async function autoRemind(env, products, now) {
+  if (String(env.CHECKOUT_REMINDERS || '').toLowerCase() === 'off') return { off: true };
+  if (!env.PAYSTACK_SECRET_KEY || !env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL || !env.EVENTS) return { error: 'not configured' };
+  const admins = String(env.SITE_ADMINS || env.EVENTS_ADMINS || 'info@thetechhut.co').toLowerCase().split(',').map((x) => x.trim());
+  const due = (await abandonedList(env, products, now)).filter((c) => !c.reminded && !admins.includes(c.email)
+    && now - c.at >= AUTO_MIN_HOURS * 60 * MIN && now - c.at <= AUTO_MAX_HOURS * 60 * MIN);
+  const res = { sent: 0, skipped: 0, failed: 0 };
+  for (const c of due.slice(0, MAX_PER_SEND)) {
+    const m = await events(env, { op: 'mark', k: 'remind:' + c.key });
+    if (m.error) { res.skipped++; continue; }
+    if (await send(env, c.email, reminderEmail(c))) res.sent++;
+    else { res.failed++; await events(env, { op: 'unmark', k: 'remind:' + c.key }); }   // retried on the next run
   }
   return res;
 }

@@ -4,7 +4,7 @@
  */
 import worker, { Market } from '../src/index.js';
 import { Events } from '../src/events.js';
-import { reminderEmail } from '../src/abandoned.js';
+import { reminderEmail, autoRemind } from '../src/abandoned.js';
 import assert from 'node:assert';
 
 let pass = 0, fail = 0;
@@ -29,6 +29,8 @@ const abandoned = [
   { reference: 'r0', amount: 50000, created_at: iso(now - 9 * H), customer: { email: 'ann@x.co' }, metadata: { product: 'remote-list', customer_name: 'Ann Wanjiru' } },
   { reference: 'r2', amount: 100000, created_at: iso(now - 4 * H), customer: { email: 'bob@x.co' }, metadata: { product: 'ats-pass' } },
   { reference: 'r3', amount: 25000, created_at: iso(now - 10 * 60 * 1000), customer: { email: 'new@x.co' }, metadata: { product: 'early-monthly' } },
+  { reference: 'r5', amount: 50000, created_at: iso(now - 100 * H), customer: { email: 'old@x.co' }, metadata: { product: 'communities' } },
+  { reference: 'r6', amount: 50000, created_at: iso(now - 5 * H), customer: { email: 'boss@thetechhut.co' }, metadata: { product: 'bundle' } },
   { reference: 'r4', amount: 99900, created_at: iso(now - 3 * H), customer: { email: 'cy@x.co' }, metadata: { kind: 'market', pid: 'p1', custom_fields: [{ variable_name: 'prompt', value: 'Story Shorts' }] } },
 ];
 const success = [{ reference: 's1', amount: 100000, paid_at: iso(now - 2 * H), customer: { email: 'bob@x.co' }, metadata: { product: 'ats-pass' } }];
@@ -56,7 +58,7 @@ await t('lists one per person and product, skips paid and too recent', async () 
   const r = await call('/admin/abandoned', { session: S });
   assert.equal(r.status, 200);
   const keys = r.body.checkouts.map((c) => c.key).sort();
-  assert.deepEqual(keys, ['ann@x.co|remote-list', 'cy@x.co|market:p1']);
+  assert.deepEqual(keys, ['ann@x.co|remote-list', 'boss@thetechhut.co|bundle', 'cy@x.co|market:p1', 'old@x.co|communities']);
   const ann = r.body.checkouts.find((c) => c.email === 'ann@x.co');
   assert.equal(ann.ref, 'r1'); assert.equal(ann.kes, 500); assert.equal(ann.link, SITE + '/remote/'); assert.equal(ann.reminded, null);
 });
@@ -64,21 +66,26 @@ await t('needs an admin session', async () => {
   assert.equal((await call('/admin/abandoned', { session: 'nope' })).status, 401);
   assert.equal((await call('/admin/remind', { keys: ['ann@x.co|remote-list'] })).status, 401);
 });
-await t('a test goes only to the admin and records nothing', async () => {
+await t('the dashboard can only send a sample to the admin', async () => {
   mails = [];
-  const r = await call('/admin/remind', { session: S, keys: ['ann@x.co|remote-list'], test: true });
+  const r = await call('/admin/remind', { session: S, keys: ['ann@x.co|remote-list'] });
   assert.equal(r.status, 200); assert.equal(mails.length, 1); assert.equal(mails[0].to[0].email, 'boss@thetechhut.co');
   assert.equal((await call('/admin/abandoned', { session: S })).body.checkouts.find((c) => c.email === 'ann@x.co').reminded, null);
 });
-await t('sends once per person and product', async () => {
+await t('the cron reminds 2-72 hour old checkouts once, never admins', async () => {
   mails = [];
-  const r = await call('/admin/remind', { session: S, keys: ['ann@x.co|remote-list', 'cy@x.co|market:p1', 'bob@x.co|ats-pass'] });
-  assert.deepEqual(r.body, { sent: 2, skipped: 1, failed: 0 });
+  const r = await autoRemind(env, {}, now);
+  assert.deepEqual(r, { sent: 2, skipped: 0, failed: 0 });
   assert.deepEqual(mails.map((m) => m.to[0].email).sort(), ['ann@x.co', 'cy@x.co']);
   assert.match(mails.find((m) => m.to[0].email === 'cy@x.co').htmlContent, /prompts\/p\/p1\//);
-  const again = await call('/admin/remind', { session: S, keys: ['ann@x.co|remote-list'] });
-  assert.equal(again.body.sent, 0); assert.equal(mails.length, 2);
-  assert.ok((await call('/admin/abandoned', { session: S })).body.checkouts.every((c) => c.reminded));
+  assert.deepEqual(await autoRemind(env, {}, now), { sent: 0, skipped: 0, failed: 0 });
+  assert.equal(mails.length, 2);
+  const list = (await call('/admin/abandoned', { session: S })).body.checkouts;
+  assert.ok(list.find((c) => c.email === 'ann@x.co').reminded);
+  assert.equal(list.find((c) => c.email === 'old@x.co').reminded, null);
+});
+await t('reminders can be paused', async () => {
+  assert.deepEqual(await autoRemind({ ...env, CHECKOUT_REMINDERS: 'off' }, {}, now), { off: true });
 });
 await t('the email names the product, price, date and an honest opt-out', async () => {
   const m = reminderEmail({ name: 'Ann Wanjiru', product: 'The Remote-From-Kenya List', kes: 500, at: Date.parse('2026-12-20T10:00:00Z'), link: SITE + '/remote/' });

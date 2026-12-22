@@ -143,9 +143,8 @@
             <div><h3>Latest payments</h3><div class="db-tw"><table class="db-t" id="payR"><thead><tr><th>When</th><th>Product</th><th>Customer</th><th class="n">KES</th><th>Via</th></tr></thead><tbody></tbody></table></div></div>
         </div>
         <h3>Unfinished checkouts <small>last 14 days</small></h3>
-        <p class="db-sub">People who opened checkout and did not pay, one row per person and product. Left out: anyone who paid for it since, and checkouts under an hour old. Tick the ones to remind; each person gets one reminder per product, ever, and nothing is sent until you press Send.</p>
-        <div class="db-tw"><table class="db-t" id="abT"><thead><tr><th><input type="checkbox" id="abAll" aria-label="Select all not yet reminded"></th><th>Started</th><th>Customer</th><th>Product</th><th class="n">KES</th><th>Reminder</th></tr></thead><tbody></tbody></table></div>
-        <p id="abBtns" style="margin-top:10px"></p>
+        <p class="db-sub">People who opened checkout and did not pay, one row per person and product, leaving out anyone who paid for it since. Reminders go out <b>automatically</b>: every 3 hours the Worker emails each checkout that is 2 to 72 hours old, once per person and product, never to site admins. Pause them with the Worker variable <code>CHECKOUT_REMINDERS = off</code>.</p>
+        <div class="db-tw"><table class="db-t" id="abT"><thead><tr><th>Started</th><th>Customer</th><th>Product</th><th class="n">KES</th><th>Reminder</th><th></th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section class="db-sec" id="market">
@@ -366,41 +365,21 @@
     b.addEventListener('click', function () { b.disabled = true; Promise.resolve(fn()).then(function () { b.disabled = false; }, function () { b.disabled = false; }); });
     return b;
   }
-  /* ---------- unfinished checkouts ---------- */
-  var abTested = false;
+  /* ---------- unfinished checkouts (reminders are sent by the Worker's cron) ---------- */
   function loadAbandoned() {
     return authed('abandoned', {}).then(function (j) {
       if (!j.checkouts) { err('abT', j.error || 'not available'); return; }
-      var boxes = [];
+      var H = 3600 * 1000, now = Date.now();
       fill('abT', j.checkouts.map(function (c) {
-        var r = el('tr'), cb = el('input'); cb.type = 'checkbox'; cb.value = c.key; cb.disabled = !!c.reminded;
-        cb.setAttribute('aria-label', 'Remind ' + c.email); if (!c.reminded) boxes.push(cb);
-        td(r, cb); td(r, when(c.at)); td(r, (c.name ? c.name + ' · ' : '') + c.email); td(r, c.product); td(r, num(c.kes), 'n');
-        td(r, c.reminded ? badge('ok', 'sent ' + when(c.reminded)) : '–', c.reminded ? null : 'dim'); return r;
+        var r = el('tr'), age = now - c.at;
+        td(r, when(c.at)); td(r, (c.name ? c.name + ' · ' : '') + c.email); td(r, c.product); td(r, num(c.kes), 'n');
+        td(r, c.reminded ? badge('ok', 'sent ' + when(c.reminded)) : age < 2 * H ? 'due after 2 hours' : age > 72 * H ? 'too old, not sent' : 'next run', c.reminded ? null : 'dim');
+        var cell = el('td');
+        cell.appendChild(btn('Preview to me', function () {
+          return authed('remind', { keys: [c.key] }).then(function (x) { toast(x.error || 'The reminder for ' + c.email + ' is in your inbox.'); });
+        }));
+        r.appendChild(cell); return r;
       }), 'No unfinished checkouts in the last 14 days.', 6);
-      $('abAll').checked = false;
-      $('abAll').onchange = function () { boxes.forEach(function (b) { b.checked = $('abAll').checked; }); };
-      var picked = function () { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); };
-      var wrap = $('abBtns'); wrap.innerHTML = '';
-      if (!boxes.length) return;
-      wrap.appendChild(btn('Send test to me', function () {
-        var k = picked(); if (!k.length) { toast('Tick a checkout first; the test uses the first one.'); return; }
-        return authed('remind', { keys: [k[0]], test: true }).then(function (x) {
-          if (x.error) { toast(x.error); return; }
-          abTested = true; send.disabled = false; send.title = ''; toast('Test sent to your inbox. Check it, then send.');
-        });
-      }));
-      var send = btn('Send reminders', function () {
-        var k = picked(); if (!k.length) { toast('Tick at least one checkout.'); return; }
-        if (!confirm('Email a checkout reminder to ' + k.length + ' customer' + (k.length === 1 ? '' : 's') + ' now? Each gets it once; this cannot be undone.')) return;
-        return authed('remind', { keys: k }).then(function (x) {
-          if (x.error) { toast(x.error); return; }
-          toast('Sent ' + x.sent + (x.skipped ? ', skipped ' + x.skipped + ' (paid or already reminded)' : '') + (x.failed ? ', ' + x.failed + ' failed: try them again later' : '') + '.');
-          return loadAbandoned();
-        });
-      }, 'danger');
-      send.disabled = !abTested; if (!abTested) send.title = 'Send yourself a test first';
-      wrap.appendChild(send);
     }).catch(function (e) { err('abT', e); });
   }
   /* ---------- announcements ---------- */
