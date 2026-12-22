@@ -9,7 +9,7 @@ function t(name, fn) { fn(); tests++; console.log('ok - ' + name); }
 var now = new Date('2026-12-12T18:00:00Z');
 var prev = { feeds: [
   { name: 'Absa', ats: 'workday', answered: true, raw: 76, lastRead: '2026-12-12T15:00:00Z' },
-  { name: 'Old Mutual', ats: 'workday', answered: true, raw: 443, lastRead: '2026-12-12T09:00:00Z' },
+  { name: 'Old Mutual', ats: 'workday', answered: true, raw: 443, lastRead: '2026-12-11T21:00:00Z' },
   { name: 'Diageo', ats: 'workday', answered: false, raw: 0, lastRead: '2026-12-12T16:00:00Z' },
   { name: 'FirstRand / FNB', ats: 'workday', answered: true, rested: true, raw: 30, lastRead: '2026-12-12T14:00:00Z' },
   { name: 'M-KOPA', ats: 'ashby', answered: true, raw: 53, lastRead: '2026-12-12T17:00:00Z' }

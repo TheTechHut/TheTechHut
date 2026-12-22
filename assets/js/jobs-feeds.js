@@ -301,10 +301,9 @@
     { name: 'Ajua',              ats: 'smartrecruiters', slug: 'Ajua' },
     { name: 'Watu',              ats: 'smartrecruiters', slug: 'WatuCreditLtd' },
     { name: 'Turaco',            ats: 'breezy',     slug: 'turaco' },
-    { name: 'Cellulant',         ats: 'breezy',     slug: 'cellulant-group' },
-    { name: 'Wasoko',            ats: 'breezy',     slug: 'wasoko' },
+    // Removed 23 Dec 2026: Cellulant (careers page gone), Wasoko (hires by email since the
+    // MaxAB merger), Gebeya (LinkedIn only): their boards had stayed empty since 11 Dec.
     { name: 'Ilara Health',      ats: 'workable',   slug: 'ilara-health' },
-    { name: 'Gebeya',            ats: 'workable',   slug: 'gebeya-inc' },
     { name: 'Irembo',            ats: 'greenhouse', slug: 'iremboltd' },
     { name: 'Yassir',            ats: 'lever',      slug: 'Yassir' },
     { name: 'FairMoney',         ats: 'workable',   slug: 'fairmoney' },
@@ -407,7 +406,7 @@
     // reads <host>/v2/jobs/job-list, which answers a server but not another site's browser.
     { name: 'Strathmore University', ats: 'seamless', host: 'strathmore.seamlesshiring.com', location: 'Nairobi, Kenya', academic: true, server: true },
     { name: 'Ashesi University',  ats: 'bamboohr',   slug: 'ashesi', country: 'Ghana', academic: true, server: true },
-    { name: 'AIMS (African Institute for Mathematical Sciences)', ats: 'workable', slug: 'aims', academic: true },
+    // AIMS dropped 23 Dec 2026: its Workable board is unused; vacancies go out as PDFs by email.
     { name: 'USIU-Africa',        ats: 'html', url: 'https://www.usiu.ac.ke/job-vacancies/', side: 'after',
       link: '/vacancies/[^/"]+/?$', closes: '(\\d{2}/\\d{2}/\\d{4})', location: 'Nairobi, Kenya', academic: true, server: true },
     { name: 'Aga Khan University', ats: 'html', url: 'https://www.aku.edu/vacancies/pages/search-jobs.aspx?loc=Kenya', side: 'after',
@@ -432,7 +431,35 @@
     { name: 'Living Goods',      ats: 'jazzhr', sub: 'livinggoods', server: true },
     { name: 'BURN',              ats: 'jazzhr', sub: 'burnmanufacturing', server: true },
     { name: 'Sidian Bank',       ats: 'rss', url: 'https://sidianbank.co.ke/vacancy/feed/', maxAge: 30, server: true },
-    { name: 'I&M Bank',          ats: 'adrenalin', host: 'imbank.myadrenalin.com', company: 'BQ6DBcTkVmYb2zG8XExn7A==', ou: 'vrr0nzxsgCyo6GkEF0XU1g==', server: true }
+    { name: 'I&M Bank',          ats: 'adrenalin', host: 'imbank.myadrenalin.com', company: 'BQ6DBcTkVmYb2zG8XExn7A==', ou: 'vrr0nzxsgCyo6GkEF0XU1g==', server: true },
+    // Added 23 Dec 2026 (each board checked live that day).
+    { name: 'PawaPay',           ats: 'greenhouse', slug: 'pawapay' },
+    { name: 'Copia',             ats: 'lever',      slug: 'copia' },
+    { name: 'Turing',            ats: 'greenhouse', slug: 'turing' },
+    // SunCulture's careers site (hrms.sunculture.io) publishes its openings as JSON.
+    { name: 'SunCulture',        ats: 'jsonfeed',   url: 'https://hrms.sunculture.io/careers/jobs/jobs.json', server: true },
+    // Mogo Kenya (Eleving Group) lists its openings on Sage HR's careers page.
+    { name: 'Mogo',              ats: 'html', url: 'https://talent.sage.hr/31eacf63-d744-4422-9045-e015f302b895/vacancies',
+      link: '/jobs/[0-9a-f-]{36}/?$', location: 'Nairobi, Kenya', server: true },
+    // TotalEnergies' portal filtered to Kenya (country id 41621 in its search).
+    { name: 'TotalEnergies',     ats: 'html', url: 'https://jobs.totalenergies.com/en_US/careers/SearchJobs/?3834=%5B41621%5D&3834_format=3639&listFilterMode=1&jobRecordsPerPage=50',
+      link: '/careers/JobDetail/[^/"]+/\\d+$', location: 'Kenya', server: true },
+    // Global tech companies. africa: only their roles in Africa or open to remote work are kept,
+    // so a 700-role board does not fill the page with London and San Francisco.
+    { name: 'Anthropic',         ats: 'greenhouse', slug: 'anthropic', africa: true },
+    { name: 'OpenAI',            ats: 'ashby',      slug: 'openai', africa: true },
+    { name: 'Stripe (Paystack)', ats: 'greenhouse', slug: 'stripe', africa: true },
+    { name: 'Cloudflare',        ats: 'greenhouse', slug: 'cloudflare', africa: true },
+    { name: 'GitLab',            ats: 'greenhouse', slug: 'gitlab', africa: true },
+    { name: 'Databricks',        ats: 'greenhouse', slug: 'databricks', africa: true },
+    { name: 'Datadog',           ats: 'greenhouse', slug: 'datadog', africa: true },
+    { name: 'Okta',              ats: 'greenhouse', slug: 'okta', africa: true },
+    { name: 'Twilio',            ats: 'greenhouse', slug: 'twilio', africa: true },
+    { name: 'Palantir',          ats: 'lever',      slug: 'palantir', africa: true },
+    // Amazon and AWS: amazon.jobs' own search, one request per country.
+    { name: 'Amazon (AWS)',      ats: 'amazon',     countries: ['KEN', 'ZAF', 'NGA', 'EGY', 'MAR', 'GHA', 'RWA'], server: true },
+    // Microsoft's careers site search (apply.careers.microsoft.com), one request per country.
+    { name: 'Microsoft',         ats: 'microsoft',  places: ['Kenya', 'Nigeria', 'South Africa', 'Egypt', 'Morocco'], server: true }
   ];
   var IN_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
   var PER_COMPANY = 25;          // one big global board must not swamp the page
@@ -656,6 +683,8 @@
   // each read is up to 30 list pages plus one request per kept role. So Workday
   // employers are read one after another, and role details one at a time.
   var WD_QUEUE = Promise.resolve();
+  var WD_GAP_MS = 1500;
+  function pause(ms) { return new Promise(function (ok) { setTimeout(ok, IN_BROWSER ? 0 : ms); }); }
   function loadWorkday(co) {
     var run = WD_QUEUE.then(function () { return readWorkday(co); });
     WD_QUEUE = run.catch(function () {});
@@ -664,9 +693,20 @@
   function readWorkday(co) {
     var base = 'https://' + co.host + '/wday/cxs/' + co.host.split('.')[0] + '/' + co.site;
     var rows = [], seen = {}, answered = false;
-    function page(n, text, had) {
-      return getJSON(base + '/jobs', { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: {} }) })
+    function page(n, text, had, again) {
+      var body = { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: {} }) };
+      // Pace the pages (WD_GAP_MS apart) and, when Workday still says "too many requests"
+      // after getJSON's own retry, wait a full minute and try once more before giving up.
+      return pause(n ? WD_GAP_MS : 0).then(function () { return getJSON(base + '/jobs', body); })
         .then(function (d) {
+          if (!d && !again && !IN_BROWSER && /HTTP 429/.test(WHY[base + '/jobs'] || '')) {
+            delete WHY[base + '/jobs'];
+            return pause(60000).then(function () { return page(n, text, had, true); });
+          }
+          return d;
+        })
+        .then(function (d) {
+          if (d === undefined) return;      // the retry above already handled this page
           if (!d) { if (!answered) co._why = WHY[base + '/jobs']; return; }
           answered = true;
           var got = d.jobPostings || [];
@@ -684,7 +724,7 @@
       var out = [];
       return keep.reduce(function (p, j) {
         return p.then(function () {
-          return getJSON(base + j.externalPath).then(function (d) { out.push(fromWorkday(j, d && d.jobPostingInfo, co)); });
+          return pause(WD_GAP_MS).then(function () { return getJSON(base + j.externalPath); }).then(function (d) { out.push(fromWorkday(j, d && d.jobPostingInfo, co)); });
         });
       }, Promise.resolve()).then(function () { return out; });
     });
@@ -798,6 +838,63 @@
     if (t !== t.toUpperCase()) return t;
     return t.toLowerCase().replace(/(^|[\s,(\/-])([a-z])/g, function (m, a, c) { return a + c.toUpperCase(); })
       .replace(/\b(Ict|It|Hr|Ai|Ui|Ux|Qa|Erp|Crm|Sme|Ceo|Cto|Cfo)\b/g, function (w) { return w.toUpperCase(); });
+  }
+  var COUNTRY = { KE: 'Kenya', UG: 'Uganda', TZ: 'Tanzania', RW: 'Rwanda', ET: 'Ethiopia', NG: 'Nigeria', GH: 'Ghana', ZA: 'South Africa',
+                  ZM: 'Zambia', MW: 'Malawi', MZ: 'Mozambique', CI: "Côte d'Ivoire", SN: 'Senegal', EG: 'Egypt', MA: 'Morocco',
+                  KEN: 'Kenya', ZAF: 'South Africa', NGA: 'Nigeria', EGY: 'Egypt', MAR: 'Morocco', GHA: 'Ghana', RWA: 'Rwanda' };
+  // A careers site that publishes { jobs: [{ id, title, url, location: { name, city, country }, employmentType,
+  // workMode, datePosted, validThrough }] } (SunCulture's hrms.sunculture.io/careers/jobs/jobs.json).
+  function loadJSONFeed(co) {
+    return getJSON(co.url).then(function (d) {
+      if (!d) { co._why = WHY[co.url]; return null; }
+      var today = new Date().toISOString().slice(0, 10);
+      return (d.jobs || []).map(function (x) {
+        var l = x.location || {}, country = COUNTRY[l.country] || l.country || '';
+        var place = [l.city || l.name, country].filter(Boolean).join(', ');
+        var closes = String(x.validThrough || '').slice(0, 10);
+        if (closes && closes < today) return null;
+        return job('jf', co, x.id, clean(x.title), place, String(x.datePosted || '').slice(0, 10), x.url,
+          { deadline: closes, workplace: workplaceOf(x.workMode), types: x.employmentType ? [clean(String(x.employmentType).replace(/_/g, ' ').toLowerCase())] : [] });
+      }).filter(Boolean);
+    });
+  }
+  // amazon.jobs search, one request per country code (KEN, ZAF...); 100 roles each at most.
+  function loadAmazon(co) {
+    var answered = false, out = [];
+    return (co.countries || []).reduce(function (p, c) {
+      return p.then(function () {
+        var url = 'https://www.amazon.jobs/en/search.json?normalized_country_code%5B%5D=' + c + '&result_limit=100&sort=recent';
+        return getJSON(url).then(function (d) {
+          if (!d) { if (!answered) co._why = WHY[url]; return; }
+          answered = true;
+          (d.jobs || []).forEach(function (x) {
+            var place = [x.city, COUNTRY[x.country_code] || x.country_code].filter(Boolean).join(', ');
+            out.push(job('amz', co, x.id_icims || x.id, clean(x.title), place, '', 'https://www.amazon.jobs' + (x.job_path || ''),
+              { excerpt: clean(String(x.description_short || x.description || '').replace(/<[^>]*>/g, ' '), 190) }));
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () { return answered ? out : null; });
+  }
+  // Microsoft's careers search (Eightfold), one request per place.
+  function loadMicrosoft(co) {
+    var answered = false, out = [], seen = {};
+    return (co.places || []).reduce(function (p, place) {
+      return p.then(function () {
+        var url = 'https://apply.careers.microsoft.com/api/pcsx/search?domain=microsoft.com&query=&location=' + encodeURIComponent(place) + '&start=0&sort_by=distance';
+        return getJSON(url).then(function (d) {
+          if (!d) { if (!answered) co._why = WHY[url]; return; }
+          answered = true;
+          ((d.data || d).positions || []).forEach(function (x) {
+            if (seen[x.id]) return; seen[x.id] = 1;
+            var locs = (x.locations || []).filter(function (l) { return l.indexOf(place) >= 0; });
+            var where = (locs[0] || (x.locations || [])[0] || place).split(',').map(function (t) { return t.trim(); }).reverse().filter(function (t, i, a) { return a.indexOf(t) === i; }).join(', ');
+            out.push(job('ms', co, x.id, clean(x.name), where, x.postedTs ? new Date(x.postedTs * 1000).toISOString().slice(0, 10) : '',
+              'https://apply.careers.microsoft.com' + (x.positionUrl || '/careers/job/' + x.id), { workplace: workplaceOf(x.workLocationOption) }));
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () { return answered ? out : null; });
   }
   function job(prefix, co, id, title, place, date, url, extra) {
     var j = { id: prefix + '-' + co.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + id, title: title, company: co.name, logo: '',
@@ -1051,6 +1148,7 @@
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
                 : co.ats === 'psc' ? loadPSC : co.ats === 'digitalent' ? loadDigitalent
                 : co.ats === 'html' ? loadHTML
+                : co.ats === 'amazon' ? loadAmazon : co.ats === 'microsoft' ? loadMicrosoft : co.ats === 'jsonfeed' ? loadJSONFeed
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
     // A loader returns null when its source did not answer at all, [] when it answered with nothing.
@@ -1104,6 +1202,7 @@
           j.location = (j.location && j.location !== 'Not stated' ? j.location + ', ' : '') + co.country;
         j.region = regionOf(j.where || j.location);
       });
+      if (co && co.africa) jobs = jobs.filter(function (j) { return j.region !== 'Elsewhere'; });
       jobs.sort(function (a, b) { return REGION_RANK[a.region] - REGION_RANK[b.region]; });
       return jobs.slice(0, PER_COMPANY);
   }

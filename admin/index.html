@@ -687,13 +687,17 @@
   /* ---------- site health: read straight from the site and GitHub ---------- */
   /* ---------- employer feeds ---------- */
   var FEED_WEEK = 7 * DAY;
+  var API_ATS = { greenhouse: 1, lever: 1, ashby: 1, workable: 1, breezy: 1, smartrecruiters: 1, pinpoint: 1, bamboohr: 1, jsonfeed: 1, amazon: 1, microsoft: 1, oracle: 1, workday: 1 };
   // [kind, label, detail] for one feed, judged against the build it came from.
   function feedState(f, at) {
     var age = function (t) { return t ? at - Date.parse(t) : Infinity; };
     var since = function (t) { return t ? 'since ' + dayOnly(t) : 'since checks began on ' + dayOnly(f.since); };
-    if (f.rested) return ['ok', 'reading', (f.kept || 0) + ' tech roles carried over from the read ' + ago(f.lastRead) + '; read again after 6 h (Workday limits how often it can be read)'];
+    if (f.rested) return ['ok', 'reading', (f.kept || 0) + ' tech roles carried over from the read ' + ago(f.lastRead) + '; read again about once a day (Workday limits how often it can be read)'];
     if (!f.answered) return ['bad', 'no answer', (f.why ? f.why + '; ' : '') + 'last answered ' + (f.lastAnswered ? ago(f.lastAnswered) : 'never, ' + since(null)) + (f.held ? '; ' + f.held + ' roles held over' : '')];
-    if (!f.raw && age(f.lastRead) > FEED_WEEK && at - Date.parse(f.since) > FEED_WEEK) return ['warn', 'nothing read', 'no openings at all ' + since(f.lastRead) + ': check the careers page'];
+    // A hiring system's own API that answers with an empty list is reliable: the employer is simply
+    // not hiring. Only pages read from their HTML or RSS can look empty because the layout changed.
+    if (!f.raw && API_ATS[f.ats]) return ['ok', 'no openings', 'the employer has listed none ' + since(f.lastRead)];
+    if (!f.raw && age(f.lastRead) > FEED_WEEK && at - Date.parse(f.since) > FEED_WEEK) return ['warn', 'nothing read', 'no openings ' + since(f.lastRead) + ': open the careers page; if it lists roles, its layout changed'];
     if (!f.raw) return ['ok', 'no openings', 'the employer lists none right now'];
     if (!f.kept) return ['ok', 'no tech roles', f.raw + ' openings, none in tech'];
     return ['ok', 'reading', f.kept + ' tech of ' + f.raw + ' openings'];

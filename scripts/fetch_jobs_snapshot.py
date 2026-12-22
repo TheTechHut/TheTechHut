@@ -140,15 +140,13 @@ PROBATION = [
     ('Standard Bank Group',  'smartrecruiters', 'StandardBankGroup'),   # includes Stanbic
     ('Afreximbank',          'workable',   'afreximbank'),
     # Added 20 Oct 2026: tech companies and insurers across Africa. Each answered
-    # from a browser that day; empty boards (Cellulant, Wasoko, Ilara, Gebeya,
-    # Irembo) are kept because they hire in East Africa.
+    # from a browser that day; empty boards (Ilara, Irembo) are kept because they
+    # hire in East Africa. Cellulant, Wasoko and Gebeya were dropped on 23 Dec 2026:
+    # their boards stopped being used.
     ('Ajua',                 'smartrecruiters', 'Ajua'),
     ('Watu',                 'smartrecruiters', 'WatuCreditLtd'),
     ('Turaco',               'breezy',     'turaco'),
-    ('Cellulant',            'breezy',     'cellulant-group'),
-    ('Wasoko',               'breezy',     'wasoko'),
     ('Ilara Health',         'workable',   'ilara-health'),
-    ('Gebeya',               'workable',   'gebeya-inc'),
     ('Irembo',               'greenhouse', 'iremboltd'),
     ('Yassir',               'lever',      'Yassir'),
     ('FairMoney',            'workable',   'fairmoney'),
@@ -168,6 +166,18 @@ PROBATION = [
     ('valU',                 'smartrecruiters', 'ValU1'),
     ('Thndr',                'ashby',      'thndr'),
     ('OUTsurance',           'smartrecruiters', 'OUTsurance'),
+    # Added 23 Dec 2026 (each board answered from a browser that day): African
+    # fintechs and global tech companies that hire remotely or in Africa.
+    ('PawaPay',              'greenhouse', 'pawapay'),
+    ('Copia',                'lever',      'copia'),
+    ('Anthropic',            'greenhouse', 'anthropic'),
+    ('OpenAI',               'ashby',      'openai'),
+    ('Stripe (Paystack)',    'greenhouse', 'stripe'),
+    ('Databricks',           'greenhouse', 'databricks'),
+    ('Datadog',              'greenhouse', 'datadog'),
+    ('Okta',                 'greenhouse', 'okta'),
+    ('Twilio',               'greenhouse', 'twilio'),
+    ('Palantir',             'lever',      'palantir'),
 ]
 
 # ---- Himalayas -----------------------------------------------------------

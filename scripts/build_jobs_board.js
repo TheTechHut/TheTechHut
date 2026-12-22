@@ -49,7 +49,7 @@ var HOLD_DAYS = 3;
 // Workday rate-limits GitHub's machines (HTTP 429) when its employers are read on
 // every build (every 3 hours plus each push). After a good read, a Workday
 // employer is left alone for REST_HOURS and its roles carried over from the board.
-var REST_HOURS = 6, REST_ATS = { workday: 1 };
+var REST_HOURS = 20, REST_ATS = { workday: 1 };   // about once a day (was 6 h until 23 Dec 2026: still 429s)
 var GONE_DAYS = 60;
 var GONE_OUT = path.join(ROOT, 'data', 'jobs-gone.json');
 var GONE_URL = 'https://thetechhut.co/data/jobs-gone.json';
