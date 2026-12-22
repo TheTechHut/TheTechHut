@@ -130,6 +130,8 @@ jobs:
           git push origin chore/redesign
           # A push made with GITHUB_TOKEN does not start other workflows, but a dispatch does.
           gh workflow run firebase-hosting-merge.yml --ref chore/redesign
+          # Then today's breakout article, which can now use the draft this edition left.
+          gh workflow run breakout-articles.yml --ref chore/redesign || echo "::warning::Could not start Breakout articles; its 21:23 fallback will run."
 
       - name: Open a pull request for review
         if: steps.write.outputs.status == 'review' || (steps.write.outputs.status == 'ok' && vars.SAVANNAH_AUTO_PUBLISH == 'false')

@@ -26,9 +26,12 @@
 # UNSPLASH_ACCESS_KEY and OPENROUTER_MODEL. Optional variable BREAKOUT_PER_RUN (default 1).
 name: Breakout articles
 
+# When: right after the Daily Savannah publishes (daily-savannah.yml starts this run), so the
+# article can use the draft that day's edition just left. The 21:23 run is a fallback for days
+# the Savannah could not publish; it does nothing if articles were already written that day.
 'on':
   schedule:
-    - cron: '23 7 * * *'       # 10:23 Nairobi time
+    - cron: '23 18 * * *'      # 21:23 Nairobi time, fallback only
   workflow_dispatch:
     inputs:
       count:
@@ -56,12 +59,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: chore/redesign
+          fetch-depth: 50
+
+      - name: Already written today?
+        id: ran
+        if: github.event_name == 'schedule'
+        run: |
+          today=$(TZ=Africa/Nairobi date +%F)
+          if git log --since="$today 00:00 +0300" --grep='^Breakout articles scheduled' --format=%h | grep -q .; then
+            echo "Articles were already written today (after the Daily Savannah); nothing to do."
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Unit tests
+        if: steps.ran.outputs.skip != 'yes'
         run: python3 -m unittest scripts/tests/test_breakout_auto.py scripts/tests/test_savannah_auto.py
 
       - name: Write the articles
         id: write
+        if: steps.ran.outputs.skip != 'yes'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -84,7 +100,7 @@ jobs:
           exit 0       # publish what passed first; the last step fails the run if any article failed
 
       - name: Publish (auto mode on)
-        if: vars.BREAKOUT_AUTO_PUBLISH != 'false'
+        if: steps.ran.outputs.skip != 'yes' && vars.BREAKOUT_AUTO_PUBLISH != 'false'
         run: |
           # Articles that passed, plus failed drafts marked status: failed-checks so later runs skip them.
           if [ -z "$(git status --porcelain blog)" ]; then echo "Nothing to publish."; exit 0; fi
@@ -130,7 +146,7 @@ jobs:
           fi
 
       - name: Fail the run if an article failed
-        if: steps.write.outputs.code != '0'
+        if: steps.ran.outputs.skip != 'yes' && steps.write.outputs.code != '0'
         env:
           FAILED: ${{ steps.write.outputs.failed }}
         run: |
