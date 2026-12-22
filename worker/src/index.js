@@ -502,7 +502,7 @@ export default {
     // The private site dashboard, thetechhut.co/admin/. See admin.js.
     if (url.pathname.startsWith('/admin/')) {
       try {
-        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS });
+        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }

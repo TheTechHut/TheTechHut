@@ -137,6 +137,13 @@ export class Events {
         await st.delete('e:' + String(b.id || ''));
         return ok({ ok: true });
       }
+      case 'mark': {               // a one-off flag, e.g. a checkout reminder already sent
+        if (await st.get('m:' + b.k)) return ok({ error: 'done' });
+        await st.put('m:' + b.k, now);
+        return ok({ ok: true });
+      }
+      case 'unmark': { await st.delete('m:' + String(b.k || '')); return ok({ ok: true }); }
+      case 'marks': return ok({ marks: Object.fromEntries([...(await st.list({ prefix: 'm:' }))].map(([k, v]) => [k.slice(2), v])) });
       case 'nonce': {              // one sign-in per link, like the marketplace
         if (await st.get('n:' + b.n)) return ok({ error: 'used' });
         await st.put('n:' + b.n, now);

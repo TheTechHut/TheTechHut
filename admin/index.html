@@ -142,6 +142,10 @@
             <div><h3>Last 30 days by product</h3><div class="db-tw"><table class="db-t" id="payP" style="min-width:0"><thead><tr><th>Product</th><th class="n">Sales</th><th class="n">KES</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Latest payments</h3><div class="db-tw"><table class="db-t" id="payR"><thead><tr><th>When</th><th>Product</th><th>Customer</th><th class="n">KES</th><th>Via</th></tr></thead><tbody></tbody></table></div></div>
         </div>
+        <h3>Unfinished checkouts <small>last 14 days</small></h3>
+        <p class="db-sub">People who opened checkout and did not pay, one row per person and product. Left out: anyone who paid for it since, and checkouts under an hour old. Tick the ones to remind; each person gets one reminder per product, ever, and nothing is sent until you press Send.</p>
+        <div class="db-tw"><table class="db-t" id="abT"><thead><tr><th><input type="checkbox" id="abAll" aria-label="Select all not yet reminded"></th><th>Started</th><th>Customer</th><th>Product</th><th class="n">KES</th><th>Reminder</th></tr></thead><tbody></tbody></table></div>
+        <p id="abBtns" style="margin-top:10px"></p>
     </section>
 
     <section class="db-sec" id="market">
@@ -362,6 +366,43 @@
     b.addEventListener('click', function () { b.disabled = true; Promise.resolve(fn()).then(function () { b.disabled = false; }, function () { b.disabled = false; }); });
     return b;
   }
+  /* ---------- unfinished checkouts ---------- */
+  var abTested = false;
+  function loadAbandoned() {
+    return authed('abandoned', {}).then(function (j) {
+      if (!j.checkouts) { err('abT', j.error || 'not available'); return; }
+      var boxes = [];
+      fill('abT', j.checkouts.map(function (c) {
+        var r = el('tr'), cb = el('input'); cb.type = 'checkbox'; cb.value = c.key; cb.disabled = !!c.reminded;
+        cb.setAttribute('aria-label', 'Remind ' + c.email); if (!c.reminded) boxes.push(cb);
+        td(r, cb); td(r, when(c.at)); td(r, (c.name ? c.name + ' · ' : '') + c.email); td(r, c.product); td(r, num(c.kes), 'n');
+        td(r, c.reminded ? badge('ok', 'sent ' + when(c.reminded)) : '–', c.reminded ? null : 'dim'); return r;
+      }), 'No unfinished checkouts in the last 14 days.', 6);
+      $('abAll').checked = false;
+      $('abAll').onchange = function () { boxes.forEach(function (b) { b.checked = $('abAll').checked; }); };
+      var picked = function () { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); };
+      var wrap = $('abBtns'); wrap.innerHTML = '';
+      if (!boxes.length) return;
+      wrap.appendChild(btn('Send test to me', function () {
+        var k = picked(); if (!k.length) { toast('Tick a checkout first; the test uses the first one.'); return; }
+        return authed('remind', { keys: [k[0]], test: true }).then(function (x) {
+          if (x.error) { toast(x.error); return; }
+          abTested = true; send.disabled = false; send.title = ''; toast('Test sent to your inbox. Check it, then send.');
+        });
+      }));
+      var send = btn('Send reminders', function () {
+        var k = picked(); if (!k.length) { toast('Tick at least one checkout.'); return; }
+        if (!confirm('Email a checkout reminder to ' + k.length + ' customer' + (k.length === 1 ? '' : 's') + ' now? Each gets it once; this cannot be undone.')) return;
+        return authed('remind', { keys: k }).then(function (x) {
+          if (x.error) { toast(x.error); return; }
+          toast('Sent ' + x.sent + (x.skipped ? ', skipped ' + x.skipped + ' (paid or already reminded)' : '') + (x.failed ? ', ' + x.failed + ' failed: try them again later' : '') + '.');
+          return loadAbandoned();
+        });
+      }, 'danger');
+      send.disabled = !abTested; if (!abTested) send.title = 'Send yourself a test first';
+      wrap.appendChild(send);
+    }).catch(function (e) { err('abT', e); });
+  }
   /* ---------- announcements ---------- */
   var tested = {};
   function loadAnnouncements() {
@@ -433,7 +474,7 @@
       $('who').hidden = false; $('whoEmail').textContent = j.admin;
       $('whoAt').textContent = 'updated ' + when(j.at);
       $('sumAt').textContent = 'as of ' + when(j.at);
-      drawPayments(j.payments); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
+      drawPayments(j.payments); loadAbandoned(); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
       loadAnnouncements();
       loadBlog();
       loadHackathons();

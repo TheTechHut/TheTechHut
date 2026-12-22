@@ -15,6 +15,8 @@
  *   /admin/prompt        { session, id, action }     -> { ok }       hide | restore | clear (reports)
  *   /admin/resend        { session, uid, pid, who }  -> { ok }       resend a purchase email (buyer | seller)
  *   /admin/event-delete  { session, id }             -> { ok }       remove an event posted on /events/
+ *   /admin/abandoned     { session }                 -> { checkouts }  unfinished Paystack checkouts (see abandoned.js)
+ *   /admin/remind        { session, keys, test? }    -> { sent, skipped, failed }  email chosen ones, once each
  *
  * Every section of the overview is read separately, so one failing source
  * (Paystack, Brevo, Luma) shows as an error on its card and the rest load.
@@ -25,6 +27,7 @@ import { sign, unsign, adminMarket, adminPromptAction, resendPurchaseEmail, send
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
+import { abandonedList, sendReminders } from './abandoned.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -243,6 +246,14 @@ export async function handleAdmin(req, env, url, origin, deps) {
     const aid = String(b.aid || '');
     if (b.status) return json({ announcements: await announcementStatus(env) }, 200, origin);
     const r = await sendAnnouncement(env, aid, b.test ? { testTo: s.e } : { batch: 25 });
+    return json(r, r.error ? 400 : 200, origin);
+  }
+  if (route === 'abandoned') {
+    return json(await settled(async () => ({ checkouts: await abandonedList(env, deps.products || {}, now) })), 200, origin);
+  }
+  if (route === 'remind') {
+    // Sent only when an admin presses Send; a test goes to the signed-in admin alone.
+    const r = await settled(() => sendReminders(env, deps.products || {}, now, b.keys, b.test ? s.e : null));
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'event-delete') {
