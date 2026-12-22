@@ -200,6 +200,18 @@ class Models(unittest.TestCase):
         self.assertNotIn('recursive/flint-v1.1:free', m)
         self.assertNotIn('openai/gpt-4o', m)
 
+    def test_two_gemini_models_and_a_fallback_list(self):
+        m = self.run_pick({'GEMINI_API_KEY': 'g'})
+        self.assertEqual(m[:2], ['gemini:gemini-3.0-flash-preview', 'gemini:gemini-2.5-flash'])
+        saved, old = sa.fetch, dict(os.environ)
+        def down(url, **k): raise OSError('The read operation timed out')
+        sa.fetch = down; saved_sleep = sa.time.sleep; sa.time.sleep = lambda s: None
+        for k in ('GEMINI_API_KEY', 'GEMINI_MODEL', 'OPENROUTER_MODEL', 'OPENROUTER_FALLBACK_MODEL'): os.environ.pop(k, None)
+        try:
+            self.assertEqual(sa.pick_models('k', log=lambda *a: None)[0], sa.KNOWN_FREE[0])
+        finally:
+            sa.fetch = saved; sa.time.sleep = saved_sleep; os.environ.clear(); os.environ.update(old)
+
     def test_gemini_first_when_key_set(self):
         self.assertEqual(self.run_pick({'GEMINI_API_KEY': 'g'})[0], 'gemini:gemini-3.0-flash-preview')
         self.assertEqual(self.run_pick({'GEMINI_API_KEY': 'g', 'GEMINI_MODEL': 'gemini-2.5-pro'})[0], 'gemini:gemini-2.5-pro')

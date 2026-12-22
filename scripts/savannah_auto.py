@@ -229,37 +229,60 @@ FAMILIES = ['qwen', 'deepseek', 'llama', 'gpt-oss', 'glm', 'kimi', 'mistral', 'g
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 
 
-def gemini_model(log=print):
-    """The Gemini model to use through Google AI Studio's free tier, or '' when GEMINI_API_KEY is not set."""
+def gemini_models(log=print):
+    """Gemini models to try through Google AI Studio's free tier, newest first: [] without GEMINI_API_KEY.
+    Two of them, because Google runs out of capacity one model at a time (HTTP 503 "high demand")."""
     gkey = os.environ.get('GEMINI_API_KEY', '').strip()
-    if not gkey: return ''
-    if os.environ.get('GEMINI_MODEL', '').strip(): return os.environ['GEMINI_MODEL'].strip()
-    try:
-        data = json.loads(fetch(GEMINI + 'models', headers={'Authorization': 'Bearer ' + gkey}))
-        ids = [m['id'].split('/')[-1] for m in data.get('data', [])]
-    except Exception as e:
-        log('Could not list Gemini models: %s' % e)
-        return 'gemini-2.5-flash'
+    if not gkey: return []
+    if os.environ.get('GEMINI_MODEL', '').strip():
+        return [m.strip() for m in os.environ['GEMINI_MODEL'].split(',') if m.strip()]
+    ids = []
+    for attempt in range(2):
+        try:
+            data = json.loads(fetch(GEMINI + 'models', timeout=45, headers={'Authorization': 'Bearer ' + gkey}))
+            ids = [m['id'].split('/')[-1] for m in data.get('data', [])]
+            break
+        except Exception as e:
+            log('Could not list Gemini models (try %d): %s' % (attempt + 1, e))
     ok = [i for i in ids if re.fullmatch(r'gemini-[\d.]+-flash(-preview)?', i)]
     ver = lambda i: [float(x) for x in re.findall(r'[\d.]+', i)[:1]] + [0 if 'preview' in i else 1]
-    return max(ok, key=ver) if ok else 'gemini-2.5-flash'
+    ok.sort(key=ver, reverse=True)
+    out = []
+    for m in ok:                            # one model per version: 3.8-flash, then 3.5-flash, not two 3.8s
+        if not any(re.findall(r'[\d.]+', m)[:1] == re.findall(r'[\d.]+', x)[:1] for x in out): out.append(m)
+    return out[:2] or ['gemini-2.5-flash']
+
+
+def gemini_model(log=print):
+    m = gemini_models(log)
+    return m[0] if m else ''
+
+
+# Free OpenRouter models that have worked here, used when the model list cannot be fetched.
+KNOWN_FREE = ['qwen/qwen3-235b-a22b:free', 'deepseek/deepseek-chat-v3.1:free', 'meta-llama/llama-3.3-70b-instruct:free',
+              'z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free']
 
 
 def pick_models(key, log=print):
     """Models to try in order: OPENROUTER_MODEL, Gemini (if GEMINI_API_KEY is set), the best free
     OpenRouter model of each family (so one busy provider does not sink them all), then the paid fallback."""
     first = [m.strip() for m in os.environ.get('OPENROUTER_MODEL', '').split(',') if m.strip()]
-    g = gemini_model(log)
-    if g: first.append('gemini:' + g)
+    first += ['gemini:' + g for g in gemini_models(log)]
     free = []
     if key:
-        try:
-            data = json.loads(fetch('https://openrouter.ai/api/v1/models', headers={'Authorization': 'Bearer ' + key}))
-            for m in data.get('data', []):
-                if m['id'].endswith(':free') and (m.get('context_length') or 0) >= 32000:
-                    free.append((m['id'], m.get('created', 0)))
-        except Exception as e:
-            log('Could not list OpenRouter models: %s' % e)
+        for attempt in range(3):            # the list is large and sometimes slow: a timeout once cost a whole run
+            try:
+                data = json.loads(fetch('https://openrouter.ai/api/v1/models', timeout=45, headers={'Authorization': 'Bearer ' + key}))
+                for m in data.get('data', []):
+                    if m['id'].endswith(':free') and (m.get('context_length') or 0) >= 32000:
+                        free.append((m['id'], m.get('created', 0)))
+                break
+            except Exception as e:
+                log('Could not list OpenRouter models (try %d): %s' % (attempt + 1, e))
+                time.sleep(5)
+        else:
+            log('Using the built-in list of free OpenRouter models')
+            free = [(m, -i) for i, m in enumerate(KNOWN_FREE)]
     family = lambda mid: next((i for i, k in enumerate(FAMILIES) if k in mid.lower()), None)
     free = [f for f in free if family(f[0]) is not None]
     free.sort(key=lambda x: (family(x[0]), -x[1]))
