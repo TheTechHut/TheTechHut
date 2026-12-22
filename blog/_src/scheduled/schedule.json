@@ -1725,5 +1725,15 @@
    "category": "Careers",
    "image": "https://images.unsplash.com/photo-1655720348616-184ae7fad7e3?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "kenya-national-ai-strategy-explained",
+  "date": "2027-02-06",
+  "card": {
+   "title": "Inside Kenya's National AI Strategy: Skills, Policy, and Infrastructure",
+   "excerpt": "Kenya has joined WAICO as a founding member to back its National AI Strategy 2025–2030, linking youth training at Jitume hubs with public sector adoption.",
+   "category": "AI",
+   "image": "https://images.unsplash.com/photo-1632454005865-1ea2afe2074f?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
