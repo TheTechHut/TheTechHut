@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21",
- "company_count": 63,
- "role_count": 533,
- "local_role_count": 159,
- "roles_scanned": 3553,
+ "updated": "2026-12-22",
+ "company_count": 66,
+ "role_count": 538,
+ "local_role_count": 157,
+ "roles_scanned": 3570,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -26,8 +26,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 65,
-   "total": 65,
+   "eligible": 63,
+   "total": 63,
    "locations": [
     "Worldwide"
    ]
@@ -35,8 +35,8 @@
   {
    "company": "Supabase",
    "platform": "ashby",
-   "eligible": 49,
-   "total": 83,
+   "eligible": 50,
+   "total": 84,
    "locations": [
     "Remote, Global",
     "Remote, EMEA",
@@ -142,6 +142,24 @@
    ]
   },
   {
+   "company": "Oakode",
+   "platform": "himalayas",
+   "eligible": 3,
+   "total": 3,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Deccan AI",
+   "platform": "himalayas",
+   "eligible": 3,
+   "total": 3,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "mDoc",
    "platform": "himalayas",
    "eligible": 3,
@@ -190,19 +208,10 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 258,
+   "total": 254,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
-   ]
-  },
-  {
-   "company": "Deccan AI",
-   "platform": "himalayas",
-   "eligible": 2,
-   "total": 2,
-   "locations": [
-    "Worldwide"
    ]
   },
   {
@@ -300,7 +309,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 192,
+   "total": 194,
    "locations": [
     "Global"
    ]
@@ -312,6 +321,15 @@
    "total": 26,
    "locations": [
     "Global"
+   ]
+  },
+  {
+   "company": "Banco Plata, S.A., Instituci\u00f3n de Banca M\u00faltiple",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -334,15 +352,6 @@
   },
   {
    "company": "Snackathon Foods",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Banco Plata, S.A., Instituci\u00f3n de Banca M\u00faltiple",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -480,7 +489,7 @@
    "company": "Turing",
    "platform": "himalayas",
    "eligible": 1,
-   "total": 40,
+   "total": 42,
    "locations": [
     "Worldwide"
    ]
@@ -537,6 +546,24 @@
    "total": 1,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "Spotify",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA"
+   ]
+  },
+  {
+   "company": "Welo Global",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 2,
+   "locations": [
+    "Anywhere"
    ]
   },
   {
