@@ -66,6 +66,12 @@
   var KE = /(kenya|nairobi|mombasa|kisumu|eldoret|nakuru|nyeri|kakamega|thika|machakos|kilifi|rukanga|sagana|naivasha|malindi)/i;
   var AF = /(africa|casablanca|rabat|marrakech|tunis|algiers|oran|lom[eé]|cotonou|douala|yaound|libreville|gabon|gaborone|harare|lusaka|lilongwe|bamako|ouagadougou|niamey|conakry|freetown|monrovia|banjul|giza|alexandria|kano|ibadan|port harcourt|durban|pretoria|stellenbosch|centurion|sandton|bloemfontein|ebene|port louis|angola|luanda|namibia|windhoek|mozambique|maputo|mauritius|lesotho|eswatini|madagascar|south sudan|somalia|burundi|congo|kinshasa|cameroon|tunisia|algeria|nigeria|lagos|abuja|oyo|ilorin|ghana|accra|uganda|kampala|tanzania|dar es|rwanda|kigali|ethiopia|addis|egypt|cairo|johannesburg|cape town|senegal|dakar|ivory coast|c[oô]te d.?ivoire|western cape|gauteng|abidjan|zambia|malawi|morocco|benin|togo|zimbabwe|botswana)/i;
   var RM = /(remote|anywhere|worldwide|distributed|global)/i;
+  // Remote roles anyone can take, wherever they live (EMEA includes Africa).
+  var RM_OPEN = /(anywhere|worldwide|world|global|distributed|emea|international)/i;
+  // Words that go with "remote" without naming a place; whatever is left names one.
+  var RM_WORDS = /\b(remote|remotely|fully|home|based|office|work|from|wfh|first|friendly|ok|only|in|the|your|any|hybrid|location|locations|role|position)\b/gi;
+  // African ISO country codes, for boards that give only the code ("ZA", "NG").
+  var AF_CC = /^(DZ|AO|BJ|BW|BF|BI|CV|CM|CF|TD|KM|CD|CG|CI|DJ|EG|GQ|ER|SZ|ET|GA|GM|GH|GN|GW|LS|LR|LY|MG|MW|ML|MR|MU|MA|MZ|NA|NE|NG|RW|ST|SN|SC|SL|SO|ZA|SS|SD|TZ|TG|TN|UG|ZM|ZW)$/;
   var REGION_RANK = { 'Kenya': 0, 'Rest of Africa': 1, 'Remote': 2, 'Elsewhere': 3 };
   // A role posted in several places: show the main one, but say so when Kenya is among the
   // others, and sort it by every place it is open in (j.where).
@@ -105,9 +111,17 @@
     var l = loc || '';
     if (KE.test(l)) return 'Kenya';
     if (AF.test(l)) return 'Rest of Africa';
-    if (RM.test(l)) return 'Remote';
-    return 'Elsewhere';
+    var cc = l.trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(cc)) return cc === 'KE' ? 'Kenya' : AF_CC.test(cc) ? 'Rest of Africa' : 'Elsewhere';
+    if (!RM.test(l)) return 'Elsewhere';
+    if (RM_OPEN.test(l)) return 'Remote';
+    // "Remote" beside a named place ("Seattle, San Francisco, Remote", "Remote - US",
+    // "Dublin (remote)") is remote within that place, not open to Africa.
+    return l.replace(RM_WORDS, ' ').replace(/[^a-z]+/gi, ' ').trim() ? 'Elsewhere' : 'Remote';
   }
+  // A role in a named place outside Africa (not a missing location) is not shown:
+  // the board is for people in Africa. africa: true also drops roles with no place.
+  function abroad(j) { return j.region === 'Elsewhere' && !!j.location && !/^not stated$/i.test(j.location) && /[a-z]/i.test(j.location); }
 
   function catFromTitle(t) {
     if (/(devops|\bsre\b|infrastructure|platform|cloud|kubernetes)/i.test(t)) return 'DevOps & Infrastructure';
@@ -1246,7 +1260,7 @@
           j.location = (j.location && j.location !== 'Not stated' ? j.location + ', ' : '') + co.country;
         j.region = regionOf(j.where || j.location);
       });
-      if (co && co.africa) jobs = jobs.filter(function (j) { return j.region !== 'Elsewhere'; });
+      jobs = jobs.filter(function (j) { return co && co.africa ? j.region !== 'Elsewhere' : !abroad(j); });
       jobs.sort(function (a, b) { return REGION_RANK[a.region] - REGION_RANK[b.region]; });
       return jobs.slice(0, PER_COMPANY);
   }
@@ -1343,6 +1357,7 @@
   function merge(res) {
     var merged = [].concat.apply([], res).filter(function (j) { return j && j.title && j.url; });
     merged.forEach(function (j) { if (!j.region) j.region = regionOf(j.location); });
+    merged = merged.filter(function (j) { return !abroad(j); });
     var seen = {};
     merged = merged.filter(function (j) {
       var k = (j.title + '|' + j.company).toLowerCase().replace(/[^a-z0-9|]/g, '');

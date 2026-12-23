@@ -121,6 +121,26 @@ async function t(name, fn) {
     assert.ok(co('Flutterwave').server, 'BambooHR is read server-side');
     assert.strictEqual(co('BCX (Telkom)').slug, 'BCX'); assert.strictEqual(co('PalmPay').ats, 'smartrecruiters');
   });
+  await t('Remote beside a named place is not open to Africa; country codes are read', async function () {
+    var R = function (l) { return F.regionOf(l); };
+    assert.strictEqual(R('Seattle, San Francisco, Remote'), 'Elsewhere');        // Stripe, Dec 2026
+    assert.strictEqual(R('Remote in USA; South San Francisco, California, USA'), 'Elsewhere');
+    assert.strictEqual(R('Dublin (remote)'), 'Elsewhere');
+    ['Remote', 'Anywhere', 'Home based - Worldwide', 'Remote - Fully remote'].forEach(function (l) { assert.strictEqual(R(l), 'Remote', l); });
+    assert.strictEqual(R('Remote, Africa'), 'Rest of Africa'); assert.strictEqual(R('Nairobi, Kenya; Remote'), 'Kenya');
+    assert.strictEqual(R('ZA'), 'Rest of Africa'); assert.strictEqual(R('IN'), 'Elsewhere');
+  });
+  await t('Roles in a named place outside Africa are dropped for every employer, unknown places kept', async function () {
+    var saved = ANSWERS['https://boards-api.greenhouse.io/v1/boards/turing/jobs?content=true'];
+    ANSWERS['https://boards-api.greenhouse.io/v1/boards/turing/jobs?content=true'] = { jobs: [
+      { id: 11, title: 'Senior Backend Engineer', location: { name: 'Mumbai, Maharashtra, India' }, absolute_url: 'https://job-boards.greenhouse.io/turing/jobs/11', updated_at: '2026-12-22T00:00:00Z' },
+      { id: 12, title: 'Senior Backend Engineer', location: { name: 'Lagos, Nigeria' }, absolute_url: 'https://job-boards.greenhouse.io/turing/jobs/12', updated_at: '2026-12-22T00:00:00Z' },
+      { id: 13, title: 'Data Engineer', location: { name: '' }, absolute_url: 'https://job-boards.greenhouse.io/turing/jobs/13', updated_at: '2026-12-22T00:00:00Z' }] };
+    var j = await F._loadOne(co('Turing'));
+    ANSWERS['https://boards-api.greenhouse.io/v1/boards/turing/jobs?content=true'] = saved;
+    var ids = j.map(function (x) { return x.url.split('/').pop(); }).sort();
+    assert.ok(ids.indexOf('11') < 0, 'Mumbai dropped'); assert.ok(ids.indexOf('12') >= 0, 'Lagos kept');
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);
 })();
