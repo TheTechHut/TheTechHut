@@ -407,3 +407,16 @@ html.motion-pending [data-still] * { visibility:inherit!important }
 .pmp #ppMoreGrid { grid-template-columns:repeat(3,minmax(0,1fr)) } @media(max-width:860px) { .pmp #ppMoreGrid { grid-template-columns:minmax(0,1fr) } }
 @media(max-width:620px) { .pmp .pp-media.n2, .pmp .pp-media.n3 { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px } .pmp .pp-media.n2 a, .pmp .pp-media.n3 a { flex:0 0 82%; scroll-snap-align:center } }
 .pmp .win > .bar .btn:hover { background:#102c4f; border-color:#102c4f; color:#fff }
+
+/* marketplace: a small card about a real sale, inviting the visitor to sell too */
+.soldpop { position:fixed; z-index:55; left:22px; bottom:22px; width:min(370px,calc(100vw - 24px)); background:#fff; border:1px solid #d6e2df; border-radius:20px; padding:17px 18px 16px; box-shadow:0 22px 54px #102c4f33; visibility:hidden; opacity:0; transform:translateY(24px); transition:opacity .4s,transform .45s cubic-bezier(.22,1,.36,1),visibility .45s }
+.soldpop.on { visibility:visible; opacity:1; transform:none }
+.soldpop .row { display:grid; grid-template-columns:44px minmax(0,1fr); gap:13px; padding-right:26px }
+.soldpop .face { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#e2f6ed; color:#075a45; font:800 18px/1 'Plus Jakarta Sans',Inter,sans-serif }
+.soldpop p { margin:0; font-size:14px; line-height:1.5; color:#526579 } .soldpop p b { color:var(--ink) } .soldpop .what { overflow-wrap:anywhere }
+.soldpop .nudge { margin:12px 0; padding-top:12px; border-top:1px solid #e0e9e5; color:var(--ink); font-weight:700; font-size:15px }
+.soldpop .btn { width:100%; padding:12px 18px; font-size:14.500px }
+.soldpop .shut { position:absolute; top:4px; right:5px; width:44px; height:44px; border:0; background:none; color:#526579; font-size:22px; line-height:1; cursor:pointer; border-radius:50% } .soldpop .shut:hover { color:var(--ink) }
+@media(max-width:620px) { .soldpop { left:12px; right:12px; width:auto; bottom:calc(84px + env(safe-area-inset-bottom)); padding:14px 15px } .soldpop .nudge { margin:9px 0; padding-top:9px } }
+@media(prefers-reduced-motion:reduce) { .soldpop { transition:none } } @media print { .soldpop { display:none } }
+@media(min-width:621px) and (max-width:1180px) { .soldpop { bottom:96px } }

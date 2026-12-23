@@ -119,7 +119,7 @@
             .pm-list li { flex-direction: column; align-items: flex-start; }
         }
     </style>
-    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=5">
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=6">
     <script src="/assets/js/sell.js?v=1" defer></script>
 </head>
 <body class="v2p sell market pmm">
@@ -186,6 +186,12 @@
 
     <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your next good answer is one paste away.</span><h2>Find your prompt.</h2><p>Or post one you already use, and keep 90%.</p></div><a class="btn " href="#browse">Browse prompts &rarr;</a></div></div></section>
     </main>
+    <aside class="soldpop" id="soldPop" aria-label="A sale on the marketplace" inert>
+        <button class="shut" type="button" id="soldShut" aria-label="Close">&times;</button>
+        <div class="row"><span class="face" id="soldFace" aria-hidden="true"></span><div><p><b id="soldWho"></b> <span id="soldCount"></span></p><p class="what" id="soldWhat"></p></div></div>
+        <p class="nudge" id="soldNudge">You could start earning today.</p>
+        <button class="btn buy" type="button" data-act="sell" id="soldGo">Sell your prompt</button>
+    </aside>
     <div class="buybar" role="region" aria-label="Browse Prompt marketplace"><p><span>Prompt marketplace &middot; </span><b><span class="js-from" style="display:inline"></span> <span class="js-min" style="display:inline"></span></b></p><a class="btn buy" href="#browse">Browse &rarr;</a></div>
 
 <!-- Sign in -->
@@ -645,6 +651,43 @@
     });
   });
 
+  /* ---------- a card about real sales ----------
+     Only what the public list says: who sold, which prompt, how many copies, at what price.
+     Nothing is made up, and no time is given because the list does not carry one. With no
+     sales it never shows. Closing it, or pressing its button, keeps it away for 7 days. */
+  var POP_KEY = 'tthSoldPop', pop = $('soldPop'), popTimer = null, popLeft = 0, popAt = 0, popOn = false, popStarted = false;
+  function popWait(ms, fn) { clearTimeout(popTimer); popTimer = setTimeout(fn, ms); }
+  function popShow(on) { popOn = on; pop.classList.toggle('on', on); pop.inert = !on; }
+  function popEnd() { clearTimeout(popTimer); popShow(false); popLeft = 0; try { localStorage.setItem(POP_KEY, String(Date.now())); } catch (e) {} }
+  function sold() {
+    var mine = state.mine.map(function (p) { return p.id; });
+    return state.prompts.filter(function (p) { return p.price > 0 && p.sales > 0 && mine.indexOf(p.id) < 0; });
+  }
+  function popNext() {
+    var list = sold();
+    if (popLeft < 1 || !list.length) return;
+    // Not over a dialog, a message, or someone typing; try again shortly.
+    if (document.hidden || document.querySelector('dialog[open]') || !$('toast').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { popWait(4000, popNext); return; }
+    var p = list[popAt++ % list.length]; popLeft--;
+    $('soldFace').textContent = (p.seller || 'M').charAt(0).toUpperCase();
+    $('soldWho').textContent = p.seller || 'A member';
+    $('soldCount').textContent = p.sales === 1 ? 'sold a prompt priced at ' + price(p.price) : 'has sold ' + p.sales + ' copies at ' + price(p.price);
+    $('soldWhat').textContent = '\u201c' + (p.title.length > 62 ? p.title.slice(0, 60).replace(/\s+\S*$/, '') + '\u2026' : p.title) + '\u201d';
+    $('soldNudge').textContent = state.mine.length ? 'Your next prompt could be one of these.' : 'You could start earning today. Keep 90% of every sale.';
+    popShow(true); popWait(9000, popHide);
+  }
+  function popHide() {
+    if (pop.matches(':hover') || pop.contains(document.activeElement)) { popWait(2500, popHide); return; }   // being read
+    popShow(false); if (popLeft > 0) popWait(18000, popNext);
+  }
+  function popStart() {
+    var last = 0; try { last = Number(localStorage.getItem(POP_KEY)) || 0; } catch (e) {}
+    if (popStarted || Date.now() - last < 7 * 864e5 || !sold().length) return;
+    popStarted = true; popLeft = Math.min(3, sold().length); popWait(6000, popNext);
+  }
+  $('soldShut').addEventListener('click', popEnd);
+  $('soldGo').addEventListener('click', popEnd);
+
   /* ---------- buttons with data-act ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -685,6 +728,7 @@
       });
     }
     first.then(function () { return Promise.all([load(), refreshMe()]); }).then(function () {
+      popStart();
       if (m) resume();
       else if (/^#(account|sell)$/.test(location.hash)) {   // links from a prompt's page
         var which = location.hash === '#sell' ? 'sell' : 'mine';
