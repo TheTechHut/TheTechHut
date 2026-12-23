@@ -1,0 +1,86 @@
+# Employer scout and internship dates, once a week.
+#
+# Part 1, the internships and fellowships on the jobs board (scripts/programme_dates.py): each
+# programme's own page is read and its application dates written to data/programmes.json. An AI model
+# finds the dates; code checks each one against the words on the page before it is kept. The board
+# shows a programme only while its applications are open. Secrets: OPENROUTER_API_KEY and/or
+# GEMINI_API_KEY (the same ones the Daily Savannah uses).
+#
+# Part 2, the employer scout:
+# Finds employers the jobs board does not read yet and adds the ones that keep
+# hiring in Africa or remotely (scripts/scout_employers.js):
+#   1. names come from the job aggregators (Jobicy, Remote OK, Himalayas' Kenya search);
+#   2. their Greenhouse, Lever, Ashby, Workable or SmartRecruiters board is looked up,
+#      and only counts if it is the same company;
+#   3. each board found is read every week with the board's own code (tech roles in
+#      Africa or remote only). Three weeks in a row with such roles and the employer
+#      is written into assets/js/jobs-feeds.js and scripts/fetch_jobs_snapshot.py;
+#      a week with none starts the count again.
+# The tests run before anything is committed. Additions go straight to chore/redesign,
+# like the daily articles; the run summary lists them and everyone still on probation.
+# The next jobs-board run (every 3 hours) shows their roles.
+#
+# State: data/employer-scout.json. To keep an employer off for good, add its name to
+# that file's "blocked" list. To remove one the scout added, delete its line in
+# jobs-feeds.js (and FEEDS in fetch_jobs_snapshot.py) and block it.
+# Optional secret: HIMALAYAS_API_KEY (the same one the remote scan uses).
+name: Employer scout
+
+'on':
+  schedule:
+    - cron: '37 4 * * 1'       # Mondays 07:37 Nairobi time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: employer-scout
+  cancel-in-progress: false
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/redesign
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Read the internship and fellowship dates
+        continue-on-error: true          # a bad week keeps last week's dates; the scout still runs
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/programme_dates.py
+
+      - name: Scout for new employers
+        id: scout
+        env:
+          HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
+        run: node scripts/scout_employers.js
+
+      - name: Test the jobs board with the new employers
+        if: steps.scout.outputs.added != '0'
+        run: |
+          for f in scripts/tests/*.test.js; do echo "== $f"; node "$f"; done
+          python3 -m unittest discover -s scripts/tests -p 'test_fetch_jobs_snapshot*.py'
+
+      - name: Commit
+        run: |
+          if [ -z "$(git status --porcelain data/programmes.json data/employer-scout.json assets/js/jobs-feeds.js scripts/fetch_jobs_snapshot.py)" ]; then echo "Nothing changed."; exit 0; fi
+          git config user.name  "The Tech Hut"
+          git config user.email "daily@thetechhut.co"
+          git add data/programmes.json data/employer-scout.json assets/js/jobs-feeds.js scripts/fetch_jobs_snapshot.py
+          if [ "${{ steps.scout.outputs.added }}" != "0" ]; then msg="Jobs board: employer scout added ${{ steps.scout.outputs.added }} employer(s) (automatic)"; else msg="Internship dates and employer scout: weekly check $(date -u +%F) (automatic)"; fi
+          git commit -m "$msg"
+          git pull --rebase --autostash origin chore/redesign     # another workflow may have pushed meanwhile
+          git push origin chore/redesign
