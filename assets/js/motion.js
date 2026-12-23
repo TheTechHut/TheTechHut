@@ -230,9 +230,9 @@
     function tick(now) {
       frame = 0;
       if (!run()) return;
-      if (now < wait) { last = now; frame = requestAnimationFrame(tick); return; }
+      if (now < wait) { last = now; at = row.scrollLeft; frame = requestAnimationFrame(tick); return; }
       at += Math.min(now - last, 50) / 1000 * SPEED; last = now;
-      if (at >= lap) at -= lap;
+      while (lap && at >= lap) at -= lap;
       row.scrollLeft = at;
       frame = requestAnimationFrame(tick);
     }
@@ -240,6 +240,10 @@
       at = row.scrollLeft; if (lap && at >= lap) { at -= lap; row.scrollLeft = at; }
       last = performance.now(); wait = Math.max(wait, last + rest);
       if (!frame && run()) frame = requestAnimationFrame(tick);
+    }
+    function measure() {                               // from any item on show to its copy (the blog home hides the first)
+      const n = copies.length, i = copies.findIndex(c => c.offsetWidth);
+      lap = i < 0 ? 0 : copies[i].offsetLeft - row.children[row.children.length - 2 * n + i].offsetLeft;
     }
     function set() {
       const want = phone.matches && !calm.matches;
@@ -253,9 +257,9 @@
           return row.appendChild(c);
         });
         row.classList.add('drifts');
-        lap = copies[0].offsetLeft - items[0].offsetLeft;
+        measure();
         go(1500);
-      } else if (copies.length) lap = copies[0].offsetLeft - row.firstElementChild.offsetLeft;
+      } else if (copies.length) measure();
     }
     const hold = () => { holding = true; }, free = () => { if (holding) { holding = false; wait = 0; go(REST); } };
     row.addEventListener('touchstart', hold, { passive: true });
