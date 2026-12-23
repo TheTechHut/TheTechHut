@@ -142,6 +142,7 @@
     </style>
     <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
     <link rel="stylesheet" href="/assets/css/account.css?v=1">
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=1">
 </head>
 
 <body class="v2p games">
@@ -156,26 +157,41 @@
         </div>
     </header>
 
-    <header class="hero" id="main">
-        <div class="wrap hut-split">
-        <div>
-            <span class="pill">77 games &middot; free &middot; nothing to install</span>
+    <section class="arc" id="main" data-state="gate" aria-label="The Hut Arcade">
+        <canvas class="arc-hut" aria-hidden="true"></canvas>
+        <div class="arc-gate">
+            <p class="arc-pill">77 games &middot; free &middot; nothing to install</p>
             <h1>Take a break. <em>Play something brilliant.</em></h1>
-            <p class="lede">Explore free browser games, from quick puzzles and racing to strategy favourites and classics like Doom and Diablo. Games marked <b>Plays here</b> open on this site; the rest open on the maker&rsquo;s own site.</p>
-            <div class="cta-row">
-                <a class="btn" href="#directory">Explore the games &darr;</a>
-                <a class="btn ghost" href="#arcade">Visit the arcade</a>
+            <p class="arc-lede">Step into the Hut Arcade: free browser games, from quick puzzles and racing to strategy favourites and classics like Doom and Diablo. All of them legal, none of them a download.</p>
+            <div class="arc-go">
+                <a class="arc-enter" href="#directory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5.200c0 4-3.500 5-5.300 2.300L15.500 14h-7l-1.200 1.500C5.500 18.200 2 17.200 2 13.200A5 5 0 0 1 7 8zM7 10.500v3M5.500 12h3M16.500 11.500h.01M18.500 13h.01"/></svg>Enter the arcade</a>
+                <a class="arc-skip" href="#directory">Skip the intro</a>
             </div>
-            <p class="cta-note">Every game is free and legal: official, open source, or a free shareware release. <a href="#why">How we choose games</a></p>
+            <button type="button" class="arc-sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound on</span></button>
         </div>
-        <div class="hut-stage duo solo" aria-hidden="true">
-            <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&amp;fit=crop&amp;w=1200&amp;q=82">
-            <span class="tag learn-tag">PLAY</span>
-            <span class="tag connect-tag">DISCOVER</span>
+        <div class="arc-title" aria-hidden="true"><span>The</span> <span>Hut</span> <span>Arcade</span></div>
+        <div class="arc-load"><p class="arc-say" role="status">Walking up to the hut</p><span class="arc-bar"><i></i></span><p class="arc-tap">Tap anywhere to skip</p></div>
+        <div class="arc-bg" aria-hidden="true"></div>
+        <canvas class="arc-fx" aria-hidden="true"></canvas>
+        <div class="arc-ui">
+            <div class="arc-top">
+                <div class="arc-tabs" role="group" aria-label="Kinds of game"></div>
+                <div class="arc-side"><span class="arc-live" data-games-stats data-mode="compact" hidden></span><button type="button" class="arc-sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound on</span></button><span class="arc-clock" aria-hidden="true"></span></div>
+            </div>
+            <div class="arc-rail"><div class="arc-track" role="group" aria-label="Games"></div></div>
+            <div class="arc-info" aria-live="polite">
+                <p class="arc-kick"></p><h2 class="arc-name"></h2><p class="arc-by"></p><p class="arc-line"></p><div class="arc-tags"></div>
+            </div>
+            <div class="arc-foot">
+                <a class="arc-play" href="#directory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500l13 7.500-13 7.500z"/></svg><span>Play</span></a>
+                <button type="button" class="arc-luck" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg><span>Surprise me</span></button>
+                <button type="button" class="arc-prev" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arc-next" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                <span class="arc-count"></span>
+                <button type="button" class="arc-again">Replay the intro</button>
+                <div class="arc-hint" aria-hidden="true"><span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> games</span><span class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd> shelves</span><span class="k"><kbd>R</kbd> surprise</span><span class="g"><kbd>A</kbd> play</span><span class="g"><kbd>Y</kbd> surprise</span><span class="g"><kbd>LB</kbd><kbd>RB</kbd> shelves</span></div>
+            </div>
         </div>
-        </div>
-    </header>
+    </section>
 
     <section class="arcade" id="arcade" aria-labelledby="arcade-h" hidden>
         <div class="wrap">
@@ -282,10 +298,13 @@
         </div>
     </footer>
 
-    <script src="/assets/js/games-data.js?v=20261109"></script>
+    <script src="/assets/js/games-data.js?v=20261223"></script>
+    <script src="/assets/js/arcade-scenes.js?v=1"></script>
+    <script src="/assets/js/arcade-launch.js?v=1" defer></script>
+    <script src="/assets/js/arcade.js?v=1" defer></script>
     <script src="/assets/js/games-live.js?v=20261224" defer></script>
     <script src="/assets/js/match.js?v=1"></script>
-<script src="/assets/js/games-arcade.js?v=20261224" defer></script>
+    <script src="/assets/js/games-arcade.js?v=20261224" defer></script>
     <script>
     (function () {
         var D = window.TTHGames, CATS = D.CATS, GAMES = D.GAMES;
@@ -313,9 +332,12 @@
             var btn = g.embed
                 ? '<a class="btn" href="/games/play/?g=' + encodeURIComponent(g.slug) + '">Play</a>'
                 : '<a class="btn ghost" href="' + esc(g.url) + '" target="_blank" rel="noopener">Play on ' + esc(host(g.url)) + ' &#8599;</a>';
-            return '<article class="game" id="' + esc(g.slug) + '"><span class="cat">' + esc(catName[g.cat]) + '</span>' +
+            var to = g.embed ? '/games/play/?g=' + encodeURIComponent(g.slug) + '"' : esc(g.url) + '" target="_blank" rel="noopener"';
+            var own = (D.ART || {})[g.slug];
+            return '<article class="game" id="' + esc(g.slug) + '"><a class="garth" data-art="' + esc(g.slug) + '" tabindex="-1" aria-hidden="true" href="' + to + '>' +
+                (own ? '<img src="' + esc(own) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</a><div class="gbody"><span class="cat">' + esc(catName[g.cat]) + '</span>' +
                 '<h3>' + esc(g.name) + '</h3><p class="by">' + esc(g.by) + '</p>' +
-                '<p class="line">' + esc(g.line) + '</p><div class="tags">' + tags.join('') + '</div>' + btn + '</article>';
+                '<p class="line">' + esc(g.line) + '</p><div class="tags">' + tags.join('') + '</div>' + btn + '</div></article>';
         }
 
         function draw() {
@@ -339,7 +361,20 @@
             grid.innerHTML = html || '<p class="gempty">No games match that. Try another word or category.</p>';
             count.textContent = list.length + (list.length === 1 ? ' game' : ' games');
             document.dispatchEvent(new Event('tth:grid'));
+            backdrops();
         }
+
+        // A painted backdrop for each card as it comes near the screen (it shows when the maker has no picture).
+        var bySlug = {}; GAMES.forEach(function (g) { bySlug[g.slug] = g; });
+        var near = 'IntersectionObserver' in window && new IntersectionObserver(function (list) {
+            list.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                near.unobserve(e.target);
+                var g = bySlug[e.target.getAttribute('data-art')];
+                TTHScenes.url(g.slug, g.cat, 640, 360).then(function (u) { if (u) e.target.style.backgroundImage = 'url("' + u + '")'; });
+            });
+        }, { rootMargin: '300px' });
+        function backdrops() { if (near && window.TTHScenes) { near.disconnect(); grid.querySelectorAll('[data-art]').forEach(function (a) { near.observe(a); }); } }
 
         catsEl.addEventListener('click', function (e) {
             var b = e.target.closest('button'); if (!b) return;

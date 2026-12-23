@@ -69,6 +69,7 @@
         @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
         @media (max-width: 560px) { .pbar .wordmark > span { display: none; } .pact a.all { display: none; } .plive { display: none; } .pme { display: none; } }
     </style>
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=1">
 </head>
 
 <body>
@@ -83,7 +84,8 @@
     </div>
     <div class="stage" id="stage"></div>
 
-    <script src="/assets/js/games-data.js?v=20261109"></script>
+    <script src="/assets/js/games-data.js?v=20261223"></script>
+    <script src="/assets/js/arcade-scenes.js?v=1"></script>
     <script src="/assets/js/games-live.js?v=20261224" defer></script>
     <script>
     // Arcade chip in the player bar: your rank and time this month, or an invitation to join.
@@ -148,6 +150,18 @@
                 sandbox: 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-orientation-lock'
             });
             stage.appendChild(frame);
+            // A loading screen with the game's picture, gone as soon as the game answers (6 seconds at most).
+            var wait = el('div', { 'class': 'pload', role: 'status' });
+            wait.appendChild(el('img', { src: '/assets/img/favicon-192.png', alt: '' }));
+            wait.appendChild(el('b', {}, g.name));
+            wait.appendChild(el('span', {}, 'Warming up the game\u2026'));
+            var art = (D.ART || {})[g.slug];
+            if (art) wait.style.backgroundImage = 'url("' + art + '")';
+            else if (window.TTHScenes) TTHScenes.url(g.slug, g.cat, 1280, 720).then(function (u) { wait.style.backgroundImage = 'url("' + u + '")'; });
+            stage.appendChild(wait);
+            var ready = function () { wait.classList.add('off'); setTimeout(function () { wait.remove(); }, 550); };
+            frame.addEventListener('load', function () { setTimeout(ready, 450); });
+            setTimeout(ready, 6000);
             var note = el('div', { 'class': 'pnote' });
             var span = el('span', {}, (g.phone ? '' : 'Best with a keyboard. ') + 'Game not loading or saving? ');
             var a2 = el('a', { href: g.url, target: '_blank', rel: 'noopener' }, 'Play it on ' + host(g.url));
