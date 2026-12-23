@@ -60,7 +60,9 @@
         .stages li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
         .stages .st { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); padding-top: 3px; }
         .stages b { display: block; }
-        .video { position: relative; width: 100%; max-width: 820px; aspect-ratio: 16 / 9; background: var(--paper-3); border-top: 2px solid var(--ink); margin-top: 22px; }
+        .testimonial-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:22px; }
+        @media (max-width:760px) { .testimonial-grid { grid-template-columns:1fr; } }
+        .video { overflow:hidden; position: relative; width: 100%; max-width: 820px; aspect-ratio: 16 / 9; background: var(--paper-3); border-radius:20px; box-shadow:var(--shadow); }
         .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .cohort-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
         .cohort-apply p { margin: 0; font-size: 18px; font-family: var(--serif); color: var(--ink); }
@@ -84,7 +86,7 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/" aria-current="page">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#tracks">Tracks</a><a href="#programme">The eight weeks</a><a href="#cohort-one">Cohort One</a><a href="#why">Why us</a><a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply</a></div></nav>
+    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#tracks">Tracks</a><a href="#programme">The eight weeks</a><a href="#testimonials">Testimonials</a><a href="#why">Why us</a><a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply</a></div></nav>
 
     <header class="hero" id="main">
         <div class="wrap hut-split">
@@ -203,14 +205,20 @@
     </section>
 
     <section id="cohort-one">
-        <div class="wrap">
+        <div class="wrap" id="testimonials">
             <span class="eyebrow">Cohort One</span>
-            <h2>Our first cohort, in their own words</h2>
-            <p class="tight" style="max-width:62ch">
-                Apprentices from Cohort One on what the eight weeks were like and what they took away from them.
-            </p>
-            <div class="video">
-                <iframe width="560" height="315" src="https://www.youtube.com/embed/ntCbgYgSXtM?si=IUawwlSvwaFrL9D2" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <h2>Hear from our apprentices</h2>
+            <p class="tight">Apprentices share what the eight weeks were like and what they took away from the programme.</p>
+            <div class="testimonial-grid">
+                <div class="video">
+                    <iframe src="https://www.youtube.com/embed/hyDpjKFzs-I?si=0_jM7lkyOm0NDKsj"
+                    title="The Tech Hut apprentice testimonial video" loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+                <div class="video">
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/ntCbgYgSXtM?si=IUawwlSvwaFrL9D2" title="Cohort One in their own words" loading="lazy" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
             </div>
             <div class="cohort-apply">
                 <p>Want a place in the next cohort?</p>

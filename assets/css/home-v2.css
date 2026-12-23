@@ -351,9 +351,9 @@ footer{background:#092443;padding:52px 0 28px}
 }
 
 body .masthead { height:auto }
-.voices { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6%; padding:54px 0 }
-.voices iframe { border:none; display:block; width:100%; aspect-ratio:16/9; border-radius:20px }
-.voices p { color:var(--muted) }
+.voices { text-align:center; padding:54px 0 }
+.voices .actions-row { justify-content:center }
+.voices p { max-width:68ch; margin:16px auto 24px; color:var(--muted) }
 .sitefoot { padding:48px 0 26px; background:var(--deep); color:white }
 .sitefoot-grid { display:grid; grid-template-columns:1.5fr repeat(4,1fr); gap:28px; text-align:left }
 .sitefoot ul { list-style:none; margin:0; padding:0 }
@@ -364,4 +364,4 @@ body .masthead { height:auto }
 .sitefoot .wordmark { font:800 22px 'Plus Jakarta Sans',sans-serif }
 .sitefoot .dot { color:var(--green) }
 @media(max-width:910px){.sitefoot-grid{grid-template-columns:1fr 1fr}.sitefoot-grid>div:first-child{grid-column:1/-1}}
-@media(max-width:730px){.voices{grid-template-columns:1fr;gap:32px}.sitefoot-grid{gap:18px;overflow-wrap:anywhere}}
+@media(max-width:730px){.sitefoot-grid{gap:18px;overflow-wrap:anywhere}}
