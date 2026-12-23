@@ -391,6 +391,42 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://thetechhut.co/blog/mpesa-wrapped-my-safari-2026/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/ecitizen-breach-what-to-do/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/etims-small-business-guide/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/how-to-buy-etf-kenya-nse/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/tech-salaries-kenya/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/daily/2026-12-24-kra-moves-tax-filing-deadline-april/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>never</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
     <loc>https://thetechhut.co/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>never</changefreq>
@@ -1079,35 +1115,5 @@
     <lastmod>2026-10-21</lastmod>
     <changefreq>never</changefreq>
     <priority>0.60</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/mpesa-wrapped-my-safari-2026/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/ecitizen-breach-what-to-do/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/etims-small-business-guide/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/how-to-buy-etf-kenya-nse/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://thetechhut.co/blog/tech-salaries-kenya/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
   </url>
 </urlset>
