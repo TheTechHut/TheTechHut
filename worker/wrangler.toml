@@ -116,4 +116,6 @@ bucket_name = "thetechhut-media"
 # Automatic reminders for unfinished Paystack checkouts (src/abandoned.js), every 3 hours.
 # Pause them with the variable CHECKOUT_REMINDERS = "off".
 [triggers]
-crons = ["17 */3 * * *"]
+# The second one emails members the new roles that match their profile (src/account.js): 9:47,
+# 12:47 and 15:47 in Nairobi, at most one email a day each. Pause it with JOB_ALERTS = "off".
+crons = ["17 */3 * * *", "47 6,9,12 * * *"]

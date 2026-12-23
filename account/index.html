@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My account | The Tech Hut</title>
+    <link rel="canonical" href="https://thetechhut.co/account/">
+
+    <meta name="description" content="One Tech Hut account for matched jobs, saved roles, the games leaderboard and the prompt marketplace.">
+    <meta name="robots" content="noindex">
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/img/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/thh.css?v=4">
+    <script src="/assets/js/motion.js?v=5"></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=6">
+    <link rel="stylesheet" href="/assets/css/account.css?v=1">
+</head>
+
+<body class="v2p sell acct">
+
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+        <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
+        <div class="wrap masthead-main">
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
+            <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
+        </div>
+    </header>
+    <main id="main">
+    <header class="hero" data-still><div class="wrap"><div class="pitch">
+        <span class="pill">Your account</span>
+        <div id="out"><h1>One account for <em>your whole search.</em></h1>
+            <p class="lede">Tell us the roles you want and see the ones that fit. Save jobs, keep your place on the games leaderboard, and buy or sell prompts, all with one sign-in.</p>
+            <div class="cta-row"><button class="btn buy" type="button" data-signin>Sign in or join free</button></div>
+            <p class="cta-note">Google or email &middot; no password &middot; delete it any time</p></div>
+        <div id="in" hidden><h1 id="hello">Welcome back.</h1><p class="lede" id="who"></p>
+            <ul class="jump"><li><a href="#jobs">Job matches</a></li><li><a href="#saved">Saved jobs</a></li><li><a href="#games">Games</a></li><li><a href="#prompts">Prompts</a></li><li><a href="#details">My details</a></li></ul></div>
+    </div></div></header>
+
+    <div id="outBody"><section class="band"><div class="wrap"><div class="g4"><article class="v2-card c1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8"/><path d="M15 7h6v6"/></svg></span><h3>Jobs that fit you</h3><p>Pick your field, level and location. The jobs board shows your matches, and a daily email is there if you want it.</p></article><article class="v2-card c2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.3 8.500 1.800 2-1.500 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><h3>Saved roles</h3><p>Keep the ones you like and come back to them on any device.</p></article><article class="v2-card c3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7.500" height="7.500" rx="1.500"/><circle cx="17" cy="7.200" r="3.700"/><path d="M7.200 14l4 6.500h-8zM13.500 14h7v6.500h-7z"/></svg></span><h3>One leaderboard name</h3><p>Your play time follows you, with games picked from what you enjoy.</p></article><article class="v2-card c4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15"/></svg></span><h3>Your prompts</h3><p>Everything you buy or sell on the marketplace, in the same place.</p></article></div>
+        <p class="note"><b>Browsing stays open to everyone.</b> You never need an account to read, apply for a job or play a game.</p></div></section></div>
+
+    <div id="inBody" hidden><section class="band"><div class="wrap" style="max-width:940px">
+        <section class="panel" id="jobs"><h2>The roles you want</h2><p>Choose as much or as little as you like. Leave a part empty to see everything.</p>
+            <form id="jobForm" novalidate>
+            <fieldset><legend>Field</legend><div class="chips"><label><input type="checkbox" name="cats" value="Software Engineering"><span>Software Engineering</span></label><label><input type="checkbox" name="cats" value="Data &amp; AI"><span>Data &amp; AI</span></label><label><input type="checkbox" name="cats" value="DevOps &amp; Infrastructure"><span>DevOps &amp; Infrastructure</span></label><label><input type="checkbox" name="cats" value="Cybersecurity"><span>Cybersecurity</span></label><label><input type="checkbox" name="cats" value="Design"><span>Design</span></label><label><input type="checkbox" name="cats" value="Product &amp; Operations"><span>Product &amp; Operations</span></label><label><input type="checkbox" name="cats" value="QA &amp; Testing"><span>QA &amp; Testing</span></label><label><input type="checkbox" name="cats" value="Technical Support"><span>Technical Support</span></label></div></fieldset>
+            <fieldset><legend>Level</legend><div class="chips"><label><input type="radio" name="level" value="" checked><span>Any level</span></label><label><input type="radio" name="level" value="intern"><span>Internship or attachment</span></label><label><input type="radio" name="level" value="graduate"><span>Graduate scheme</span></label><label><input type="radio" name="level" value="entry"><span>Entry level</span></label><label><input type="radio" name="level" value="experienced"><span>Experienced</span></label></div></fieldset>
+            <fieldset><legend>Where</legend><div class="chips"><label><input type="checkbox" name="regions" value="Kenya"><span>Kenya</span></label><label><input type="checkbox" name="regions" value="Rest of Africa"><span>Rest of Africa</span></label><label><input type="checkbox" name="regions" value="Remote"><span>Remote</span></label></div></fieldset>
+            <div style="margin:0 0 22px"><label class="lab" for="skills">Skills and keywords</label><input type="text" id="skills" name="skills" maxlength="300" placeholder="React, SQL, Kotlin"><p class="hint">Separate them with commas, up to 12.</p></div>
+            <label class="switch"><input type="checkbox" id="alert" name="alert"><span>Email me new matches each morning<small>At most one a day, and nothing on days with no match. Stop it in one click.</small></span></label>
+            <button class="btn buy" type="submit">Save my choices</button> <p class="status" id="jobMsg" role="status"></p></form></section>
+        <section class="panel" id="matches"><h2>Open now for you</h2><p id="matchNote"></p><ul class="jl" id="matchList"></ul><div class="acts" id="matchMore" hidden style="margin-top:18px"><a class="btn ghost" href="/jobs/#foryou">See all my matches</a></div></section>
+        <section class="panel" id="saved"><h2>Saved jobs</h2><p id="savedNote"></p><ul class="jl" id="savedList"></ul></section>
+        <section class="panel" id="games"><h2>Games</h2><p>Your leaderboard name is public. Leave it empty to stay off the boards.</p>
+            <div class="old" id="oldArcade" hidden><p></p><button class="btn buy" type="button" id="bring">Add it to my account</button></div>
+            <form id="gameForm" novalidate><div style="margin:0 0 22px"><label class="lab" for="nick">Leaderboard name</label><input type="text" id="nick" name="nick" maxlength="20" autocomplete="nickname" placeholder="e.g. Wanjiku254"><p class="hint">Removing it deletes your play time from the leaderboards.</p></div>
+            <fieldset><legend>Games you enjoy</legend><div class="chips"><label><input type="checkbox" name="likes" value="africa"><span>Made in Africa</span></label><label><input type="checkbox" name="likes" value="code"><span>Learn to code</span></label><label><input type="checkbox" name="likes" value="shooters"><span>Shooters</span></label><label><input type="checkbox" name="likes" value="strategy"><span>Strategy</span></label><label><input type="checkbox" name="likes" value="racing"><span>Racing</span></label><label><input type="checkbox" name="likes" value="puzzle"><span>Puzzle and word</span></label><label><input type="checkbox" name="likes" value="arcade"><span>Arcade</span></label><label><input type="checkbox" name="likes" value="sandbox"><span>Sandbox</span></label><label><input type="checkbox" name="likes" value="io"><span>Multiplayer .io</span></label><label><input type="checkbox" name="likes" value="retro"><span>Retro classics</span></label><label><input type="checkbox" name="likes" value="idle"><span>Idle and text</span></label></div></fieldset>
+            <button class="btn buy" type="submit">Save</button> <a class="btn ghost" href="/games/">Open the arcade</a> <p class="status" id="gameMsg" role="status"></p></form></section>
+        <section class="panel" id="prompts"><h2>Prompts</h2><p>What you have bought, posted and earned on the prompt marketplace.</p><div class="acts"><a class="btn ghost" href="/prompts/#account">My prompts</a><a class="btn ghost" href="/prompts/#sell">Sell a prompt</a></div></section>
+        <section class="panel" id="details"><h2>My details</h2><p id="email"></p>
+            <form id="nameForm" novalidate><div style="margin:0 0 16px"><label class="lab" for="name">Your name</label><input type="text" id="name" name="name" maxlength="30" autocomplete="name"><p class="hint">Shown on any prompts you post.</p></div><button class="btn buy" type="submit">Save</button> <p class="status" id="nameMsg" role="status"></p></form>
+            <div class="acts" style="margin-top:28px;padding-top:24px;border-top:1px solid var(--line)"><button class="btn ghost" type="button" id="signOut">Sign out on this device</button><button class="btn ghost" type="button" id="download">Download my data</button><button class="btn ghost danger" type="button" id="closeBtn">Delete my account</button></div><p class="status" id="dataMsg" role="status"></p></section>
+    </div></section></div>
+    </main>
+
+    <dialog class="acc-dlg" id="closeDlg" aria-labelledby="closeTitle"><h2 id="closeTitle">Delete your account?</h2><p class="acc-why">This removes your details, job choices, saved jobs, play time and any prompts nobody has bought. You also lose access here to prompts you bought, so copy those first. It cannot be undone.</p>
+        <form id="closeForm" novalidate><label for="confirm">Type DELETE to confirm</label><input type="text" id="confirm" autocomplete="off" style="width:100%;box-sizing:border-box;padding:13px 16px;border:1px solid #b9c9c5;border-radius:12px;font-size:16px"><button class="btn" type="submit" style="background:#9b2020">Delete my account</button><button class="btn" type="button" id="closeNo" style="background:#eef3f1;color:#102c4f">Keep my account</button></form><p class="acc-msg bad" id="closeMsg" role="status"></p></dialog>
+
+    <footer class="sitefoot">
+        <div class="wrap">
+            <div class="sitefoot-grid">
+                <div>
+                    <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+                    <p>Helping Kenyans into tech work: jobs you can take from Nairobi, a daily read on the industry, and projects with mentors.</p>
+                </div>
+                <div>
+                    <h4>Read</h4>
+                    <ul>
+                        <li><a href="/blog/daily/">Daily Savannah</a></li>
+                        <li><a href="/blog/">Blog</a></li>
+                        <li><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Find work</h4>
+                    <ul>
+                        <li><a href="/jobs/">Jobs board</a></li>
+                        <li><a href="/jobs/daily/">Daily job alert</a></li>
+                        <li><a href="/remote/">Remote-from-Kenya list</a></li>
+                        <li><a href="/cv-pack/">CV Pack</a></li>
+                        <li><a href="/early-access/">Early Access</a></li>
+                        <li><a href="/shop/">Everything we make</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Learn</h4>
+                    <ul>
+                        <li><a href="/apprenticeship/">Apprenticeship</a></li>
+                        <li><a href="/events/">Events</a></li>
+                        <li><a href="/hackathons/">Hackathons</a></li>
+                        <li><a href="/communities/">Tech communities</a></li>
+                        <li><a href="/tools/">Tools</a></li>
+                        <li><a href="/prompts/">Prompt marketplace</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Employers</h4>
+                    <ul>
+                        <li><a href="/advertise/">Advertise</a></li>
+                        <li><a href="/jobs-for-your-community/">A jobs board for your community</a></li>
+                        <li><a href="/recruiters/">Recruiters</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sitefoot-base">
+                <span>&copy; 2026 The Tech Hut Community</span>
+                <a href="mailto:info@thetechhut.co">info@thetechhut.co</a>
+                <span>+254 115 017 058</span>
+                <a href="/data_privacy_policy/">Privacy</a>
+                <a href="/terms/">Terms</a>
+                <a href="/data-deletion/">Delete your data</a>
+                <a href="https://linkedin.com/company/digital-transformation-partner/" rel="noopener">LinkedIn</a>
+                <a href="https://x.com/Ekiprop_kimutai" rel="noopener">X</a>
+            </div>
+        </div>
+    </footer>
+<script src="/assets/js/match.js?v=1"></script>
+<script src="/assets/js/jobs-feeds.js?v=20261103e"></script>
+<script src="/assets/js/account-page.js?v=1"></script>
+</body>
+</html>

@@ -14,6 +14,8 @@
  * and settles the seller directly. Paystack's fee is taken from the seller's
  * share (bearer: subaccount). We never hold sellers' money.
  *
+ * These accounts are now the whole site's (account.js). The routes below still work as before.
+ *
  * Data: one Durable Object (Market, named "market") with these keys:
  *   u:<uid>          { id, email, name, created, payout?, welcome? }   welcome: 'pending' until the welcome email is sent
  *   e:<email-hash>   uid
@@ -51,6 +53,7 @@
  * Optional var: MARKET_ADMINS, comma-separated emails that may hide any prompt.
  */
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
+import { accountOp, enter } from './account.js';
 
 const SITE = 'https://thetechhut.co';
 /** The prompt's own page. The slug is only for people and search engines; the page reads the id. */
@@ -62,8 +65,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const PAYSTACK = 'https://api.paystack.co';
 const BREVO = 'https://api.brevo.com/v3';
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN;
-const LINK_TTL = 20 * MIN;
-const SESSION_TTL = 60 * DAY;
+export const LINK_TTL = 20 * MIN;
+export const SESSION_TTL = 60 * DAY;
 export const COMMISSION_PERCENT = 10;
 export const PRICE_MIN = 50, PRICE_MAX = 20000;     // KES; 0 means free
 export const CATS = ['writing', 'coding', 'career', 'marketing', 'data', 'images', 'video', 'business', 'learning', 'other'];
@@ -162,8 +165,8 @@ const publicPrompt = (p, sellers) => ({
   media: p.media || [], yt: p.yt || '',
 });
 const ownPrompt = (p) => ({ ...p, reports: undefined, path: promptPath(p) });
-const meView = (u) => ({ id: u.id, name: u.name, email: u.email, payout: u.payout ? { bank: u.payout.bank, last4: u.payout.last4, holder: u.payout.holder } : null });
-function nameFromEmail(email) {
+export const meView = (u) => ({ id: u.id, name: u.name, email: u.email, payout: u.payout ? { bank: u.payout.bank, last4: u.payout.last4, holder: u.payout.holder } : null });
+export function nameFromEmail(email) {
   const local = email.split('@')[0].replace(/[^a-zA-Z0-9]+/g, ' ').trim();
   const n = local ? local.charAt(0).toUpperCase() + local.slice(1, 18) : 'Member';
   return n;
@@ -186,14 +189,7 @@ export class Market {
       case 'login': {            // first sign-in creates the account
         if (await st.get('n:' + b.nonce)) return ok({ error: 'used' });
         await st.put('n:' + b.nonce, now + LINK_TTL);
-        const eh = await sha256Hex(b.email);
-        let uid = await st.get('e:' + eh);
-        let u = uid && (await st.get('u:' + uid));
-        if (!u) {
-          uid = rid();
-          u = { id: uid, email: b.email, name: nameFromEmail(b.email), created: now, welcome: 'pending' };
-          await st.put({ ['u:' + uid]: u, ['e:' + eh]: uid });
-        }
+        const u = await enter(st, { email: b.email, g: b.g }, now);
         // Members who joined before welcome emails existed have no flag, so they never get one.
         return ok({ user: meView(u), welcome: u.welcome === 'pending' });
       }
@@ -344,14 +340,15 @@ export class Market {
         return ok({ ok: true });
       }
     }
-    return ok({ error: 'unknown op' });
+    const r = await accountOp(st, b, now);     // the site-wide account: profile, saved jobs, Google, daily email
+    return ok(r || { error: 'unknown op' });
   }
 }
 
 /* ------------------------------------------------------------ worker side */
 
 const store = (env) => env.MARKET.get(env.MARKET.idFromName('market'));
-async function call(env, body) {
+export async function call(env, body) {
   const r = await store(env).fetch('https://market/', { method: 'POST', body: JSON.stringify(body) });
   return r.json();
 }
@@ -359,7 +356,7 @@ async function paystack(env, path, init) {
   const r = await fetch(PAYSTACK + path, { ...init, headers: { Authorization: 'Bearer ' + env.PAYSTACK_SECRET_KEY, 'Content-Type': 'application/json' } });
   return { ok: r.ok, body: await r.json().catch(() => ({})) };
 }
-async function session(env, token, now) {
+export async function session(env, token, now) {
   const p = await unsign(token, env.MARKET_SECRET, 's', now);
   if (!p) return null;
   const { user } = await call(env, { op: 'user', uid: p.u });
@@ -840,13 +837,13 @@ export async function resendPurchaseEmail(env, uid, pid, who) {
   return mailPrompt(env, g.prompt, uid, { amount: pu.amount, reference: pu.ref });
 }
 
-async function brevo(env, to, mail, tag) {
+export async function brevo(env, to, mail, tag, headers) {
   if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return false;
   try {
     const r = await fetch(BREVO + '/smtp/email', {
       method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ sender: { name: env.BREVO_SENDER_NAME || 'The Tech Hut', email: env.BREVO_SENDER_EMAIL }, to: [{ email: to }],
-        replyTo: { email: 'info@thetechhut.co' }, subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: [tag] }),
+        replyTo: { email: 'info@thetechhut.co' }, subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: [tag], ...(headers ? { headers } : {}) }),
     });
     return r.ok;
   } catch (e) { return false; }

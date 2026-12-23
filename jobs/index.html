@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
-    <script src="/assets/js/motion.js?v=5"></script>
+    <script src="/assets/js/motion.js?v=6"></script>
   <style>
     [hidden] { display: none !important; }
 
@@ -244,6 +244,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   </style>
+    <link rel="stylesheet" href="/assets/css/account.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -554,6 +555,7 @@
       <div class="listhead">
         <h2 class="listtabs" role="tablist" aria-label="What to show">
           <button type="button" role="tab" id="tab-jobs" aria-selected="true" aria-controls="list">Available jobs<span id="shown"></span></button>
+          <button type="button" role="tab" id="tab-you" aria-selected="false" aria-controls="list">For you<span id="yshown"></span></button>
           <button type="button" role="tab" id="tab-portals" aria-selected="false" aria-controls="list" hidden>Hiring directly<span id="pshown"></span></button>
         </h2>
         <span class="sortwrap"><label for="sort">Sort</label>
@@ -643,6 +645,7 @@
     </footer>
 
 <script src="/assets/js/jobs-feeds.js?v=20261103e"></script>
+<script src="/assets/js/match.js?v=1"></script>
 <script src="/assets/js/jobs-stats.js?v=20261211" data-page="board"></script>
 <script>
 (function () {
@@ -659,7 +662,7 @@
   // Their portals can't be read automatically, so they're listed in the page
   // markup (.direct, the single source). Read it once and fold it into the list:
   // a tab of its own plus a strip among the jobs.
-  var tab = /^#direct$/.test(location.hash) ? 'portals' : 'jobs';
+  var tab = /^#direct$/.test(location.hash) ? 'portals' : /^#foryou$/.test(location.hash) ? 'you' : 'jobs';
   var portals = [], pview = [], portalNotes = '', portalIntro = '';
   (function readPortals() {
     var box = document.querySelector('.direct');
@@ -749,12 +752,13 @@
     tab = t;
     $('tab-jobs').setAttribute('aria-selected', t === 'jobs' ? 'true' : 'false');
     $('tab-portals').setAttribute('aria-selected', t === 'portals' ? 'true' : 'false');
+    $('tab-you').setAttribute('aria-selected', t === 'you' ? 'true' : 'false');
     document.querySelector('.results').classList.toggle('on-portals', t === 'portals');
-    var want = t === 'portals' ? '#direct' : (page > 1 ? '#page=' + page : '');
+    var want = t === 'portals' ? '#direct' : t === 'you' ? '#foryou' : (page > 1 ? '#page=' + page : '');
     if (location.hash !== want && !/^#job=/.test(location.hash)) {
       try { history.replaceState(null, '', location.pathname + location.search + want); } catch (e) {}
     }
-    if (t === 'jobs' && !all.length) $('list').innerHTML = skeleton;   // still loading
+    if (t !== 'portals' && !all.length) $('list').innerHTML = skeleton;   // still loading
     else render();
     if (scroll) document.querySelector('.listhead').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -809,7 +813,49 @@
     if (j.page) return '<a href="/jobs/role/' + encodeURIComponent(j.page) + '/">' + label + '</a>';
     return '<a href="#job=' + encodeURIComponent(j.id) + '" data-job-id="' + esc(j.id) + '">' + label + '</a>';
   }
-  function card(j) {
+  // --- the member's account (assets/js/account.js): saved jobs and matches --------------------
+  function acc() { return window.TTHAccount; }
+  function saveBtn(j) {
+    var on = acc() && acc().isSaved(j.id);
+    return '<button type="button" class="jsave" data-save="' + esc(j.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Saved: ' : 'Save ') + esc(j.title) + '">' + (on ? 'Saved' : 'Save') + '</button>';
+  }
+  function fits() {
+    var me = acc() && acc().signedIn() ? acc().me() : null;
+    if (!me || !TTHMatch.wants(me.profile)) return null;
+    all.forEach(function (j) { if (j.stage === undefined) j.stage = stageOf(j.title, j.level); });
+    return TTHMatch.jobs(me.profile, all);
+  }
+  function drawFits() { var f = all.length ? fits() : null; $('yshown').textContent = f ? '(' + f.length + ')' : ''; }
+  function renderYou() {
+    var list = $('list'), A = acc(), me = A && A.signedIn() ? A.me() : null, f = fits();
+    $('pager').hidden = true;
+    if (!A || (A.signedIn() && !me)) { list.innerHTML = skeleton; return; }
+    if (!A.signedIn()) {
+      list.innerHTML = '<div class="youbox"><h3>See only the roles that fit you</h3><p>Pick your field, level and location once. Your matches wait here on every visit, and a daily email is there if you want it. Free, no password.</p><button type="button" class="btn buy" data-signin>Sign in or join</button></div>';
+      return;
+    }
+    if (!f) { list.innerHTML = '<div class="youbox"><h3>What are you looking for, ' + esc(me.user.name) + '?</h3><p>Pick your field, level and location, and the roles that fit appear here.</p><a class="btn buy" href="/account/#jobs">Choose my roles</a></div>'; return; }
+    if (!f.length) { list.innerHTML = '<div class="youbox"><h3>No open role fits all of that today</h3><p>Try fewer choices, or turn on the daily email and we will tell you when one appears.</p><a class="btn buy" href="/account/#jobs">Change my choices</a></div>'; return; }
+    list.innerHTML = '<div class="youhead"><span>Best matches first</span><a href="/account/#jobs">Change my choices</a></div>' + f.slice(0, 40).map(function (m) { return card(m.job, m.why); }).join('');
+  }
+  $('list').addEventListener('click', function (e) {
+    if (e.target.closest('[data-signin]')) { acc().open({ next: '/account/', why: 'Pick the roles you want once, and see only the ones that fit.' }); return; }
+    var b = e.target.closest('button[data-save]'); if (!b) return;
+    var id = b.getAttribute('data-save'), j = all.filter(function (x) { return String(x.id) === id; })[0], A = acc();
+    if (!j || !A) return;
+    if (!A.signedIn()) { A.open({ why: 'Save roles and find them again on any device.' }); return; }
+    b.disabled = true;
+    A.job({ id: String(j.id), title: j.title, company: j.company, location: j.location, url: j.url, page: j.page }, !A.isSaved(id))
+      .catch(function (x) { A.note(x.message, true); }).then(function () { b.disabled = false; mark(); });
+  });
+  function mark() {
+    [].forEach.call(document.querySelectorAll('[data-save]'), function (b) {
+      var on = acc() && acc().isSaved(b.getAttribute('data-save')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Saved' : 'Save';
+    });
+  }
+  document.addEventListener('tth:account', function () { if (all.length) { if (tab === 'you' && !detailFromHash()) render(); else { drawFits(); mark(); } } });
+
+  function card(j, why) {
     var initial = esc((j.company || '?').charAt(0).toUpperCase());
     var logo = j.logo
       ? '<img src="' + esc(j.logo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
@@ -829,8 +875,9 @@
           chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') +
           '<span class="src">via ' + esc(j.source) + '</span>' +
         '</div>' +
+        (why && why.length ? '<span class="fitwhy">Matches: ' + esc(why.slice(0, 4).join(', ')) + '</span>' : '') +
       '</div>' +
-      '<div class="apply">' + jobLink(j, 'View details') + '</div>' +
+      '<div class="apply">' + jobLink(j, 'View details') + saveBtn(j) + '</div>' +
     '</article>';
   }
 
@@ -859,7 +906,7 @@
       (job.excerpt ? '<p>' + esc(job.excerpt) + '</p>' : '<p>The source listing does not provide a description in its public feed. Visit the employer’s original posting for the full responsibilities, requirements and application details.</p>') +
       '</section>' +
       '<section class="detail-section"><h3>Before you apply</h3><p>Review the full job description, confirm that the location and eligibility requirements work for you, and check the employer’s application instructions. The Tech Hut links to the original posting and does not handle applications.</p></section>' +
-      '<div class="detail-actions"><a href="' + esc(job.url) + '" target="_blank" rel="noopener noreferrer" data-apply data-co="' + esc(job.company || '') + '" data-title="' + esc(job.title) + '">Apply on employer site ↗</a>' +
+      '<div class="detail-actions"><a href="' + esc(job.url) + '" target="_blank" rel="noopener noreferrer" data-apply data-co="' + esc(job.company || '') + '" data-title="' + esc(job.title) + '">Apply on employer site ↗</a>' + saveBtn(job) +
       '<a class="secondary" href="' + esc(location.pathname + location.search) + '">Back to jobs</a></div>' +
       '</article>';
   }
@@ -869,6 +916,7 @@
   }
   function renderRoute() {
     if (location.hash === '#direct' && tab !== 'portals') { setTab('portals'); return; }
+    if (location.hash === '#foryou' && tab !== 'you') { setTab('you'); return; }
     var id = detailFromHash();
     if (id) {
       var job = all.filter(function (j) { return String(j.id) === id; })[0];
@@ -896,7 +944,9 @@
     showListView();
     var list = $('list');
     $('shown').textContent = all.length ? '(' + view.length + ')' : '';
+    drawFits();
     if (tab === 'portals') { renderPortals(); return; }
+    if (tab === 'you') { renderYou(); return; }
     if (!view.length) {
       list.innerHTML = '<div class="state"><h3>No roles match those filters</h3>' +
         '<p>Try clearing a filter or searching a broader term.' +
@@ -908,7 +958,7 @@
     var pages = Math.ceil(view.length / PAGE);
     if (page > pages) page = pages;
     var from = (page - 1) * PAGE;
-    var cards = view.slice(from, from + PAGE).map(card);
+    var cards = view.slice(from, from + PAGE).map(function (j) { return card(j); });
     if (page === 1) cards.splice(Math.min(3, cards.length), 0, portalStrip());
     list.innerHTML = cards.join('');
     renderPager(pages, from);
@@ -1041,6 +1091,7 @@
 
   $('tab-jobs').addEventListener('click', function () { setTab('jobs'); });
   $('tab-portals').addEventListener('click', function () { setTab('portals'); });
+  $('tab-you').addEventListener('click', function () { setTab('you'); });
   $('pager').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-page]');
     if (!b || b.disabled || b.getAttribute('aria-current')) return;
@@ -1056,7 +1107,7 @@
   }).join('');
   $('list').innerHTML = skeleton;
   filterPortals();
-  if (tab === 'portals') setTab('portals');
+  if (tab !== 'jobs') setTab(tab);
 
   var startPage = pageFromHash();          // read before apply() resets it to 1
   var shownOnce = false;

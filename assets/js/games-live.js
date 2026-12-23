@@ -79,6 +79,12 @@
     }).catch(function () { return null; });
   }
 
+  // Signed in to a Tech Hut account, or out of it: the player follows (assets/js/account.js writes KEY).
+  document.addEventListener('tth:account', function () {
+    var now = loadPlayer();
+    if (JSON.stringify(now) !== JSON.stringify(player)) { player = now; last = null; ping(); emit({}); }
+  });
+
   window.TTHArcade = {
     api: API,
     player: function () { return player; },

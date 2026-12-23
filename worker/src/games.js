@@ -347,6 +347,46 @@ export class GameStats {
     }
   }
 
+  /** A member changed their leaderboard name. */
+  async rename(pid, name) {
+    for (const map of [this.pm, this.pa]) { const p = map.get(pid); if (p) { p.n = name; this.markDirty(null, pid); } }
+    for (const w of ['top', 'topA']) for (const t of this[w]) if (t.p === pid) { t.n = name; this.markDirty(w); }
+    for (const s of this.sessions.values()) if (s.pid === pid) s.n = name;
+    await this.flush();
+  }
+
+  /** Move one player's records into another's (a nickname into its owner's account).
+      Returns the name now on the boards, or null if `from` had never played. */
+  async merge(from, to, name) {
+    if (!from || !to || from === to) return null;
+    await this.flush();
+    const st = this.state.storage, old = this.pa.get(from), n = name || (old && old.n) || null;
+    const keys = [...(await st.list({ prefix: 'pm:' })).keys()].filter(k => k.endsWith(':' + from));
+    if (old) keys.push('pa:' + from);
+    if (!keys.length) return null;
+    const join = (a, b) => {
+      const g = { ...a.g };
+      for (const [k, s] of Object.entries(b.g || {})) g[k] = r1((g[k] || 0) + s);
+      const row = { ...a, n: n || a.n, v: true, s: r1((a.s || 0) + (b.s || 0)), g, b: Math.max(a.b || 0, b.b || 0), l: Math.max(a.l || 0, b.l || 0) };
+      if (a.d || b.d) row.d = [...new Set([...(a.d || []), ...(b.d || [])])];
+      if (a.dn || b.dn) { row.dn = Math.max(a.dn || 0, b.dn || 0); row.ld = (a.ld || '') > (b.ld || '') ? a.ld : b.ld; }   // the days may overlap, so never add them
+      return row;
+    };
+    for (const k of keys) {
+      const src = await st.get(k), dest = k.slice(0, -from.length) + to;
+      const { id, ...row } = join((await st.get(dest)) || { s: 0, g: {} }, src);
+      await st.put(dest, row); await st.delete(k);
+      if (k.startsWith('pa:')) this.pa.set(to, { ...row, id: to });
+      else if (k.startsWith('pm:' + this.month + ':')) this.pm.set(to, { ...row, id: to });
+    }
+    this.pa.delete(from); this.pm.delete(from);
+    for (const w of ['top', 'topA']) for (const t of this[w]) if (t.p === from) { t.p = to; t.n = n || t.n; t.v = true; this.markDirty(w); }
+    for (const s of this.sessions.values()) if (s.pid === from) { s.pid = to; s.n = n || s.n; s.v = true; }
+    this.pidLast.set(to, Math.max(this.pidLast.get(to) || 0, this.pidLast.get(from) || 0)); this.pidLast.delete(from);
+    await this.flush();
+    return n;
+  }
+
   /** Keep a sitting on a session board: 'top' (this month) or 'topA' (all time). */
   updateTop(which, key, sess) {
     if (!sess.pid) return;                                       // only named players on the session board
@@ -412,6 +452,9 @@ export class GameStats {
       }
       return Response.json({ ok: true });
     }
+    if (op === 'card') return Response.json({ me: this.me(b.pid) });
+    if (op === 'rename') { await this.rename(b.pid, b.name); return Response.json({ ok: true }); }
+    if (op === 'merge') return Response.json({ name: await this.merge(b.from, b.to, b.name) });
     if (op === 'leave') {
       this.seen.delete(sid); this.tabRec.delete(sid); this.dead.add('s:' + sid);
     } else if (op === 'ping' && sid) {
@@ -441,6 +484,7 @@ export class GameStats {
 const SID = /^[A-Za-z0-9_-]{16,64}$/;
 const NICK_PID = /^n_[A-Za-z0-9_-]{20,40}$/;
 const GOOGLE_PID = /^g_[A-Za-z0-9_-]{22}$/;
+const ACCOUNT_PID = /^a_[A-Za-z0-9_-]{22}$/;                 // a Tech Hut account (account.js arcadeId)
 const enc = new TextEncoder();
 
 function b64url(buf) {
@@ -454,7 +498,7 @@ function fromB64url(s) {
   for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return a;
 }
-async function hmac(secret, msg) {
+export async function hmac(secret, msg) {
   const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64url(await crypto.subtle.sign('HMAC', k, enc.encode(msg))).slice(0, 32);
 }
@@ -496,10 +540,16 @@ async function identity(body, env) {
   if (!name) return { who: null, nameOk: false };
   if (NICK_PID.test(pid)) return { who: { pid, name, v: false } };
   if (GOOGLE_PID.test(pid) && env.GAMES_SECRET && body.sig === await hmac(env.GAMES_SECRET, pid)) return { who: { pid, name, v: true } };
+  if (ACCOUNT_PID.test(pid) && (env.GAMES_SECRET || env.MARKET_SECRET) && body.sig === await hmac(env.GAMES_SECRET || env.MARKET_SECRET, pid)) return { who: { pid, name, v: true } };
   return { who: null, badId: true };
 }
 
-const stubOf = env => env.GAME_STATS.get(env.GAME_STATS.idFromName('games'));
+/** The arcade's own Google id, from before site-wide accounts. */
+export async function googlePid(env, sub) {
+  return 'g_' + b64url(await crypto.subtle.digest('SHA-256', enc.encode(env.GAMES_SECRET + ':' + sub))).slice(0, 22);
+}
+
+export const stubOf = env => env.GAME_STATS.get(env.GAME_STATS.idFromName('games'));
 
 export async function handleGames(req, env, url, origin, { json, allowedOrigins }) {
   if (!env.GAME_STATS) return json({ error: 'not configured' }, 503, origin);
@@ -523,8 +573,7 @@ export async function handleGames(req, env, url, origin, { json, allowedOrigins 
     let p = null;
     try { p = await verifyGoogleToken(body.credential, env.GOOGLE_CLIENT_ID); } catch (e) { return json({ error: 'could not check sign-in' }, 502, origin); }
     if (!p) return json({ error: 'sign-in not valid' }, 401, origin);
-    const digest = await crypto.subtle.digest('SHA-256', enc.encode(env.GAMES_SECRET + ':' + p.sub));
-    const pid = 'g_' + b64url(digest).slice(0, 22);
+    const pid = await googlePid(env, p.sub);
     const suggest = cleanName(p.given_name || '') || '';
     return json({ pid, sig: await hmac(env.GAMES_SECRET, pid), name: suggest }, 200, origin);
   }

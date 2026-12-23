@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://api.thetechhut.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
-    <script src="/assets/js/motion.js?v=5"></script>
+    <script src="/assets/js/motion.js?v=6"></script>
     <style>
         /* A prompt's own page, styled like the prompt marketplace. Built on thh.css: ink, mint, green; Newsreader headlines,
            Plex Mono labels, ruled columns, square corners. */
@@ -501,6 +501,7 @@
   /* ---------- sign in (the email link brings you back to this page) ---------- */
   var DEFAULT_WHY = "We'll email you a link. Click it and you're signed in. New here? The same link creates your account.";
   function askSignin(why) {
+    if (window.TTHAccount) { window.TTHAccount.open({ why: why || 'Buy, share and sell prompts with your Tech Hut account.' }); return; }
     $('siWhy').textContent = why || DEFAULT_WHY;
     $('siMsg').textContent = ''; $('siMsg').className = 'formmsg'; $('siBtn').disabled = false; $('siBtn').textContent = 'Email me a sign-in link';
     openDlg($('dlgSignin'));

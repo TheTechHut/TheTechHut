@@ -64,7 +64,7 @@ var UA = 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)';
 // posting closes) and workplace ("On-site", "Hybrid" or "Remote") are present only
 // when the source states them; the WhatsApp channel posts read them from here.
 var KEEP = ['id', 'title', 'company', 'logo', 'location', 'where', 'types', 'cats', 'level', 'excerpt', 'url', 'date',
-            'salary', 'deadline', 'workplace', 'source', 'region', '_tags', 'checked', 'page'];
+            'salary', 'deadline', 'workplace', 'source', 'region', '_tags', 'checked', 'page', 'added'];
 
 function slim(j) {
   var o = {};
@@ -221,6 +221,34 @@ function goneRoles(prev, prevGone, jobs, now) {
   return out;
 }
 
+// When a role first appeared on the board. Only roles the last board did not have get a
+// date, so nothing already there is ever announced as new.
+function markSeen(prev, jobs, now) {
+  if (!prev || !Array.isArray(prev.jobs) || !prev.jobs.length) return;
+  var had = {};
+  prev.jobs.forEach(function (j) { if (j && j.id) had[j.id] = j.added || 'before'; });
+  jobs.forEach(function (j) {
+    if (!had[j.id]) j.added = now.toISOString();
+    else if (had[j.id] !== 'before') j.added = had[j.id]; else delete j.added;
+  });
+}
+// data/jobs-new.json: roles first seen in the last NEW_HOURS, small enough for the Worker's
+// daily email of matches to read (worker/src/account.js runAlerts). Written again by
+// build_job_pages.js once each role has its own page address.
+var NEW_OUT = path.join(ROOT, 'data', 'jobs-new.json'), NEW_HOURS = 36;
+function newRoles(jobs, now) {
+  var from = now.getTime() - NEW_HOURS * 36e5;
+  return jobs.filter(function (j) { return Date.parse(j.added || '') >= from; }).map(function (j) {
+    return { id: j.id, title: j.title, company: j.company, location: j.location, region: j.region, stage: F.stageOf(j.title, j.level) || undefined,
+      cats: j.cats, tags: (j._tags || []).slice(0, 12), excerpt: String(j.excerpt || '').slice(0, 160) || undefined, date: j.date, page: j.page, url: j.url };
+  });
+}
+function writeNew(jobs, now) {
+  var list = newRoles(jobs, now);
+  fs.writeFileSync(NEW_OUT, JSON.stringify({ updated: now.toISOString(), jobs: list }));
+  return list.length;
+}
+
 async function main() {
   var t0 = Date.now();
   var prev = await previousBoard();
@@ -279,6 +307,7 @@ async function main() {
   var prevPage = {};
   ((prev && prev.jobs) || []).forEach(function (j) { if (j && j.page) prevPage[j.id] = j.page; });
   jobs.forEach(function (j) { if (!j.page && prevPage[j.id]) j.page = prevPage[j.id]; });
+  markSeen(prev, jobs, now);
   var gone = goneRoles(prev, await previousGone(), jobs, now);
   if (gone.length) console.log('  roles no longer listed, remembered for their links: %d', gone.length);
   fs.mkdirSync(path.dirname(GONE_OUT), { recursive: true });
@@ -286,9 +315,10 @@ async function main() {
   var out = { updated: new Date().toISOString(), count: jobs.length, jobs: jobs };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out));
+  console.log('  new in the last %d hours: %d', NEW_HOURS, writeNew(jobs, now));
   fs.writeFileSync(BODIES, JSON.stringify(bodies));
   console.log('wrote %s (%d KB)', path.relative(ROOT, OUT), Math.round(fs.statSync(OUT).size / 1024));
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { restingFeeds: restingFeeds, REST_HOURS: REST_HOURS, heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };
+module.exports = { markSeen: markSeen, newRoles: newRoles, writeNew: writeNew, restingFeeds: restingFeeds, REST_HOURS: REST_HOURS, heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };

@@ -27,6 +27,7 @@
  *   GET  /games/board                            -> this week's arcade leaderboards (games.js)
  *   POST /games/login { credential }             -> { pid, sig, name }  Sign in with Google (games.js)
  *   POST /games/forget { pid, sig? }             -> { ok }              leave the leaderboards (games.js)
+ *   POST /account/*                              -> one sign-in for the site: profile, saved jobs (account.js)
  *   POST /admin/*                                -> the private site dashboard   (admin.js)
  *   GET  /health
  *
@@ -60,6 +61,7 @@
 import { handleNewsletter, newsletterConfigured } from './newsletter.js';
 import { handleGames } from './games.js';
 import { handleMarket, settle as settleMarket } from './market.js';
+import { handleAccount, runAlerts } from './account.js';
 import { autoRemind } from './abandoned.js';
 import { handleAdmin } from './admin.js';
 import { handleEvents } from './events.js';
@@ -79,6 +81,7 @@ export { Events } from './events.js';
 const PAYSTACK = 'https://api.paystack.co';
 const SITE = 'https://thetechhut.co';
 
+const ALERTS_CRON = '47 6,9,12 * * *';     // keep in step with wrangler.toml
 const ALLOWED_ORIGINS = [SITE, 'https://www.thetechhut.co', 'http://127.0.0.1:8777'];
 
 /**
@@ -508,6 +511,14 @@ export default {
         return json({ error: 'server error' }, 500, origin);
       }
     }
+    // One account for the whole site: sign-in, profile, saved jobs. See account.js.
+    if (url.pathname.startsWith('/account/')) {
+      try {
+        return await handleAccount(req, env, url, origin, { json, allowedOrigins: ALLOWED_ORIGINS });
+      } catch (e) {
+        return json({ error: 'server error' }, 500, origin);
+      }
+    }
     // The prompt marketplace (accounts, prompts, split payments). See market.js.
     if (url.pathname.startsWith('/market/')) {
       try {
@@ -530,6 +541,11 @@ export default {
 
   // Cron (wrangler.toml [triggers]): automatic reminders for unfinished checkouts. See abandoned.js.
   async scheduled(event, env, ctx) {
+    // A second cron sends the daily job matches people asked for. See account.js.
+    if (event && event.cron === ALERTS_CRON) {
+      ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e))));
+      return;
+    }
     ctx.waitUntil(autoRemind(env, PRODUCTS, Date.now()).then((r) => console.log('checkout reminders', JSON.stringify(r)),
       (e) => console.log('checkout reminders failed', String(e && e.message || e))));
   },
