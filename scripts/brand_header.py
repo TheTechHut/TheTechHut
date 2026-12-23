@@ -10,7 +10,7 @@ import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSIONS = {'css/thh.css': 4, 'css/blog.css': 4, 'css/home-v2.css': 7, 'css/pages-v2.css': 6,
-            'js/motion.js': 6, 'js/home-v2.js': 4, 'js/sell.js': 1}
+            'js/motion.js': 7, 'js/home-v2.js': 4, 'js/sell.js': 1}
 OLD = '<a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>'
 BRAND = '<a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>'
 CODE = ['scripts/build_daily.py', 'scripts/build_reading.py', 'scripts/build_hackathon_pages.js',
