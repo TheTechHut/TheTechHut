@@ -47,37 +47,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=3">
+    <script src="/assets/js/motion.js?v=3"></script>
     <style>
-        .apply-note { font-family: var(--mono); font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; margin-top: 18px; }
-        .phases { display: grid; gap: 28px 40px; grid-template-columns: 1fr 1fr; margin-top: 26px; }
-        .phase { border-top: 2px solid var(--ink); padding-top: 12px; }
-        .phase.two { border-top-color: var(--mint); border-top-width: 4px; padding-top: 10px; }
-        .phase h3 { margin-bottom: 2px; }
-        .phase .weeks { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--green); display: block; margin-bottom: 6px; }
-        .stages { list-style: none; padding: 0; margin: 12px 0 0; border-top: 1px solid var(--rule); }
-        .stages li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
-        .stages .st { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); padding-top: 3px; }
-        .stages b { display: block; }
-        .testimonial-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:22px; }
+        .testimonial-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
         @media (max-width:760px) { .testimonial-grid { grid-template-columns:1fr; } }
-        .video { overflow:hidden; position: relative; width: 100%; max-width: 820px; aspect-ratio: 16 / 9; background: var(--paper-3); border-radius:20px; box-shadow:var(--shadow); }
-        .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-        .cohort-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
-        .cohort-apply p { margin: 0; font-size: 18px; font-family: var(--serif); color: var(--ink); }
-        #why .cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        #apply .capture h2 { margin-bottom: 8px; }
-        #apply .capture p { max-width: 58ch; }
-        @media (max-width: 760px) {
-            .phases { grid-template-columns: 1fr; }
-            .stages li { grid-template-columns: 1fr; gap: 2px; }
-        }
-    
+        .video { overflow:hidden; position:relative; aspect-ratio:16 / 9; background:#0c2747; border-radius:20px; box-shadow:0 18px 42px #102c4f24; }
+        .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        @media (min-width:861px) { .stick { position:sticky; top:104px; } }
     </style>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=1">
 </head>
 
-<body>
+<body class="v2p apprentice">
         <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
@@ -86,129 +68,77 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/" aria-current="page">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#tracks">Tracks</a><a href="#programme">The eight weeks</a><a href="#testimonials">Testimonials</a><a href="#why">Why us</a><a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply</a></div></nav>
-
-    <header class="hero" id="main">
+    <main id="main">
+    <header class="hero">
         <div class="wrap hut-split">
         <div>
-            <span class="pill">Apprenticeship &middot; 8 weeks</span>
-            <h1>Eight weeks of training, then <em>a real project</em>.</h1>
-            <p class="lede">
-                An intensive 8-week programme in software development, digital marketing, UI/UX
-                design or content creation. The first four weeks build the foundations of your
-                track; the last four put you on a team project, with mentors throughout.
-            </p>
+            <span class="pill">LEARN BY BUILDING</span>
+            <h1>Turn your potential into <em>real experience.</em></h1>
+            <p class="lede">An eight-week, hands-on apprenticeship in software development, digital marketing, UI/UX design or content creation. Build practical skills, work on a real team project and grow with mentors throughout.</p>
             <div class="cta-row">
-                <a class="btn light" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply now</a>
-                <a class="btn ghost" href="#programme">See the eight weeks</a>
+                <a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply for the apprenticeship &rarr;</a>
+                <a class="btn ghost" href="#programme">See the journey</a>
             </div>
-            <p class="apply-note">The application form opens in a new tab</p>
+            <p class="cta-note">The application form opens in a new tab</p>
         </div>
-        <div class="hut-stage" aria-hidden="true">
+        <div class="hut-stage duo" aria-hidden="true">
             <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <img class="photo top-photo" alt="" decoding="async" src="/assets/img/cohort_one_group_photo.png">
-            <img class="photo bottom-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <span class="tag learn-tag">LEARN</span>
-            <span class="tag connect-tag">BUILD</span>
-            <span class="tag build-tag">GROW</span>
-            <div class="v2-floating-label"><span class="v2-orb">✦</span><strong>Eight weeks with mentors</strong></div>
+            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&amp;fit=crop&amp;w=1000&amp;q=82">
+            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
+            <div class="sticker">8 weeks of progress<strong>Learn · Practice · Ship</strong></div>
         </div>
-    </div>
+        </div>
     </header>
+    <div class="strip" aria-hidden="true"><div><span>Software development</span><span>Digital marketing</span><span>UI/UX design</span><span>Content creation</span><span>Mentorship</span><span>Team projects</span><span>Portfolio-ready work</span><span>Software development</span><span>Digital marketing</span><span>UI/UX design</span><span>Content creation</span><span>Mentorship</span><span>Team projects</span><span>Portfolio-ready work</span><span>Software development</span><span>Digital marketing</span><span>UI/UX design</span><span>Content creation</span><span>Mentorship</span><span>Team projects</span><span>Portfolio-ready work</span><span>Software development</span><span>Digital marketing</span><span>UI/UX design</span><span>Content creation</span><span>Mentorship</span><span>Team projects</span><span>Portfolio-ready work</span></div></div>
 
-    <section id="tracks">
+    <section class="band after-white" id="tracks">
         <div class="wrap">
-            <div class="figures">
-                <div><b>8</b><span>weeks</span></div>
-                <div><b>2</b><span>phases</span></div>
-                <div><b>10</b><span>stages</span></div>
-                <div><b>4</b><span>tracks to choose from</span></div>
-            </div>
-
-            <div style="margin-top:44px">
-                <span class="eyebrow">What you will gain</span>
-                <h2>Four tracks, one way of working</h2>
-                <p class="tight" style="max-width:62ch">
-                    You choose one track and go deep on it. Whichever you pick, you also work on a
-                    real company project and learn how a professional team runs.
-                </p>
-            </div>
-
-            <div class="cards">
-                <div class="card">
-                    <span class="n">Track</span>
-                    <h3>Software Development</h3>
-                    <p>Master core coding concepts, data structures, and algorithms essential for any developer.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Track</span>
-                    <h3>Digital Marketing</h3>
-                    <p>Learn strategies for online presence, SEO, social media, and content promotion.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Track</span>
-                    <h3>UI/UX Design</h3>
-                    <p>Develop skills in user interface and user experience design, creating intuitive products.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Track</span>
-                    <h3>Content Creation</h3>
-                    <p>Write engaging narratives, make visual content and tell compelling stories for digital platforms.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Every track</span>
-                    <h3>Real-World Project Experience</h3>
-                    <p>Collaborate on a significant company project, building a portfolio-ready application or campaign.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Every track</span>
-                    <h3>Team Collaboration Skills</h3>
-                    <p>Learn effective teamwork, industry-standard workflows, and communication in a professional environment.</p>
-                </div>
+            <div class="head"><span class="eyebrow">What you&rsquo;ll build</span><h2>Skills that move beyond the classroom.</h2>
+                <p>Choose one track and go deep on it. Whichever you pick, you also work on a real company project and learn how a professional team runs.</p></div>
+            <div class="g2">
+                <article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15"/></svg></span><h3>Software development</h3><p>Master core coding concepts, data structures and algorithms, and put them to work in practical projects.</p></article>
+                <article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10z"/><path d="M18.500 9a4 4 0 0 1 0 6M7.500 14.500L9 20h2.500"/></svg></span><h3>Digital marketing</h3><p>Learn strategies for online presence, SEO, social media and content promotion.</p></article>
+                <article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7.500" height="7.500" rx="1.500"/><circle cx="17" cy="7.200" r="3.700"/><path d="M7.200 14l4 6.500h-8zM13.500 14h7v6.500h-7z"/></svg></span><h3>UI/UX design</h3><p>Develop skills in user interface and user experience design, creating intuitive products.</p></article>
+                <article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/></svg></span><h3>Content creation</h3><p>Write engaging narratives, make visual content and tell compelling stories for digital platforms.</p></article>
+                <article class="v2-card c3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4" width="17" height="13" rx="2"/><path d="M3.500 8.500h17M9 21h6M12 17v4"/></svg></span><span class="kind">Every track</span><h3>Real-world project experience</h3><p>Collaborate on a significant company project, building a portfolio-ready application or campaign.</p></article>
+                <article class="v2-card c2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.4-3.8 2.8-5.8 6.2-5.8s5.8 2 6.200 5.800"/><path d="M15.600 4.900a3.400 3.400 0 0 1 0 6.300M18 14.600c2 .8 3 2.700 3.200 5.400"/></svg></span><span class="kind">Every track</span><h3>Team collaboration skills</h3><p>Learn effective teamwork, industry-standard workflows and communication in a professional environment.</p></article>
             </div>
         </div>
     </section>
 
-    <section id="programme">
+    <section class="band white" id="programme">
         <div class="wrap">
-            <span class="eyebrow">The programme</span>
-            <h2>The eight weeks</h2>
-            <p class="tight" style="max-width:62ch">
-                Two phases and ten stages: four weeks on the foundations of your own track, then
-                four weeks building a cross-functional project as a team.
-            </p>
-
-            <div class="phases">
-                <div class="phase">
-                    <span class="weeks">Phase 1 &middot; Weeks 1&ndash;4</span>
-                    <h3>Foundational Building</h3>
-                    <ol class="stages">
-                        <li><span class="st">Stages 1&ndash;2</span><div><b>The Launchpad</b>Onboarding, environment setup, core fundamentals specific to your chosen track.</div></li>
-                        <li><span class="st">Stage 3</span><div><b>Core Concepts</b>The essential theory and practice of your track, in depth.</div></li>
-                        <li><span class="st">Stage 4</span><div><b>Specialized Skills</b>Mastering key tools and techniques relevant to your field.</div></li>
-                        <li><span class="st">Stage 5</span><div><b>Individual Showcase</b>Building a personal project or portfolio piece to prove your skills.</div></li>
-                    </ol>
+            <div class="facts">
+                <div><b data-count-up>8</b><span>weeks</span></div>
+                <div><b data-count-up>2</b><span>phases</span></div>
+                <div><b data-count-up>10</b><span>stages</span></div>
+                <div><b data-count-up>4</b><span>tracks to choose from</span></div>
+            </div>
+            <div class="duo-grid top" style="margin-top:clamp(38px,4.6vw,64px)">
+                <div>
+                    <span class="eyebrow">Your eight-week journey</span>
+                    <h2>Learn the craft.<br>Then build together.</h2>
+                    <p class="copy">Four weeks on the foundations of your own track, then four weeks building a cross-functional project as a team.</p>
+                    <div class="journey">
+                        <article><h3>Weeks 1&ndash;4 &middot; Foundational building</h3><ol><li><span>Stages 1&ndash;2</span><span><b>The Launchpad</b>Onboarding, environment setup and the core fundamentals of your track.</span></li><li><span>Stage 3</span><span><b>Core Concepts</b>The essential theory and practice of your track, in depth.</span></li><li><span>Stage 4</span><span><b>Specialized Skills</b>Mastering key tools and techniques relevant to your field.</span></li><li><span>Stage 5</span><span><b>Individual Showcase</b>A personal project or portfolio piece to prove your skills.</span></li></ol></article>
+                        <article><h3>Weeks 5&ndash;8 &middot; Collaborative project</h3><ol><li><span>Stages 6&ndash;7</span><span><b>Project Kick-off &amp; Design</b>Team formation, requirements analysis and first implementation of a cross-functional project.</span></li><li><span>Stage 8</span><span><b>Collaborative Sprint</b>Feature development, content creation, design iteration and continuous testing within your team.</span></li><li><span>Stage 9</span><span><b>Refinement &amp; Testing</b>Quality assurance, bug fixing and final content and design review.</span></li><li><span>Stage 10</span><span><b>The Grand Finale</b>Project presentation and graduation.</span></li></ol></article>
+                    </div>
                 </div>
-                <div class="phase two">
-                    <span class="weeks">Phase 2 &middot; Weeks 5&ndash;8</span>
-                    <h3>Collaborative Project</h3>
-                    <ol class="stages">
-                        <li><span class="st">Stages 6&ndash;7</span><div><b>Project Kick-off &amp; Design</b>Team formation, requirements analysis, initial implementation for a cross-functional project.</div></li>
-                        <li><span class="st">Stage 8</span><div><b>Collaborative Sprint</b>Feature development, content creation, design iteration, and continuous testing within your team.</div></li>
-                        <li><span class="st">Stage 9</span><div><b>Refinement &amp; Testing</b>Quality assurance, bug fixing/optimization, and final content/design review.</div></li>
-                        <li><span class="st">Stage 10</span><div><b>The Grand Finale</b>Project presentation and graduation.</div></li>
-                    </ol>
-                </div>
+                <div class="stick"><div class="v2-card photo-card">
+                    <span class="eyebrow">The experience</span>
+                    <h3>More than watching tutorials.</h3>
+                    <p>Work through tasks, collaborate with others and build something tangible that demonstrates what you can do.</p>
+                    <div class="pic" style="aspect-ratio:1.35"><img src="/assets/img/cohort_one_group_photo.png" alt="Apprentices from Cohort One together at an evening meetup" loading="lazy" decoding="async"></div>
+                    <a class="btn mint" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply now &rarr;</a>
+                </div></div>
             </div>
         </div>
     </section>
 
-    <section id="cohort-one">
+    <section class="band after-white" id="cohort-one">
         <div class="wrap" id="testimonials">
-            <span class="eyebrow">Cohort One</span>
-            <h2>Hear from our apprentices</h2>
-            <p class="tight">Apprentices share what the eight weeks were like and what they took away from the programme.</p>
+            <div class="head"><span class="eyebrow">Cohort One</span><h2>Hear from our apprentices.</h2>
+                <p>Apprentices share what the eight weeks were like and what they took away from the programme.</p></div>
             <div class="testimonial-grid">
                 <div class="video">
                     <iframe src="https://www.youtube.com/embed/hyDpjKFzs-I?si=0_jM7lkyOm0NDKsj"
@@ -220,53 +150,29 @@
                     <iframe width="560" height="315" src="https://www.youtube.com/embed/ntCbgYgSXtM?si=IUawwlSvwaFrL9D2" title="Cohort One in their own words" loading="lazy" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 </div>
             </div>
-            <div class="cohort-apply">
-                <p>Want a place in the next cohort?</p>
-                <a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply now</a>
-            </div>
         </div>
     </section>
 
-    <section id="why">
+    <section class="band" id="why">
         <div class="wrap">
-            <span class="eyebrow">Why The Tech Hut</span>
-            <h2>What you get besides the curriculum</h2>
-            <div class="cards">
-                <div class="card">
-                    <h3>Expert mentorship</h3>
-                    <p>Learn directly from experienced professionals and industry experts passionate about teaching in each track.</p>
-                </div>
-                <div class="card">
-                    <h3>Hands-on learning</h3>
-                    <p>Our task-based approach means you are always building, doing and applying what you know in your chosen field.</p>
-                </div>
-                <div class="card">
-                    <h3>Portfolio-ready projects</h3>
-                    <p>Walk away with tangible projects or campaigns that showcase your abilities to future employers.</p>
-                </div>
-                <div class="card">
-                    <h3>A community that stays</h3>
-                    <p>Join a supportive network of fellow apprentices and Tech Hut alumni across all disciplines.</p>
-                </div>
+            <div class="head"><span class="eyebrow">Why The Tech Hut</span><h2>A community behind your growth.</h2></div>
+            <div class="g4">
+                <article class="v2-card c1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.700V16c1.500 1.500 3.300 2.200 5.500 2.200s4-.7 5.500-2.200v-4.300M21.500 9.500V15"/></svg></span><h3>Expert mentorship</h3><p>Learn directly from experienced professionals who are passionate about teaching in each track.</p></article>
+                <article class="v2-card c2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 0-5 5L3.500 17.500l3 3 6-6a4 4 0 0 0 5-5l-2.500 2.500-3-3z"/></svg></span><h3>Hands-on learning</h3><p>You are always building, doing and applying what you know instead of stopping at theory.</p></article>
+                <article class="v2-card c3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4" width="17" height="13" rx="2"/><path d="M3.500 8.500h17M9 21h6M12 17v4"/></svg></span><h3>Portfolio-ready work</h3><p>Finish with practical projects or campaigns you can show to future employers.</p></article>
+                <article class="v2-card c4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.4-3.8 2.8-5.8 6.2-5.8s5.8 2 6.200 5.800"/><path d="M15.600 4.900a3.400 3.400 0 0 1 0 6.300M18 14.600c2 .8 3 2.700 3.200 5.400"/></svg></span><h3>A community that stays</h3><p>Join a supportive network of fellow apprentices and Tech Hut alumni across all disciplines.</p></article>
             </div>
         </div>
     </section>
 
-    <section id="apply">
+    <section class="band" id="apply">
         <div class="wrap">
-            <div class="capture">
-                <span class="eyebrow">The next cohort</span>
-                <h2>Apply for the apprenticeship</h2>
-                <p>Practical skills in your track, a team project you can show employers, and mentors
-                   who work in the field. The application is an online form.</p>
-                <a class="btn light" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply now</a>
-            </div>
+            <div class="goldbar" data-reveal><div><span class="eyebrow">Your next chapter starts here.</span><h2>Ready to build your experience?</h2>
+                <p>Apply for the next Tech Hut apprenticeship cohort. Got questions? <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></p></div>
+                <a class="btn" href="https://forms.gle/88mLaNXQEt4ToHW98" target="_blank" rel="noopener">Apply now &rarr;</a></div>
         </div>
     </section>
-
-    <div class="pagefoot"><div class="wrap">
-        <p>Got questions? Contact us at <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></p>
-    </div></div>
+    </main>
 
     <footer class="sitefoot">
         <div class="wrap">

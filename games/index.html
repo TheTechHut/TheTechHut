@@ -46,8 +46,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=3">
+    <script src="/assets/js/motion.js?v=3"></script>
     <style>
         .gfilters { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 14px 0; }
         .gfilters .wrap { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
@@ -140,9 +140,10 @@
         .game .tags .anow.zero { color: #5F8592; border-color: var(--rule); }
         .game .tags .anow.zero i { background: #b7c6cb; }
     </style>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=1">
 </head>
 
-<body>
+<body class="v2p games">
 
     <a class="skip" href="#main">Skip to content</a>
     <div class="glive" data-games-stats data-mode="full" aria-live="off" hidden></div>
@@ -158,24 +159,21 @@
         <div class="wrap hut-split">
         <div>
             <span class="pill">77 games &middot; free &middot; nothing to install</span>
-            <h1>Games that play <em>in your browser.</em></h1>
-            <p class="lede">No Steam, no Epic, no downloads. Shooters, strategy, racing, puzzles and a few
-                famous classics, including Doom and Diablo. Games marked <b style="color:var(--ink)">Plays here</b>
-                open on this site. The rest open on the maker&rsquo;s own site, which is where they asked to be played.</p>
-            <p class="cta-note">Every game here is free and legal: official, open source, or a free shareware release.
-                <a href="#why">Why some famous ones are missing</a></p>
+            <h1>Take a break. <em>Play something brilliant.</em></h1>
+            <p class="lede">Explore free browser games, from quick puzzles and racing to strategy favourites and classics like Doom and Diablo. Games marked <b>Plays here</b> open on this site; the rest open on the maker&rsquo;s own site.</p>
+            <div class="cta-row">
+                <a class="btn" href="#directory">Explore the games &darr;</a>
+                <a class="btn ghost" href="#arcade">Visit the arcade</a>
+            </div>
+            <p class="cta-note">Every game is free and legal: official, open source, or a free shareware release. <a href="#why">How we choose games</a></p>
         </div>
-        <div class="hut-stage" aria-hidden="true">
+        <div class="hut-stage duo solo" aria-hidden="true">
             <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <img class="photo bottom-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
+            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&amp;fit=crop&amp;w=1200&amp;q=82">
             <span class="tag learn-tag">PLAY</span>
-            <span class="tag connect-tag">PAUSE</span>
-            <span class="tag build-tag">REPEAT</span>
-            <div class="v2-floating-label"><span class="v2-orb">✦</span><strong>Play in your browser</strong></div>
+            <span class="tag connect-tag">DISCOVER</span>
         </div>
-    </div>
+        </div>
     </header>
 
     <section class="arcade" id="arcade" aria-labelledby="arcade-h" hidden>
@@ -192,7 +190,7 @@
         </div>
     </section>
 
-    <div class="gfilters" role="search">
+    <div class="gfilters" id="directory" role="search">
         <div class="wrap">
             <input class="gsearch" id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
             <div class="gcats" id="cats" aria-label="Category"></div>

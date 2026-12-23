@@ -41,6 +41,8 @@
   css.id = 'motion-css';
   css.textContent =
     'html.motion-pending :is(' + HERO + '){visibility:hidden}' +
+    // room under each line so the reveal mask does not cut off g, p and y
+    '.m-line-mask{padding-bottom:.16em;margin-bottom:-.16em}' +
     // Lenis (from lenis/dist/lenis.css)
     'html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}' +
     '.lenis [data-lenis-prevent]{overscroll-behavior:contain}' +
@@ -61,7 +63,7 @@
 
   var V = '/assets/vendor/';
   var files = [V + 'gsap-3.15.0/gsap.min.js', V + 'gsap-3.15.0/ScrollTrigger.min.js', V + 'gsap-3.15.0/SplitText.min.js',
-               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=3'];
+               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=4'];
   files.forEach(function (src) {
     var s = document.createElement('script');
     s.src = src; s.async = false;                  // keep order, don't block the page
@@ -163,7 +165,7 @@
   if (document.body?.hasAttribute("data-hut-home") || !matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) return;
   let frame, active;
   document.addEventListener('pointermove', function (event) {
-    const card = event.target.closest('.card,.prod,.game,.tool,.ev-card,.results .job,.pm-card');
+    const card = event.target.closest('.card,.v2-card,.prod,.game,.tool,.ev-card,.results .job,.pm-card');
     if (active !== card && active) {
       for (const key of ['--tilt','--tilt-axis','--spot-x','--spot-y']) active.style.removeProperty(key);
     }
@@ -182,10 +184,27 @@
   }, { passive: true });
 })();
 
+// Hero photos drift with the pointer (pages-v2.css reads --px and --py, -1 to 1).
+(function () {
+  if (!matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) return;
+  let frame;
+  document.addEventListener('pointermove', function (event) {
+    const hero = event.target.closest && event.target.closest('header.hero, header.pagehead');
+    const stage = hero && hero.querySelector('.hut-stage.duo');
+    if (!stage) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () {
+      const r = hero.getBoundingClientRect();
+      stage.style.setProperty('--px', ((event.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+      stage.style.setProperty('--py', ((event.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+    });
+  }, { passive: true });
+})();
+
 // Keep the photographic layout intact if the image CDN is unavailable.
 (function () {
   function fallback(image) {
-    if (!(image instanceof HTMLImageElement) || !image.matches('.hut-stage img, [data-hut-home] main img') ||
+    if (!(image instanceof HTMLImageElement) || !image.matches('.hut-stage img, .photo-card img, [data-hut-home] main img') ||
         !image.src.startsWith('https://')) return;
     image.alt = '';
     if (image.matches('.top-photo, .learn-card img')) image.src = '/assets/img/chic.webp';
