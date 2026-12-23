@@ -231,6 +231,10 @@ async function main() {
   ((prev && prev.jobs) || []).forEach(function (j) { if (j && /^wwr-/.test(j.id || '')) keepIds[j.id] = 1; });
   var jobs = await F.load({ timeoutMs: 25000, keepIds: keepIds, rest: rest, headers: { 'User-Agent': 'TheTechHutBot/1.0 (+https://thetechhut.co/jobs/)' } });
   jobs = jobs.filter(function (j) { return j.title && /^https:\/\//.test(j.url || ''); });
+  // Internships and fellowships taking applications today (data/programmes.json, dates kept by programme_dates.py).
+  var progs = require('./programmes.js').cards(new Date().toISOString().slice(0, 10));
+  if (progs.length) console.log('  internships & fellowships open today: ' + progs.length);
+  jobs = jobs.concat(progs);
   await addDetails(jobs);
   // Adverts that exist only as PDFs: closing date and description from the PDF itself.
   var pdf = await require('./pdf_adverts.js').addPdfDetails(jobs, new Date().toISOString().slice(0, 10), UA);

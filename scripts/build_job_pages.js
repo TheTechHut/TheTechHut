@@ -155,7 +155,8 @@ function page(j, slug, body, hasCard) {
   var title = j.title + ' at ' + j.company + ' — ' + where;
   var desc = j.title + ' at ' + j.company + ' (' + where + '). Apply on ' + j.company + '’s own careers page. Listed by The Tech Hut.';
   var image = hasCard ? url + 'card.png' : SITE + '/assets/img/social/jobs.jpg';
-  var ld = j.excerpt && j.region !== 'Remote' ? jsonLd(j, url, body) : null;
+  // Internship and fellowship programmes (prog-...) are not job adverts: no JobPosting markup for them.
+  var ld = j.excerpt && j.region !== 'Remote' && !/^prog-/.test(j.id || '') ? jsonLd(j, url, body) : null;
   var posted = j.date ? new Date(j.date).toISOString().slice(0, 10) : '';
   var listed = !posted && j.seen ? 'First listed here ' + j.seen : '';
   var meta = [where, (j.types || [])[0], posted && 'Posted ' + posted, listed].filter(Boolean);

@@ -1,0 +1,166 @@
+{
+ "about": "Internships and fellowships shown on the jobs board while their applications are open. Application dates (window, calls) are filled in every week by scripts/programme_dates.py from each programme's own page; nothing here needs editing by hand. reader: ai = dates read by an AI model and checked against the page text; lfx = CNCF's LFX term pages on GitHub; codeforafrica = each open call on Code for Africa's fellowship page.",
+ "programmes": [
+  {
+   "id": "outreachy",
+   "name": "Outreachy",
+   "org": "Outreachy",
+   "kind": "internship",
+   "title": "Outreachy remote open-source internship (paid)",
+   "url": "https://www.outreachy.org/",
+   "datesUrl": "https://www.outreachy.org/docs/applicant/",
+   "reader": "ai",
+   "pay": "US$7,000 stipend",
+   "who": "3 months, 30 hours a week, remote; for people under-represented in tech, students or not",
+   "location": "Remote"
+  },
+  {
+   "id": "gsoc",
+   "name": "Google Summer of Code",
+   "org": "Google",
+   "kind": "internship",
+   "title": "Google Summer of Code remote open-source internship (paid)",
+   "url": "https://summerofcode.withgoogle.com/",
+   "datesUrl": "https://developers.google.com/open-source/gsoc/timeline",
+   "reader": "ai",
+   "pay": "Paid stipend set by project size and country",
+   "who": "18+, students or anyone new to open source; remote",
+   "location": "Remote"
+  },
+  {
+   "id": "lfx",
+   "name": "LFX Mentorship",
+   "org": "Linux Foundation (CNCF)",
+   "kind": "internship",
+   "title": "LFX Mentorship (Linux Foundation, CNCF) remote open-source internship (paid)",
+   "url": "https://mentorship.linuxfoundation.org/",
+   "datesUrl": "https://github.com/cncf/mentoring/tree/main/programs/lfx-mentorship",
+   "reader": "lfx",
+   "pay": "Paid stipend on progress",
+   "who": "18+, three-month terms, remote",
+   "location": "Remote",
+   "calls": [
+    {
+     "id": "2027-01-mar-may",
+     "title": "LFX Mentorship Term 01 - 2027 March - May remote open-source internship (paid)",
+     "opens": "2027-02-03",
+     "closes": "2027-02-16",
+     "url": "https://github.com/cncf/mentoring/tree/main/programs/lfx-mentorship/2027/01-Mar-May"
+    }
+   ],
+   "checked": "2026-12-23"
+  },
+  {
+   "id": "mlh",
+   "name": "MLH Fellowship",
+   "org": "Major League Hacking",
+   "kind": "internship",
+   "title": "MLH Fellowship remote software internship",
+   "url": "https://fellowship.mlh.com/",
+   "datesUrl": "https://fellowship.mlh.com/",
+   "reader": "ai",
+   "pay": "Educational stipend on some programmes",
+   "who": "12 weeks, 20 hours a week, remote; anyone 18+ who can code, student or not",
+   "location": "Remote"
+  },
+  {
+   "id": "igalia",
+   "name": "Igalia Coding Experience",
+   "org": "Igalia",
+   "kind": "internship",
+   "title": "Igalia Coding Experience remote open-source internship (paid)",
+   "url": "https://www.igalia.com/coding-experience/",
+   "datesUrl": "https://www.igalia.com/coding-experience/",
+   "reader": "ai",
+   "pay": "Paid grant",
+   "who": "450 hours, remote; for people studying CS or IT at a college or on their own",
+   "location": "Remote"
+  },
+  {
+   "id": "summer-of-bitcoin",
+   "name": "Summer of Bitcoin",
+   "org": "Summer of Bitcoin",
+   "kind": "internship",
+   "title": "Summer of Bitcoin remote open-source internship (paid)",
+   "url": "https://www.summerofbitcoin.org/",
+   "datesUrl": "https://guide.summerofbitcoin.org/about/how-it-works",
+   "reader": "ai",
+   "pay": "Stipend in bitcoin, set by where your university is",
+   "who": "University students; developer and designer tracks; remote",
+   "location": "Remote"
+  },
+  {
+   "id": "ospp",
+   "name": "Open Source Promotion Plan",
+   "org": "Institute of Software, Chinese Academy of Sciences",
+   "kind": "internship",
+   "title": "Open Source Promotion Plan (OSPP) remote open-source internship (paid)",
+   "url": "https://blog-en.summer-ospp.ac.cn/archives/student-guide",
+   "datesUrl": "https://blog-en.summer-ospp.ac.cn/archives/student-guide",
+   "reader": "ai",
+   "pay": "RMB 8,000 or 12,000 before tax, by project difficulty, paid on passing the final review",
+   "who": "Students 18+, international students accepted; remote",
+   "location": "Remote"
+  },
+  {
+   "id": "season-of-kde",
+   "name": "Season of KDE",
+   "org": "KDE",
+   "kind": "internship",
+   "title": "Season of KDE remote open-source mentorship (unpaid internship)",
+   "url": "https://mentorship.kde.org/sok/",
+   "datesUrl": "https://mentorship.kde.org/sok/",
+   "reader": "ai",
+   "pay": "Unpaid: certificate and KDE merchandise",
+   "who": "Anyone; about 8 weeks with a mentor; a good first step before GSoC or Outreachy",
+   "location": "Remote",
+   "window": {
+    "opens": "2026-12-15",
+    "opens_quote": "START OF SEASON OF KDE 2027 2026-12-15",
+    "closes": "2027-01-14",
+    "closes_quote": "DEADLINE FOR THE CONTRIBUTORS APPLICATIONS 2027-01-14",
+    "checked": "2026-12-23"
+   }
+  },
+  {
+   "id": "mozilla-fellowship",
+   "name": "Mozilla Foundation Fellowship",
+   "org": "Mozilla Foundation",
+   "kind": "fellowship",
+   "title": "Mozilla Foundation Fellowship (up to US$125,000, remote)",
+   "url": "https://www.mozillafoundation.org/en/what-we-do/grantmaking/fellowship/",
+   "datesUrl": "https://www.mozillafoundation.org/en/participate/",
+   "reader": "ai",
+   "pay": "Up to US$125,000 over 12 months (stipend and project budget)",
+   "who": "Open worldwide; for builders with shipped work",
+   "location": "Remote"
+  },
+  {
+   "id": "isoc-fellowship",
+   "name": "Internet Society Fellowship Program",
+   "org": "Internet Society",
+   "kind": "fellowship",
+   "title": "Internet Society Fellowship Program (online, project funding)",
+   "url": "https://www.internetsociety.org/fellowship/",
+   "datesUrl": "https://www.internetsociety.org/fellowship/",
+   "reader": "ai",
+   "pay": "Mentorship, up to US$5,000 in project funding and travel support",
+   "who": "10 months, online; early-career and experienced people in Internet technology or policy",
+   "location": "Remote"
+  },
+  {
+   "id": "codeforafrica",
+   "name": "Code for Africa fellowships",
+   "org": "Code for Africa",
+   "kind": "fellowship",
+   "title": "Code for Africa fellowship",
+   "url": "https://opportunities.codeforafrica.org/category/fellowship/",
+   "datesUrl": "https://opportunities.codeforafrica.org/category/fellowship/",
+   "reader": "codeforafrica",
+   "pay": "Stipend-based",
+   "who": "Mostly remote; each call is for specific African countries",
+   "location": "Africa (remote)"
+  }
+ ],
+ "updated": "2026-12-23"
+}
