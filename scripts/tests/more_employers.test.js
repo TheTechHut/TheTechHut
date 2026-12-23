@@ -141,6 +141,18 @@ async function t(name, fn) {
     var ids = j.map(function (x) { return x.url.split('/').pop(); }).sort();
     assert.ok(ids.indexOf('11') < 0, 'Mumbai dropped'); assert.ok(ids.indexOf('12') >= 0, 'Lagos kept');
   });
+  await t('SimplifyJobs: only active, recent listings, African or open-anywhere places kept', async function () {
+    var c = co('SimplifyJobs internships'), now = new Date('2026-12-23T00:00:00Z'), s = now / 1000;
+    var rows = F._fromSimplify([
+      { active: true, is_visible: true, id: 'a', url: 'https://x/a', title: 'Software Engineering Intern', company_name: 'Acme', locations: ['Remote in USA'], date_posted: s - 86400 },
+      { active: true, is_visible: true, id: 'b', url: 'https://x/b', title: 'Data Science Intern', company_name: 'Paystack', locations: ['San Francisco, CA', 'Lagos, Nigeria'], date_posted: s - 86400 },
+      { active: true, is_visible: true, id: 'c', url: 'https://x/c', title: 'ML Intern', company_name: 'Old Co', locations: ['Nairobi, Kenya'], date_posted: s - 200 * 86400 },
+      { active: false, id: 'd', url: 'https://x/d', title: 'SWE Intern', company_name: 'Closed', locations: ['Nairobi, Kenya'], date_posted: s }], c, now);
+    assert.deepStrictEqual(rows.map(function (x) { return x.company + ' / ' + x.location; }), ['Acme / Remote in USA', 'Paystack / Lagos, Nigeria']);
+    assert.strictEqual(F.regionOf(rows[0].location), 'Elsewhere', 'US-only remote is dropped by the Africa filter');
+    assert.deepStrictEqual(F._simplifyYears(now), [2027, 2026]);
+    assert.deepStrictEqual(F._simplifyYears(new Date('2027-03-01T00:00:00Z')), [2027, 2028]);
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);
 })();

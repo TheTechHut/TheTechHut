@@ -687,7 +687,7 @@
   /* ---------- site health: read straight from the site and GitHub ---------- */
   /* ---------- employer feeds ---------- */
   var FEED_WEEK = 7 * DAY;
-  var API_ATS = { greenhouse: 1, lever: 1, ashby: 1, workable: 1, breezy: 1, smartrecruiters: 1, pinpoint: 1, bamboohr: 1, jsonfeed: 1, amazon: 1, microsoft: 1, oracle: 1, workday: 1 };
+  var API_ATS = { simplify: 1, greenhouse: 1, lever: 1, ashby: 1, workable: 1, breezy: 1, smartrecruiters: 1, pinpoint: 1, bamboohr: 1, jsonfeed: 1, amazon: 1, microsoft: 1, oracle: 1, workday: 1 };
   // [kind, label, detail] for one feed, judged against the build it came from.
   function feedState(f, at) {
     var age = function (t) { return t ? at - Date.parse(t) : Infinity; };

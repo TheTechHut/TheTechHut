@@ -492,6 +492,8 @@
     // Remote-first employers: only roles open to remote work or based in Africa are kept.
     { name: 'Automattic',        ats: 'greenhouse', slug: 'automatticcareers', africa: true },
     { name: 'Deel',              ats: 'ashby',      slug: 'deel', africa: true },
+    // SimplifyJobs' internship tracker: one 14 MB file, so read on the build server only.
+    { name: 'SimplifyJobs internships', ats: 'simplify', africa: true, server: true },
     // Added 23 Dec 2026, third batch (each board answered from a browser that day).
     // Flutterwave's careers page lists its BambooHR board (flutterwavego); BCX is Telkom's IT arm.
     { name: 'Flutterwave',       ats: 'bamboohr',   slug: 'flutterwavego', server: true },
@@ -896,6 +898,28 @@
       }).filter(Boolean);
     });
   }
+  // SimplifyJobs' crowd-sourced internship tracker (github.com/SimplifyJobs/Summer<year>-Internships):
+  // one JSON file of every listing. Mostly US roles; only listings with a place in Africa or open
+  // anywhere are kept (africa: true drops the rest). The next summer's repo from July, this summer's
+  // before; the other one if that is missing. Listings older than 90 days or marked inactive are left out.
+  function simplifyYears(now) { var y = now.getUTCFullYear(); return now.getUTCMonth() >= 6 ? [y + 1, y] : [y, y + 1]; }
+  function fromSimplify(d, co, now) {
+    var since = now.getTime() / 1000 - 90 * 86400;
+    return (Array.isArray(d) ? d : []).filter(function (x) { return x && x.active && x.is_visible !== false && x.url && (x.date_posted || 0) >= since; })
+      .map(function (x) {
+        var locs = (x.locations || []).map(function (l) { return clean(l); }).filter(Boolean);
+        var near = locs.filter(function (l) { return regionOf(l) !== 'Elsewhere'; });
+        return job('sj', co, x.id, clean(x.title), (near.length ? near : locs).join('; '),
+          new Date((x.date_posted || 0) * 1000).toISOString().slice(0, 10), x.url,
+          { company: clean(x.company_name), types: ['Internship'] });
+      });
+  }
+  function loadSimplify(co) {
+    var now = new Date(), years = simplifyYears(now);
+    var url = function (y) { return 'https://raw.githubusercontent.com/SimplifyJobs/Summer' + y + '-Internships/dev/.github/scripts/listings.json'; };
+    return getJSON(url(years[0])).then(function (d) { return d || getJSON(url(years[1])); })
+      .then(function (d) { if (!d) { co._why = WHY[url(years[1])] || WHY[url(years[0])]; return null; } return fromSimplify(d, co, now); });
+  }
   // amazon.jobs search, one request per country code (KEN, ZAF...); 100 roles each at most.
   function loadAmazon(co) {
     var answered = false, out = [];
@@ -1206,7 +1230,7 @@
     var special = co.ats === 'taleo' ? loadTaleo : co.ats === 'adrenalin' ? loadAdrenalin
                 : co.ats === 'psc' ? loadPSC : co.ats === 'digitalent' ? loadDigitalent
                 : co.ats === 'html' ? (co.paged ? loadPagedHTML : loadHTML)
-                : co.ats === 'amazon' ? loadAmazon : co.ats === 'microsoft' ? loadMicrosoft : co.ats === 'jsonfeed' ? loadJSONFeed
+                : co.ats === 'amazon' ? loadAmazon : co.ats === 'simplify' ? loadSimplify : co.ats === 'microsoft' ? loadMicrosoft : co.ats === 'jsonfeed' ? loadJSONFeed
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
                 : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
     // A loader returns null when its source did not answer at all, [] when it answered with nothing.
@@ -1371,7 +1395,7 @@
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
     regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
     isTechRole: isTechRole, workplaceOf: workplaceOf,
-    feedStatus: function () { return STATUS; }, AGGREGATORS: ['We Work Remotely', 'Jobicy', 'Remote OK'], _fromWWR: fromWWR, _capWWR: capWWR,
+    feedStatus: function () { return STATUS; }, _fromSimplify: fromSimplify, _simplifyYears: simplifyYears, AGGREGATORS: ['We Work Remotely', 'Jobicy', 'Remote OK'], _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)
     _loadOne: function (co) { var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; }); c.server = false; return loadCompany(c); }
   };

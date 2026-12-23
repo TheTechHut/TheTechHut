@@ -96,5 +96,59 @@ class Readers(unittest.TestCase):
         self.assertEqual((p['window']['closes'], p['window']['checked']), ('2027-01-14', '2026-12-23'))
 
 
+LIST_MD = """| Name | Stipend | Timeline |
+|---|---|---|
+| [Outreachy](https://www.outreachy.org/)) | Yes | [timeline](https://www.outreachy.org/) |
+| [Season of KDE](https://season.kde.org)) | No | [timeline](https://x) |
+| [FOSS Fellowship](https://fossfellows.example.org/) | Yes | Summer |
+"""
+FOSS = ('FOSS Fellowship 2027. Fellows receive a US$3,000 stipend for 12 weeks. The fellowship is fully remote and online. '
+        'Open to anyone aged 18 or over, anywhere in the world. Applications close March 1, 2027. ' + 'About the fellowship. ' * 12)
+GOOD = json.dumps({'is_programme': True, 'still_running': True, 'official_name': 'FOSS Fellowship', 'org': 'FOSS Foundation',
+                   'kind': 'fellowship', 'paid': True, 'pay': 'US$3,000 stipend', 'pay_quote': 'Fellows receive a US$3,000 stipend for 12 weeks',
+                   'remote': True, 'remote_quote': 'The fellowship is fully remote and online', 'open_to_africa': True,
+                   'who': 'Anyone 18 or over, anywhere', 'who_quote': 'Open to anyone aged 18 or over, anywhere in the world'})
+
+
+class Discover(unittest.TestCase):
+    def run_week(self, data, today, reply):
+        pages = lambda u, *a: LIST_MD if 'raw.githubusercontent' in u else '<p>' + FOSS + '</p>'
+        with mock.patch.object(pd, 'get', side_effect=pages), mock.patch.object(pd.sa, 'chat', return_value=reply):
+            return pd.discover(data, today, 'k', ['m1'], lambda *a: None)
+
+    def test_paid_rows_only_and_known_programmes_skipped(self):
+        self.assertEqual([n for n, u in pd.listed(LIST_MD)], ['Outreachy', 'FOSS Fellowship'])
+        data = {'programmes': [{'id': 'outreachy', 'name': 'Outreachy', 'url': 'https://www.outreachy.org/', 'datesUrl': 'https://www.outreachy.org/docs/applicant/'}]}
+        added, notes = self.run_week(data, '2026-12-28', GOOD)
+        self.assertEqual(added, []); self.assertEqual(list(data['candidates']), ['fossfellowship'])
+
+    def test_added_after_two_weeks_in_a_row(self):
+        data = {'programmes': []}
+        self.run_week(data, '2026-12-28', GOOD)
+        self.run_week(data, '2026-12-30', GOOD)            # same week: not counted again
+        self.assertEqual(data['candidates']['fossfellowship']['passes'], 1)
+        added, _ = self.run_week(data, '2027-01-04', GOOD)
+        self.assertEqual([p['name'] for p in added], ['FOSS Fellowship'])
+        p = data['programmes'][0]
+        self.assertEqual((p['kind'], p['reader'], p['pay'], p['location']), ('fellowship', 'ai', 'US$3,000 stipend', 'Remote'))
+        self.assertNotIn('fossfellowship', data['candidates'])
+
+    def test_made_up_quote_or_number_is_rejected(self):
+        bad = json.loads(GOOD); bad['pay'] = 'US$5,000 stipend'
+        data = {'programmes': []}
+        self.run_week(data, '2026-12-28', json.dumps(bad))
+        self.assertIn('fossfellowship', data['rejected'])
+        bad = json.loads(GOOD); bad['remote_quote'] = 'work from anywhere you like'
+        data = {'programmes': []}
+        self.run_week(data, '2026-12-28', json.dumps(bad))
+        self.assertIn('quotes not on the page', data['rejected']['fossfellowship']['why'])
+
+    def test_unpaid_or_country_only_is_left_out(self):
+        bad = json.loads(GOOD); bad['open_to_africa'] = False
+        data = {'programmes': []}
+        self.run_week(data, '2026-12-28', json.dumps(bad))
+        self.assertIn('open to people in Africa', data['rejected']['fossfellowship']['why'])
+
+
 if __name__ == '__main__':
     unittest.main()
