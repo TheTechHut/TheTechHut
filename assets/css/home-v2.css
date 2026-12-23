@@ -1,4 +1,4 @@
-@import url("navigation.css");
+@import url("navigation.css?v=4");
 /* Layout and motion from the approved test_v2 prototype. */
 
 :root{--navy:#142f52;--deep:#0d2748;--green:#27ad8b;--gold:#f4c354;--cream:#f7f5ef;--ink:#263b55;--muted:#60718a;--line:#e9e6de;--shadow:0 12px 32px #18304c12}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--cream);color:var(--navy);font:14px/1.55 Inter,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1320px,calc(100% - 64px));margin:auto}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.09em;color:#139c7d;text-transform:uppercase}.title{font:800 clamp(25px,3vw,36px)/1.16 'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em;margin:8px 0 12px}.copy{color:var(--muted);font-size:13px;max-width:390px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:1px solid var(--navy);border-radius:28px;font-size:12px;font-weight:700;transition:.2s}.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.primary{background:var(--navy);color:white}.green{background:var(--green);border-color:var(--green);color:white}

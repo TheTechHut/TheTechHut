@@ -8,10 +8,11 @@
   .masthead.hut-ready .masthead-top { display:none }
   .masthead.hut-ready .masthead-main { width:min(1320px,calc(100% - 80px)); max-width:none; margin:auto;
     padding:0; min-height:76px; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; position:relative; gap:12px }
-  .masthead.hut-ready .wordmark { display:flex; align-items:center; gap:12px; color:#102c4f; text-decoration:none;
+  .masthead .wordmark { display:flex; align-items:center; gap:12px; color:#102c4f; text-decoration:none;
     font:800 16px/1.15 'Plus Jakarta Sans',sans-serif; white-space:nowrap; letter-spacing:-.01em }
-  .masthead.hut-ready .wordmark:before { content:""; width:46px; height:46px; background:url(/assets/img/favicon-192.png) center/cover; border-radius:11px }
-  .masthead.hut-ready .wordmark small { display:block; font:500 10px/1.55 Inter,sans-serif; color:#586d82 }
+  .masthead .wordmark:before { content:""; width:46px; height:46px; background:url(/assets/img/favicon-192.png) center/cover; border-radius:11px }
+  .masthead .wordmark small { display:block; font:500 10px/1.55 Inter,sans-serif; color:#586d82 }
+  .masthead .wordmark:before { flex:none }
   .masthead.hut-ready .sitenav { display:flex; flex-wrap:nowrap; margin:auto; align-items:center; font:700 12px/1.4 Inter,sans-serif;
     gap:clamp(14px,1.65vw,29px); overflow:visible; padding:0; width:auto }
   .masthead.hut-ready .sitenav a { text-decoration:none; color:#102c4f; border:0; }
@@ -47,9 +48,9 @@
   }
   @media(max-width:730px){
     .masthead.hut-ready .masthead-main { min-height:65px; gap:8px; width:calc(100% - 32px) }
-    .masthead.hut-ready .wordmark { font-size:13px; gap:7px }
-    .masthead.hut-ready .wordmark:before { width:36px; height:36px }
-    .masthead.hut-ready .wordmark small { font-size:9px }
+    .masthead .wordmark { font-size:13px; gap:7px }
+    .masthead .wordmark:before { width:36px; height:36px }
+    .masthead .wordmark small { font-size:9px }
     .hut-ready .hut-search { display:none }
     .hut-ready .hut-join { margin-left:auto; font-size:10px; padding:10px 9px }
     .hut-ready .hut-menu a { padding:12px 7px }

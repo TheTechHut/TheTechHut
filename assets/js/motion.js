@@ -92,7 +92,7 @@
     const desktop = matchMedia('(min-width: 1160px)');
     const primary = ['/', '/communities/', '/apprenticeship/', '/jobs/', '/games/', '/blog/', '/shop/'];
     const brand = bar.querySelector('.wordmark');
-    if (brand) {
+    if (brand && !brand.querySelector('small')) {      // pages built before the brand was in their HTML
       brand.innerHTML = '<span>THE TECH HUT<small>A home for tech people.</small></span>';
     }
     const search = document.createElement('a');
@@ -115,8 +115,9 @@
       if (link.pathname === location.pathname.replace(/index\.html$/, '')) link.setAttribute('aria-current', 'page');
     }
     const join = bar.querySelector('.masthead-top a[href*="whatsapp.com"]');
-    if (join) {
-      const cta = join.cloneNode(true);
+    {
+      const cta = join ? join.cloneNode(true) : Object.assign(document.createElement('a'),
+        { href: 'https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', rel: 'noopener' });   // job and hackathon pages have no top bar
       cta.className = 'hut-join';
       cta.textContent = 'Join the community ↗';
       search.after(cta);
