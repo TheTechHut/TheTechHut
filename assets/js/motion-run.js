@@ -13,6 +13,7 @@
  *   7. A reading-progress bar on Daily Savannah and Reading List pages.
  */
 (function () {
+  function run() {
   var g = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText, Lenis = window.Lenis;
   var M = window.TTHMotion || { reveal: function () {} };
   if (!g || !ST) { M.reveal(); return; }
@@ -153,4 +154,7 @@
       timer = setTimeout(function () { ST.refresh(); }, 200);
     }).observe(document.body);
   }
+  }
+  // With its files already cached this script can arrive before the page body has been read.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
