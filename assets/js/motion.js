@@ -216,3 +216,58 @@
     if (image.complete && !image.naturalWidth) fallback(image);
   }
 })();
+
+// The blog's section bar drifts by like a marquee on phones, where it does not fit the screen. It is still an
+// ordinary scrolling row: a touch stops it, a swipe moves it by hand, and it sets off again a moment later.
+(function () {
+  const phone = matchMedia('(max-width: 767px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const SPEED = 32, REST = 2500;                       // pixels a second; the wait after a touch, in ms
+  function start() {
+    const row = document.querySelector('.blogbar .wrap');
+    if (!row) return;
+    let copies = [], lap = 0, at = 0, last = 0, frame = 0, wait = 0, holding = false, seen = true;
+    function run() { return copies.length && seen && !holding && !document.hidden; }
+    function tick(now) {
+      frame = 0;
+      if (!run()) return;
+      if (now < wait) { last = now; frame = requestAnimationFrame(tick); return; }
+      at += Math.min(now - last, 50) / 1000 * SPEED; last = now;
+      if (at >= lap) at -= lap;
+      row.scrollLeft = at;
+      frame = requestAnimationFrame(tick);
+    }
+    function go(rest) {
+      at = row.scrollLeft; if (lap && at >= lap) { at -= lap; row.scrollLeft = at; }
+      last = performance.now(); wait = Math.max(wait, last + rest);
+      if (!frame && run()) frame = requestAnimationFrame(tick);
+    }
+    function set() {
+      const want = phone.matches && !calm.matches;
+      if (!want && copies.length) { copies.forEach(c => c.remove()); copies = []; lap = 0; row.scrollLeft = 0; row.classList.remove('drifts'); }
+      if (want && !copies.length && row.scrollWidth > row.clientWidth + 4) {
+        const items = Array.from(row.children);
+        copies = items.map(el => {                     // a second set, so the row never runs out; for eyes only
+          const c = el.cloneNode(true);
+          c.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-current');
+          if (c.tagName === 'A') c.tabIndex = -1;
+          return row.appendChild(c);
+        });
+        row.classList.add('drifts');
+        lap = copies[0].offsetLeft - items[0].offsetLeft;
+        go(1500);
+      } else if (copies.length) lap = copies[0].offsetLeft - row.firstElementChild.offsetLeft;
+    }
+    const hold = () => { holding = true; }, free = () => { if (holding) { holding = false; wait = 0; go(REST); } };
+    row.addEventListener('touchstart', hold, { passive: true });
+    row.addEventListener('touchend', free, { passive: true });
+    row.addEventListener('touchcancel', free, { passive: true });
+    row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hold(); });
+    row.addEventListener('focusout', free);
+    document.addEventListener('visibilitychange', () => go(0));
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; go(0); }).observe(row);
+    phone.addEventListener('change', set); calm.addEventListener('change', set);
+    set();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

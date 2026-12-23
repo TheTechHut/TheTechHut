@@ -9,8 +9,8 @@ VERSIONS, raise its number and run this once."""
 import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSIONS = {'css/thh.css': 4, 'css/blog.css': 4, 'css/home-v2.css': 7, 'css/pages-v2.css': 7,
-            'js/motion.js': 7, 'js/home-v2.js': 4, 'js/sell.js': 1, 'js/water.js': 1,
+VERSIONS = {'css/thh.css': 4, 'css/blog.css': 5, 'css/home-v2.css': 7, 'css/pages-v2.css': 7,
+            'js/motion.js': 8, 'js/home-v2.js': 4, 'js/sell.js': 1, 'js/water.js': 1,
             'css/arcade.css': 3, 'js/arcade.js': 3, 'js/arcade-launch.js': 1, 'js/arcade-scenes.js': 1}
 OLD = '<a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>'
 BRAND = '<a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>'
