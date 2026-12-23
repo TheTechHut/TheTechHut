@@ -34,6 +34,7 @@
 
   /* 2. Hero ---------------------------------------------------------------- */
   var hero = document.querySelector('.front, header.hero, .pagehead, .art-hero');
+  if (hero && hero.hasAttribute('data-still')) hero = null;     // its text arrives later (prompts/p/): leave it alone
   function heroIn() {
     if (!hero || M.heroMotion === false) { M.reveal(); return; }   // phones: hero stays as painted (see motion.js)
     var h1 = hero.querySelector('h1');

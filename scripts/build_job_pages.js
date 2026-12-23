@@ -171,7 +171,7 @@ function page(j, slug, body, hasCard) {
     '  <meta property="og:url" content="' + url + '">\n' +
     '  <meta property="og:image" content="' + image + '">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n' +
     '  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:image" content="' + image + '">\n' +
-    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=4"></script>\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=5"></script>\n' +
     (ld ? '  <script type="application/ld+json">' + ld + '</script>\n' : '') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>' +
@@ -209,7 +209,7 @@ function gonePage(g, open) {
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:url" content="' + url + '">\n' +
     '  <meta property="og:image" content="' + SITE + '/assets/img/social/jobs.jpg">\n' +
-    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=4"></script>\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=5"></script>\n' +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>' +
     '<nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/" aria-current="page">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/blog/">Blog</a></nav></div></header>\n' +
@@ -259,7 +259,7 @@ function hub(rows, updated) {
     '  <meta property="og:type" content="website">\n  <meta property="og:site_name" content="The Tech Hut">\n' +
     '  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:description" content="' + esc(desc) + '">\n' +
     '  <meta property="og:url" content="' + url + '">\n  <meta property="og:image" content="' + SITE + '/assets/img/social/jobs.jpg">\n' +
-    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=4"></script>\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css?v=4">\n  <script src="/assets/js/motion.js?v=5"></script>\n' +
     '  <style>.hub-jump{font-size:14px;line-height:1.9;margin:0 0 28px}.hub-jump a{margin-right:12px;white-space:nowrap}' +
     '.hub-co{border-top:2px solid var(--ink);padding-top:10px;margin-bottom:26px}.hub-co h2{font-size:22px;margin:0 0 8px}' +
     '.hub-co .n{font-family:var(--mono);font-size:13px;color:var(--dim);font-weight:400}.hub-co ul{list-style:none;padding:0;margin:0}' +
