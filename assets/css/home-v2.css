@@ -365,10 +365,3 @@ body .masthead { height:auto }
 .sitefoot .dot { color:var(--green) }
 @media(max-width:910px){.sitefoot-grid{grid-template-columns:1fr 1fr}.sitefoot-grid>div:first-child{grid-column:1/-1}}
 @media(max-width:730px){.sitefoot-grid{gap:18px;overflow-wrap:anywhere}}
-
-/* "Welcome to" and the navbar's logo and name, on one line where there is room */
-.hero h1 .hero-close { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:14px; font-weight:800 }
-.hero h1 .hero-welcome { margin-top:0; font-size:.62em }
-.hero h1 .hero-brand { display:flex; align-items:center; gap:11px; font-size:clamp(19px,1.700vw,24px); font-weight:800; line-height:1.15; letter-spacing:-.01em; color:#102c4f }
-.hero h1 .hero-brand img { width:2.300em; height:2.300em; flex:none; border-radius:.5em }
-.hero h1 .hero-brand i { font-style:normal; white-space:nowrap } .hero h1 .hero-brand small { display:block; margin-top:2px; font:500 .6em/1.4 Inter,sans-serif; letter-spacing:0; color:#586d82 }
