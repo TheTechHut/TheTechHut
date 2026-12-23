@@ -978,6 +978,9 @@
   }
 
   // --- wiring --------------------------------------------------------------
+  // Honour searches from the homepage before the feeds render.
+  state.q = (new URLSearchParams(location.search).get('search') || '').trim();
+  $('q').value = state.q;
   $('searchform').addEventListener('submit', function (e) { e.preventDefault(); state.q = $('q').value.trim(); apply(); });
   $('q').addEventListener('input', function () { state.q = this.value.trim(); apply(); });
   $('ftype').addEventListener('change', function () { state.type = this.value; apply(); });

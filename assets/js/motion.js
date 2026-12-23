@@ -28,7 +28,7 @@
 (function () {
   var d = document.documentElement;
   try {
-    if (d.hasAttribute('data-no-motion')) return;
+    if (document.querySelector('script[src*="home-v2.js"]') || d.hasAttribute('data-no-motion')) return;
     if (/^\/games\/play\//.test(location.pathname)) return;
     if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window) || !window.Promise) return;
@@ -87,26 +87,40 @@
     button.setAttribute('aria-controls', menu.id);
     button.setAttribute('aria-expanded', 'false');
 
-    const desktop = matchMedia('(min-width: 1020px)');
-    const primary = ['/jobs/', '/communities/', '/apprenticeship/', '/blog/', '/shop/'];
+    const desktop = matchMedia('(min-width: 1160px)');
+    const primary = ['/', '/communities/', '/apprenticeship/', '/jobs/', '/games/', '/blog/', '/shop/'];
+    const brand = bar.querySelector('.wordmark');
+    if (brand) {
+      brand.innerHTML = '<span>THE TECH HUT<small>A home for tech people.</small></span>';
+    }
+    const search = document.createElement('a');
+    search.href = '/jobs/#q';
+    search.className = 'hut-search';
+    search.setAttribute('aria-label', 'Search jobs');
+    search.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
+    nav.after(search);
     for (const path of [...primary, '/tools/', '/prompts/']) {
       if (links.some(link => link.pathname === path)) continue;
       const link = document.createElement('a');
       link.href = path;
-      link.textContent = {'/communities/':'Community', '/tools/':'Tools', '/prompts/':'Prompts',
+      link.textContent = {'/':'Home', '/games/':'Games', '/communities/':'Community', '/tools/':'Tools', '/prompts/':'Prompts',
         '/jobs/':'Jobs', '/apprenticeship/':'Apprenticeship', '/blog/':'Blog', '/shop/':'Shop'}[path];
       links.push(link);
     }
     for (const link of links) {
+      if (link.pathname === '/jobs/') link.textContent = 'Opportunities';
+      if (link.pathname === '/blog/') link.textContent = 'Insights';
       if (link.pathname === location.pathname.replace(/index\.html$/, '')) link.setAttribute('aria-current', 'page');
     }
     const join = bar.querySelector('.masthead-top a[href*="whatsapp.com"]');
     if (join) {
       const cta = join.cloneNode(true);
       cta.className = 'hut-join';
-      cta.textContent = 'Join community ↗';
-      nav.after(cta);
+      cta.textContent = 'Join the community ↗';
+      search.after(cta);
     }
+    const email = bar.querySelector('a[href^="mailto:"]');
+    if (email) links.push(email.cloneNode(true));
     function setOpen(open) {
       button.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
@@ -142,4 +156,44 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNavigation);
   else setupNavigation();
+})();
+
+// A delegated listener also covers cards added by the jobs and events feeds.
+(function () {
+  if (document.body?.hasAttribute("data-hut-home") || !matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) return;
+  let frame, active;
+  document.addEventListener('pointermove', function (event) {
+    const card = event.target.closest('.card,.prod,.game,.tool,.ev-card,.results .job,.pm-card');
+    if (active !== card && active) {
+      for (const key of ['--tilt','--tilt-axis','--spot-x','--spot-y']) active.style.removeProperty(key);
+    }
+    active = card;
+    cancelAnimationFrame(frame);
+    if (!card) return;
+    frame = requestAnimationFrame(function () {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty('--spot-x', x * 100 + '%');
+      card.style.setProperty('--spot-y', y * 100 + '%');
+      card.style.setProperty('--tilt-axis', [0.5 - y, x - 0.5, 0].join(' '));
+      card.style.setProperty('--tilt', Math.hypot(x - 0.5, y - 0.5) * 4 + 'deg');
+    });
+  }, { passive: true });
+})();
+
+// Keep the photographic layout intact if the image CDN is unavailable.
+(function () {
+  function fallback(image) {
+    if (!(image instanceof HTMLImageElement) || !image.matches('.hut-stage img, [data-hut-home] main img') ||
+        !image.src.startsWith('https://')) return;
+    image.alt = '';
+    if (image.matches('.top-photo, .learn-card img')) image.src = '/assets/img/chic.webp';
+    else if (image.matches('.bottom-photo, .connect-card img, .feature img, .story-card img')) image.src = '/assets/img/cohort_one_group_photo.png';
+    else image.src = '/assets/img/pexels-cottonbro-6803525.webp';
+  }
+  document.addEventListener('error', event => fallback(event.target), true);
+  for (const image of document.images) {
+    if (image.complete && !image.naturalWidth) fallback(image);
+  }
 })();
