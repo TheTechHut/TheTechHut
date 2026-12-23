@@ -33,10 +33,11 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
     <script src="/assets/js/motion.js?v=4"></script>
-    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=3">
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=4">
+    <script src="/assets/js/sell.js?v=1" defer></script>
 </head>
 
-<body>
+<body class="v2p sell ">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
@@ -46,47 +47,31 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/" aria-current="page">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#map">The map</a><a href="#rules">The rules</a><a href="/jobs/">Jobs board</a><a class="btn" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the pack</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap hut-split">
-        <div>
-            <span class="pill">Free · No payment · No email needed · Updated October 2026</span>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Free &middot; Updated October 2026</span>
             <h1>A robot reads your CV first. <em>Here is which one.</em></h1>
-            <p class="lede">
-                Safaricom runs Oracle. Britam runs Taleo. M-KOPA and Andela run Ashby. Tala runs Lever.
-                Each of those systems chews through your CV differently — and the formatting that sails
-                through one gets you silently filtered by another. We checked the live job feed of every
-                major Kenyan tech employer we track and wrote down what we found.
-            </p>
-            <div class="cta-row">
-                <a class="btn light" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the pack (PDF, 3 pages)</a>
-                <a class="btn ghost" href="/cv-pack/ATS-CV-Template.docx" download>Word CV template</a>
-                <a class="btn ghost" href="#map">See the map →</a>
-            </div>
-            <p class="cta-note" style="margin-top:18px">Built from the same feeds that power our live <a href="/jobs/" style="color:var(--mute)">jobs board</a></p>
-        </div>
-        <div class="hut-stage duo" aria-hidden="true">
-            <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1604933762021-54a5858c9832?auto=format&amp;fit=crop&amp;w=1000&amp;q=82">
-            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <div class="sticker">Prepare your application<strong>Write · Check · Apply</strong></div>
-        </div>
-    </div>
+            <p class="lede">See which hiring system each major Kenyan tech employer uses, the six formatting rules that work in all of them, and a CV template you can fill in today.</p>
+            <p class="from">Yours for <b>Free</b></p>
+            <div class="cta-row"><a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the free pack &rarr;</a><a class="btn ghost" href="/cv-pack/ATS-CV-Template.docx" download>Get the Word template</a></div>
+            <p class="cta-note">No payment &middot; no email needed &middot; PDF, 3 pages</p>
+            <ul class="proof"><li><b>14</b>employers checked</li><li><b>7</b>hiring systems</li><li><b>6</b>rules that fit all of them</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>Who runs what</span><em>From the pack</em></div><div class="in"><ul class="pick"><li><b>Safaricom</b><span>Oracle Recruiting Cloud</span></li><li><b>Britam</b><span>Oracle Taleo</span></li><li><b>M-KOPA and Andela</b><span>Ashby</span></li><li><b>Jumia, Zipline and One Acre Fund</b><span>Greenhouse</span></li><li><b>Tala and Apollo Agriculture</b><span>Lever</span></li><li><b>Sun King</b><span>Pinpoint</span></li></ul><p class="stamp">Checked against each employer&rsquo;s own careers feed in October 2026. <a href="#map">See all 14 employers</a></p></div></div></div>
     </header>
 
-    <section id="map">
+    <section class="band afterhero" id="problem">
         <div class="wrap">
-            <span class="eyebrow">Part one · the map</span>
-            <h2>Who runs what</h2>
-            <p class="tight" style="max-width:68ch">
-                Every row below was confirmed against the employer's own live careers feed in October 2026.
-                Employers do change systems, so treat this as a snapshot — but the pattern holds:
-                the funded startups sit on modern, parser-friendly systems, and the big corporates sit on
-                Oracle products that make you re-type your whole life into a form.
-            </p>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>One CV design. Seven systems reading it.</h2></div>
+            <div class="vs"><div data-reveal><h3>Applying without knowing</h3><ul class="ticks no"><li>Your two-column CV is read straight across, so job titles mix with skills.</li><li>Icons and tables disappear, sometimes with your phone number.</li><li>Creative headings mean whole sections are never filed.</li><li>You never find out why nobody replied.</li></ul></div><div data-reveal><h3>With the pack</h3><p class="copy">You don&rsquo;t need a different CV for every employer. You need one that reads cleanly everywhere.</p><ul class="ticks "><li><b>The map:</b> which system is behind each apply button.</li><li><b>The rules:</b> six formatting choices that work in all seven.</li><li><b>The template:</b> Word and plain text, ready to fill in.</li><li><b>The 60-second test</b> to check your own CV.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the free pack &rarr;</a></div>
+        </div>
+    </section>
 
-            <div class="tablewrap" style="margin-top:24px">
+    <section class="band white" id="map">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Part one &middot; the map</span><h2>Who runs what.</h2><p>Confirmed against each employer&rsquo;s own live careers feed in October 2026. Employers do change systems, so treat it as a snapshot.</p></div>
+            <div class="tablewrap">
                 <table>
                     <thead>
                         <tr>
@@ -168,88 +153,21 @@
                         </tr>
                     </tbody>
                 </table>
-            </div>
-
-            <div class="callout warn">
-                <b>The pattern worth memorising:</b> if the apply link takes you to a URL containing
-                <b>oraclecloud.com</b> or <b>taleo.net</b>, you are in a form-first system — the CV is secondary
-                and the fields are everything. If it takes you to <b>greenhouse.io</b>, <b>lever.co</b>,
-                <b>ashbyhq.com</b> or <b>pinpointhq.com</b>, your CV file is parsed and searched directly,
-                so formatting is everything.
-            </div>
+            </div><p class="note"><b>Check any apply link yourself.</b> If it goes to <b>oraclecloud.com</b> or <b>taleo.net</b>, the form fields matter most. If it goes to <b>greenhouse.io</b>, <b>lever.co</b>, <b>ashbyhq.com</b> or <b>pinpointhq.com</b>, your CV file is read and searched directly, so formatting matters most.</p>
         </div>
     </section>
 
-    <section id="rules">
+    <section class="band after-white" id="rules">
         <div class="wrap">
-            <span class="eyebrow">Part two · the rules</span>
-            <h2>Six formatting rules that satisfy all seven systems</h2>
-            <p class="tight" style="max-width:66ch">
-                You cannot keep a different CV per employer. You do not need to. These six rules are the
-                intersection — the format that parses cleanly in Oracle, Taleo, Greenhouse, Lever, Ashby,
-                Pinpoint and JazzHR at the same time.
-            </p>
-
-            <div class="cards">
-                <div class="card">
-                    <span class="n">RULE 01</span>
-                    <h3>One column. Always.</h3>
-                    <p>Two-column CVs — the ones with a coloured sidebar — are read left-to-right across the page by most parsers. Your job titles end up merged with your skills list. This single choice breaks more Kenyan applications than anything else.</p>
-                </div>
-                <div class="card">
-                    <span class="n">RULE 02</span>
-                    <h3>No tables, text boxes or icons.</h3>
-                    <p>Taleo drops table contents entirely. Icons and logos become nothing. If a phone icon replaces the word "Phone", some parsers lose your number. Write the words.</p>
-                </div>
-                <div class="card">
-                    <span class="n">RULE 03</span>
-                    <h3>Use the boring headings.</h3>
-                    <p>"Work Experience", "Education", "Skills", "Certifications". Not "Where I've Made Impact". Parsers match section headings against a fixed dictionary; a creative heading means that section is never categorised.</p>
-                </div>
-                <div class="card">
-                    <span class="n">RULE 04</span>
-                    <h3>Dates as MM/YYYY, right of the role.</h3>
-                    <p>03/2024 – Present. Not "Mar '24 to date", not seasons, not just years. Date parsing is how systems calculate your years of experience, and that number is often a hard filter.</p>
-                </div>
-                <div class="card">
-                    <span class="n">RULE 05</span>
-                    <h3>Mirror the posting's exact nouns.</h3>
-                    <p>If the ad says "Node.js", write Node.js — not Node, not NodeJS. Keyword matching is literal. Put the stack in a Skills line <em>and</em> inside the bullet where you used it.</p>
-                </div>
-                <div class="card">
-                    <span class="n">RULE 06</span>
-                    <h3>Submit a PDF — unless asked for Word.</h3>
-                    <p>Modern systems parse PDF cleanly. Taleo and some Oracle configurations still prefer .docx. Keep both exports of the same file, named <b>Firstname-Lastname-Role.pdf</b>, never "CV final v3".</p>
-                </div>
-            </div>
-
-            <div class="callout tip">
-                <b>The 60-second test:</b> open your CV, select all, copy, and paste into a blank plain-text
-                note. What you see is almost exactly what the parser sees. If the order is scrambled, your
-                dates vanish or your name is missing — that is your rejection, before any human was involved.
-            </div>
+            <div class="head center"><span class="eyebrow">Part two &middot; the rules</span><h2>Six rules that fit every system.</h2><p>They read cleanly in Oracle, Taleo, Greenhouse, Lever, Ashby, Pinpoint and JazzHR.</p></div>
+            <div class="g3"><article class="v2-card"><span class="kind">Rule 1</span><h3>One column. Always.</h3><p>Most systems read straight across the page. A coloured sidebar mixes your job titles with your skills list, and it breaks more applications than anything else.</p></article><article class="v2-card"><span class="kind">Rule 2</span><h3>No tables, text boxes or icons.</h3><p>Taleo drops table contents completely. If a phone icon replaces the word &ldquo;Phone&rdquo;, some systems lose your number.</p></article><article class="v2-card"><span class="kind">Rule 3</span><h3>Use the boring headings.</h3><p>&ldquo;Work Experience&rdquo;, &ldquo;Education&rdquo;, &ldquo;Skills&rdquo;, &ldquo;Certifications&rdquo;. A creative heading means that section is never filed.</p></article><article class="v2-card"><span class="kind">Rule 4</span><h3>Dates as MM/YYYY.</h3><p>03/2024 &ndash; Present, to the right of the role. Systems use dates to work out your years of experience, and that is often a hard filter.</p></article><article class="v2-card"><span class="kind">Rule 5</span><h3>Copy the posting&rsquo;s exact words.</h3><p>If the ad says &ldquo;Node.js&rdquo;, write Node.js, not NodeJS. Put it in your Skills line and in the bullet where you used it.</p></article><article class="v2-card"><span class="kind">Rule 6</span><h3>Send a PDF, unless asked for Word.</h3><p>Taleo and some Oracle set-ups prefer .docx. Keep both, named <b>Firstname-Lastname-Role.pdf</b>, never &ldquo;CV final v3&rdquo;.</p></article></div><div class="say" data-reveal><span class="eyebrow">The 60-second test</span><blockquote>Select all, copy, and paste your CV into a blank note.</blockquote><p>That is almost exactly what the system sees. If the order is scrambled or your name is missing, fix that before you apply again.</p></div><div class="buyrow"><a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the free pack &rarr;</a></div>
         </div>
     </section>
 
-    <section id="skeleton">
-        <div class="wrap">
-            <span class="eyebrow">Part three · the skeleton</span>
-            <h2>Copy this structure</h2>
-            <p class="tight" style="max-width:64ch">
-                Paste it into a blank document, replace the content, keep the order and the headings.
-                It is deliberately plain — that is the point.
-            </p>
-
-            <div style="margin-top:22px">
-                <div class="copybar">
-                    <small>PLAIN-TEXT CV SKELETON · PARSES IN ALL SEVEN SYSTEMS</small>
-                    <button class="copy" id="copyBtn" type="button">Copy skeleton</button>
-                </div>
-<div class="dlrow" style="display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:0 0 14px">
-                    <a class="btn" href="/cv-pack/ATS-CV-Template.docx" download>Download it as a Word file (.docx)</a>
-                    <a class="btn ghost" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>The whole pack as a PDF</a>
-                    <span style="flex-basis:100%;font-size:14px;color:var(--muted)">Free, no sign-up. Open the Word file, replace the sample text with yours, keep the headings, then save it as both .docx and PDF.</span>
-                </div>
+    <section class="band white" id="skeleton"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">Part three &middot; the template</span><h2>Start from this, not a blank page.</h2><p class="copy">Replace the sample text with yours and keep the order and headings. It is deliberately plain.</p>
+            <ul class="ticks "><li><b>Every bullet is X-Y-Z:</b> did X, measured by Y, by doing Z.</li><li><b>Put a number in each one.</b> Screeners skip bullets without one.</li><li><b>Save it twice:</b> once as .docx and once as PDF.</li></ul>
+            <div class="cta-row" style="margin-top:24px"><a class="btn buy" href="/cv-pack/ATS-CV-Template.docx" download>Download the Word file &rarr;</a></div></div>
+            <div class="skelbox" data-reveal><div class="copybar"><small>Plain-text CV skeleton</small><button class="copy" id="copyBtn" type="button">Copy skeleton</button></div>
 <pre class="skeleton" id="skel">FIRSTNAME LASTNAME
 Backend Engineer
 Nairobi, Kenya | +254 7XX XXX XXX | you@email.com
@@ -291,29 +209,25 @@ University Name, Nairobi, Kenya
 
 CERTIFICATIONS
 AWS Certified Solutions Architect - Associate, 2025
-</pre>
-            </div>
+</pre></div></div></section>
 
-            <div class="callout tip">
-                <b>Every bullet is X-Y-Z:</b> did X, measured by Y, by doing Z. "Cut checkout failures 31%
-                (Y) by rebuilding the M-Pesa callback handler (Z)". A bullet with no number in it is a
-                sentence a screener skips.
-            </div>
+    <section class="band after-white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>Ready to apply tonight.</h2><p class="copy">Free, with no sign-up.</p><div style="margin-top:24px"><a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the free pack &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Look up the employer</h3><p>Find the system behind the apply button and what it cares about.</p></li><li data-reveal><h3>Move your CV into the template</h3><p>Follow the six rules and write each bullet around a number.</p></li><li data-reveal><h3>Run the 60-second test and apply</h3><p>Paste it into a blank note. If it reads well there, send it.</p></li></ol></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>You are applying to Kenyan tech employers</b>and want to know what happens after you press apply.</li><li data-reveal><b>You keep getting silence</b>and suspect it is your CV&rsquo;s layout.</li><li data-reveal><b>You are a student or new graduate</b>who needs a structure to start from.</li><li data-reveal><b>You would rather not pay</b>for something you can fix yourself.</li></ul></div></section>
+
+    <section class="band after-white" id="get">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Get the pack</span><h2>Everything above, in three pages.</h2></div>
+            <div class="pcard" data-buy-here><span class="tagx">No sign-up</span><div class="amt">Free</div><p class="per">PDF guide and Word template</p>
+                <ul class="ticks "><li>The map of 14 employers and their systems</li><li>Six rules that fit all seven systems</li><li>The CV skeleton, ready to copy</li><li>An editable Word template</li></ul>
+                <a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the pack (PDF)</a><a class="btn ghost" href="/cv-pack/ATS-CV-Template.docx" download style="margin-top:10px">Download the Word template</a>
+                <p class="safe">Free to share</p></div>
         </div>
     </section>
 
-    <section id="list">
-        <div class="wrap">
-            <div class="capture">
-                <span class="eyebrow">Part four · stay ahead of it</span>
-                <h2 style="margin-bottom:10px">Get the keyword checklist and the Monday openings digest</h2>
-                <p style="max-width:60ch;margin:0">
-                    One email, every Monday: the new Kenyan tech openings that landed on our feeds that week,
-                    which system each one runs, and the keyword checklist for the role families they fall into
-                    — engineering, data, product, ops. No spam, no resale of your address, unsubscribe in one click.
-                </p>
-
-                <!--
+    <section class="band white" id="list"><div class="wrap"><div class="capture"><div class="head"><span class="eyebrow">Free, every Monday</span><h2>Get new openings and the keyword checklist.</h2><p>One email a week: new Kenyan tech openings, the hiring system each one uses, and the keywords for engineering, data, product and operations roles. Unsubscribe in one click.</p></div>
+            <!--
                   Posts to the Worker (POST /subscribe), which emails a confirmation link; nothing is added to the
                   Brevo list until the person clicks it. See worker/src/newsletter.js. The "website" field is a
                   honeypot: humans never see it, bots fill it.
@@ -334,50 +248,30 @@ AWS Certified Solutions Architect - Associate, 2025
                 <p class="formnote">
                     We email you a link to confirm your address first; nothing is sent until you click it.
                     Emails are sent through Brevo. <a href="/data_privacy_policy/">How we handle your data</a>.
-                </p>
-            </div>
-        </div>
-    </section>
+                </p></div></div></section>
 
-    <section id="full">
+    <section class="band after-white" id="full">
         <div class="wrap">
-            <span class="eyebrow">When you want the whole thing</span>
-            <h2>The full blueprint</h2>
-            <p class="tight" style="max-width:64ch">
-                Everything above is the map and the rules. The blueprint is the finished article: the complete
-                guide plus the ready-to-edit CV templates, written for engineers, data people and product folks
-                applying through exactly these systems.
-            </p>
-
-            <div class="upsell" style="margin-top:26px">
-                <div>
-                    <h3 style="font-size:19px">How to Craft a Winning CV — the Tech Hut Blueprint</h3>
-                    <ul class="ticks">
-                        <li>Ready-to-edit CV blueprints, already in the format above</li>
-                        <li>The full X-Y-Z bullet library with worked Kenyan examples</li>
-                        <li>Keyword sets per role family, built from live postings</li>
-                        <li>The screening-question answers that Ashby and Greenhouse actually score</li>
-                        <li>One payment, yours permanently, instant delivery</li>
-                    </ul>
-                </div>
-                <div class="pricebox">
-                    <span class="sub">one-time</span>
-                    <span class="amt"><small>KSh</small> 250</span>
-                    <a class="btn light" href="/cv.html" style="margin-top:14px;display:block">Get the blueprint</a>
-                    <p style="color:var(--dim);margin:12px 0 0">Secure checkout · M-Pesa and card</p>
-                </div>
-            </div>
-
-            <div class="cta-row" style="margin-top:30px">
-                <a class="btn ghost" href="/remote/">Roles that will hire you from Kenya →</a>
-                <a class="btn ghost" href="/ats-pass/">Have us rewrite it for you →</a>
-                <a class="btn ghost" href="/jobs/">Browse the live jobs board →</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Want more help?</span><h2>Go further when you are ready.</h2><p>The pack stays free either way.</p></div>
+            <div class="g3">
+                <article class="v2-card toolcard"><span class="kind">KSh 250</span><h3>The CV Blueprint</h3><p>The longer guide to writing a tech CV, with clean templates ready to edit.</p><div style="margin-top:20px"><a class="btn buy" href="/cv.html">Get the blueprint</a></div></article>
+                <article class="v2-card toolcard"><span class="kind">KSh 1,000</span><h3>ATS Pass</h3><p>We rewrite your CV for one role and send it back within 24 hours on a working day.</p><div style="margin-top:20px"><a class="btn ghost" href="/ats-pass/">See the ATS Pass</a></div></article>
+                <article class="v2-card toolcard"><span class="kind">Partner</span><h3>Independent CV service</h3><p>An outside CV-writing service you can explore. This is a partner link, so we may earn a commission.</p><div style="margin-top:20px"><a class="btn ghost" href="https://www.mnimoniko.com/cv?via=thetechhut" target="_blank" rel="sponsored noopener noreferrer">Get CV help &#8599;</a></div></article></div>
         </div>
     </section>
 
-    <section class="section" aria-label="Recommended CV service" style="padding:34px 0"><div class="wrap"><div style="background:#f5f3ed;border:1px solid #e4dfd2;border-top:4px solid #39a875;border-radius:14px;padding:clamp(22px,4vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px"><div style="max-width:680px"><span style="font:600 12px/1.4 sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#397b62">OPTIONAL CV SUPPORT</span><h2 style="margin:8px 0;font-size:clamp(22px,3vw,30px);color:#142b50">Prefer expert help with your CV?</h2><p style="margin:0;color:#45515d;line-height:1.65">Need a hand turning your experience into a polished CV? You can explore an independent CV-writing service. It is optional; the guidance and templates in this pack remain free.</p></div><a href="https://www.mnimoniko.com/cv?via=thetechhut" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;background:#142b50;color:#fff;text-decoration:none;font-weight:700;padding:13px 19px;border-radius:8px;white-space:nowrap">Get CV help ↗</a></div></div></section>
-<footer class="sitefoot">
+    <section class="band " id="faq">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>Is it really free?</h3><p>Yes. No payment and no email address. The Monday email is separate and optional.</p></div><div data-reveal><h3>Do I need a different CV for each employer?</h3><p>No. One plain CV that follows the six rules reads cleanly in all seven systems. Change the keywords to match each posting.</p></div><div data-reveal><h3>My employer isn&rsquo;t on the map. What now?</h3><p>Open the apply link and look at the address. The site name usually tells you the system, and the six rules still apply.</p></div><div data-reveal><h3>PDF or Word?</h3><p>PDF, unless the employer asks for Word. Taleo and some Oracle set-ups prefer .docx, so keep both.</p></div><div data-reveal><h3>Where do I find openings?</h3><p>The <a href="/jobs/">jobs board</a> is free and updated daily. For roles abroad that hire from Kenya, see the <a href="/remote/">Remote-From-Kenya List</a>.</p></div><div data-reveal><h3>Can I share it?</h3><p>Yes, share it with anyone. Please don&rsquo;t sell it.</p></div></div>
+        </div>
+    </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your next application is coming.</span><h2>Know who, or what, is reading it.</h2><p>Three pages, free, no sign-up.</p></div><a class="btn" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download the pack &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Get The Kenyan ATS Pack"><p><span>The Kenyan ATS Pack &middot; </span><b>Free</b></p><a class="btn buy" href="/cv-pack/Kenyan-ATS-Pack.pdf" download>Download</a></div>
+
+    <footer class="sitefoot">
         <div class="wrap">
             <div class="sitefoot-grid">
                 <div>

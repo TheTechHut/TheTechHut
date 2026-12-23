@@ -30,10 +30,11 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
     <script src="/assets/js/motion.js?v=4"></script>
-    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=3">
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=4">
+    <script src="/assets/js/sell.js?v=1" defer></script>
 </head>
 
-<body>
+<body class="v2p sell ">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
@@ -43,246 +44,79 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#paid">Getting paid</a><a href="#eor">Employers of record</a><a href="#learn">Learning</a><a class="btn" href="/remote/">Remote roles</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap hut-split">
-        <div>
-            <span class="pill">Some links on this page pay us</span>
-            <h1>Getting the job is half of it. <em>Getting paid is the other half.</em></h1>
-            <p class="lede">
-                A Kenyan developer lands a role with a company in Berlin and then discovers the real
-                problem: that company has no legal way to employ them, and the bank transfer costs a
-                fortune. This page is what people actually use to solve that — plus the learning and
-                build tools worth your money.
-            </p>
-            <div class="cta-row">
-                <a class="btn light" href="#paid">Getting paid →</a>
-                <a class="btn ghost" href="/remote/">Find the roles first →</a>
-            </div>
-
-            <div class="disclose">
-                <b>Where we stand:</b> some of the links below earn us a commission if you sign up,
-                and they are marked. It costs you nothing extra and it does not change what we say —
-                every entry has a line about where it falls down, including the ones that pay us.
-                We have left out several popular services because they do not work well from Kenya.
-                Nobody has paid to appear here.
-            </div>
-        </div>
-        <div class="hut-stage duo" aria-hidden="true">
-            <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&amp;fit=crop&amp;w=1000&amp;q=82">
-            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <div class="sticker">Tools for your workflow<strong>Find · Try · Build</strong></div>
-        </div>
-    </div>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Free guide &middot; 12 tools</span>
+            <h1>You got the remote job. <em>Now get paid in Kenya.</em></h1>
+            <p class="lede">The services people here use to receive money from abroad, get employed by a foreign company, learn and host their work, with the catch for each one.</p>
+            <p class="from">This guide is <b>Free</b></p>
+            <div class="cta-row"><a class="btn buy" href="#paid">Show me how to get paid &rarr;</a><a class="btn ghost" href="/remote/">Find a role first</a></div>
+            <p class="cta-note">Nobody has paid to appear here &middot; any commission link is marked</p>
+            <ul class="proof"><li><b>3</b>ways to receive money</li><li><b>3</b>ways to be employed from abroad</li><li><b>6</b>tools to learn and build with</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>Which one do I need?</span><em>Quick answer</em></div><div class="in"><ul class="pick"><li><b>I invoice a client abroad directly</b><span>Wise</span></li><li><b>I work through Upwork or Fiverr</b><span>Payoneer</span></li><li><b>I want an African-built account</b><span>Grey</span></li><li><b>A company wants to employ me but has no office in Kenya</b><span>Deel, Remote or Oyster</span></li><li><b>I need a certificate employers know</b><span>Coursera</span></li><li><b>I need my portfolio online</b><span>Hostinger and Namecheap</span></li></ul></div></div></div>
     </header>
 
-    <section id="paid">
+    <section class="band afterhero" id="problem">
         <div class="wrap">
-            <span class="eyebrow">Part one</span>
-            <h2>Getting money from abroad into Kenya</h2>
-            <p class="tight" style="max-width:66ch">
-                If you are contracting rather than employed, this is your problem to solve. The
-                question to ask of any service is not "what is the fee" but "can I actually open an
-                account from Kenya, and can I get the money to M-Pesa or a Kenyan bank without
-                losing a week." Check current availability yourself before you commit — these
-                things change country by country, often.
-            </p>
-
-            <div class="grid2">
-                <div class="tool">
-                    <span class="for">For contractors and freelancers</span>
-                    <h3>Wise</h3>
-                    <p>Multi-currency account with real exchange rates. Widely used to receive USD, GBP
-                       and EUR and convert to shillings without a bank eating the difference. Good for
-                       invoicing a foreign client directly.</p>
-                    <p class="snag">Check which receiving currencies are open to Kenyan residents before
-                       you promise a client an account number — the list is not the same everywhere.</p>
-                    <a class="btn ghost go" data-link="wise" href="https://wise.com" target="_blank" rel="noopener">Open Wise</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">For marketplace and agency work</span>
-                    <h3>Payoneer</h3>
-                    <p>The default for people getting paid through Upwork, Fiverr and similar platforms,
-                       and for agencies paying contractors in bulk. Long-established in Kenya and
-                       accepted by most Western payers without argument.</p>
-                    <p class="snag">Fees are higher than Wise on straight currency conversion. Use it
-                       where the payer insists on it, not as your everyday account.</p>
-                    <a class="btn ghost go" data-link="payoneer" href="https://payoneer.com" target="_blank" rel="noopener">Open Payoneer</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">For an African-built option</span>
-                    <h3>Grey</h3>
-                    <p>Virtual USD, GBP and EUR accounts aimed squarely at African freelancers, with
-                       local payout into Kenyan accounts. Built by people who had this exact problem,
-                       which shows in the onboarding.</p>
-                    <p class="snag">Younger and smaller than the two above. Some foreign payroll teams
-                       will not recognise it, so have a fallback.</p>
-                    <a class="btn ghost go" data-link="grey" href="https://grey.co" target="_blank" rel="noopener">Open Grey</a>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>Getting the job is half of it.</h2></div>
+            <div class="vs"><div data-reveal><h3>What usually happens</h3><ul class="ticks no"><li>The company has no legal way to employ you in Kenya, so the offer stalls.</li><li>The bank transfer eats part of your pay.</li><li>You choose a service, then learn it doesn&rsquo;t fully work from Kenya.</li><li>You pay for courses that change nothing on your CV.</li></ul></div><div data-reveal><h3>What this page gives you</h3><p class="copy">Short answers, with the weak spot of every option.</p><ul class="ticks "><li><b>A match for your situation,</b> not a list of fifty.</li><li><b>The names to say</b> when an employer hesitates.</li><li><b>The catch</b> for every tool, including any that pay us.</li><li><b>Where to spend</b> and where free is enough.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="#paid">Show me how to get paid &rarr;</a></div>
         </div>
     </section>
 
-    <section id="eor">
+    <section class="band white" id="paid">
         <div class="wrap">
-            <span class="eyebrow">Part two</span>
-            <h2>When the company wants to employ you properly</h2>
-            <p class="tight" style="max-width:66ch">
-                An employer of record is a company that legally employs you in Kenya on behalf of your
-                actual employer abroad — so you get a contract, payslips, NSSF and NHIF deductions and
-                leave, instead of invoicing as a freelancer. <b style="color:var(--ink)">You do not sign up
-                for these yourself.</b> Your employer does. Knowing the names is the point: when a
-                foreign company says "we would love to hire you but we have no entity in Kenya", these
-                are the three words that unblock it.
-            </p>
-
-            <div class="grid2">
-                <div class="tool">
-                    <span class="for">Say this name in the interview</span>
-                    <h3>Deel</h3>
-                    <p>The one most startups already use. If a company is hesitating about hiring in
-                       Kenya, "you could use Deel" is often all it takes — the legwork is theirs and it
-                       takes days, not months.</p>
-                    <p class="snag">Costs the employer a monthly fee per person, so expect it to come
-                       up in salary negotiation. Know the number before you negotiate.</p>
-                    <a class="btn ghost go" data-link="deel" href="https://deel.com" target="_blank" rel="noopener">What Deel is</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">Say this name in the interview</span>
-                    <h3>Remote</h3>
-                    <p>The other name worth knowing, and the one more established companies tend to
-                       pick. Same idea: they employ you locally and bill your employer.</p>
-                    <p class="snag">Same per-person cost to the employer. Smaller companies sometimes
-                       balk, which is when a contractor arrangement is the realistic fallback.</p>
-                    <a class="btn ghost go" data-link="remote" href="https://remote.com" target="_blank" rel="noopener">What Remote is</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">Hiring into Africa</span>
-                    <h3>Oyster</h3>
-                    <p>Markets itself specifically at companies hiring across borders into places they
-                       have no entity, and it is currently hiring EMEA roles itself — it appears on our
-                       <a href="/remote/" style="color:var(--accent)">remote list</a>.</p>
-                    <p class="snag">Less widely recognised in Kenya than the first two. Lead with Deel
-                       or Remote and keep this one in reserve.</p>
-                    <a class="btn ghost go" data-link="oyster" href="https://oysterhr.com" target="_blank" rel="noopener">What Oyster is</a>
-                </div>
-            </div>
-
-            <div class="callout tip">
-                <b>The sentence that gets people hired.</b> When a foreign employer says they cannot
-                hire in Kenya, reply: <em>"You do not need an entity here — Deel, Remote and Oyster all
-                employ people in Kenya on your behalf, and it takes about a week."</em> Plenty of
-                hiring managers do not know this. Being the candidate who solves their problem is worth
-                more than another line on your CV.
-            </div>
+            <div class="head center"><span class="eyebrow">Part one &middot; getting paid</span><h2>Get money from abroad into Kenya.</h2><p>Ask two things of any service: can I open an account from Kenya, and can I get the money to M-Pesa or my bank quickly? Check both before you commit, because they change often.</p></div>
+            <div class="g3"><article class="v2-card toolcard"><span class="kind">Contractors and freelancers</span><h3>Wise</h3><p>A multi-currency account with real exchange rates. Widely used to receive USD, GBP and EUR and convert to shillings. Good for invoicing a client directly.</p><p class="snag"><b>Watch out:</b> check which receiving currencies are open to Kenyan residents before you promise a client an account number.</p><a class="btn ghost go" data-link="wise" href="https://wise.com" target="_blank" rel="noopener">Open Wise</a></article><article class="v2-card toolcard"><span class="kind">Marketplaces and agencies</span><h3>Payoneer</h3><p>The default for people paid through Upwork, Fiverr and similar platforms. Long established in Kenya and accepted by most Western payers.</p><p class="snag"><b>Watch out:</b> currency conversion costs more than Wise. Use it when the payer insists.</p><a class="btn ghost go" data-link="payoneer" href="https://payoneer.com" target="_blank" rel="noopener">Open Payoneer</a></article><article class="v2-card toolcard"><span class="kind">African-built</span><h3>Grey</h3><p>Virtual USD, GBP and EUR accounts made for African freelancers, with payout to Kenyan accounts.</p><p class="snag"><b>Watch out:</b> younger and smaller than the other two. Some payroll teams won&rsquo;t recognise it, so have a fallback.</p><a class="btn ghost go" data-link="grey" href="https://grey.co" target="_blank" rel="noopener">Open Grey</a></article></div>
         </div>
     </section>
 
-    <section id="learn">
+    <section class="band after-white" id="eor">
         <div class="wrap">
-            <span class="eyebrow">Part three</span>
-            <h2>Learning that is worth paying for</h2>
-            <p class="tight" style="max-width:64ch">
-                Most of what you need is free. Pay only where the structure, the feedback or the
-                certificate genuinely buys you something — and be honest with yourself about which
-                of the three you are actually after.
-            </p>
-
-            <div class="grid2">
-                <div class="tool">
-                    <span class="for">Certificates employers recognise</span>
-                    <h3>Coursera</h3>
-                    <p>Worth it for the professional certificates that show up by name in job
-                       descriptions — data analytics, cloud, project management. Financial aid is real
-                       and routinely granted; apply for it before paying full price.</p>
-                    <p class="snag">A certificate is a tiebreaker, not a qualification. It will not
-                       outweigh a portfolio, and anyone telling you otherwise is selling a course.</p>
-                    <a class="btn ghost go" data-link="coursera" href="https://coursera.org" target="_blank" rel="noopener">Browse Coursera</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">Data and analytics</span>
-                    <h3>DataCamp</h3>
-                    <p>Short, browser-based exercises in Python, SQL and R. Good for drilling syntax
-                       until it is automatic, which is exactly what a technical screen tests.</p>
-                    <p class="snag">Teaches you to complete exercises, not to build things. Pair it
-                       with a real project or it will not change your CV.</p>
-                    <a class="btn ghost go" data-link="datacamp" href="https://datacamp.com" target="_blank" rel="noopener">Browse DataCamp</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">One specific gap</span>
-                    <h3>Udemy</h3>
-                    <p>Best used surgically: you need Docker by Friday, you buy the Docker course on
-                       sale for a few hundred shillings. Never pay list price — there is always a sale.</p>
-                    <p class="snag">Quality swings wildly between instructors. Read the recent reviews,
-                       not the rating, and check when the course was last updated.</p>
-                    <a class="btn ghost go" data-link="udemy" href="https://udemy.com" target="_blank" rel="noopener">Browse Udemy</a>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">Part two &middot; getting employed</span><h2>When the company wants to employ you.</h2><p>An employer of record employs you legally in Kenya on behalf of the company abroad, so you get a contract, payslips, statutory deductions and leave. You don&rsquo;t sign up yourself: your employer does.</p></div>
+            <div class="g3"><article class="v2-card toolcard"><span class="kind">Say this name first</span><h3>Deel</h3><p>The one most startups already use. &ldquo;You could use Deel&rdquo; is often all it takes, and it takes days, not months.</p><p class="snag"><b>Watch out:</b> it costs the employer a monthly fee per person, so expect it to come up in salary talks.</p><a class="btn ghost go" data-link="deel" href="https://deel.com" target="_blank" rel="noopener">What Deel is</a></article><article class="v2-card toolcard"><span class="kind">Say this name too</span><h3>Remote</h3><p>The same idea, and the one more established companies tend to pick. They employ you locally and bill your employer.</p><p class="snag"><b>Watch out:</b> the same per-person cost. If a small company balks, a contractor agreement is the realistic fallback.</p><a class="btn ghost go" data-link="remote" href="https://remote.com" target="_blank" rel="noopener">What Remote is</a></article><article class="v2-card toolcard"><span class="kind">Keep in reserve</span><h3>Oyster</h3><p>Built for companies hiring in countries where they have no office, and it has hired in EMEA itself.</p><p class="snag"><b>Watch out:</b> less widely recognised in Kenya. Lead with Deel or Remote.</p><a class="btn ghost go" data-link="oyster" href="https://oysterhr.com" target="_blank" rel="noopener">What Oyster is</a></article></div><div class="say" data-reveal><span class="eyebrow">Copy this reply</span><blockquote>&ldquo;You do not need an entity here. Deel, Remote and Oyster all employ people in Kenya on your behalf, and it takes about a week.&rdquo;</blockquote><p>Plenty of hiring managers don&rsquo;t know this. Be the candidate who solves it for them.</p></div><div class="buyrow"><a class="btn buy" href="/remote/">See companies that hire from Kenya &rarr;</a></div>
         </div>
     </section>
 
-    <section id="build">
+    <section class="band white" id="learn">
         <div class="wrap">
-            <span class="eyebrow">Part four</span>
-            <h2>Hosting the thing you built</h2>
-            <p class="tight" style="max-width:64ch">
-                A portfolio link beats a portfolio section. These are the cheapest credible ways to
-                put something live on your own domain and keep it there.
-            </p>
-
-            <div class="grid2">
-                <div class="tool">
-                    <span class="for">A server you control</span>
-                    <h3>DigitalOcean</h3>
-                    <p>A small droplet runs a side project comfortably and teaches you more about Linux,
-                       deployment and DNS than any course will. Student credit is often available.</p>
-                    <p class="snag">You are now a sysadmin. Set up billing alerts on day one — a
-                       forgotten droplet is a quiet monthly charge.</p>
-                    <a class="btn ghost go" data-link="digitalocean" href="https://digitalocean.com" target="_blank" rel="noopener">See DigitalOcean</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">Cheap shared hosting</span>
-                    <h3>Hostinger</h3>
-                    <p>If you just need a WordPress site or a static portfolio online for very little
-                       money, this is the pragmatic answer. Accepts cards and works fine from Kenya.</p>
-                    <p class="snag">The headline price is the multi-year rate. Renewal costs
-                       considerably more — diarise it before it surprises you.</p>
-                    <a class="btn ghost go" data-link="hostinger" href="https://hostinger.com" target="_blank" rel="noopener">See Hostinger</a>
-                </div>
-
-                <div class="tool">
-                    <span class="for">Your name, your domain</span>
-                    <h3>Namecheap</h3>
-                    <p>Buy yourname.com and put your email on it. Applying from a personal domain
-                       instead of a numbered Gmail is a small thing that quietly signals seriousness.</p>
-                    <p class="snag">First-year pricing again. And do not buy eleven domains for projects
-                       you have not started — we have all done it.</p>
-                    <a class="btn ghost go" data-link="namecheap" href="https://namecheap.com" target="_blank" rel="noopener">See Namecheap</a>
-                </div>
-            </div>
-
-            <div class="callout warn">
-                <b>Nothing on this page will get you hired by itself.</b> Tools are the easy part and
-                buying them feels like progress. The roles are on the <a href="/remote/">remote list</a>,
-                the CV formatting is in the <a href="/cv-pack/">free pack</a>, and the applying is still
-                the bit that works.
-            </div>
-
-            <div class="cta-row" style="margin-top:26px">
-                <a class="btn ghost" href="/remote/">The Remote-From-Kenya List →</a>
-                <a class="btn ghost" href="/shop/">Everything we sell →</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Part three &middot; learning</span><h2>Learning that is worth paying for.</h2><p>Most of what you need is free. Pay only when the structure, the feedback or the certificate buys you something.</p></div>
+            <div class="g3"><article class="v2-card toolcard"><span class="kind">Certificates employers know</span><h3>Coursera</h3><p>Worth it for the professional certificates named in job ads: data analytics, cloud, project management. Apply for financial aid before paying full price.</p><p class="snag"><b>Watch out:</b> a certificate is a tiebreaker. It won&rsquo;t outweigh a portfolio.</p><a class="btn ghost go" data-link="coursera" href="https://coursera.org" target="_blank" rel="noopener">Browse Coursera</a></article><article class="v2-card toolcard"><span class="kind">Data and analytics</span><h3>DataCamp</h3><p>Short exercises in Python, SQL and R in your browser. Good for drilling syntax, which is what a technical screen tests.</p><p class="snag"><b>Watch out:</b> it teaches exercises, not building. Pair it with a real project.</p><a class="btn ghost go" data-link="datacamp" href="https://datacamp.com" target="_blank" rel="noopener">Browse DataCamp</a></article><article class="v2-card toolcard"><span class="kind">One specific gap</span><h3>Udemy</h3><p>You need Docker by Friday, so you buy the Docker course on sale for a few hundred shillings. Never pay list price.</p><p class="snag"><b>Watch out:</b> quality varies a lot. Read recent reviews and check when the course was updated.</p><a class="btn ghost go" data-link="udemy" href="https://udemy.com" target="_blank" rel="noopener">Browse Udemy</a></article></div>
         </div>
     </section>
+
+    <section class="band after-white" id="build">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Part four &middot; your work online</span><h2>Host the thing you built.</h2><p>A portfolio link beats a portfolio section. These are cheap, credible ways to put something live.</p></div>
+            <div class="g3"><article class="v2-card toolcard"><span class="kind">A server you control</span><h3>DigitalOcean</h3><p>A small server runs a side project comfortably and teaches you Linux, deployment and DNS. Student credit is often available.</p><p class="snag"><b>Watch out:</b> you run the server now. Set a billing alert on day one.</p><a class="btn ghost go" data-link="digitalocean" href="https://digitalocean.com" target="_blank" rel="noopener">See DigitalOcean</a></article><article class="v2-card toolcard"><span class="kind">Cheap hosting</span><h3>Hostinger</h3><p>For a WordPress site or a simple portfolio at very little cost. Takes cards and works fine from Kenya.</p><p class="snag"><b>Watch out:</b> the headline price is the multi-year rate. Renewal costs considerably more.</p><a class="btn ghost go" data-link="hostinger" href="https://hostinger.com" target="_blank" rel="noopener">See Hostinger</a></article><article class="v2-card toolcard"><span class="kind">Your own domain</span><h3>Namecheap</h3><p>Buy yourname.com and put your email on it. It is a small thing that signals you are serious.</p><p class="snag"><b>Watch out:</b> first-year pricing again. Don&rsquo;t buy domains for projects you haven&rsquo;t started.</p><a class="btn ghost go" data-link="namecheap" href="https://namecheap.com" target="_blank" rel="noopener">See Namecheap</a></article></div>
+        </div>
+    </section>
+
+    <section class="band white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>From offer to money in your account.</h2><p class="copy">The order most people should do it in.</p><div style="margin-top:24px"><a class="btn buy" href="#paid">Show me how to get paid &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Agree how you will be hired</h3><p>Employee through Deel, Remote or Oyster, or a contractor who sends invoices.</p></li><li data-reveal><h3>Open your account before the first invoice</h3><p>Confirm it works for Kenyan residents and for the currency you will be paid in.</p></li><li data-reveal><h3>Send a small payment first</h3><p>Check the fees and how long it takes to reach your bank or M-Pesa.</p></li></ol></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>You have an offer from abroad</b>and the company is asking how to pay you.</li><li data-reveal><b>You freelance for foreign clients</b>and lose too much to fees.</li><li data-reveal><b>You are applying for remote roles</b>and want an answer ready.</li><li data-reveal><b>You are building a portfolio</b>and need it live on your own domain.</li></ul></div></section>
+
+    <section class="band after-white" id="next">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Next step</span><h2>No role yet? Start there.</h2></div>
+            <div class="pcard" data-buy-here><span class="tagx">Remote-From-Kenya List</span><div class="amt"><small>KSh</small>500</div><p class="per"><s>KSh 1,000</s> one payment, lifetime updates</p>
+                <ul class="ticks "><li>Every company we track that will employ you from Kenya</li><li>Every open role, with the direct apply link</li><li>Updated frequently</li></ul>
+                <a class="btn buy" href="/remote/">See the list</a><p class="safe">Or browse the <a href="/jobs/">free jobs board</a></p></div>
+        </div>
+    </section>
+
+    <section class="band " id="faq">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>Do you earn from these links?</h3><p>We may, on some. Any link that pays us is marked as a commission link next to its button. It costs you nothing extra, and it doesn&rsquo;t change what we say.</p></div><div data-reveal><h3>Did any company pay to be here?</h3><p>No. We also left out several popular services because they don&rsquo;t work well from Kenya.</p></div><div data-reveal><h3>Wise, Payoneer or Grey?</h3><p>Wise if you invoice clients directly, Payoneer if a platform or payer insists on it, and Grey if you want an African-built account.</p></div><div data-reveal><h3>Do I sign up for Deel or Remote myself?</h3><p>Not to be employed through them. The company hiring you does that, and they send you the contract.</p></div><div data-reveal><h3>Will these tools get me hired?</h3><p>No. The <a href="/remote/">roles</a>, a <a href="/cv-pack/">clean CV</a> and applying do that. The tools make sure you get paid.</p></div><div data-reveal><h3>How current is this?</h3><p>Services change which countries they support, often. Check availability on their own site before you commit.</p></div></div>
+        </div>
+    </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Sorted the money?</span><h2>Now find the role.</h2><p>Companies that will employ you from Kenya, updated frequently.</p></div><a class="btn" href="/remote/">See the list &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy Remote-From-Kenya List"><p><span>Remote-From-Kenya List &middot; </span><b>KSh 500</b></p><a class="btn buy" href="/remote/">See the list</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">
