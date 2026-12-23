@@ -420,3 +420,9 @@ html.motion-pending [data-still] * { visibility:inherit!important }
 @media(max-width:620px) { .soldpop { left:12px; right:12px; width:auto; bottom:calc(84px + env(safe-area-inset-bottom)); padding:14px 15px } .soldpop .nudge { margin:9px 0; padding-top:9px } }
 @media(prefers-reduced-motion:reduce) { .soldpop { transition:none } } @media print { .soldpop { display:none } }
 @media(min-width:621px) and (max-width:1180px) { .soldpop { bottom:96px } }
+
+/* product pages: the water behind the content (assets/js/water.js). The canvas is painted over the section
+   backgrounds and under everything inside them. */
+.water { position:fixed; left:0; top:0; width:100%; height:100vh; height:100lvh; z-index:0; pointer-events:none }
+.has-water main .wrap, .has-water main .show, .has-water .sitefoot > .wrap { position:relative; z-index:1 }
+@media print { .water { display:none } }
