@@ -566,6 +566,11 @@
         "source": "/blog/daily/2026-12-23{,/}",
         "destination": "/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-24{,/}",
+        "destination": "/blog/daily/2026-12-24-kra-moves-tax-filing-deadline-april/",
+        "type": 301
       }
     ],
     "rewrites": [
