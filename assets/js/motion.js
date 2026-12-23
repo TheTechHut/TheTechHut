@@ -69,3 +69,77 @@
     document.head.appendChild(s);
   });
 })();
+// Navigation runs independently of animation preferences. Without JS the original
+// list stays visible and scrollable, including on older published articles.
+(function () {
+  function setupNavigation() {
+    const nav = document.querySelector('.masthead-main .sitenav');
+    if (!nav || nav.querySelector('.hut-toggle')) return;
+    const bar = nav.closest('.masthead');
+    const links = Array.from(nav.querySelectorAll('a'));
+    const menu = document.createElement('div');
+    menu.id = 'hut-destinations';
+    menu.className = 'hut-menu';
+    menu.hidden = true;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hut-toggle';
+    button.setAttribute('aria-controls', menu.id);
+    button.setAttribute('aria-expanded', 'false');
+
+    const desktop = matchMedia('(min-width: 1020px)');
+    const primary = ['/jobs/', '/communities/', '/apprenticeship/', '/blog/', '/shop/'];
+    for (const path of [...primary, '/tools/', '/prompts/']) {
+      if (links.some(link => link.pathname === path)) continue;
+      const link = document.createElement('a');
+      link.href = path;
+      link.textContent = {'/communities/':'Community', '/tools/':'Tools', '/prompts/':'Prompts',
+        '/jobs/':'Jobs', '/apprenticeship/':'Apprenticeship', '/blog/':'Blog', '/shop/':'Shop'}[path];
+      links.push(link);
+    }
+    for (const link of links) {
+      if (link.pathname === location.pathname.replace(/index\.html$/, '')) link.setAttribute('aria-current', 'page');
+    }
+    const join = bar.querySelector('.masthead-top a[href*="whatsapp.com"]');
+    if (join) {
+      const cta = join.cloneNode(true);
+      cta.className = 'hut-join';
+      cta.textContent = 'Join community ↗';
+      nav.after(cta);
+    }
+    function setOpen(open) {
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    }
+    function layout() {
+      setOpen(false);
+      button.textContent = desktop.matches ? 'More' : 'Menu';
+      nav.append(button, menu);
+      for (const path of primary) {
+        const link = links.find(item => item.pathname === path);
+        if (desktop.matches) nav.insertBefore(link, button);
+        else menu.append(link);
+      }
+      for (const link of links) if (!primary.includes(link.pathname)) menu.append(link);
+      button.classList.toggle('hut-current', !!menu.querySelector('[aria-current="page"]'));
+    }
+    layout();
+    bar.classList.add('hut-ready');
+    desktop.addEventListener('change', layout);
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!nav.contains(event.target) || event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('focusin', event => {
+      if (!nav.contains(event.target)) setOpen(false);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNavigation);
+  else setupNavigation();
+})();

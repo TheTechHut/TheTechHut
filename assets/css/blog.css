@@ -182,3 +182,19 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
 .art-hero .sponsored-tag b { text-transform: uppercase; letter-spacing: .08em; }
 .art-hero .sponsored-tag a { color: #073B4C; }
 .prose .callout.sponsored-note { border-left: 4px solid #FFD166; background: #FFF8E1; }
+
+@media screen {
+  .topband { background: radial-gradient(ellipse at 85% 5%, #19466c, transparent 52%), var(--ink); }
+  .topband .plate em, .blogbar .name em, a.over .cat { color: #79e7c6; }
+  .top-grid a.over, .picks, .subscribe, .art-body figure img { border-radius: 20px; }
+  .top-grid a.over .cap { background: linear-gradient(transparent, #071e38ed 32%); padding-top: 58px; }
+  .top-grid a.over { min-height: 250px; }
+  .top-grid a.over.big { min-height: 480px; }
+  .river .thumb { border-radius: 16px; }
+  .river h3, .art-hero h1 { letter-spacing: -.035em; }
+  .art-body .prose { line-height: 1.8; }
+  @media (max-width: 700px) {
+    .top-grid a.over.big { min-height: 350px; }
+    .top-grid a.over h3 { overflow-wrap: anywhere; }
+  }
+}
