@@ -1,0 +1,40 @@
+<!-- date: Wednesday, 23 December 2026 -->
+<!-- number: Nº 10 -->
+<!-- image: https://images.unsplash.com/photo-1558655146-364adaf1fcc9?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop -->
+<!-- alt: Two smartphones propped against the stand of a silver desktop monitor, the nearer one showing a weather and air-quality app headed Live data, with a green leaf at the edge of the frame -->
+<p class="lede">This week: how to give a coding agent a way to check its own work, picture-in-picture for a Flutter video call on Android and iOS, one small team&rsquo;s setup for building with agents, six patterns for agents that keep working after you stop typing, and a founder&rsquo;s forecast of how developer careers split in 2027.</p>
+
+<article class="pick">
+  <span class="kicker">Testing</span>
+  <h3><a href="https://addyo.substack.com/p/testing-for-coding-agents" target="_blank" rel="noopener">Testing for coding agents</a></h3>
+  <p class="src">Addy Osmani &middot; Elevate &middot; 20 December 2026</p>
+  <p>Addy Osmani&rsquo;s argument is simple: the most useful thing you can give a coding agent is a way to check its own work. A good check runs in one step, is fast and deterministic, and fails with a message that says what went wrong, such as the expected total next to the actual one. He works up from type checkers and linters through unit, integration and end-to-end tests to property-based tests and TLA+ specs, which he keeps for costly areas like payments, locking and retries. Two warnings stand out: an agent that writes both the code and its tests can get both wrong in the same way, and a flaky test is a bug to fix, not noise. The worked example uses Claude Code and Playwright, but the advice holds anywhere.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Mobile</span>
+  <h3><a href="https://www.freecodecamp.org/news/how-to-add-picture-in-picture-to-a-flutter-video-call-on-android-and-ios" target="_blank" rel="noopener">How to Add Picture-in-Picture to a Flutter Video Call on Android and iOS</a></h3>
+  <p class="src">Justice Nwogu &middot; freeCodeCamp &middot; 21 December 2026</p>
+  <p>Picture-in-picture looks like a small feature and turns out to need native code on both platforms. This tutorial goes through all of it for a Flutter video call. On Android that means the manifest flag, entering the floating window differently before and after API 31, back handling on Android 13, and stopping a file picker from triggering it by accident. On iOS it needs iOS 15, a background mode, and video frames passed from WebRTC into a native layer. The notes on what goes wrong are the best part: it does not work in the iOS simulator, and the other person sees your camera freeze unless Apple grants you a special entitlement. The demo is built on LiveKit, which has a free cloud tier, and the code is on GitHub.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Practice</span>
+  <h3><a href="https://wedgworth.dev/how-we-build-software-with-coding-agents/" target="_blank" rel="noopener">How We Build Software with Coding Agents</a></h3>
+  <p class="src">Patrick Altman &middot; Wedgworth Technology &middot; 19 December 2026</p>
+  <p>A short, concrete account of how one company team runs more than half a dozen Django and Vue apps with Claude Code and Cursor&rsquo;s cloud agents. Each app runs as one Docker Compose stack that people, agents and CI all start with the same make commands, and a worktree command gives every branch its own copy on free ports. Patrick Altman cut a 320-line CLAUDE.md down to a 124-line AGENTS.md that every agent reads, and adds a rule only when an agent would otherwise get it wrong, preferring a lint or a test to prose: one new test found 72 foreign keys across 45 Django admin pages breaking a house rule. Agents never merge; a person does. He openly recommends AppPack, his deployment host, through a referral link.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Agents</span>
+  <h3><a href="https://www.langchain.com/blog/patterns-for-building-persistent-agents" target="_blank" rel="noopener">Patterns for building persistent agents</a></h3>
+  <p class="src">Nathan Drezner &middot; LangChain Blog &middot; 19 December 2026</p>
+  <p>Most agents answer a request and stop. This long post describes six patterns for agents that live in a Slack workspace and keep working: watching a channel and staying quiet unless they can help, goals stored as files with a status and a next step, shared skills for recurring jobs, an hourly heartbeat, a nightly job that tidies the agent&rsquo;s notes into memory, and subagents that work while the lead agent keeps talking to you. The detail most worth borrowing is the attention budget: no more than one unprompted offer a day, a week&rsquo;s pause after an offer is ignored, and silence whenever the agent cannot tell when it last offered something. Every example is built on LangChain&rsquo;s own LangSmith Managed Agents product, but the patterns carry over.</p>
+</article>
+
+<article class="pick native">
+  <span class="kicker">Careers</span>
+  <h3><a href="https://daily.dev/posts/2027-is-the-year-developers-split-in-two-zh0htoeaj" target="_blank" rel="noopener">2027 is the year developers split in two</a></h3>
+  <p class="src">Ido Shamun &middot; on daily.dev &middot; 21 December 2026</p>
+  <p>Ido Shamun, who founded daily.dev, sets out a five-level ladder for how developers work with AI, adapted from one by Boris Cherny of Claude Code. It runs from writing code by hand at about ten pull requests a month, through running one agent, then five to ten at once, up to scheduled loops and swarms that ship hundreds or thousands. He expects most employed engineers to reach the middle levels by the end of 2027, and those who stay at the bottom to struggle. Read it as one founder&rsquo;s forecast, not evidence: he calls his percentages ballpark figures and admits pull requests are a rough measure. His points on engineers becoming generalists, and on taste counting for more than years served, are the useful part for career planning.</p>
+</article>
