@@ -195,7 +195,26 @@
   addEventListener('pointerdown', function first() { if (open) Snd.wake(); }, { passive: true }); addEventListener('keydown', function () { if (open) Snd.wake(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { inView = e[0].intersectionRatio > .35; }, { threshold: [0, .35, .7] }).observe(arc);
   addEventListener('resize', slide);
+  /* ---- the navbar slides away and comes back for a pointer at the top edge, a tap up there, or Tab ---- */
+  var nav = document.querySelector('.masthead');
+  if (alone && nav) (function () {
+    var cl = document.documentElement.classList, timer = 0, edge = make('button', 'arc-edge'); edge.type = 'button'; edge.setAttribute('aria-label', 'Show the site menu'); document.body.insertBefore(edge, document.body.firstChild);
+    function inside() { cl.add('nav-in'); clearTimeout(timer); }
+    function away(wait) { clearTimeout(timer); timer = setTimeout(function () { var t = nav.querySelector('.hut-toggle[aria-expanded="true"]'); if (t) t.click(); if (nav.contains(document.activeElement)) document.activeElement.blur(); cl.remove('nav-in'); }, wait); }
+    cl.add('nav-away');
+    if (keep('tthArcIn')) cl.remove('nav-in'); else { inside(); away(2200); }                    // seen once on arrival, so people know it is there
+    edge.addEventListener('click', function (e) { inside(); if (e.detail === 0) setTimeout(function () { var a = nav.querySelector('.wordmark'); if (a) a.focus(); }, 60); });
+    nav.addEventListener('focusin', inside); nav.addEventListener('focusout', function (e) { if (!nav.contains(e.relatedTarget) && !nav.matches(':hover')) away(200); });
+    var over = false;
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return; var on = e.clientY < 16 || nav.contains(e.target);
+      if (on) inside(); else if (over) away(380); over = on;
+    }, { passive: true });
+    addEventListener('pointerdown', function (e) { if (cl.contains('nav-in') && !nav.contains(e.target) && e.target !== edge) away(0); }, { passive: true });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && cl.contains('nav-in')) { away(0); if (open && tiles[at]) tiles[at].focus({ preventScroll: true }); } });
+  })();
+
   arc.classList.add('ready');
   // Already been in during this visit (or back from a game): straight to the console, on the same game.
-  var was = keep('tthArcAt'), link = location.hash.slice(1); if (by[link]) enter(link); else if (keep('tthArcIn')) enter(by[was] ? was : null); else stopIdle = L.idle(cv, still);
+  var was = keep('tthArcAt'), link = location.hash.slice(1); if (by[link]) enter(link); else if (keep('tthArcIn')) enter(by[was] ? was : null); else { stopIdle = L.idle(cv, still); setTimeout(function () { Sc.url(SHOW[0], by[SHOW[0]].cat, 1280, 720); Sc.url(SHOW[0], by[SHOW[0]].cat, 360, 360); }, 500); }      // the first backdrop, ready before the door opens
 })();
