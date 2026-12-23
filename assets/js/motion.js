@@ -214,8 +214,7 @@
         !image.src.startsWith('https://')) return;
     image.alt = '';
     if (image.matches('.top-photo, .learn-card img')) image.src = '/assets/img/chic.webp';
-    else if (image.matches('.bottom-photo, .connect-card img, .feature img, .story-card img')) image.src = '/assets/img/cohort_one_group_photo.png';
-    else image.src = '/assets/img/pexels-cottonbro-6803525.webp';
+    else image.src = '/assets/img/cohort_one_group_photo.png';
   }
   document.addEventListener('error', event => fallback(event.target), true);
   for (const image of document.images) {
