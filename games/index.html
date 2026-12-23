@@ -142,7 +142,10 @@
     </style>
     <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
     <link rel="stylesheet" href="/assets/css/account.css?v=1">
-    <link rel="stylesheet" href="/assets/css/arcade.css?v=1">
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=2">
+    <!-- One screen, no scrolling: the leaderboards, the directory, the notes and the footer are hidden, not removed.
+         To bring them back, delete the next line. They also show when scripts are off or the arcade cannot load. -->
+    <script>document.documentElement.classList.add('arc-only');</script>
 </head>
 
 <body class="v2p games">
@@ -301,7 +304,7 @@
     <script src="/assets/js/games-data.js?v=20261223"></script>
     <script src="/assets/js/arcade-scenes.js?v=1"></script>
     <script src="/assets/js/arcade-launch.js?v=1" defer></script>
-    <script src="/assets/js/arcade.js?v=1" defer></script>
+    <script src="/assets/js/arcade.js?v=2" defer onerror="document.documentElement.classList.remove('arc-only')"></script>
     <script src="/assets/js/games-live.js?v=20261224" defer></script>
     <script src="/assets/js/match.js?v=1"></script>
     <script src="/assets/js/games-arcade.js?v=20261224" defer></script>
