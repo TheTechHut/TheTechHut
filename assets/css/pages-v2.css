@@ -234,3 +234,113 @@
 @media(max-width:640px) { .v2p.games .gfilters { position:static } }
 .v2p #testimonials { scroll-margin-top:60px }
 @media(max-width:640px) { .v2p.games .aweek { text-align:left } }
+
+/* ---------- product sales pages (body.sell): one promise, the product in a frame, problem and
+   answer, what you get, steps, who it is for, one price, questions, buy ---------- */
+.sell header.hero { text-align:center; padding-bottom:0; overflow-x:clip; overflow-y:visible }
+.sell .pitch { max-width:900px; margin:0 auto }
+.sell header.hero h1 { font-size:clamp(37px,5.300vw,72px); margin-inline:auto }
+.sell header.hero .lede { max-width:660px; margin:0 auto 20px; font-size:clamp(16px,1.300vw,18px); line-height:1.7 }
+.sell .from { font:700 15px/1.4 Inter,sans-serif; color:#526579; margin:0 0 14px }
+.sell .from b { font:800 clamp(27px,2.700vw,36px)/1.2 'Plus Jakarta Sans',Inter,sans-serif; letter-spacing:-.04em; color:#0c7d62; margin-left:5px }
+.sell .from s { margin-left:7px; font-weight:500 }
+.sell header.hero .cta-row { justify-content:center }
+.sell header.hero .cta-row .btn { font-size:16px; padding:16px 30px }
+.sell .cta-note { margin-top:14px }
+.sell .proof { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:10px 30px; margin:26px 0 0; padding:0 }
+.sell .proof li { font-size:14px; color:#526579 }
+.sell .proof b { font:800 19px/1.2 'Plus Jakarta Sans',Inter,sans-serif; letter-spacing:-.03em; margin-right:5px }
+
+.sell .show { position:relative; max-width:1120px; margin:clamp(34px,4vw,54px) auto 0; padding:0 var(--gutter); text-align:left }
+.sell .show:before { content:""; position:absolute; inset:14% -2% -26px; z-index:0; border-radius:42% 58% 46% 54%/50%;
+  background:linear-gradient(140deg,#f6cd6b,#f0b745 45%,#71cfba) ; opacity:.55; filter:blur(2px) }
+.sell .win { position:relative; z-index:1; background:#fff; border:1px solid #d6e2df; border-radius:24px; overflow:hidden; box-shadow:0 30px 70px #102c4f2e,0 0 0 9px #ffffff8c }
+.sell .win > .bar { display:flex; align-items:center; gap:7px; padding:12px 18px; background:#f1f5f3; border-bottom:1px solid #e0e9e5; font:600 12.500px/1.4 Inter,sans-serif; color:#526579 }
+.sell .win > .bar i { width:11px; height:11px; border-radius:50%; background:#e8a99b } .sell .win > .bar i:nth-child(2) { background:#f2cd7c } .sell .win > .bar i:nth-child(3) { background:#8fd3b9 }
+.sell .win > .bar span { margin-left:9px } .sell .win > .bar em { margin-left:auto; font-style:normal; font-weight:700; color:#0c7d62 }
+.sell .win .in { padding:clamp(16px,2.200vw,30px) }
+.sell .win .two { display:grid; grid-template-columns:1fr 1fr }
+.sell .win .two > div { padding:clamp(16px,2.200vw,30px); min-width:0 } .sell .win .two > div + div { border-left:1px solid #e0e9e5; background:#f4fbf8 }
+.sell .win h4 { font:800 12px/1.4 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#526579; margin:0 0 14px }
+.sell .win .good h4 { color:#0c7d62 }
+.sell .win pre { margin:0; background:none; padding:0; color:#33475a; font:500 13px/1.75 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+.sell .win.dark .in { background:#0c2340 } .sell .win.dark pre { color:#cfe3ef } .sell .win.dark pre b { color:#7fe0bf; font-weight:600 }
+.sell .win mark { background:#ffe3dc; color:#8d2b16; border-radius:4px; padding:0 4px } .sell .win .good mark { background:#cdf1e2; color:#075a45 }
+.sell .live { border:0; margin:0; position:relative; max-height:430px; overflow:hidden }
+.sell .live.all { max-height:none }
+.sell .live:not(.all):after { content:""; position:absolute; inset:auto 0 0; height:120px; background:linear-gradient(#fff0,#fff) }
+.sell .live .liverow { font-size:15px; padding:12px 4px } .sell .live .liverow .co { font-size:16px }
+.sell .more { display:block; margin:12px auto 0; font:700 14px/1.4 Inter,sans-serif; background:none; border:0; color:#0c7d62; text-decoration:underline; cursor:pointer; padding:8px }
+.sell .stamp { font-size:12.500px; margin:10px 0 0 }
+.sell header.hero + .band, .sell .afterhero { padding-top:clamp(84px,8vw,124px) }
+.sell .center { text-align:center; margin-inline:auto } .sell .center p { margin-inline:auto }
+.sell .buyrow { text-align:center; margin-top:clamp(26px,3vw,40px) } .sell .buyrow .btn { font-size:15.500px; padding:15px 28px }
+
+.sell .vs { display:grid; grid-template-columns:1fr 1.150fr; gap:18px; align-items:stretch }
+.sell .vs > div { border-radius:22px; padding:clamp(22px,2.600vw,36px); border:1px solid var(--line); background:#fff }
+.sell .vs > div:last-child { background:linear-gradient(150deg,#e2f6ed,#f1fbf6); border-color:#b8e7d8 }
+.sell .vs h3 { font-size:22px; margin:0 0 6px }
+.sell .vs ul.ticks { margin-top:18px } .sell .vs ul.ticks li:last-child { margin-bottom:0 }
+
+.sell ol.how { list-style:none; margin:0; padding:0; counter-reset:h; display:grid; gap:26px }
+.sell ol.how li { counter-increment:h; position:relative; padding-left:70px; min-height:48px }
+.sell ol.how li:before { content:"0" counter(h); position:absolute; left:0; top:0; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:#0f3c5f; color:#fff; font:800 15px/1 Inter,sans-serif }
+.sell ol.how li:not(:last-child):after { content:""; position:absolute; left:23px; top:54px; bottom:-22px; width:2px; background:#cfe3dc }
+.sell ol.how h3 { font-size:20px; margin:0 0 5px } .sell ol.how p { margin:0; color:#526579; font-size:15.500px; line-height:1.65 }
+
+.sell .who { background:radial-gradient(circle at 88% 0,#21648b80,transparent 46%),linear-gradient(120deg,#0c2747,#143b67); color:#d0dceb }
+.sell .band.who { padding-block:clamp(48px,5.600vw,82px)!important }
+.sell .who h2 { color:#fff } .sell .who .eyebrow { color:#77d9ba }
+.sell .who ul { list-style:none; margin:0; padding:0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)) }
+.sell .who li { background:#ffffff12; border:1px solid #ffffff26; border-left:4px solid #19af87; border-radius:14px; padding:18px 20px; font-size:15px; line-height:1.6 }
+.sell .who li b { display:block; color:#fff; font-size:16.500px; margin-bottom:3px }
+
+.sell .pcard { max-width:560px; margin:0 auto; background:#fff; border:2px solid #19af87; border-radius:26px; padding:clamp(24px,3.400vw,44px); text-align:center; box-shadow:0 26px 60px #102c4f1f }
+.sell .pcard .tagx, .sell .tier .tagx { display:inline-block; background:#fff1d7; color:#6b4a08; font:800 11px/1.5 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; border-radius:30px; padding:6px 14px }
+.sell .pcard .amt, .sell .tier .amt { font:800 clamp(46px,5.400vw,68px)/1.1 'Plus Jakarta Sans',Inter,sans-serif; letter-spacing:-.055em; color:var(--ink); margin:12px 0 2px }
+.sell .pcard .amt small, .sell .tier .amt small { font-size:.42em; letter-spacing:-.02em; margin-right:5px; vertical-align:.42em }
+.sell .pcard s { color:#6b7c8c; font-size:17px; margin-right:4px }
+.sell .pcard .per, .sell .tier .per { color:#526579; font-size:14.500px; margin:0 }
+.sell .pcard ul.ticks { text-align:left; margin:24px 0; padding-top:22px; border-top:1px solid var(--line) }
+.sell .pcard .btn { display:block; width:100%; font-size:16.500px; padding:17px 24px }
+.sell .btn.buy { background:#0c7d62; border-color:#0c7d62; color:#fff } .sell .btn.buy:hover { background:#08664f; border-color:#08664f }
+.sell header.hero .cta-row .btn.buy:first-child { background:linear-gradient(115deg,#0c7d62,#12946f); border-color:#0c7d62 }
+.sell .pcard .safe { font-size:13.500px; color:#526579; margin:13px 0 0 }
+.sell .tiers { display:grid; gap:18px; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch }
+.sell .tier { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:24px; padding:30px 26px; text-align:center }
+.sell .tier.best { border:2px solid #19af87; box-shadow:0 24px 54px #102c4f1c }
+.sell .tier > .tagx { align-self:center } .sell .tier .amt { font-size:clamp(38px,4vw,52px) }
+.sell .tier ul.ticks { text-align:left; margin:20px 0 24px; flex:1 } .sell .tier .btn { display:block }
+
+.sell .faqs { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.sell .faqs > div { background:#fff; border:1px solid var(--line); border-radius:20px; padding:24px 26px }
+.sell .faqs h3 { font-size:18px; letter-spacing:-.02em; margin:0 0 7px } .sell .faqs p { margin:0; font-size:15px; line-height:1.68; color:#526579 }
+.sell .tablewrap { background:#fff; border:1px solid var(--line); border-radius:20px; padding:8px 24px }
+.sell .tablewrap thead tr { border-color:var(--line) } .sell .tablewrap td.co { font-size:15.500px; white-space:normal }
+.sell .doc { background:#fff; border:1px solid var(--line); border-radius:22px; padding:clamp(20px,2.600vw,34px); box-shadow:0 18px 44px #102c4f1a }
+.sell .doc .ex { float:right; font:700 11px/1.5 Inter,sans-serif; color:#526579; background:#f1f5f3; border-radius:20px; padding:3px 11px }
+.sell .doc h4 { font-size:22px; margin:0 0 2px } .sell .doc h5 { font:800 12px/1.4 Inter,sans-serif; letter-spacing:.06em; color:var(--ink); border-bottom:1px solid #b9c7cf; padding-bottom:5px; margin:20px 0 10px }
+.sell .doc p, .sell .doc li { font-size:14.500px; line-height:1.62; color:#33475a; margin:0 0 6px } .sell .doc ul { margin:0; padding-left:18px }
+.sell .chat { background:#eef5f1; } .sell .chat .msg { background:#fff; border-radius:4px 18px 18px 18px; padding:15px 18px; max-width:560px; box-shadow:0 2px 8px #102c4f14; font-size:14.500px; line-height:1.62; color:#33475a; margin:0 0 12px }
+.sell .chat .msg.me { margin-left:auto; background:#d8f5e6; border-radius:18px 4px 18px 18px; max-width:420px } .sell .chat .msg b { color:var(--ink) } .sell .chat .msg small { display:block; color:#0c7d62; font-weight:700; margin-bottom:3px }
+
+/* price and buy button that follow you once the hero is gone */
+.buybar { position:fixed; z-index:60; left:50%; bottom:16px; transform:translate(-50%,140%); display:flex; align-items:center; gap:18px; width:max-content; max-width:calc(100% - 24px);
+  background:#fffffff7; border:1px solid #d6e2df; border-radius:40px; padding:9px 10px 9px 24px; box-shadow:0 18px 46px #102c4f38; backdrop-filter:blur(12px); visibility:hidden; transition:transform .45s cubic-bezier(.22,1,.36,1),visibility .45s }
+.buybar.on { transform:translate(-50%,0); visibility:visible }
+.buybar p { margin:0; font:600 14px/1.35 Inter,sans-serif; color:#526579; white-space:nowrap } .buybar p b { color:var(--ink) }
+@media(prefers-reduced-motion:reduce) { .buybar { transition:none } }
+@media print { .buybar { display:none } }
+@media(max-width:860px) {
+  .sell .vs, .sell .tiers, .sell .faqs { grid-template-columns:minmax(0,1fr) }
+  .sell .tier.best { order:-1 }
+}
+@media(max-width:620px) {
+  .sell .win .two { grid-template-columns:minmax(0,1fr) } .sell .win .two > div + div { border-left:0; border-top:1px solid #e0e9e5 }
+  .sell .win { border-radius:18px } .sell .live { max-height:360px }
+  .sell .proof { gap:8px 20px }
+  .sell .tablewrap { padding:4px 18px }
+  .buybar { left:0; right:0; bottom:0; width:100%; max-width:none; transform:translateY(110%); border-radius:20px 20px 0 0; border-width:1px 0 0; padding:11px 16px calc(11px + env(safe-area-inset-bottom)); justify-content:space-between }
+  .buybar.on { transform:none } .buybar p span { display:none }
+  .sell ol.how li { padding-left:62px }
+}

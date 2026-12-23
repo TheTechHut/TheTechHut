@@ -31,9 +31,11 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
     <script src="/assets/js/motion.js?v=4"></script>
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=3">
 </head>
 
-<body>
+<body class="v2p sell ">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
@@ -43,48 +45,33 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/" aria-current="page">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#proof">The list</a><a href="#why">Why it's different</a><a href="/jobs/">Jobs board</a><a class="btn" href="#buy">Get the list</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap">
-            <span class="pill">Updated every morning · <span id="heroStamp">from live employer feeds</span></span>
-            <h1>Most &ldquo;remote&rdquo; jobs <em>won&rsquo;t hire you.</em></h1>
-            <p class="lede">
-                Remote, France. Remote, United States. Italy (Remote). Remote India. Every big remote
-                job board is full of roles that are only remote if you already have the right to work
-                in one particular country — and nobody tells you which is which until you have spent
-                an evening on the application.
-            </p>
-            <p class="lede">
-                So we scanned every live opening at the employers we track and sorted them by one
-                question: <b style="color:var(--ink)">will this company employ someone sitting in Nairobi?</b>
-            </p>
-
-            <div class="funnel">
-                <div class="fstep"><b id="nScanned">3,771</b><span>Live roles scanned</span></div>
-                <div class="fstep"><b id="nLocal">230</b><span>Kenya-based jobs</span></div>
-                <div class="fstep hero"><b id="nGlobal">492</b><span>Will employ you from Nairobi</span></div>
-                <div class="fstep"><b id="nCos">55</b><span>Companies, verified</span></div>
-            </div>
-
-            <div class="cta-row" style="margin-top:28px">
-                <a class="btn light" href="#buy">Get the list — KSh 500</a>
-                <a class="btn ghost" href="#proof">See who's on it</a>
-            </div>
-        </div>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Updated every morning &middot; <span id="heroStamp">from live employer feeds</span></span>
+            <h1>Find the remote jobs that <em>will hire you in Kenya.</em></h1>
+            <p class="lede">Most &ldquo;remote&rdquo; jobs only hire in one country. We check every live opening at the employers we track and keep the ones that will employ someone sitting in Nairobi.</p>
+            <p class="from">One payment of <b>KSh 500</b> <s>KSh 1,000</s></p>
+            <div class="cta-row"><a class="btn buy" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list &rarr;</a><a class="btn ghost" href="#live">See who&rsquo;s on it</a></div>
+            <p class="cta-note">M-Pesa or card &middot; access sent within minutes &middot; lifetime updates</p>
+            <ul class="proof"><li><b id="nScanned">7,735</b>live roles scanned</li><li><b id="nGlobal">534</b>will employ you from Nairobi</li><li><b id="nCos">68</b>companies</li><li><b id="nLocal">156</b>Kenya-based jobs too</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>Who is on the list today</span><em>Live</em></div><div class="in"><div class="live" id="live"><p>Loading today&rsquo;s counts&hellip;</p></div>
+                <button class="more" type="button" aria-controls="live" aria-expanded="false">Show every company</button>
+                <p class="stamp" id="stamp"></p></div></div></div>
     </header>
 
-    <section id="why">
+    <section class="band afterhero" id="problem">
         <div class="wrap">
-            <span class="eyebrow">Why this is not another remote job board</span>
-            <h2>The <span id="hScanned">3,771</span> to <span id="hGlobal">492</span> problem</h2>
-            <p class="tight" style="max-width:66ch">
-                Here is the thing that costs Kenyan developers the most time, and it is not a lack of
-                remote jobs. It is that "remote" has two completely different meanings and the job
-                boards use the same word for both.
-            </p>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>&ldquo;Remote&rdquo; rarely means you.</h2><p>Company names and counts above are free to check before you pay. The list adds the part that saves you the evenings.</p></div>
+            <div class="vs"><div data-reveal><h3>Searching on your own</h3><ul class="ticks no"><li>Remote, France. Remote, United States. Remote India. You find out you can&rsquo;t apply after you have applied.</li><li>The famous boards barely help: on the day we built this, one had 4 Kenya-eligible roles in 100 and another had none in 99.</li><li>Reposted listings that closed weeks ago.</li><li>No idea which hiring system will read your CV.</li></ul></div><div data-reveal><h3>With the list</h3><p class="copy">We answer one question for every opening: will this company employ someone in Nairobi?</p><ul class="ticks "><li><b>Every eligible company,</b> with the wording that proves it.</li><li><b>Role by role,</b> with the direct apply link.</li><li><b>The hiring system</b> each company uses, so you can prepare your CV for it.</li><li><b>Rebuilt every morning</b> from employers&rsquo; own systems.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list for KSh 500 &rarr;</a></div>
+        </div>
+    </section>
 
-            <div class="tablewrap" style="margin-top:24px">
+    <section class="band white" id="why">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Why it works</span><h2>The <span id="hScanned">7,735</span> to <span id="hGlobal">534</span> problem.</h2><p>Job boards use one word for two different things. This is how we read a posting.</p></div>
+            <div class="tablewrap">
                 <table>
                     <thead>
                         <tr>
@@ -132,94 +119,36 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="callout warn">
-                <b>The finding that surprised us.</b> We also checked the two aggregators most people
-                are told to use. On the day we built this, one returned 4 Kenya-eligible roles out of
-                100, and the other returned <b>none at all out of 99</b>. The roles that will actually
-                hire you are almost never on the famous remote job boards — they are on the companies'
-                own hiring systems, which is where we go and get them.
-            </div>
         </div>
     </section>
 
-    <section id="proof">
+    <section class="band after-white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>From payment to applying, today.</h2><p class="copy">No account and no app. Your private link opens the list on any phone or laptop.</p><div style="margin-top:24px"><a class="btn buy" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pay by M-Pesa or card</h3><p>KSh 500, once. Your access is sent within minutes.</p></li><li data-reveal><h3>Open your list</h3><p>See every company that will employ you from Kenya, role by role, with the location wording from the posting.</p></li><li data-reveal><h3>Apply on the employer&rsquo;s own site</h3><p>Each role has the direct link. Your list keeps updating every morning, and new companies appear in it by themselves.</p></li></ol></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>You want remote work from Kenya</b>and you are tired of guessing which postings are open to you.</li><li data-reveal><b>You are actively applying</b>and an evening saved per week is worth more than KSh 500.</li><li data-reveal><b>You work in engineering, data, support, sales, design or operations</b>the list covers all of these, not only developers.</li><li data-reveal><b>You are open to contract work</b>many of these companies pay through an employer-of-record or as a contractor.</li></ul></div></section>
+
+    <section class="band after-white" id="buy">
         <div class="wrap">
-            <span class="eyebrow">Live proof</span>
-            <h2>Who is on the list today</h2>
-            <p class="tight" style="max-width:62ch">
-                These counts are read from the same feed that generates the list, refreshed every
-                morning. Company names and counts are shown free — you can verify every one of them
-                yourself before you pay us anything. What the list adds is the role-by-role breakdown
-                and the direct apply link for each.
-            </p>
-
-            <div class="live" id="live">
-                <p style="color:var(--dim)">Loading today's counts…</p>
-            </div>
-            <p class="stamp" id="stamp"></p>
-
-            <div class="callout tip">
-                <b>One company is doing most of the work.</b> We are not going to pretend otherwise:
-                on 13 November 2026, a single employer accounted for 239 of the 492 eligible roles —
-                across engineering, support, sales, design and operations, all "home based". The list
-                tells you which one, and which of its roles are open to you right now. The other 54
-                are the ones you would never have found.
-            </div>
+            <div class="head center"><span class="eyebrow">Price</span><h2>One payment. Updates for life.</h2></div>
+            <div class="pcard" data-buy-here><span class="tagx">Launch price &middot; first 100 buyers</span>
+                <div class="amt"><small>KSh</small>500</div>
+                <p class="per"><s>KSh 1,000</s> one payment, no subscription</p>
+                <ul class="ticks "><li>Every company that will employ you from Kenya</li><li>Every open role, with the direct apply link</li><li>The hiring system behind each apply button</li><li>Updated every morning on the same private link</li></ul>
+                <a class="btn buy" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list</a>
+                <p class="safe">M-Pesa or card &middot; access sent within minutes</p></div>
         </div>
     </section>
 
-    <section id="buy">
+    <section class="band " id="faq">
         <div class="wrap">
-            <span class="eyebrow">Get it</span>
-            <h2>The Remote-From-Kenya List</h2>
-
-            <div class="buybox">
-                <span class="launch">Launch price · first 100 buyers</span>
-                <div style="margin-top:14px">
-                    <span class="was">KSh 1,000</span>
-                    <span class="now"><small>KSh</small> 500</span>
-                    <span class="per" style="color:var(--dim)">ONE PAYMENT · LIFETIME UPDATES</span>
-                </div>
-
-                <ul class="ticks">
-                    <li>Every company that will employ you from Kenya, with the wording that proves it</li>
-                    <li>Role by role, with the direct apply link — no reposted dead listings</li>
-                    <li>Which hiring system each one runs, so you know what your CV is up against</li>
-                    <li>Regenerated every morning from live feeds, not a PDF that rots</li>
-                    <li>Your link keeps working. New companies appear in it automatically.</li>
-                </ul>
-
-                <a class="btn light" data-pay="remote-list"
-                   data-pay-label="the Remote-From-Kenya List (KSh 500)"
-                   href="#" style="display:block;margin-top:24px">Get the list — KSh 500</a>
-                <p style="color:var(--dim);margin:12px 0 0">M-Pesa or card · access sent within minutes</p>
-            </div>
-
-            <div class="cards" style="margin-top:30px">
-                <div class="card">
-                    <span class="n">HONEST LIMITS</span>
-                    <h3>What this is not</h3>
-                    <p>Not a guarantee, not an introduction, and not a visa. It is a filtered list of live openings and the link to apply. The applying, the interviews and the timezone are still yours.</p>
-                </div>
-                <div class="card">
-                    <span class="n">GETTING PAID</span>
-                    <h3>You will need a way to be paid</h3>
-                    <p>Most of these companies pay through an employer-of-record or as a contractor. We keep a page of the services that work from Kenya — see <a href="/tools/" style="color:var(--accent)">tools</a>.</p>
-                </div>
-                <div class="card">
-                    <span class="n">BEFORE YOU APPLY</span>
-                    <h3>Fix the CV first</h3>
-                    <p>A global role gets hundreds of applications and every one is machine-read. The <a href="/cv-pack/" style="color:var(--accent)">free CV pack</a> covers the formatting; the <a href="/ats-pass/" style="color:var(--accent)">ATS Pass</a> does it for you.</p>
-                </div>
-            </div>
-
-            <div class="cta-row" style="margin-top:28px">
-                <a class="btn ghost" href="/shop/">Everything, bundled → KSh 1,500</a>
-                <a class="btn ghost" href="/jobs/">Browse the free board →</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>Does this guarantee me a job?</h3><p>No. It is a filtered list of live openings and the link to apply. The applying, the interviews and the time zones are still yours.</p></div><div data-reveal><h3>Is one company doing most of the work?</h3><p>A large part, yes. On 23 December 2026, Canonical had 237 of the 534 eligible roles, across engineering, support, sales, design and operations. The other 67 companies are the ones most people never find.</p></div><div data-reveal><h3>How would I get paid?</h3><p>Most of these companies pay through an employer-of-record or as a contractor. Our free <a href="/tools/">tools page</a> covers the services that work from Kenya.</p></div><div data-reveal><h3>Will my CV be good enough?</h3><p>A global role gets hundreds of applications and they are read by software first. The <a href="/cv-pack/">free CV pack</a> covers the formatting, or the <a href="/ats-pass/">ATS Pass</a> does it for you.</p></div><div data-reveal><h3>How often is it updated?</h3><p>Every morning, from employers&rsquo; own hiring systems. Your link stays the same.</p></div><div data-reveal><h3>Can I get it with your other products?</h3><p>Yes. The <a href="/shop/#bundle">Job Hunt Bundle</a> has this list, the CV Blueprint, an ATS Pass, the community database and three months of Early Access for KSh 1,500.</p></div></div>
         </div>
     </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Stop applying to jobs that can&rsquo;t hire you.</span><h2>Start with the ones that will.</h2><p>KSh 500 once. Or browse the <a href="/jobs/">free jobs board</a> first.</p></div><a class="btn" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy Remote-From-Kenya List"><p><span>Remote-From-Kenya List &middot; </span><b>KSh 500</b></p><a class="btn buy" href="#" data-pay="remote-list" data-pay-label="the Remote-From-Kenya List (KSh 500)">Get the list</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">

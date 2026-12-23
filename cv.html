@@ -32,33 +32,22 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=4">
     <script src="/assets/js/motion.js?v=4"></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=3">
     <style>
-        .reality { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-        .reality h2 { max-width: 20ch; }
-        .calc { background: var(--paper-2); border-top: 3px solid var(--ink); padding: 22px 24px 24px; }
-        .calc h3 { margin-bottom: 4px; }
-        .calc > p { font-size: 15.5px; color: var(--muted); }
-        .calc label { display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 18px 0 10px; }
-        .calc input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
-        .scale { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--dim); margin-top: 8px; }
-        .scale #salaryDisplay { font-size: 16px; font-weight: 600; color: var(--ink); }
-        .calc .figures { margin-top: 20px; grid-template-columns: 1fr 1fr; }
-        .calc .figures > div + div { border-left: 1px solid var(--rule); padding-left: 16px; }
-        .calc .figures b { font-size: 24px; }
-        .calc .figures b.ok { color: var(--green); }
-        .calc .figures span { margin: 0 0 6px; font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
-        #purchase .now { margin: 8px 0 2px; }
-        #payButton { display: block; width: 100%; margin-top: 18px; font-size: 16px; padding: 14px 20px; }
-        #purchase .paynote { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 10px 0 0; }
-        #purchase .delivery { border-top: 1px solid var(--rule); margin: 18px 0 0; padding-top: 14px; font-size: 15.5px; }
-        @media (max-width: 860px) { .reality { grid-template-columns: 1fr; gap: 32px; } }
-        @media (max-width: 420px) { .calc { padding: 18px 16px 20px; } .scale { font-size: 11.5px; } }
-    
+        .calc { background:#fff; border:1px solid var(--line); border-radius:24px; padding:clamp(22px,3vw,38px); box-shadow:0 18px 44px #102c4f1a; }
+        .calc h3 { font-size:22px; margin-bottom:4px; } .calc > p { display:none; }
+        .calc label { display:block; font-size:14px; color:#526579; margin:16px 0 12px; }
+        .calc input[type="range"] { width:100%; accent-color:#0c7d62; margin:0; }
+        .scale { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12.500px; color:#526579; margin-top:8px; }
+        .scale #salaryDisplay { font:800 21px/1.3 'Plus Jakarta Sans',Inter,sans-serif; color:var(--ink); }
+        .calc .figures { margin-top:22px; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); border-bottom:0; }
+        .calc .figures b { font:800 25px/1.3 'Plus Jakarta Sans',Inter,sans-serif; } .calc .figures b.ok { color:#0c7d62; }
+        .calc .figures span { margin:0 0 4px; font-size:13.500px; }
     </style>
-    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=2">
+    <script src="/assets/js/sell.js?v=1" defer></script>
 </head>
 
-<body>
+<body class="v2p sell ">
         <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
@@ -67,51 +56,56 @@
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#loss-aversion">The problem</a><a href="#features">What's inside</a><a href="#compare">Compared</a><a class="btn" href="#purchase">Get it &middot; KSh 250</a></div></nav>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Guide and templates for tech CVs</span>
+            <h1>Write a tech CV that <em>gets past the filter.</em></h1>
+            <p class="lede">Most tech CVs are read by software before a person sees them. This guide and its ready-to-edit templates show you exactly how to lay yours out.</p>
+            <p class="from">Yours for <b>KSh 250</b></p>
+            <div class="cta-row"><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint &rarr;</a><a class="btn ghost" href="#features">See what&rsquo;s inside</a></div>
+            <p class="cta-note">One payment &middot; delivered as soon as you pay &middot; secured by Paystack</p>
+            <ul class="proof"><li><b>Guide</b>how to write each section</li><li><b>Templates</b>clean and ready to edit</li><li><b>Formula</b>for bullets with numbers</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>cv-template.md</span><em>Example</em></div><div class="two"><div><h4>The template</h4><pre># Your Name
+Nairobi, Kenya | email | GitHub
 
-    <header class="hero" id="main">
-        <div class="wrap hut-split">
-        <div>
-            <span class="pill">Over 1,420 tech careers optimised in Kenya</span>
-            <h1>Your tech stack is elite. Your CV shouldn&rsquo;t <em>hold you back.</em></h1>
-            <p class="lede">
-                Most tech CVs are read by an applicant tracking system before a person ever sees
-                them. This guide and its plain markdown templates show you how to lay yours out so
-                it gets past the ATS filter and into an interview.
-            </p>
-            <div class="cta-row">
-                <a class="btn light" href="#purchase">Get instant access &mdash; KSH 250</a>
-                <a class="btn ghost" href="#loss-aversion">Read the strategy</a>
-            </div>
-            <p class="cta-note">Instant delivery &middot; One-time payment &middot; Paystack verified</p>
-        </div>
-        <div class="hut-stage duo" aria-hidden="true">
-            <div class="blob"></div>
-            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&amp;fit=crop&amp;w=1000&amp;q=82">
-            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1604933762021-54a5858c9832?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
-            <div class="sticker">Build your CV<strong>Draft · Edit · Apply</strong></div>
-        </div>
-    </div>
+## Summary
+[Role] with [X] years in [stack].
+
+## Experience
+**Job title**, Company
+MM/YYYY - Present
+- Did [X], measured by [Y],
+  by doing [Z]</pre></div><div class="good"><h4>How yours reads</h4><pre>Sample Candidate
+Nairobi, Kenya | email | GitHub
+
+SUMMARY
+Frontend developer with 3 years in
+<mark>React</mark> and <mark>TypeScript</mark>.
+
+EXPERIENCE
+Frontend Developer, Company ABC
+03/2023 - Present
+- Reduced load time <mark>by 22%</mark> by
+  splitting the main bundle</pre></div></div></div></div>
     </header>
 
-    <section id="loss-aversion">
-        <div class="wrap reality">
-            <div>
-                <span class="eyebrow">The reality check</span>
-                <h2>Every automated rejection is a missed KSH 150,000+ salary step.</h2>
-                <p>
-                    When you apply for remote or local tech roles, your CV is processed by an
-                    <b>Applicant Tracking System (ATS)</b> before a human engineer ever looks at it.
-                    If your layout, the way your project stack parses, or your metrics are off, you
-                    get filtered out instantly.
-                </p>
-                <div class="callout warn">
-                    <b>The truth:</b> you don&rsquo;t need a longer career history. You need a layout
-                    that gets through the automated screening.
-                </div>
-            </div>
+    <section class="band afterhero" id="loss-aversion">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">The problem</span><h2>Your skills aren&rsquo;t the issue. The layout is.</h2></div>
+            <div class="vs"><div data-reveal><h3>A typical tech CV</h3><ul class="ticks no"><li>Graphics and tables that break when software reads them.</li><li>&ldquo;Responsible for coding features&rdquo; says nothing about you.</li><li>The stack is buried on page two.</li><li>Recruiter searches never find your profile.</li></ul></div><div data-reveal><h3>With the blueprint</h3><p class="copy">You don&rsquo;t need a longer career history. You need a layout that gets through the screening.</p><ul class="ticks "><li><b>A text-first layout</b> that hiring software can read.</li><li><b>Bullets with numbers,</b> using the X-Y-Z formula.</li><li><b>Your stack first,</b> where people look.</li><li><b>The right keywords,</b> written the way recruiters search.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint for KSh 250 &rarr;</a></div>
+        </div>
+    </section>
 
-            <div class="calc">
+    <section class="band white" id="features">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">What&rsquo;s inside</span><h2>Written for tech, not for everyone.</h2><p>For engineers, frontend and mobile developers, and data professionals.</p></div>
+            <div class="g3"><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15"/></svg></span><h3>Keyword alignment</h3><p>How hiring software reads keywords, and how to present tech like Flutter, React and Android so a recruiter&rsquo;s search finds you.</p></article><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8"/><path d="M15 7h6v6"/></svg></span><h3>The X-Y-Z formula</h3><p>Turn a list of duties into results: what you did, how it was measured and how you did it.</p></article><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.3 8.500 1.800 2-1.500 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><h3>Clean templates</h3><p>Minimal markdown templates that read cleanly in software and are quick for a person to scan.</p></article></div><div class="buyrow"><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint &rarr;</a></div>
+        </div>
+    </section>
+
+    <section class="band after-white" id="worth"><div class="wrap duo-grid"><div><span class="eyebrow">Worth doing now</span><h2>What is a better job worth to you?</h2><p class="copy">Slide to the monthly salary you are aiming for. It shows what one week at that salary is worth, next to the price of the guide.</p><div style="margin-top:24px"><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint &rarr;</a></div></div><div class="calc">
                 <h3>What a filtered CV costs you</h3>
                 <p>Move the slider to your target salary to see what each week with a low-converting CV is worth.</p>
                 <label for="salaryRange">Target monthly tech salary (KSH)</label>
@@ -126,103 +120,35 @@
                     <div><span>Weekly missed value</span><b id="weeklyLoss">KSH 41,538</b></div>
                     <div><span>Your investment today</span><b class="ok">KSH 250</b></div>
                 </div>
-            </div>
+            </div></div></section>
+
+    <section class="band white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>From blank page to sent, tonight.</h2><p class="copy">Everything is text you can edit in any editor, Google Docs or Word.</p><div style="margin-top:24px"><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pay KSh 250</h3><p>Checkout is handled by Paystack.</p></li><li data-reveal><h3>Open the guide and templates</h3><p>You are taken straight to them as soon as you pay.</p></li><li data-reveal><h3>Fill in, check and apply</h3><p>Swap in your own work, follow the checklist and send it.</p></li></ol></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>You are a developer or data person</b>applying for local or remote tech roles.</li><li data-reveal><b>You are writing your first tech CV</b>and want a structure that works.</li><li data-reveal><b>You have a designed CV</b>that looks good and gets no replies.</li><li data-reveal><b>You would rather do it yourself</b>than pay someone to write it for you.</li></ul></div></section>
+
+    <section class="band after-white" id="purchase">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Price</span><h2>Less than lunch in town.</h2></div>
+            <div class="pcard" data-buy-here><span class="tagx">One payment</span>
+                <div class="amt"><small>KSh</small>250</div>
+                <p class="per">no subscription</p>
+                <ul class="ticks "><li>The guide: how to craft a winning tech CV</li><li>Clean markdown CV templates, ready to edit</li><li>The core optimisation guidelines</li><li>Delivered as soon as you pay</li></ul>
+                <button id="payButton" class="btn buy" type="button">Get the guide and templates</button>
+                <p class="safe">Secure payment by Paystack</p></div>
         </div>
     </section>
 
-    <section id="features">
+    <section class="band " id="faq">
         <div class="wrap">
-            <span class="eyebrow">What is inside</span>
-            <h2>What the blueprint covers</h2>
-            <p class="tight" style="max-width:62ch">
-                Frameworks written specifically for engineers, frontend developers and data
-                professionals, not general advice for every job-seeker.
-            </p>
-            <div class="cards">
-                <div class="card">
-                    <span class="n">01 &middot; Keywords</span>
-                    <h3>ATS keyword alignment</h3>
-                    <p>A complete breakdown of how applicant tracking systems read keywords, and how to
-                       present cross-platform tech like <b>Flutter, React, and Android SDKs</b> so a
-                       recruiter&rsquo;s search turns up your profile.</p>
-                </div>
-                <div class="card">
-                    <span class="n">02 &middot; Bullet points</span>
-                    <h3>The X-Y-Z quantified formula</h3>
-                    <p>Stop listing passive job responsibilities. Use Google&rsquo;s X-Y-Z format to put a
-                       number on each point, e.g. <i>&ldquo;Reduced bundle initialization delays by 22% using
-                       Tailwind CSS&rdquo;</i>.</p>
-                </div>
-                <div class="card">
-                    <span class="n">03 &middot; Templates</span>
-                    <h3>Clean markdown blueprints</h3>
-                    <p>No over-styled graphical layouts that break scanning software. You get minimal,
-                       semantic templates that parse cleanly and are quick for a person to scan.</p>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>How do I get it?</h3><p>After you pay you are taken straight to the templates and the guidelines.</p></div><div data-reveal><h3>What format are the templates?</h3><p>Markdown: plain text you can edit anywhere and paste into Google Docs or Word.</p></div><div data-reveal><h3>Is there a free option?</h3><p>Yes. The <a href="/cv-pack/">CV Pack</a> covers which system each major Kenyan employer uses, the formatting rules and a CV skeleton. The blueprint goes further on wording and tech keywords.</p></div><div data-reveal><h3>Can you do it for me?</h3><p>Yes. With the <a href="/ats-pass/">ATS Pass</a> we rewrite your CV for one role in 24 hours, for KSh 1,000.</p></div></div>
         </div>
     </section>
 
-    <section id="compare">
-        <div class="wrap">
-            <div class="section-head"><h2>How this approach compares</h2></div>
-            <div class="tablewrap" style="border-top:0">
-                <table class="compare">
-                    <thead>
-                        <tr>
-                            <th>What is judged</th>
-                            <th>A typical CV</th>
-                            <th>The Tech Hut Blueprint</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="co">Algorithmic scoring</td>
-                            <td class="no" data-label="A typical CV">Breaks on graphics and tables</td>
-                            <td class="yes" data-label="The Tech Hut Blueprint">100% text-parsed semantic layout</td>
-                        </tr>
-                        <tr>
-                            <td class="co">Bullet points</td>
-                            <td class="no" data-label="A typical CV">&ldquo;Responsible for coding features&rdquo;</td>
-                            <td class="yes" data-label="The Tech Hut Blueprint">Quantified X-Y-Z impact metrics</td>
-                        </tr>
-                        <tr>
-                            <td class="co">Recruiter attention</td>
-                            <td class="no" data-label="A typical CV">Recruiter drops out in 6 seconds</td>
-                            <td class="yes" data-label="The Tech Hut Blueprint">Dense stack summary first</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <section id="purchase">
-        <div class="wrap">
-            <span class="eyebrow">Get the guide</span>
-            <h2>How to Craft a Winning CV</h2>
-            <p class="tight" style="max-width:56ch">The guide and the markdown templates, for less than a
-               single cup of coffee at Java House.</p>
-            <div class="bundle">
-                <div>
-                    <h3 style="font-size:20px">What you get</h3>
-                    <ul class="ticks">
-                        <li>The guide: how to craft a winning tech CV</li>
-                        <li>Clean markdown CV blueprints, ready to edit</li>
-                        <li>The core optimisation guidelines</li>
-                    </ul>
-                    <p class="delivery"><b>Immediate delivery:</b> after checking out successfully you are
-                       redirected straight to your full markdown blueprints and the core optimisation guidelines.</p>
-                </div>
-                <div class="right">
-                    <span class="pill">One-time payment</span>
-                    <span class="now"><small>KSH</small> 250</span>
-                    <button id="payButton" class="btn light">Get the guide and templates</button>
-                    <p class="paynote">Secure transaction managed via Paystack</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your next application is coming.</span><h2>Send it with a better CV.</h2><p>KSh 250, once. Also included in the <a href="/shop/#bundle">Job Hunt Bundle</a>.</p></div><a class="btn" href="https://paystack.shop/pay/tpzhsf8a1w">Get the blueprint &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy The CV Blueprint"><p><span>The CV Blueprint &middot; </span><b>KSh 250</b></p><a class="btn buy" href="https://paystack.shop/pay/tpzhsf8a1w">Get it now</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">
