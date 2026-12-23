@@ -228,5 +228,9 @@
 .v2p.games .game .tags .amark { background:none; padding:0 }
 .v2p.games .game .tags span.here { background:#def5ea; border-color:#b8e7d8; color:#08664f }
 .v2p.games .game .btn.ghost { background:var(--ink); border-color:var(--ink); color:#fff }
+/* no dead button when the leaderboards could not load */
+.v2p.games:has(#arcade[hidden]) .cta-row a[href="#arcade"] { display:none }
 .v2p.games #why { border:0; padding:clamp(44px,5vw,72px) 0 }
 @media(max-width:640px) { .v2p.games .gfilters { position:static } }
+.v2p #testimonials { scroll-margin-top:60px }
+@media(max-width:640px) { .v2p.games .aweek { text-align:left } }
