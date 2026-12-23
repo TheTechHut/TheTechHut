@@ -160,6 +160,7 @@
       var p = this.oldArcade(); if (!p) return Promise.resolve(me);
       return authed('arcade', { pid: p.pid, sig: p.sig, name: p.name }).then(function (j) { set(ARCADE, null); return keep(j); });
     },
+    dashboard: function () { return authed('me', { full: true }).then(function (j) { keep(j); return { games: j.games, prompts: j.prompts }; }); },
     download: function () { return authed('export'); },
     close: function () { return authed('close', { confirm: 'DELETE' }).then(function () { forget(); }); },
     signOut: function () { forget(); if (window.google && window.google.accounts) window.google.accounts.id.disableAutoSelect(); }

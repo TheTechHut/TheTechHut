@@ -23,7 +23,7 @@
  *   /account/login    { email, next, website }     -> { ok }             email a link back to `next`
  *   /account/google   { credential, next }         -> { session, user } | { check: true } (link emailed)
  *   /account/session  { t }                        -> { session, user }  swap a link
- *   /account/me                                    -> { user, profile, saved, arcade }
+ *   /account/me       { full? }                    -> { user, profile, saved, arcade }, and with full: games, prompts
  *   /account/save     { profile: {…}, name? }      -> the same
  *   /account/job      { job, on }                  -> { saved }
  *   /account/arcade   { pid, sig? }                -> the same as me; moves this browser's play time in
@@ -325,7 +325,18 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
   const u = await session(env, b.session, now);
   if (!u) return json({ error: 'signin' }, 401, origin);
 
-  if (route === 'me') return json(await everything(env, await call(env, { op: 'acct', uid: u.id })), 200, origin);
+  if (route === 'me') {
+    const out = await everything(env, await call(env, { op: 'acct', uid: u.id }));
+    if (b.full === true) {        // the dashboard (/account/) also shows play time and prompts
+      const [games, market] = await Promise.all([
+        out.arcade && env.GAME_STATS ? arcadeOp(env, { op: 'card', pid: out.arcade.pid }).catch(() => null) : null,
+        call(env, { op: 'me', uid: u.id })]);
+      out.games = (games && games.me) || null;
+      out.prompts = { mine: (market.mine || []).map((p) => ({ title: p.title, price: p.price, sales: p.sales || 0, hidden: !!p.hidden, path: p.path })),
+        bought: (market.bought || []).map((p) => ({ title: p.title, amount: p.amount || 0, at: p.at, path: p.path })) };
+    }
+    return json(out, 200, origin);
+  }
 
   if (route === 'save') {
     const p = b.profile && typeof b.profile === 'object' ? { ...b.profile } : {};

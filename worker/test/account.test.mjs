@@ -148,6 +148,16 @@ await t('matching respects place and level, and whole words', () => {
 });
 
 console.log('games');
+await t('the dashboard gets play time and prompts only when it asks, without prompt text', async () => {
+  const e = env(), a = await byEmail(e, 'j@example.com'), other = await byEmail(e, 'k@example.com');
+  const who = (await call(e, '/account/save', { session: a.session, profile: { nick: 'Dash B' } })).body.arcade;
+  await play(e, 'doom', 60, who);
+  await call(e, '/market/save', { session: a.session, title: 'My free prompt here', desc: 'It does something useful for you.', cat: 'other', model: 'any', preview: '', body: 'SECRET body that is long enough to be accepted.', price: 0 });
+  const lite = (await call(e, '/account/me', { session: a.session })).body; assert.ok(!('games' in lite) && !('prompts' in lite));
+  const full = (await call(e, '/account/me', { session: a.session, full: true })).body;
+  assert.equal(full.games.secs, 60); assert.equal(full.prompts.mine.length, 1); assert.ok(!JSON.stringify(full).includes('SECRET'));
+  const theirs = (await call(e, '/account/me', { session: other.session, full: true })).body; assert.equal(theirs.games, null); assert.equal(theirs.prompts.mine.length, 0);
+});
 await t('nobody is on the boards until they choose a name', async () => {
   const e = env(), a = await byEmail(e, 'j@example.com');
   assert.equal((await call(e, '/account/me', { session: a.session })).body.arcade, null);
