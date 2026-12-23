@@ -1,7 +1,41 @@
 {
- "updated": "2026-12-22T10:22:51.528Z",
- "count": 102,
+ "updated": "2026-12-23T10:14:56.108Z",
+ "count": 104,
  "ended": [
+  {
+   "ended": "2026-12-23",
+   "page": "codegeist-2026-build-with-context-ship-with-confidence-31572",
+   "title": "Codegeist 2026: Build with context. Ship with confidence.",
+   "host": "Atlassian",
+   "place": "Online",
+   "starts": "2026-10-27",
+   "ends": "2026-12-22",
+   "deadline": "2026-12-22",
+   "url": "https://codegeist2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Enterprise",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-23",
+   "page": "larpathon-32390",
+   "title": "Larpathon",
+   "host": "Ronak Sarda",
+   "place": "Online",
+   "starts": "2026-12-22",
+   "ends": "2026-12-22",
+   "deadline": "2026-12-22",
+   "url": "https://larpathon1.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Open Ended",
+    "Beginner Friendly"
+   ]
+  },
   {
    "ended": "2026-12-21",
    "page": "accessed-hacks-31795",
