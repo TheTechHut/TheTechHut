@@ -21,6 +21,7 @@
     var u = (D.ART || {})[slug];
     return (art[slug] = !u ? Promise.resolve(null) : new Promise(function (ok) { var i = new Image(); i.referrerPolicy = 'no-referrer'; i.decoding = 'async'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }));
   }
+  var alone = document.documentElement.classList.contains('arc-only');      // nothing below to scroll to
   function css(u) { return u ? 'url("' + u + '")' : 'none'; }
 
   /* ---- shelves ---- */
@@ -151,7 +152,7 @@
     if (!open || busy || e.ctrlKey || e.metaKey || e.altKey || !inView) return; var a = document.activeElement, mine = arc.contains(a);
     if (a && a !== document.body && !mine) return; if (a && a.closest && a.closest('.arc-tabs') && (e.key === 'Enter' || e.key === ' ')) return;
     if (e.key === 'ArrowRight') to(at + 1); else if (e.key === 'ArrowLeft') to(at - 1);
-    else if (mine && e.key === 'ArrowDown') toShelf(shelf + 1); else if (mine && e.key === 'ArrowUp') toShelf(shelf - 1);
+    else if ((mine || alone) && e.key === 'ArrowDown') toShelf(shelf + 1); else if ((mine || alone) && e.key === 'ArrowUp') toShelf(shelf - 1);
     else if (e.key === 'Enter' && track.contains(a)) $('.arc-play').click(); else if (e.key.toLowerCase() === 'r') surprise(); else return; e.preventDefault(); if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && tiles[at]) tiles[at].focus({ preventScroll: true });
   });
   var held = {}, padded = false;
@@ -196,5 +197,5 @@
   addEventListener('resize', slide);
   arc.classList.add('ready');
   // Already been in during this visit (or back from a game): straight to the console, on the same game.
-  var was = keep('tthArcAt'); if (keep('tthArcIn')) enter(by[was] ? was : null); else stopIdle = L.idle(cv, still);
+  var was = keep('tthArcAt'), link = location.hash.slice(1); if (by[link]) enter(link); else if (keep('tthArcIn')) enter(by[was] ? was : null); else stopIdle = L.idle(cv, still);
 })();

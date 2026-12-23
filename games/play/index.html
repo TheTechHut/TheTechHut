@@ -69,7 +69,7 @@
         @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
         @media (max-width: 560px) { .pbar .wordmark > span { display: none; } .pact a.all { display: none; } .plive { display: none; } .pme { display: none; } }
     </style>
-    <link rel="stylesheet" href="/assets/css/arcade.css?v=1">
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=2">
 </head>
 
 <body>
@@ -88,12 +88,12 @@
     <script src="/assets/js/arcade-scenes.js?v=1"></script>
     <script src="/assets/js/games-live.js?v=20261027b" defer></script>
     <script>
-    // Arcade chip in the player bar: your rank and time this month, or an invitation to join.
+    // Arcade chip in the player bar: your rank and time this month, for players who have joined.
     window.addEventListener('DOMContentLoaded', function () {
         var el = document.getElementById('pme');
         if (!el || !window.TTHArcade || !document.documentElement.getAttribute('data-game')) return;
         TTHArcade.onUpdate(function (d, p) {
-            if (!p) { el.textContent = 'Join the leaderboard'; el.className = 'pme join'; el.hidden = false; return; }
+            if (!p) return;      // no invitation to join while the leaderboards on /games/ are hidden
             if (!d.me) return;
             var m = Math.floor(d.me.secs / 60);
             el.textContent = (d.me.rank ? '#' + d.me.rank + ' · ' : '') + m + ' min this month';
