@@ -1735,5 +1735,15 @@
    "category": "AI",
    "image": "https://images.unsplash.com/photo-1632454005865-1ea2afe2074f?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "how-payment-gateways-work-kenya",
+  "date": "2027-02-06",
+  "card": {
+   "title": "How Payment Gateways and Aggregators Work in Kenya",
+   "excerpt": "A look at how gateways like Pesapal and Mastercard connect Kenyan businesses to M-Pesa, Airtel Money, and card rails under Central Bank oversight.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1734255026082-82fdc81991f0?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
