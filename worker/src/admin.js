@@ -15,6 +15,11 @@
  *   /admin/prompt        { session, id, action }     -> { ok }       hide | restore | clear (reports)
  *   /admin/resend        { session, uid, pid, who }  -> { ok }       resend a purchase email (buyer | seller)
  *   /admin/event-delete  { session, id }             -> { ok }       remove an event posted on /events/
+ *   /admin/welcome-test  { session }                 -> { ok }       the new-account welcome email, sent to the signed-in admin
+ *   /admin/follow        { session }                 -> every follow-up email with its results, and the enquiries (followups.js)
+ *   /admin/follow-switch { session, key, on }        -> { ok }       switch one follow-up on or off
+ *   /admin/follow-test   { session, key }            -> { ok }       a sample with made-up details, to the signed-in admin
+ *   /admin/lead          { session, id, action }     -> { ok }       new | talking | booked | closed | results | delete
  *   /admin/abandoned     { session }                 -> { checkouts }  unfinished Paystack checkouts (see abandoned.js)
  *   /admin/remind        { session, keys }           -> sample reminder to the signed-in admin (sending is automatic)
  *
@@ -25,11 +30,14 @@
  * Site freshness (data files, GitHub Actions, scheduled articles) is read by
  * the page itself from public URLs and needs nothing here.
  */
-import { sign, unsign, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
+import { sign, unsign, brevo, nameFromEmail, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
 import { abandonedList, sendReminders } from './abandoned.js';
+import { accountWelcome } from './account.js';
+import { adminFollow } from './followups.js';
+import { sample } from './followup-mails.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -64,6 +72,33 @@ export function adminLoginEmail(link) {
 
 /* ------------------------------------------------------------- sections */
 
+/**
+ * Everyone with an account, and how many joined on each Nairobi day from the first one to today
+ * (days with nobody are there too, as 0). Closed accounts are erased, so they leave these counts.
+ */
+export function accountsSummary(members, now) {
+  const dayOf = (t) => new Date(t + 3 * 60 * MIN).toISOString().slice(0, 10);
+  const by = {};
+  let first = now;
+  for (const u of members) {
+    const at = Number(u.created) || 0;
+    if (!at) continue;
+    by[dayOf(at)] = (by[dayOf(at)] || 0) + 1;
+    first = Math.min(first, at);
+  }
+  const today = dayOf(now), daily = [];
+  let total = members.filter((u) => !Number(u.created)).length;            // no date: in the total from the start
+  for (let t = first; ; t += DAY) {
+    const day = dayOf(t) > today ? today : dayOf(t);
+    total += by[day] || 0;
+    daily.push({ day, n: by[day] || 0, total });
+    if (day === today) break;
+  }
+  const last = (days, before = 0) => daily.slice(Math.max(0, daily.length - days - before), daily.length - before).reduce((s, d) => s + d.n, 0);
+  return { total: members.length, today: last(1), last7: last(7), prev7: daily.length > 7 ? last(7, 7) : null, last30: last(30),
+    waiting: members.filter((u) => u.waiting).length, daily: daily.slice(-730) };
+}
+
 function marketSummary(m, now) {
   if (m.error) return m;
   const sales = m.purchases.slice().sort((a, b) => b.at - a.at);
@@ -95,6 +130,7 @@ function marketSummary(m, now) {
       commission: Math.round(revenue * COMMISSION_PERCENT) / 100,
       unmailed: sales.filter((s) => !s.mailed || !s.sellerMailed).length,
     },
+    accounts: accountsSummary(m.members, now),
     members: m.members.sort((a, b) => b.created - a.created).slice(0, 200),
     prompts: m.prompts.sort((a, b) => (b.reports - a.reports) || (b.created - a.created)),
     sales: sales.slice(0, 200),
@@ -258,6 +294,21 @@ export async function handleAdmin(req, env, url, origin, deps) {
     if (b.status) return json({ announcements: await announcementStatus(env) }, 200, origin);
     const r = await sendAnnouncement(env, aid, b.test ? { testTo: s.e } : { batch: 25 });
     return json(r, r.error ? 400 : 200, origin);
+  }
+  if (route === 'welcome-test') {
+    const sent = await brevo(env, s.e, accountWelcome({ name: nameFromEmail(s.e) }), 'account-welcome-test');
+    return sent ? json({ ok: true }, 200, origin) : json({ error: 'Could not send it. Brevo may be down.' }, 502, origin);
+  }
+  if (route === 'follow-test') {
+    const mail = sample(String(b.key || ''), nameFromEmail(s.e));
+    if (!mail) return json({ error: 'Unknown email.' }, 400, origin);
+    const sent = await brevo(env, s.e, mail, 'fu-sample');
+    return sent ? json({ ok: true }, 200, origin) : json({ error: 'Could not send it. Brevo may be down.' }, 502, origin);
+  }
+  if (['follow', 'follow-switch', 'lead'].includes(route)) {
+    if (!env.MARKET) return json({ error: 'MARKET is not bound' }, 503, origin);
+    const r = await settled(() => adminFollow(env, route, b, s.e, now));
+    return json(r, r && r.error ? 400 : 200, origin);
   }
   if (route === 'abandoned') {
     return json(await settled(async () => ({ checkouts: await abandonedList(env, deps.products || {}, now) })), 200, origin);

@@ -182,7 +182,7 @@ function page(j, slug, body, hasCard) {
     '  <p class="lede">' + esc(j.company) + '</p>\n' +
     '  <p>' + meta.map(esc).join(' &middot; ') + '</p>\n' +
     (body ? '  <div class="role-body">' + body + '</div>\n' : j.excerpt ? '  <p>' + esc(j.excerpt) + '</p>\n' : '') +
-    '  <p><a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow" data-apply data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '">Apply on ' + esc(j.company) + '’s careers page</a></p>\n' +
+    '  <p><a class="btn" href="' + esc(j.url) + '" target="_blank" rel="noopener nofollow" data-apply data-id="' + esc(String(j.id)) + '" data-loc="' + esc(j.location || '') + '" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '">Apply on ' + esc(j.company) + '’s careers page</a></p>\n' +
     '  <p style="font-size:14px">' + (body ? 'Description as published by ' + esc(j.company) + ' on its own careers page. The application form is there. ' : 'The full description and the application form are on ' + esc(j.company) + '’s own site. ') +
     (j.region === 'Remote' ? 'Remote roles often limit which countries can apply: check the list of eligible countries there. ' : '') +
     'The Tech Hut does not take applications, and no employer pays to be listed here. Check the closing date there before you apply.</p>\n' +

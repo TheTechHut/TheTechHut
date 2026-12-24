@@ -2,7 +2,8 @@
  *
  *   TTHAccount.me()            { user, profile, saved } or null. Drawn from this browser first, then refreshed.
  *   TTHAccount.open({ why, next })   the sign-in window: Google, or a link by email
- *   TTHAccount.save({ profile, name })  .job(job, on)  .isSaved(id)  .bringArcade()  .signOut()
+ *   TTHAccount.save({ profile, name })  .job(job, on)  .isSaved(id)  .applied(id, status)  .emails({ follow, news })  .bringArcade()  .signOut()
+ *   <a data-apply data-id data-title data-co data-loc data-page>   a job's Apply link: remembered for members (not hackathons, which have no data-id)
  *   document 'tth:account'     fires whenever the member or their choices change
  *   <a href="/account/" data-join="why" data-next="/account/#jobs">   opens the sign-in window; without this script it is a link
  *   data-guests                 on anything only for people who have not signed in (html.member hides it)
@@ -33,7 +34,7 @@
   function authed(path, body) { body = body || {}; body.session = get(KEY); return post(path, body); }
   function tell() { drawNav(); document.dispatchEvent(new CustomEvent('tth:account', { detail: me })); }
   function keep(j) {
-    me = { user: j.user, profile: j.profile, saved: j.saved, arcade: j.arcade };
+    me = { user: j.user, profile: j.profile, saved: j.saved, applied: j.applied || [], emails: j.emails || { follow: true, news: false }, arcade: j.arcade };
     set(COPY, JSON.stringify({ t: Date.now(), me: me }));
     // On the leaderboard as this member. A nickname this browser had before stays until they choose to bring it along.
     var p = parse(get(ARCADE));
@@ -83,10 +84,11 @@
   function build() {
     dlg = document.createElement('dialog'); dlg.className = 'acc-dlg'; dlg.setAttribute('aria-labelledby', 'accTitle');
     dlg.innerHTML = '<button class="acc-x" type="button" aria-label="Close">&times;</button><p class="acc-kick">Your Tech Hut account</p><h2 id="accTitle">Sign in or join</h2><p class="acc-why"></p><ul class="acc-get"><li>Jobs that fit your field, level and location</li><li>Saved roles on every device</li><li>Your name on the arcade leaderboard</li></ul>' +
+      '<label class="acc-news"><input type="checkbox" id="accNews"><span>Also send me tips and news now and then</span></label>' +
       '<div class="acc-google"></div><p class="acc-paused" hidden>Email sign-in is paused while our email service is down. It comes back by itself. Already joined? Use the Google account with the same address.</p><div class="acc-or"><span>or use your email</span></div>' +
       '<form novalidate><label for="accEmail">Email</label><input id="accEmail" type="email" name="email" autocomplete="email" placeholder="you@email.com" required>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="acc-hp"><button class="btn buy" type="submit">Email me a sign-in link</button></form>' +
-      '<p class="acc-msg" role="status"></p><p class="acc-fine">No password. New here? This creates your account. <a href="/data_privacy_policy/#account">How we use your data</a>.</p>';
+      '<p class="acc-msg" role="status"></p><p class="acc-fine">No password. New here? This creates your account. We may email you about things you do here, like a role you saved. You can stop that in one click. <a href="/data_privacy_policy/#account">How we use your data</a>.</p>';
     document.body.appendChild(dlg);
     dlg.querySelector('.acc-x').onclick = function () { dlg.close(); };
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -96,7 +98,7 @@
       var email = f.email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Enter your email address.'); f.email.focus(); return; }
       b.disabled = true; b.textContent = 'Sending…'; say('');
-      post('login', { email: email, website: f.website.value, next: opts.next || here() })
+      post('login', { email: email, website: f.website.value, news: dlg.querySelector('#accNews').checked, next: opts.next || here() })
         .then(function () { b.textContent = 'Link sent'; say('Check your inbox. We sent a link to ' + email + '. It works once, for 20 minutes. Check spam if you do not see it.', true); })
         .catch(function (x) { b.disabled = false; b.textContent = 'Email me a sign-in link'; say(x.message); if (x.emailDown && window.google) { say(''); emailOff(true); } });
     });
@@ -131,7 +133,7 @@
       if (!window.google || !window.google.accounts) return;
       window.google.accounts.id.initialize({ client_id: GOOGLE, callback: function (r) {
         say('Signing you in…', true);
-        post('google', { credential: r.credential, next: opts.next || here() }).then(function (j) {
+        post('google', { credential: r.credential, news: dlg.querySelector('#accNews').checked, next: opts.next || here() }).then(function (j) {
           if (j.check) { say('One quick check: we sent a link to ' + j.email + '. Open it to finish. After that, Google signs you in straight away.', true); return; }
           set(KEY, j.session); arrive();
         }).catch(function (x) { say(x.message); });
@@ -151,9 +153,11 @@
   function arrive() { set(COPY, null); try { sessionStorage.setItem('tthHello', '1'); } catch (e) {} if (opts.next && opts.next !== here()) location.href = opts.next; else location.reload(); }
 
   /* ---------- coming back from the email ---------- */
-  function note(text, bad) {
-    var n = document.createElement('p'); n.className = 'acc-note' + (bad ? ' bad' : ''); n.setAttribute('role', 'status'); n.textContent = text; document.body.appendChild(n);
-    setTimeout(function () { n.remove(); }, 7000);
+  function note(text, bad, label, press) {
+    var n = document.createElement('p'); n.className = 'acc-note' + (bad ? ' bad' : ''); n.setAttribute('role', 'status'); n.textContent = text;
+    if (label) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = function () { n.remove(); press(); }; n.appendChild(b); }
+    document.body.appendChild(n);
+    setTimeout(function () { n.remove(); }, label ? 15000 : 7000);
   }
   function link() {
     var m = /[#&]signin=([A-Za-z0-9._-]+)/.exec(location.hash || '');
@@ -163,6 +167,24 @@
     return true;
   }
   window.addEventListener('hashchange', link);
+
+  /* ---------- roles they press Apply on: kept in the account, so we can ask how it went ---------- */
+  var LATER = 'tthApplied';                       // a guest's last Apply, for one day, in case they sign in to keep it
+  function applied(job) { return authed('apply', { job: job }).then(function (j) { if (me && j.applied) { me.applied = j.applied; keep(me); } }); }
+  function once(key) { try { if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, '1'); } catch (e) {} return true; }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-apply][data-id]'); if (!a) return;
+    var d = a.dataset, job = { id: d.id, title: d.title, company: d.co, location: d.loc || '', url: a.href, page: d.page || d.role || '' };
+    if (get(KEY)) { applied(job).then(function () { if (once('tthApplyNote')) note('Added to your applications. We will ask how it went in two weeks.'); }).catch(function () {}); return; }
+    set(LATER, JSON.stringify({ t: Date.now(), job: job }));
+    if (!document.querySelector('.gd-card') && once('tthApplyNote')) note('Applying? Keep track of it, and we will check in after two weeks.', false, 'Keep it', function () {
+      open({ why: 'We keep this application on your list and ask how it went in two weeks. The employer never sees it.', next: here() });
+    });
+  });
+  function catchUp() {                             // signed in after pressing Apply as a guest
+    var p = parse(get(LATER)); if (!p || !get(KEY)) return;
+    set(LATER, null); if (Date.now() - p.t < 864e5) applied(p.job).catch(function () {});
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-join]'); if (!a || get(KEY) || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); open({ why: a.getAttribute('data-join') || '', next: a.getAttribute('data-next') || '' });
@@ -174,6 +196,8 @@
     open: open, refresh: refresh, note: note,
     save: function (x) { return authed('save', x).then(keep); },
     job: function (job, on) { return authed('job', { job: job, on: on !== false }).then(function (j) { if (me) { me.saved = j.saved; keep(me); } return j.saved; }); },
+    applied: function (id, status) { return authed('applied', { id: id, status: status }).then(function (j) { if (me) { me.applied = j.applied; keep(me); } return j.applied; }); },
+    emails: function (x) { return authed('emails', { emails: x }).then(keep); },
     isSaved: function (id) { return !!(me && (me.saved || []).some(function (x) { return x.id === String(id); })); },
     // Play time recorded in this browser before they had an account.
     oldArcade: function () { var p = parse(get(ARCADE)); return p && p.pid && p.kind !== 'account' ? p : null; },
@@ -190,6 +214,7 @@
   function start() {
     tell();
     if (link()) return;
+    catchUp();
     var hello = false; try { hello = !!sessionStorage.getItem('tthHello'); sessionStorage.removeItem('tthHello'); } catch (e) {}
     if (get(KEY) && (hello || !me || !copy || Date.now() - copy.t > FRESH || location.pathname === '/account/'))
       refresh().then(function (x) { if (hello && x) note('Signed in as ' + x.user.name + '.'); }).catch(function () {});

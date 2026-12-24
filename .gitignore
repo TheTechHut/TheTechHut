@@ -11,6 +11,7 @@ data/jobs-board.json
 data/feeds-status.json
 data/jobs-gone.json
 data/jobs-new.json
+data/jobs-open.json
 
 # paid content sources and keys, never committed (scripts/build_communities.mjs)
 private/

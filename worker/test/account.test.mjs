@@ -4,7 +4,7 @@
  * downloading and deleting everything.   npm test
  */
 import worker, { Market, GameStats } from '../src/index.js';
-import { safeNext, cleanProfile, runAlerts, arcadeId } from '../src/account.js';
+import { safeNext, cleanProfile, runAlerts, runWelcomes, accountWelcome, arcadeId } from '../src/account.js';
 import { sign } from '../src/market.js';
 import { _resetJwksCache, hmac, googlePid } from '../src/games.js';
 import M from '../../assets/js/match.js';
@@ -69,7 +69,7 @@ await t('a link signs in, works once, and returns to the page they were on', asy
   assert.equal(a.user.email, 'jane@example.com');
   assert.ok(mails[0].htmlContent.includes(SITE + '/jobs/#signin='));
   assert.equal((await call(e, '/account/session', { t: token() })).status, 400);
-  assert.ok(mails.some((m) => m.subject === 'Welcome to The Tech Hut'));
+  assert.ok(mails.some((m) => /^Karibu, .+\. Your Tech Hut account is ready$/.test(m.subject)));
 });
 await t('a marketplace member keeps the same account, and their old session works everywhere', async () => {
   const e = env(); mails = [];
@@ -240,6 +240,36 @@ await t('an old or missing roles file sends nothing and uses up nobody\'s day', 
   const e = env(), a = await byEmail(e, 'y@example.com'); await call(e, '/account/save', { session: a.session, profile: { skills: ['React'], alert: true } });
   jobsNew = null; assert.ok((await runAlerts(e, clock)).error); jobsNew = { ...NEW(), updated: '2026-01-01' }; assert.ok((await runAlerts(e, clock)).error);
   jobsNew = NEW(); assert.equal((await runAlerts(e, clock)).sent, 1);
+});
+
+console.log('welcome email');
+const welcomes = () => mails.filter((m) => m.tags[0] === 'account-welcome');
+await t('one welcome per account, with links the dashboard can count, and names made safe', async () => {
+  const e = env(); mails = [];
+  await call(e, '/account/google', { credential: await google({ sub: 'w1', email: 'new.person@gmail.com' }) });
+  await call(e, '/account/google', { credential: await google({ sub: 'w1', email: 'new.person@gmail.com' }) });
+  assert.equal(welcomes().length, 1, 'not again on the second sign-in');
+  const m = welcomes()[0];
+  assert.deepEqual(m.to, [{ email: 'new.person@gmail.com' }]);
+  assert.ok(m.htmlContent.includes(SITE + '/jobs/?utm_source=email&utm_medium=email&utm_campaign=welcome'));
+  for (const p of ['/account/', '/jobs/', '/cv-pack/', '/hackathons/', '/blog/daily/', '/prompts/', '/games/']) assert.ok(m.htmlContent.includes(SITE + p) && m.textContent.includes(SITE + p), p);
+  assert.equal(accountWelcome({ name: '<b>x' }).html.includes('<b>x'), false);
+});
+await t('if email was down at sign-up, the cron sends it once it is back, and never to old accounts', async () => {
+  const e = env(), at = clock; mails = []; brevoDown = true;
+  try {
+    const r = await call(e, '/account/google', { credential: await google({ sub: 'w2', email: 'late@gmail.com' }) });
+    assert.equal(r.status, 200, 'the account opens all the same');
+    clock += 11 * 60e3;
+    assert.equal((await runWelcomes(e, clock)).sent, 0); assert.equal(welcomes().length, 0);
+    brevoDown = false; clock += 3 * 3600e3;
+    assert.deepEqual(await runWelcomes(e, clock), { sent: 1, waiting: 0 });
+    assert.equal(welcomes()[0].to[0].email, 'late@gmail.com');
+    assert.equal((await runWelcomes(e, clock)).sent, 0, 'once only');
+    brevoDown = true; await call(e, '/account/google', { credential: await google({ sub: 'w3', email: 'older@gmail.com' }) });
+    brevoDown = false; clock += 15 * 86400e3; mails = [];
+    assert.equal((await runWelcomes(e, clock)).sent, 0, 'two weeks on, a welcome would only confuse');
+  } finally { brevoDown = false; clock = at; }
 });
 
 console.log('your data');

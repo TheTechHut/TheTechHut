@@ -5,6 +5,7 @@
  */
 import worker, { Market } from '../src/index.js';
 import { Events } from '../src/events.js';
+import { accountsSummary } from '../src/admin.js';
 import { sign } from '../src/market.js';
 import assert from 'node:assert';
 
@@ -147,7 +148,29 @@ await t('one part can be asked for by itself, and an email service that is down 
   assert.equal((await call(e, '/admin/overview', { only: 'market' })).status, 401);
 });
 
+await t('accounts: the total, and new ones per Nairobi day with the empty days in between', async () => {
+  const at = (s) => Date.parse(s), now = at('2026-12-24T10:00:00Z');
+  const a = accountsSummary([{ created: at('2026-12-20T09:00:00Z') }, { created: at('2026-12-20T22:30:00Z'), waiting: true }, { created: at('2026-12-24T01:00:00Z') }], now);
+  assert.deepEqual(a.daily.map((d) => [d.day, d.n, d.total]), [['2026-12-20', 1, 1], ['2026-12-21', 1, 2], ['2026-12-22', 0, 2], ['2026-12-23', 0, 2], ['2026-12-24', 1, 3]], '22:30 UTC is already the 21st in Nairobi');
+  assert.deepEqual([a.total, a.today, a.last7, a.last30, a.waiting, a.prev7], [3, 1, 3, 3, 1, null]);
+  assert.equal(accountsSummary([], now).daily.length, 1);
+  const long = accountsSummary([{ created: now - 10 * 864e5 }, { created: now - 1 }], now);
+  assert.deepEqual([long.last7, long.prev7, long.daily.length], [1, 1, 11]);
+  const late = accountsSummary([{ created: at('2026-12-20T20:59:00Z') }], at('2026-12-24T00:10:00Z'));      // late first day, early today
+  assert.deepEqual(late.daily.map((d) => d.day), ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']);
+  const e = env(); await withSale(e);
+  const { session } = await adminSession(e);
+  const r = await call(e, '/admin/overview', { session, only: 'market' });
+  assert.equal(r.body.market.accounts.total, 2); assert.equal(r.body.market.accounts.today, 2);
+});
+
 console.log('\nactions');
+await t('an admin can send themselves the welcome email; nobody else can', async () => {
+  const e = env(); const { session } = await adminSession(e); mails = [];
+  assert.equal((await call(e, '/admin/welcome-test', { session })).status, 200);
+  assert.equal(mails.length, 1); assert.deepEqual(mails[0].to, [{ email: 'boss@thetechhut.co' }]); assert.match(mails[0].subject, /^Karibu, Boss/);
+  assert.equal((await call(e, '/admin/welcome-test', {})).status, 401);
+});
 await t('hide and restore any prompt, and clear its reports', async () => {
   const e = env(); const { pid } = await withSale(e);
   const { session } = await adminSession(e);
