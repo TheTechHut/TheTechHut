@@ -6,63 +6,71 @@
     <title>Dashboard | The Tech Hut</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#073B4C">
+    <meta name="theme-color" content="#102c4f">
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,600;6..72,700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <style>
         /* The private site dashboard. Built on thh.css; dense, ruled, no decoration. */
         [hidden] { display: none !important; }
         body { background: var(--paper-2); }
-        .db-top { background: var(--ink); color: #fff; }
-        .db-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
-        .db-top .wordmark { color: #fff; font-size: 22px; }
-        .db-top .wordmark small { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mint); margin-left: 10px; }
-        .db-who { font-size: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-        .db-who button { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; padding: 5px 10px; font: 600 13px var(--sans); cursor: pointer; border-radius: 2px; }
-        .db-who button:hover { border-color: var(--mint); color: var(--mint); }
-        .db-nav { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
-        .db-nav .wrap { display: flex; gap: 4px 20px; overflow-x: auto; padding-top: 0; padding-bottom: 0; }
-        .db-nav a { font: 600 14px var(--sans); color: var(--dim); padding: 11px 0; white-space: nowrap; border-bottom: 2px solid transparent; text-decoration: none; }
-        .db-nav a:hover { color: var(--ink); border-bottom-color: var(--mint); }
-        main.dash { padding: 22px 0 70px; }
-        .db-sec { background: var(--paper); border-top: 3px solid var(--ink); padding: 18px 22px 22px; margin: 0 0 22px; scroll-margin-top: 54px; }
-        .db-sec > h2 { font-size: 24px; margin: 0 0 4px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-        .db-sec > h2 small { font: 500 12px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
-        .db-sec h3 { font-size: 17px; margin: 22px 0 8px; font-family: var(--sans); font-weight: 700; color: var(--ink); }
+        body.in { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+        .side { position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: var(--paper); border-right: 1px solid var(--rule-2); padding: 20px 14px 14px; z-index: 30; }
+        .side .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 14px; color: var(--ink); text-decoration: none; font: 800 15px/1.25 var(--serif); }
+        .side .brand img { width: 38px; height: 38px; border-radius: 10px; } .side .brand small { display: block; font: 500 13px var(--sans); color: var(--dim); }
+        .side nav { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; scrollbar-width: thin; }
+        .side nav p { margin: 13px 0 3px; padding: 0 12px; font: 600 12.5px var(--sans); color: var(--dim); } 
+        .side nav a { display: flex; align-items: center; gap: 11px; min-height: 36px; padding: 0 12px; border-radius: 10px; color: var(--ink); text-decoration: none; font: 600 14.5px/1.2 var(--sans); }
+        .side nav a:hover { background: #f0f5f3; } .side nav a[aria-current] { background: #0c7d62; color: #fff; }
+        .side svg, .topbar svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .side em { margin-left: auto; font: 700 12px/1 var(--sans); font-variant-numeric: tabular-nums; background: #FFF4CC; color: #7A5B00; border-radius: 20px; padding: 4px 8px; } .side a[aria-current] em { background: #ffffff2e; color: #fff; }
+        .db-who { border-top: 1px solid var(--rule-2); margin-top: 10px; padding: 12px 8px 0; font: 500 13px/1.45 var(--sans); color: var(--dim); }
+        .db-who > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #whoEmail { color: var(--ink); font-weight: 600; } #whoAt { white-space: normal; }
+        .db-who div { display: flex; gap: 8px; margin-top: 10px; } .db-who button { flex: 1; min-height: 36px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; } .db-who button:hover { border-color: #0c7d62; }
+        .topbar { display: none; } .shade { display: none; }
+        .side a:focus-visible, .side button:focus-visible, .topbar button:focus-visible, .tabs a:focus-visible, .ab:focus-visible, .pages button:focus-visible { outline: 3px solid #fbb91e; outline-offset: 2px; }
+        main.dash { padding: 30px 0 60px; min-width: 0; } main.dash > .wrap { max-width: 1240px; padding: 0 clamp(16px, 2.6vw, 36px); }
+        .db-sec { padding: 0; border: 0; }
+        .db-sec > h1 { font-size: 30px; letter-spacing: -.035em; line-height: 1.15; margin: 0 0 6px; max-width: none; outline: none; }
+        .db-sec > h1 small { display: block; font: 400 15px/1.5 var(--sans); letter-spacing: 0; color: var(--dim); margin-top: 6px; } .db-sec > h1 small::first-letter { text-transform: uppercase; }
+        .box { background: var(--paper); border: 1px solid var(--rule-2); border-radius: 18px; padding: 22px 24px; margin: 16px 0 0; min-width: 0; } .box > :first-child, .box > .db-cols:first-child h3 { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+        .db-sec h3 { font-size: 17px; margin: 28px 0 8px; font-family: var(--sans); font-weight: 700; color: var(--ink); letter-spacing: -.01em; } .db-sec h3 small { font-weight: 500; font-size: 13.5px; }
+        .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 22px 0 0; padding: 3px; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+        .tabs a { flex: none; padding: 9px 16px; border-radius: 30px; color: var(--dim); font: 600 14.5px/1.3 var(--sans); text-decoration: none; } .tabs a:hover { background: #eaf1ee; color: var(--ink); } .tabs a[aria-current] { background: var(--ink); color: #fff; }
+        .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 14px; font: 500 13.5px var(--sans); color: var(--dim); } .pages span:first-child { margin-right: auto; font-variant-numeric: tabular-nums; }
+        .pages button { min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); font: 600 13.5px/1 var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; } .pages button:hover:not(:disabled) { border-color: #0c7d62; } .pages button[aria-current] { background: #0c7d62; border-color: #0c7d62; color: #fff; } .pages button:disabled { opacity: .4; cursor: default; }
+        .need { list-style: none; margin: 0; padding: 0; } .need li { border-top: 1px solid var(--rule-2); margin: 0; } .need li:first-child { border-top: 0; } .need a { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; color: var(--ink); font: 600 15.5px/1.4 var(--sans); text-decoration: none; } .need a:after { content: "\2192"; color: #0c7d62; } .need a:hover { color: #0c7d62; }
         .db-sub { color: var(--dim); font-size: 14.5px; margin: 0 0 14px; }
-        .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin: 12px 0 4px; }
-        .kpi { background: var(--paper); padding: 12px 14px; border: 1px solid var(--rule); border-top: 2px solid var(--mint); }
-        .kpi b { display: block; font: 600 26px/1.15 var(--serif); color: var(--ink); }
-        .kpi span { display: block; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dim); margin-top: 4px; }
-        .kpi em { font-style: normal; color: var(--green); font: 600 12.5px var(--sans); }
-        .db-tw { overflow-x: auto; border-top: 2px solid var(--ink); }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 0; }
+        .kpi { display: block; background: var(--paper); padding: 16px 18px; border: 1px solid var(--rule-2); border-radius: 16px; text-decoration: none; } a.kpi:hover { border-color: #0c7d62; }
+        .kpi b { display: block; font: 700 25px/1.2 var(--serif); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; }
+        .kpi span { display: block; font: 500 13.5px/1.4 var(--sans); color: var(--dim); margin-top: 3px; }
+        .kpi em { display: block; font: 500 12.5px/1.45 var(--sans); color: var(--green); margin-top: 3px; }
+        .db-tw { overflow-x: auto; }
         .db-t { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
-        .db-t th { text-align: left; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--dim); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-        .db-t td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
+        .db-t th { text-align: left; font: 600 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--dim); padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+        .db-t td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
         .db-t td.n, .db-t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+        .db-t tr:last-child td { border-bottom: 0; } .db-t th:last-child, .db-t td:last-child { padding-right: 0; }
         .db-t td.w { max-width: 340px; }
         .db-t a { color: var(--ink); }
         .db-t .dim { color: var(--dim); font-size: 13px; }
-        .st { display: inline-block; font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: 2px; white-space: nowrap; }
+        .st { display: inline-block; font: 600 12.5px/1.4 var(--sans); padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
         .st.ok { background: #DDF7EE; color: var(--green); }
         .st.warn { background: #FFF4CC; color: #7A5B00; }
         .st.bad { background: #FBE3E3; color: var(--red); }
         .st.off { background: var(--paper-3); color: var(--dim); }
-        .ab { background: none; border: 1px solid var(--rule); color: var(--ink); font: 600 12.5px var(--sans); padding: 3px 8px; cursor: pointer; border-radius: 2px; margin: 0 4px 4px 0; }
-        .ab:hover { border-color: var(--ink); }
+        .ab { background: none; border: 1px solid var(--rule); color: var(--ink); font: 600 13px var(--sans); padding: 6px 12px; cursor: pointer; border-radius: 9px; margin: 0 4px 4px 0; }
+        .ab:hover { border-color: #0c7d62; }
         .ab.danger { color: var(--red); }
         .ab[disabled] { opacity: .5; cursor: wait; }
         .db-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
-        .db-tools input[type=search] { flex: 1 1 240px; font-size: 15px; padding: 8px 10px; }
+        .db-tools input[type=search] { flex: 1 1 240px; max-width: 420px; font-size: 15px; padding: 10px 13px; border-radius: 11px; }
         .db-err { color: var(--red); font-weight: 600; font-size: 14.5px; }
         .jb-chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 14px 0 4px; border-bottom: 1px solid var(--rule); }
         .jb-chart div { flex: 1; min-width: 3px; background: var(--mint, #3fb68b); position: relative; }
         .jb-chart div.u { background: var(--ink); opacity: .55; position: absolute; left: 0; right: 0; bottom: 0; }
         .jb-legend { font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; }
-        .jb-span button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+        .jb-span { display: inline-block; margin: 14px 18px 0 0; } .jb-span button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
         .ac-fig { margin: 0; position: relative; } .ac-fig svg { display: block; width: 100%; height: 230px; overflow: visible; }
         .ac-fig figcaption { margin: 6px 0 0; }
         .ac-fig .bar { fill: var(--green); } .ac-fig .hit { fill: transparent; outline: none; } .ac-fig .hit:hover + .bar, .ac-fig .hit:focus + .bar { fill: var(--ink); }
@@ -70,41 +78,41 @@
         .ac-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 3px; pointer-events: none; white-space: nowrap; }
         .ac-tip b { display: block; font-size: 15px; color: #fff; }
         .db-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px 32px; }
-        .db-signin { max-width: 460px; margin: 60px auto; background: var(--paper); border-top: 3px solid var(--ink); padding: 26px 28px; }
+        .db-signin { width: calc(100% - 32px); max-width: 440px; margin: 10vh auto 0; background: var(--paper); border: 1px solid var(--rule-2); border-radius: 24px; padding: 32px; box-sizing: border-box; }
         .db-signin h1 { font-size: 30px; margin: 0 0 8px; }
-        .db-signin input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 11px 12px; margin: 6px 0 14px; }
+        .db-signin input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px 14px; margin: 6px 0 14px; border-radius: 12px; }
         .feed-all { margin: 8px 0 4px; } .feed-all summary { color: var(--green); font: 600 14px var(--sans); cursor: pointer; padding: 6px 0; }
-        .db-more { background: none; border: 0; color: var(--green); font: 600 14px var(--sans); cursor: pointer; padding: 8px 0 0; text-decoration: underline; }
-        .db-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 16px; border-left: 3px solid var(--mint); font-size: 14.5px; z-index: 20; max-width: calc(100vw - 32px); box-sizing: border-box; }
-        .db-load { color: var(--dim); font: 500 13px var(--mono); }
+        .db-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 13px 18px; border-radius: 14px; font-size: 14.5px; z-index: 50; max-width: calc(100vw - 32px); box-sizing: border-box; }
+        
         .bl-calbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
         .bl-calbar b { font: 600 16px var(--sans); min-width: 150px; text-align: center; }
         .bl-key { font-size: 12.5px; color: var(--dim); display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; margin-left: auto; }
         .bl-key .k { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--rule); vertical-align: -2px; margin-right: 3px; }
         .bl-key .k.rel { background: #DDF7EE; } .bl-key .k.wait { background: var(--paper-3); } .bl-key .k.ds { background: var(--ink); } .bl-key .k.gap { background: #FFF4CC; }
-        .bl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-        .bl-cal .h { font: 500 11px var(--mono); text-transform: uppercase; color: var(--dim); padding: 4px 5px; }
-        .bl-cal .d { min-height: 84px; border: 1px solid var(--rule); padding: 4px 5px; font-size: 12px; background: var(--paper); overflow: hidden; }
+        .bl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .bl-cal .h { font: 600 12px var(--sans); color: var(--dim); padding: 4px 5px; }
+        .bl-cal .d { min-height: 84px; border: 1px solid var(--rule-2); border-radius: 8px; padding: 5px 6px; font-size: 12px; background: var(--paper); overflow: hidden; }
         .bl-cal .d.out { border-color: transparent; background: transparent; }
         .bl-cal .d.today { outline: 2px solid var(--mint); outline-offset: -2px; }
         .bl-cal .d.gap { background: #FFF4CC; }
-        .bl-cal .d > b { font: 600 12px var(--mono); color: var(--dim); }
+        .bl-cal .d > b { font: 600 12px var(--sans); color: var(--dim); }
         .bl-cal a.a { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; padding: 2px 4px; line-height: 1.25; border-radius: 2px; text-decoration: none; color: var(--ink); }
         .bl-cal a.a.rel { background: #DDF7EE; color: var(--green); }
         .bl-cal a.a.wait { background: var(--paper-3); }
-        .bl-cal a.ds { display: block; margin-top: 3px; font: 600 10.5px var(--mono); text-transform: uppercase; color: #fff; background: var(--ink); padding: 1px 4px; border-radius: 2px; text-decoration: none; }
+        .bl-cal a.ds { display: block; margin-top: 3px; font: 600 11px var(--sans); color: #fff; background: var(--ink); padding: 2px 5px; border-radius: 4px; text-decoration: none; }
         @media (max-width: 640px) { .bl-cal .d { min-height: 58px; font-size: 10.5px; padding: 3px; } .bl-cal a.a { -webkit-line-clamp: 2; } .bl-cal a.ds { font-size: 9px; } }
-        @media (max-width: 640px) { .db-sec { padding: 16px 14px 18px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi { padding: 10px; } .kpi b { font-size: 20px; } }
+        @media (max-width: 960px) {
+            body.in { display: block; } main.dash { padding-top: 18px; }
+            .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule-2); padding: 9px 16px; }
+            .topbar button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; color: var(--ink); font: 600 14.5px var(--sans); cursor: pointer; } .topbar b { font: 700 16px var(--serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .side { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; visibility: hidden; transform: translateX(-102%); transition: transform .22s ease, visibility 0s .22s; } .side.open { visibility: visible; transform: none; transition: transform .22s ease; box-shadow: 0 0 60px #102c4f40; }
+            .side nav a { min-height: 44px; } .shade.open { display: block; position: fixed; inset: 0; background: #102c4f73; z-index: 25; }
+        }
+        @media (prefers-reduced-motion: reduce) { .side, .side.open { transition: none; } }
+        @media (max-width: 640px) { .box { padding: 18px 16px; border-radius: 16px; } .kpis { grid-template-columns: 1fr 1fr; gap: 9px; } .kpi { padding: 13px 14px; } .kpi b { font-size: 21px; } .db-sec > h1 { font-size: 26px; } .pages span:first-child { flex-basis: 100%; } }
     </style>
 </head>
 <body>
-<header class="db-top">
-    <div class="wrap">
-        <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span><small>Dashboard</small></a>
-        <div class="db-who" id="who" hidden><span id="whoEmail"></span><span id="whoAt" class="db-load" style="color:#cfe"></span><button type="button" id="refresh">Refresh</button><button type="button" id="signout">Sign out</button></div>
-    </div>
-</header>
-
 <section class="db-signin" id="signin" hidden>
     <span class="eyebrow">Private</span>
     <h1>Site dashboard</h1>
@@ -117,17 +125,42 @@
     <p class="formmsg" id="siMsg" role="status"></p>
 </section>
 
-<nav class="db-nav" id="nav" hidden aria-label="Dashboard sections"><div class="wrap">
-    <a href="#summary">Summary</a><a href="#accounts">Accounts</a><a href="#followups">Follow-ups</a><a href="#enquiries">Enquiries</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
-    <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#blog">Blog</a><a href="#hackathons">Hackathons</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
-</div></nav>
+<div class="topbar" id="bar" hidden><button type="button" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button><b id="barName"></b></div>
+<div class="shade" id="shade"></div>
+<aside class="side" id="nav" hidden>
+    <a class="brand" href="/"><img src="/assets/img/favicon-192.png" alt=""><span>The Tech Hut<small>Dashboard</small></span></a>
+    <nav aria-label="Dashboard">
+        <a href="#summary" data-go="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg>Summary<em id="n-summary" hidden></em></a>
+        <p>People</p>
+        <a href="#accounts" data-go="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.200 6.500-5.200s6 1.700 6.500 5.200M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.800.8 2.800 2.400 3 4.700"/></svg>Accounts<em id="n-accounts" hidden></em></a>
+        <a href="#followups" data-go="followups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 4L10 14.500M20.500 4L14 20.500l-4-6-6-4z"/></svg>Follow-ups<em id="n-followups" hidden></em></a>
+        <a href="#enquiries" data-go="enquiries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500h16v11H11l-4.500 3.500v-3.500H4z"/></svg>Enquiries<em id="n-enquiries" hidden></em></a>
+        <a href="#lists" data-go="lists"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/></svg>Email lists<em id="n-lists" hidden></em></a>
+        <p>Money</p>
+        <a href="#payments" data-go="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h3"/></svg>Payments<em id="n-payments" hidden></em></a>
+        <a href="#market" data-go="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 8L4.500 12l4 4M15.500 8l4 4-4 4"/></svg>Marketplace<em id="n-market" hidden></em></a>
+        <p>What people use</p>
+        <a href="#jobs" data-go="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.500" width="18" height="12" rx="2.500"/><path d="M8.500 7.500V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.500M3 12.500h18"/></svg>Jobs board<em id="n-jobs" hidden></em></a>
+        <a href="#blog" data-go="blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4v13H6zM9 11h7M9 15h7"/></svg>Blog<em id="n-blog" hidden></em></a>
+        <a href="#hackathons" data-go="hackathons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.500H4.500c0 3 1.200 4.500 3.700 4.500M16 5.500h3.500c0 3-1.200 4.500-3.700 4.500M12 13v4M8.500 20h7"/></svg>Hackathons<em id="n-hackathons" hidden></em></a>
+        <a href="#events" data-go="events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg>Events<em id="n-events" hidden></em></a>
+        <a href="#games" data-go="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.500 12.500h.01M18 12.500h.01"/></svg>Games<em id="n-games" hidden></em></a>
+        <p>Behind the scenes</p>
+        <a href="#health" data-go="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.500h4l2.500-6 4 12 2.500-6h5"/></svg>Site health<em id="n-health" hidden></em></a>
+        <a href="#config" data-go="config"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Setup<em id="n-config" hidden></em></a>
+    </nav>
+    <div class="db-who" id="who" hidden><span id="whoEmail"></span><span id="whoAt" role="status"></span><div><button type="button" id="refresh">Refresh</button><button type="button" id="signout">Sign out</button></div></div>
+</aside>
 
 <main class="dash" id="dash" hidden><div class="wrap">
-    <section class="db-sec" id="summary"><h2>Summary <small id="sumAt"></small></h2><div class="kpis" id="sumK"></div></section>
+    <section class="db-sec" id="summary" hidden><h1 tabindex="-1">Summary <small id="sumAt"></small></h1>
+        <div class="box"><h3>Needs you</h3><ul class="need" id="sumNeed"><li class="db-sub">Checking&hellip;</li></ul></div>
+        <div class="kpis" id="sumK"></div></section>
 
-    <section class="db-sec" id="accounts">
-        <h2>Accounts <small>everyone who can sign in on the site</small></h2>
+    <section class="db-sec" id="accounts" hidden>
+        <h1 tabindex="-1">Accounts <small>everyone who can sign in on the site</small></h1>
         <div class="kpis" id="acK"></div>
+        <div class="box">
         <h3 id="acT">New accounts per day</h3>
         <div class="db-tools jb-span" id="acSpan" role="group" aria-label="Period">
             <button type="button" class="ab" data-days="30" aria-pressed="true">30 days</button><button type="button" class="ab" data-days="90" aria-pressed="false">90 days</button><button type="button" class="ab" data-days="0" aria-pressed="false">Since the start</button>
@@ -136,56 +169,71 @@
         <details class="feed-all"><summary>The same numbers as a table</summary>
             <div class="db-tw"><table class="db-t" id="acTb" style="min-width:0"><thead><tr><th>Day</th><th class="n">New</th><th class="n">Accounts in all</th></tr></thead><tbody></tbody></table></div>
         </details>
+        </div>
+        <div class="box">
         <h3>Welcome email</h3>
         <p class="db-sub">Every new account gets one, straight after the first sign-in. If Brevo is down at that moment, the Worker tries again every 3 hours for 14 days.</p>
         <button type="button" class="ab" id="acTest">Send the welcome email to me</button>
+        </div>
     </section>
 
-    <section class="db-sec" id="followups">
-        <h2>Follow-ups <small>emails the site sends by itself</small></h2>
+    <section class="db-sec" id="followups" hidden>
+        <h1 tabindex="-1">Follow-ups <small>emails the site sends by itself</small></h1>
         <p class="db-sub">Checked at about 9:47, 12:47 and 15:47 every day. Nobody gets more than one follow-up every 3 days, one click stops them all, and admins never get any. "Tips and news" go only to people who ticked that box.</p>
         <div class="kpis" id="fuK"></div>
+        <div class="box">
         <div class="db-tw"><table class="db-t" id="fuT"><thead><tr><th>Email</th><th>Sent when</th><th class="n">This month</th><th class="n">In all</th><th class="n">Opened, 30 d</th><th class="n">Pressed, 30 d</th><th>State</th><th></th></tr></thead><tbody></tbody></table></div>
         <p class="db-sub">Opens are a guess: some mail apps open every email by themselves, and others hide it. Presses are the number to trust. What people do next is under Campaigns, in Jobs board and Blog.</p>
+        </div>
     </section>
 
-    <section class="db-sec" id="enquiries">
-        <h2>Enquiries <small>from Advertise and Jobs for your community</small></h2>
+    <section class="db-sec" id="enquiries" hidden>
+        <h1 tabindex="-1">Enquiries <small>from Advertise and Jobs for your community</small></h1>
         <p class="db-sub">Each one is answered by email at once. If it is still New after a day, you get a reminder. When you have replied, press <b>I replied</b>: if they go quiet for 4 days, the site checks in once. Marking it booked or closed stops that.</p>
+        <div class="box">
         <div class="db-tw"><table class="db-t" id="ldT"><thead><tr><th>Came in</th><th>Who</th><th>What they want</th><th>State</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 
-    <section class="db-sec" id="health">
-        <h2>Site health <small>data files, scheduled jobs and articles</small></h2>
+    <section class="db-sec" id="health" hidden>
+        <h1 tabindex="-1">Site health <small>data files, scheduled jobs and articles</small></h1>
+        <div class="box" data-tab="files" data-name="Data and workflows">
         <p class="db-sub">What the daily and three-hourly jobs last produced, and how each GitHub workflow last ran. A warning means something is older than it should be.</p>
         <div class="db-tw"><table class="db-t" id="healthT"><thead><tr><th>What</th><th>Last updated</th><th>Status</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
-        <h3>Employer feeds <small class="dim" id="feedSum"></small></h3>
-        <p class="db-sub">Each employer the jobs board reads, as of the last build. "No answer" means the request failed, as Britam's did when Taleo started asking for a time zone; its roles stay on the board for 3 days, then go. "Nothing read" for a week usually means a careers page changed its layout. "No tech roles" is normal.</p>
-        <div class="db-tw"><table class="db-t" id="feedT"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th>Last had roles</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
-        <details class="feed-all" id="feedAllBox"><summary>All employers</summary>
-            <div class="db-tw"><table class="db-t" id="feedAll"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th class="n">Read</th><th>Last had roles</th></tr></thead><tbody></tbody></table></div>
-        </details>
         <h3>GitHub workflows</h3>
         <div class="db-tw"><table class="db-t" id="wfT"><thead><tr><th>Workflow</th><th>Last run</th><th>Result</th><th>Trigger</th><th></th></tr></thead><tbody></tbody></table></div>
-        <p class="db-sub">Scheduled blog articles and their calendar are in the <a href="#blog">Blog</a> section.</p>
+        <p class="db-sub" style="margin-top:14px">Scheduled blog articles and their calendar are in the <a href="#blog">Blog</a> section.</p>
+        </div>
+        <div class="box" data-tab="feeds" data-name="Employer feeds">
+        <h3>Needs a look <small class="dim" id="feedSum"></small></h3>
+        <p class="db-sub">Each employer the jobs board reads, as of the last build. "No answer" means the request failed, as Britam's did when Taleo started asking for a time zone; its roles stay on the board for 3 days, then go. "Nothing read" for a week usually means a careers page changed its layout. "No tech roles" is normal.</p>
+        <div class="db-tw"><table class="db-t" id="feedT"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th>Last had roles</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+        <h3 id="feedAllT">All employers</h3>
+        <div class="db-tw"><table class="db-t" id="feedAll"><thead><tr><th>Employer</th><th>System</th><th>Status</th><th class="n">Roles now</th><th class="n">Read</th><th>Last had roles</th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 
-    <section class="db-sec" id="payments">
-        <h2>Payments <small id="payMode"></small></h2>
+    <section class="db-sec" id="payments" hidden>
+        <h1 tabindex="-1">Payments <small id="payMode"></small></h1>
         <p class="db-sub">From Paystack: every product on the site, including prompt sales (the full price; sellers' 90% is settled to them by Paystack).</p>
         <div class="kpis" id="payK"></div>
-        <div class="db-cols">
-            <div><h3>Last 30 days by product</h3><div class="db-tw"><table class="db-t" id="payP" style="min-width:0"><thead><tr><th>Product</th><th class="n">Sales</th><th class="n">KES</th></tr></thead><tbody></tbody></table></div></div>
-            <div><h3>Latest payments</h3><div class="db-tw"><table class="db-t" id="payR"><thead><tr><th>When</th><th>Product</th><th>Customer</th><th class="n">KES</th><th>Via</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="box" data-tab="paid" data-name="Latest">
+        <h3>Latest payments</h3><div class="db-tw"><table class="db-t" id="payR"><thead><tr><th>When</th><th>Product</th><th>Customer</th><th class="n">KES</th><th>Via</th></tr></thead><tbody></tbody></table></div>
         </div>
+        <div class="box" data-tab="products" data-name="By product">
+        <h3>Last 30 days by product</h3><div class="db-tw"><table class="db-t" id="payP" style="min-width:0"><thead><tr><th>Product</th><th class="n">Sales</th><th class="n">KES</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="unfinished" data-name="Unfinished checkouts">
         <h3>Unfinished checkouts <small>last 14 days</small></h3>
         <p class="db-sub">People who opened checkout and did not pay, one row per person and product, leaving out anyone who paid for it since. Reminders go out <b>automatically</b>: every 3 hours the Worker emails each checkout that is 2 to 72 hours old, once per person and product, never to site admins. Pause them with the Worker variable <code>CHECKOUT_REMINDERS = off</code>.</p>
         <div class="db-tw"><table class="db-t" id="abT"><thead><tr><th>Started</th><th>Customer</th><th>Product</th><th class="n">KES</th><th>Reminder</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 
-    <section class="db-sec" id="market">
-        <h2>Prompt marketplace <small><a href="/prompts/">open</a></small></h2>
+    <section class="db-sec" id="market" hidden>
+        <h1 tabindex="-1">Prompt marketplace <small><a href="/prompts/">Open the page</a></small></h1>
         <div class="kpis" id="mkK"></div>
+        <div class="box" data-tab="sales" data-name="Sales">
         <h3>Needs attention</h3>
         <p class="db-sub">Reported or hidden prompts, and sales whose emails did not go out. A prompt reported 5 times hides itself.</p>
         <div class="db-tw"><table class="db-t" id="mkAttn"><thead><tr><th>Prompt</th><th>Seller</th><th class="n">Reports</th><th>State</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
@@ -194,57 +242,76 @@
         <div class="db-cols">
             <div><h3>Top sellers</h3><div class="db-tw"><table class="db-t" id="mkTop" style="min-width:0"><thead><tr><th>Seller</th><th class="n">Prompts</th><th class="n">Sales</th><th class="n">KES</th></tr></thead><tbody></tbody></table></div></div>
         </div>
+        </div>
+        <div class="box" data-tab="prompts" data-name="Prompts">
         <h3>All prompts</h3>
         <div class="db-tools"><input type="search" id="mkPq" placeholder="Search prompts or sellers"></div>
         <div class="db-tw"><table class="db-t" id="mkPrompts"><thead><tr><th>Prompt</th><th>Seller</th><th class="n">Price</th><th class="n">Sales</th><th class="n">Reports</th><th>Listed</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="members" data-name="Members">
         <h3>Members</h3>
         <div class="db-tools"><input type="search" id="mkMq" placeholder="Search name or email"><button class="ab" type="button" id="mkCsv">Download members (CSV)</button></div>
         <div class="db-tw"><table class="db-t" id="mkMembers"><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th class="n">Posted</th><th class="n">Bought</th><th>Payout</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="announcements" data-name="Announcements">
         <h3>Announcements</h3>
         <p class="db-sub">One-off emails to every marketplace member. Send yourself a test first; the button to send to members unlocks after it. Each member gets each email once, and anyone who has unsubscribed is skipped.</p>
         <div class="db-tw"><table class="db-t" id="mkAnn"><thead><tr><th>Email</th><th class="n">Sent</th><th class="n">Still to send</th><th class="n">Unsubscribed</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 
-    <section class="db-sec" id="lists">
-        <h2>Email lists <small>Brevo</small></h2>
+    <section class="db-sec" id="lists" hidden>
+        <h1 tabindex="-1">Email lists <small>Brevo</small></h1>
         <div class="kpis" id="nlK"></div>
     </section>
 
-    <section class="db-sec" id="jobs">
-        <h2>Jobs board <small><a href="/jobs/">open</a> &middot; no cookies; visitors are counted per day, not followed</small></h2>
+    <section class="db-sec" id="jobs" hidden>
+        <h1 tabindex="-1">Jobs board <small><a href="/jobs/">Open the page</a> &middot; no cookies; visitors are counted per day, not followed</small></h1>
         <p class="jb-span" id="jbBoard"><button type="button" class="ab" data-board="tth" aria-pressed="true">Our board</button> <button type="button" class="ab" data-board="gmc" aria-pressed="false">GOMYCODE demo</button></p>
         <p class="jb-span" id="jbSpan"><button type="button" class="ab" data-days="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-days="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-days="90" aria-pressed="false">90 days</button></p>
         <div class="kpis" id="jbK"></div>
+        <div class="box">
         <div class="jb-chart" id="jbChart" aria-label="Page views per day, with unique visitors darker"></div>
         <div class="jb-legend"><span id="jbFrom"></span><span>green: page views &middot; dark: visitors</span><span id="jbTo"></span></div>
+        </div>
+        <div class="box" data-tab="roles" data-name="Roles and employers">
         <div class="db-cols">
             <div><h3>Most apply clicks</h3><div class="db-tw"><table class="db-t" id="jbApplied" style="min-width:0"><thead><tr><th>Role</th><th>Employer</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Most viewed roles</h3><div class="db-tw"><table class="db-t" id="jbViewed" style="min-width:0"><thead><tr><th>Role</th><th>Employer</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
         </div>
         <div class="db-cols">
             <div><h3>Employers by apply clicks</h3><div class="db-tw"><table class="db-t" id="jbEmp" style="min-width:0"><thead><tr><th>Employer</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
-            <div><h3>Where visitors come from</h3><div class="db-tw"><table class="db-t" id="jbSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
-        </div>
-        <div class="db-cols">
-            <div><h3>What people search for</h3><div class="db-tw"><table class="db-t" id="jbQ" style="min-width:0"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
-            <div><h3>Filters used</h3><div class="db-tw"><table class="db-t" id="jbF" style="min-width:0"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
         </div>
         <div id="jbHiredBox" hidden>
             <h3>Graduates who reported a job <small class="dim">from the "I got the job" form; all time</small> <button type="button" class="ab" id="jbCsv">Download CSV</button></h3>
             <div class="db-tw"><table class="db-t" id="jbHired"><thead><tr><th>When</th><th>Who</th><th>Job</th><th>Country</th><th>Track</th><th>Found here?</th><th>Starts</th><th></th></tr></thead><tbody></tbody></table></div>
         </div>
-        <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
-        <div class="db-tw"><table class="db-t" id="jbCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="visitors" data-name="Where they come from">
+        <div class="db-cols">
+            <div><h3>Where visitors come from</h3><div class="db-tw"><table class="db-t" id="jbSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
+        <div class="db-tw"><table class="db-t" id="jbCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        </div>
+        <div class="box" data-tab="searches" data-name="Searches">
+        <div class="db-cols">
+            <div><h3>What people search for</h3><div class="db-tw"><table class="db-t" id="jbQ" style="min-width:0"><thead><tr><th>Search</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Filters used</h3><div class="db-tw"><table class="db-t" id="jbF" style="min-width:0"><thead><tr><th>Filter</th><th>Choice</th><th class="n">Times</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        </div>
     </section>
 
-    <section class="db-sec" id="blog">
-        <h2>Blog <small><a href="/blog/">open</a> &middot; no cookies; readers are counted per day, not followed</small></h2>
+    <section class="db-sec" id="blog" hidden>
+        <h1 tabindex="-1">Blog <small><a href="/blog/">Open the page</a> &middot; no cookies; readers are counted per day, not followed</small></h1>
         <p class="db-sub">Articles, Daily Savannah editions and Reading List issues: what is live, what is scheduled and how each page is read. A <b>read</b> means the reader reached the end of the text after at least 15 seconds; <b>time</b> counts only while the tab was open and in use.</p>
         <p class="jb-span" id="blSpan"><button type="button" class="ab" data-bdays="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-bdays="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-bdays="90" aria-pressed="false">90 days</button></p>
         <div class="kpis" id="blK"></div>
+        <div class="box">
         <div class="jb-chart" id="blChart" aria-label="Blog page views per day, with unique visitors darker"></div>
         <div class="jb-legend"><span id="blFrom"></span><span>green: page views &middot; dark: visitors</span><span id="blTo"></span></div>
-
+        </div>
+        <div class="box" data-tab="calendar" data-name="Calendar">
         <h3>Release calendar <small class="dim" id="blCalNote"></small></h3>
         <div class="bl-calbar"><button type="button" class="ab" id="blPrev" aria-label="Previous month">&larr;</button><b id="blMonth"></b><button type="button" class="ab" id="blNext" aria-label="Next month">&rarr;</button>
             <span class="bl-key"><i class="k rel"></i>article live <i class="k wait"></i>scheduled <i class="k ds"></i>Daily Savannah <i class="k gap"></i>no article yet</span></div>
@@ -252,10 +319,14 @@
 
         <h3>Coming up <small class="dim" id="blQueueNote"></small></h3>
         <div class="db-tw"><table class="db-t" id="blQueue"><thead><tr><th>Release date</th><th>Article</th><th>Category</th><th class="n">In</th></tr></thead><tbody></tbody></table></div>
-        <button type="button" class="db-more" id="blQueueAll" hidden>Show all</button>
-
+        </div>
+        <div class="box" data-tab="pages" data-name="Most read">
         <h3>Most read pages</h3>
         <div class="db-tw"><table class="db-t" id="blTop"><thead><tr><th>Page</th><th>Type</th><th class="n">Views</th><th class="n">Reads</th><th class="n">Avg time</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div>
+        <h3>Released articles</h3>
+        <div class="db-tw"><table class="db-t" id="schedT"><thead><tr><th>Released</th><th>Article</th><th>Category</th><th class="n">Views</th><th class="n">Reads</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="readers" data-name="Readers">
         <div class="db-cols">
             <div><h3>Where readers come from</h3><div class="db-tw"><table class="db-t" id="blSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>What readers click</h3><div class="db-tw"><table class="db-t" id="blClicks" style="min-width:0"><thead><tr><th>Button or link</th><th class="n">Clicks</th></tr></thead><tbody></tbody></table></div></div>
@@ -264,14 +335,25 @@
             <div><h3>Views by type</h3><div class="db-tw"><table class="db-t" id="blKinds" style="min-width:0"><thead><tr><th>Type</th><th class="n">Views</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Campaigns <small class="dim">utm_campaign on links</small></h3><div class="db-tw"><table class="db-t" id="blCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
         </div>
-        <h3>Released articles</h3>
-        <div class="db-tw"><table class="db-t" id="schedT"><thead><tr><th>Released</th><th>Article</th><th>Category</th><th class="n">Views</th><th class="n">Reads</th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 
-    <section class="db-sec" id="hackathons">
-        <h2>Hackathons <small><a href="/hackathons/">open</a> &middot; read once a day from Devpost, Devfolio, lablab, Africa’s Talking, Luma and Reddit</small></h2>
+    <section class="db-sec" id="hackathons" hidden>
+        <h1 tabindex="-1">Hackathons <small><a href="/hackathons/">Open the page</a> &middot; read once a day from Devpost, Devfolio, lablab, Africa’s Talking, Luma and Reddit</small></h1>
         <p class="db-sub">What the list on /hackathons/ shows today, which sources answered, what closes soon and what has ended. Ended hackathons keep a hidden page for 60 days so old links still work.</p>
         <div class="kpis" id="hkK"></div>
+        <div class="box" data-tab="open" data-name="Open now">
+        <h3>All open hackathons</h3>
+        <div class="db-tools"><input type="search" id="hkQ" placeholder="Search by name, host or theme"></div>
+        <div class="db-tw"><table class="db-t" id="hkAll"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Runs</th><th>Source</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
+        <h3>Closing in the next 14 days</h3>
+        <div class="db-tw"><table class="db-t" id="hkSoon"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Where</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
+        <div class="db-cols">
+            <div><h3>Biggest prizes</h3><div class="db-tw"><table class="db-t" id="hkPrize" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Prizes</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
+            <div><h3>Most joined</h3><div class="db-tw"><table class="db-t" id="hkJoined" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Joined</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+        </div>
+        <div class="box" data-tab="visitors" data-name="Visitors">
         <h3>Visitors <small class="dim">the list and every hackathon page &middot; no cookies; counted per day</small></h3>
         <p class="jb-span" id="hvSpan"><button type="button" class="ab" data-hdays="7" aria-pressed="false">7 days</button> <button type="button" class="ab" data-hdays="30" aria-pressed="true">30 days</button> <button type="button" class="ab" data-hdays="90" aria-pressed="false">90 days</button></p>
         <div class="kpis" id="hvK"></div>
@@ -291,50 +373,48 @@
         </div>
         <h3>Campaigns <small class="dim">utm_campaign on links</small></h3>
         <div class="db-tw"><table class="db-t" id="hvCamp" style="min-width:0"><thead><tr><th>Campaign</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div>
-
+        </div>
+        <div class="box" data-tab="themes" data-name="Themes">
         <h3>Themes <small class="dim">open hackathons today, with views and "Enter" clicks for the period above</small></h3>
         <p class="db-sub">A hackathon usually has several themes, so it counts once under each. "Picked" is how often visitors chose the theme in the list's filter.</p>
         <div class="db-tw"><table class="db-t" id="hkThemeAll"><thead><tr><th>Theme</th><th class="n">Open</th><th class="n">Close in 14 d</th><th class="n">Entrants</th><th class="n">Prizes ($)</th><th class="n">Views</th><th class="n">Enter clicks</th><th class="n">Picked</th><th class="n">Ended, 60 d</th></tr></thead><tbody></tbody></table></div>
-        <h3>Closing in the next 14 days</h3>
-        <div class="db-tw"><table class="db-t" id="hkSoon"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Where</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="box" data-tab="sources" data-name="Sources and ended">
         <div class="db-cols">
             <div><h3>Sources today</h3><div class="db-tw"><table class="db-t" id="hkSrc" style="min-width:0"><thead><tr><th>Source</th><th>Answered</th><th class="n">Found</th><th class="n">Listed</th></tr></thead><tbody></tbody></table></div></div>
-        </div>
-        <div class="db-cols">
-            <div><h3>Biggest prizes</h3><div class="db-tw"><table class="db-t" id="hkPrize" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Prizes</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
-            <div><h3>Most joined</h3><div class="db-tw"><table class="db-t" id="hkJoined" style="min-width:0"><thead><tr><th>Hackathon</th><th class="n">Joined</th><th>Closes</th></tr></thead><tbody></tbody></table></div></div>
-        </div>
-        <h3>All open hackathons</h3>
-        <div class="db-tools"><input type="search" id="hkQ" placeholder="Search by name, host or theme"></div>
-        <div class="db-tw"><table class="db-t" id="hkAll"><thead><tr><th>Entries close</th><th>Hackathon</th><th>Runs</th><th>Source</th><th class="n">Prizes</th><th class="n">Joined</th></tr></thead><tbody></tbody></table></div>
-        <button type="button" class="db-more" id="hkMore" hidden>Show all</button>
-        <div class="db-cols">
             <div><h3>Recently ended <small class="dim" id="hkEndNote"></small></h3><div class="db-tw"><table class="db-t" id="hkEnded" style="min-width:0"><thead><tr><th>Left the list</th><th>Hackathon</th><th>Source</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Shared on Reddit <small class="dim">last 3 weeks</small></h3><div class="db-tw"><table class="db-t" id="hkReddit" style="min-width:0"><thead><tr><th>Posted</th><th>Post</th></tr></thead><tbody></tbody></table></div></div>
         </div>
+        </div>
     </section>
 
-    <section class="db-sec" id="events">
-        <h2>Events <small><a href="/events/">post or edit on /events/</a></small></h2>
+    <section class="db-sec" id="events" hidden>
+        <h1 tabindex="-1">Events <small><a href="/events/">post or edit on /events/</a></small></h1>
         <div class="kpis" id="evK"></div>
+        <div class="box">
         <div class="db-cols">
             <div><h3>Coming up</h3><div class="db-tw"><table class="db-t" id="evNext" style="min-width:0"><thead><tr><th>When</th><th>Event</th><th>From</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>Posted on the site</h3><div class="db-tw"><table class="db-t" id="evPosted" style="min-width:0"><thead><tr><th>When</th><th>Event</th><th></th></tr></thead><tbody></tbody></table></div></div>
         </div>
+        </div>
     </section>
 
-    <section class="db-sec" id="games">
-        <h2>Games arcade <small><a href="/games/">open</a></small></h2>
+    <section class="db-sec" id="games" hidden>
+        <h1 tabindex="-1">Games arcade <small><a href="/games/">Open the page</a></small></h1>
         <div class="kpis" id="gmK"></div>
+        <div class="box">
         <div class="db-cols">
             <div><h3>This month</h3><div class="db-tw"><table class="db-t" id="gmWeek" style="min-width:0"><thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Minutes</th><th class="n">Live</th></tr></thead><tbody></tbody></table></div></div>
             <div><h3>All time</h3><div class="db-tw"><table class="db-t" id="gmAll" style="min-width:0"><thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Minutes</th></tr></thead><tbody></tbody></table></div></div>
         </div>
+        </div>
     </section>
 
-    <section class="db-sec" id="config">
-        <h2>Setup <small>Worker settings, never their values</small></h2>
+    <section class="db-sec" id="config" hidden>
+        <h1 tabindex="-1">Setup <small>Worker settings, never their values</small></h1>
+        <div class="box">
         <div class="db-tw"><table class="db-t" id="cfgT"><thead><tr><th>Setting</th><th>State</th><th>What it switches on</th></tr></thead><tbody></tbody></table></div>
+        </div>
     </section>
 </div></main>
 
@@ -365,12 +445,40 @@
   function getJSON(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function td(row, v, cls) { var c = el('td', cls || null); if (v instanceof Node) c.appendChild(v); else c.textContent = v == null ? '' : v; row.appendChild(c); return c; }
+  /* Every table is drawn in pages of PER rows, with the buttons under it when there is more than one.
+     A redraw keeps the page you were on; first(id) goes back to the first, after a search. */
+  var PER = 10, tables = {};
+  function first(id) { if (tables[id]) tables[id].at = 1; }
   function fill(id, rows, empty, cols) {
-    var tb = $(id).tBodies[0]; tb.innerHTML = '';
-    if (!rows.length) { var tr = el('tr'); var c = td(tr, empty || 'Nothing here.', 'dim'); c.colSpan = cols || 8; tb.appendChild(tr); return tb; }
-    rows.forEach(function (r) { tb.appendChild(r); }); return tb;
+    var t = tables[id] = tables[id] || { at: 1 }, tb = $(id).tBodies[0];
+    t.rows = rows; t.at = Math.min(t.at, Math.max(1, Math.ceil(rows.length / PER)));
+    if (!rows.length) { tb.innerHTML = ''; var tr = el('tr'); var c = td(tr, empty || 'Nothing here.', 'dim'); c.colSpan = cols || 8; tb.appendChild(tr); pager(id); return; }
+    page(id);
   }
-  function err(id, e) { var tb = $(id).tBodies[0]; tb.innerHTML = ''; var tr = el('tr'); var c = td(tr, 'Could not load: ' + (e && e.message || e), 'db-err'); c.colSpan = 8; tb.appendChild(tr); }
+  function page(id) {
+    var t = tables[id], tb = $(id).tBodies[0]; tb.innerHTML = '';
+    t.rows.slice((t.at - 1) * PER, t.at * PER).forEach(function (r) { tb.appendChild(r); }); pager(id);
+  }
+  function pager(id) {
+    var t = tables[id], wrap = $(id).parentNode, nav = wrap.nextElementSibling, n = Math.ceil(t.rows.length / PER);
+    if (!nav || !nav.classList.contains('pages')) { nav = el('nav', 'pages'); wrap.after(nav); var h = wrap.previousElementSibling; while (h && h.tagName !== 'H3') h = h.previousElementSibling; nav.setAttribute('aria-label', 'Pages' + (h ? ' of ' + h.firstChild.textContent.trim() : '')); }
+    nav.hidden = n < 2; nav.innerHTML = ''; if (n < 2) return;
+    nav.appendChild(el('span', null, ((t.at - 1) * PER + 1) + '\u2013' + Math.min(t.at * PER, t.rows.length) + ' of ' + num(t.rows.length)));
+    function add(label, to, name) {
+      var b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-label', name || 'Page ' + to); b.disabled = to < 1 || to > n;
+      if (!name && to === t.at) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () {
+        t.at = to; page(id);
+        var again = [].filter.call(nav.children, function (x) { return x.getAttribute('aria-label') === (name || 'Page ' + to) && !x.disabled; })[0] || nav.querySelector('[aria-current]'); again.focus({ preventScroll: true });
+        if (wrap.getBoundingClientRect().top < 60) window.scrollTo(0, window.scrollY + wrap.getBoundingClientRect().top - 110);
+      });
+      nav.appendChild(b);
+    }
+    add('\u2190', t.at - 1, 'Previous page');
+    for (var i = 1, last = 0; i <= n; i++) if (i === 1 || i === n || Math.abs(i - t.at) < 2) { if (i - last > 1) nav.appendChild(el('span', null, '\u2026')); add(String(i), i); last = i; }
+    add('\u2192', t.at + 1, 'Next page');
+  }
+  function err(id, e) { if (tables[id]) { tables[id].rows = []; pager(id); } var tb = $(id).tBodies[0]; tb.innerHTML = ''; var tr = el('tr'); var c = td(tr, 'Could not load: ' + (e && e.message || e), 'db-err'); c.colSpan = 8; tb.appendChild(tr); }
   function kes(n) { return 'KES ' + Math.round(n || 0).toLocaleString('en-KE'); }
   function num(n) { return (n || 0).toLocaleString('en-KE'); }
   function when(t) {
@@ -388,7 +496,7 @@
   function kpis(id, items) {
     var k = $(id); k.innerHTML = '';
     items.forEach(function (i) {
-      var d = el('div', 'kpi'); d.appendChild(el('b', null, i[0]));
+      var d = el(i[3] ? 'a' : 'div', 'kpi'); if (i[3]) d.href = '#' + i[3]; d.appendChild(el('b', null, i[0]));
       var s = el('span', null, i[1]); d.appendChild(s);
       if (i[2]) { d.appendChild(el('em', null, i[2])); }
       k.appendChild(d);
@@ -440,6 +548,7 @@
   }
   var LEAD = { 'new': ['warn', 'new'], talking: ['ok', 'you replied'], booked: ['ok', 'booked'], closed: ['off', 'closed'] };
   function drawLeads(list) {
+    newLeads = list.filter(function (l) { return l.status === 'new'; }).length; flag('enquiries', newLeads);
     function set(l, action, more) { return authed('lead', Object.assign({ id: l.id, action: action }, more || {})).then(function (y) { if (y._status !== 200) { toast(y.error || 'Could not do that.'); return; } if (action === 'results') toast('Results sent to ' + l.email + '.'); return loadFollow(); }); }
     fill('ldT', list.map(function (l) {
       var r = el('tr'); td(r, when(l.at));
@@ -506,9 +615,41 @@
     p.textContent = 'Could not load this part: ' + e;
   }
 
+  /* ---------- one section at a time, named in the address: #market, or #market/members for a tab ---------- */
+  [].forEach.call(document.querySelectorAll('.db-sec'), function (s) {
+    var tabs = [].slice.call(s.querySelectorAll('[data-tab]')); if (!tabs.length) return;
+    var bar = el('nav', 'tabs'); bar.setAttribute('aria-label', 'Parts of ' + s.querySelector('h1').firstChild.textContent.trim());
+    tabs.forEach(function (t) { bar.appendChild(link('#' + s.id + '/' + t.getAttribute('data-tab'), t.getAttribute('data-name'))); });
+    tabs[0].before(bar);
+  });
+  var lastTab = {}, now = '';
+  function show(move) {
+    var h = location.hash.slice(1).split('/'), sec = document.querySelector('.db-sec#' + (/^[a-z]+$/.test(h[0]) ? h[0] : 'summary')) || $('summary');
+    [].forEach.call(document.querySelectorAll('.db-sec'), function (s) { s.hidden = s !== sec; });
+    [].forEach.call(document.querySelectorAll('[data-go]'), function (a) { if (a.getAttribute('data-go') === sec.id) { a.setAttribute('aria-current', 'page'); $('barName').textContent = a.childNodes[1].textContent; } else a.removeAttribute('aria-current'); });
+    var tabs = [].slice.call(sec.querySelectorAll('[data-tab]')), want = h[1] || lastTab[sec.id];
+    var tab = tabs.filter(function (t) { return t.getAttribute('data-tab') === want; })[0] || tabs[0];
+    tabs.forEach(function (t, i) { t.hidden = t !== tab; var a = sec.querySelector('.tabs').children[i]; if (t === tab) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (tab) lastTab[sec.id] = tab.getAttribute('data-tab');
+    document.title = $('barName').textContent + ' | Tech Hut dashboard'; menu(false);
+    if (sec.id === 'accounts') drawAccountsChart();                       // it is as wide as the page, so it needs the page to be showing
+    if (move && sec.id !== now) { window.scrollTo(0, 0); sec.querySelector('h1').focus({ preventScroll: true }); }
+    now = sec.id;
+  }
+  window.addEventListener('hashchange', function () { if (document.body.classList.contains('in')) show(true); });
+  function menu(open) {
+    if ($('nav').classList.contains('open') === open) return;
+    $('nav').classList.toggle('open', open); $('shade').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', String(open));
+    if (open) $('nav').querySelector('[aria-current]').focus(); else if ($('nav').contains(document.activeElement)) $('menu').focus();
+  }
+  $('menu').addEventListener('click', function () { menu(true); });
+  $('shade').addEventListener('click', function () { menu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+  function flag(id, n) { $('n-' + id).textContent = num(n); $('n-' + id).hidden = !n; }
+
   /* ---------- sign in ---------- */
   function signedOut(why) {
-    setSess(null); $('dash').hidden = true; $('nav').hidden = true; $('who').hidden = true; $('signin').hidden = false;
+    setSess(null); $('dash').hidden = $('nav').hidden = $('bar').hidden = $('who').hidden = true; $('signin').hidden = false; document.body.classList.remove('in'); menu(false);
     if (why) { $('siMsg').textContent = why; $('siMsg').className = 'formmsg bad'; }
   }
   $('siForm').addEventListener('submit', function (e) {
@@ -536,7 +677,7 @@
     var wait = setTimeout(function () { if (went.length) $('whoAt').textContent = 'still waiting for ' + went.map(function (k) { return { newsletter: 'Brevo', payments: 'Paystack' }[k] || k; }).join(', '); }, 4000);
     drawSummary(data, null);
     site.then(function (h) { health = h; drawSummary(data, h); }, function () {});
-    loadAbandoned(); loadAnnouncements(); loadFollow(); loadBlog(); loadHackathons(); loadHkStats();
+    loadAbandoned(); loadAnnouncements(); loadFollow().then(function () { if (newLeads === null) newLeads = 0; drawNeeds(data, health); }); loadBlog(); loadHackathons(); loadHkStats();
     // Each part is its own request, drawn as soon as it answers, so one slow service never holds up the rest.
     return Promise.all(Object.keys(parts).map(function (k) {
       return authed('overview', { only: k }).then(function (j) {
@@ -552,19 +693,34 @@
     });
   }
 
+  var newLeads = null;
+  function drawNeeds(j, h) {
+    var m = j.market && !j.market.error ? j.market : null, ul = $('sumNeed'), list = [], bad = (h && h.problems) || 0, w = m && m.accounts ? m.accounts.waiting : 0, t = m ? m.totals : { reported: 0, unmailed: 0 };
+    flag('enquiries', newLeads || 0); flag('health', bad); flag('market', t.reported + t.unmailed);
+    if (newLeads) list.push([newLeads === 1 ? '1 new enquiry to answer' : num(newLeads) + ' new enquiries to answer', 'enquiries']);
+    if (t.reported) list.push([t.reported === 1 ? '1 prompt has been reported' : num(t.reported) + ' prompts have been reported', 'market/sales']);
+    if (t.unmailed) list.push([t.unmailed === 1 ? '1 sale is missing an email' : num(t.unmailed) + ' sales are missing an email', 'market/sales']);
+    if (w) list.push([(w === 1 ? '1 welcome email is' : num(w) + ' welcome emails are') + ' waiting for Brevo', 'accounts']);
+    if (bad) list.push([bad === 1 ? '1 thing to check in Site health' : num(bad) + ' things to check in Site health', 'health']);
+    if (j.payments && !j.payments.error && j.payments.mode === 'test') list.push(['Paystack is in test mode: no real money', 'payments']);
+    ul.innerHTML = '';
+    if (!list.length) { ul.appendChild(el('li', 'db-sub', m && h && newLeads !== null ? 'Nothing right now.' : 'Checking\u2026')); return; }
+    list.forEach(function (x) { var li = el('li'); li.appendChild(link('#' + x[1], x[0])); ul.appendChild(li); });
+  }
   function drawSummary(j, h) {
+    drawNeeds(j, h);
     var m = j.market && !j.market.error ? j.market.totals : null, p = j.payments && !j.payments.error ? j.payments : null;
     var problems = (h && h.problems) || 0;
     kpis('sumK', [
-      [p ? kes(p.last30.kes) : '–', 'Revenue, 30 days', p ? (p.mode === 'test' ? 'Paystack test mode' : num(p.last30.count) + ' payments') : j.payments ? 'Paystack is not answering' : 'waiting for Paystack'],
-      [m ? num(m.members) : '–', 'Accounts', m ? '+' + num(m.members7) + ' in 7 days' : ''],
-      [m ? num(m.sales30) : '–', 'Prompt sales, 30 days', m ? kes(m.revenue30) : ''],
-      [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', !j.newsletter ? 'waiting for Brevo' : j.newsletter.error ? 'Brevo is not answering' : 'all lists'],
-      [j.jobs && !j.jobs.error ? num(j.jobs.totals.uniq) : '–', 'Jobs board visitors, 30 days', j.jobs && !j.jobs.error ? num(j.jobs.totals.applies) + ' apply clicks' : ''],
-      [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits in all' : ''],
-      [j.events && !j.events.error ? num(j.events.upcoming) : '–', 'Upcoming events', ''],
-      [!h ? '–' : problems ? String(problems) : 'OK', 'Site health', !h ? 'checking' : problems ? 'see Site health' : 'all fresh'],
-      [m ? String(m.reported + m.unmailed) : '–', 'Marketplace to check', m ? m.reported + ' reported, ' + m.unmailed + ' emails pending' : ''],
+      [p ? kes(p.last30.kes) : '–', 'Revenue, 30 days', p ? (p.mode === 'test' ? 'Paystack test mode' : num(p.last30.count) + ' payments') : j.payments ? 'Paystack is not answering' : 'waiting for Paystack', 'payments'],
+      [m ? num(m.members) : '–', 'Accounts', m ? '+' + num(m.members7) + ' in 7 days' : '', 'accounts'],
+      [m ? num(m.sales30) : '–', 'Prompt sales, 30 days', m ? kes(m.revenue30) : '', 'market'],
+      [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', !j.newsletter ? 'waiting for Brevo' : j.newsletter.error ? 'Brevo is not answering' : 'all lists', 'lists'],
+      [j.jobs && !j.jobs.error ? num(j.jobs.totals.uniq) : '–', 'Jobs board visitors, 30 days', j.jobs && !j.jobs.error ? num(j.jobs.totals.applies) + ' apply clicks' : '', 'jobs'],
+      [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits in all' : '', 'games'],
+      [j.events && !j.events.error ? num(j.events.upcoming) : '–', 'Upcoming events', '', 'events'],
+      [!h ? '–' : problems ? String(problems) : 'OK', 'Site health', !h ? 'checking' : problems ? 'see Site health' : 'all fresh', 'health'],
+      [m ? String(m.reported + m.unmailed) : '–', 'Marketplace to check', m ? m.reported + ' reported, ' + m.unmailed + ' emails pending' : '', 'market'],
     ]);
   }
 
@@ -682,25 +838,19 @@
     if (!data || !data.market || data.market.error) return;
     var q = $('mkPq').value.trim().toLowerCase();
     var list = data.market.prompts.filter(function (p) { return !q || (p.title + ' ' + (p.seller || '') + ' ' + (p.sellerName || '')).toLowerCase().indexOf(q) >= 0; });
-    fill('mkPrompts', list.slice(0, 300).map(function (p) { return promptRow(p, false); }), q ? 'No prompts match.' : 'No prompts yet.');
+    fill('mkPrompts', list.map(function (p) { return promptRow(p, false); }), q ? 'No prompts match.' : 'No prompts yet.');
   }
-  var membersShown = 50;
   function drawMembers() {
     if (!data || !data.market || data.market.error) return;
     var q = $('mkMq').value.trim().toLowerCase();
     var list = data.market.members.filter(function (u) { return !q || ((u.name || '') + ' ' + u.email).toLowerCase().indexOf(q) >= 0; });
-    var tb = fill('mkMembers', list.slice(0, membersShown).map(function (u) {
+    fill('mkMembers', list.map(function (u) {
       var r = el('tr'); td(r, dayOnly(u.created)); td(r, u.name || ''); td(r, u.email); td(r, num(u.prompts), 'n'); td(r, num(u.bought), 'n');
       td(r, u.payout ? badge('ok', 'set') : badge('off', 'none')); return r;
     }), q ? 'No members match.' : 'No members yet.');
-    if (list.length > membersShown) {
-      var tr = el('tr'), c = td(tr, ''); c.colSpan = 6;
-      var more = el('button', 'db-more', 'Show ' + Math.min(50, list.length - membersShown) + ' more of ' + list.length); more.type = 'button';
-      more.addEventListener('click', function () { membersShown += 50; drawMembers(); }); c.appendChild(more); tb.appendChild(tr);
-    }
   }
-  $('mkPq').addEventListener('input', drawPrompts);
-  $('mkMq').addEventListener('input', function () { membersShown = 50; drawMembers(); });
+  $('mkPq').addEventListener('input', function () { first('mkPrompts'); drawPrompts(); });
+  $('mkMq').addEventListener('input', function () { first('mkMembers'); drawMembers(); });
   $('mkCsv').addEventListener('click', function () {
     if (!data || !data.market || data.market.error) return;
     var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -791,7 +941,7 @@
     fill('jbF', frows, 'No filters used yet.');
     fill('jbCamp', J.campaigns.map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'No tagged links used yet.');
   }
-  function loadJobs() { return authed('jobs', { days: jb.days, board: jb.board }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); }); }
+  function loadJobs() { ['jbApplied', 'jbViewed', 'jbEmp', 'jbSrc', 'jbQ', 'jbF', 'jbCamp', 'jbHired'].forEach(first); return authed('jobs', { days: jb.days, board: jb.board }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); }); }
   function pick(box, attr, set) {
     $(box).addEventListener('click', function (e) {
       var b = e.target.closest('button[' + attr + ']'); if (!b) return;
@@ -825,8 +975,8 @@
       ['turnstile', 'Turnstile', 'Bot check at checkout'], ['remoteList', 'Remote list key', 'Delivering the Remote-From-Kenya List'],
       ['communities', 'Communities link', 'Delivering the Community Database'], ['earlyAccess', 'Early Access invite', 'The paid WhatsApp group link'],
       ['gamesSignIn', 'Games sign-in', 'Google sign-in on the arcade']];
-    fill('cfgT', rows.map(function (x) { var r = el('tr'); td(r, x[1]); td(r, c && c[x[0]] ? badge('ok', 'on') : badge('bad', 'off')); td(r, x[2], 'dim'); return r; }));
-    var r = el('tr'); td(r, 'Admins'); td(r, badge('ok', String(c ? c.admins : 0))); td(r, 'Addresses in SITE_ADMINS that can open this dashboard', 'dim'); $('cfgT').tBodies[0].appendChild(r);
+    var made = rows.map(function (x) { var r = el('tr'); td(r, x[1]); td(r, c && c[x[0]] ? badge('ok', 'on') : badge('bad', 'off')); td(r, x[2], 'dim'); return r; });
+    var r = el('tr'); td(r, 'Admins'); td(r, badge('ok', String(c ? c.admins : 0))); td(r, 'Addresses in SITE_ADMINS that can open this dashboard', 'dim'); made.push(r); fill('cfgT', made);
   }
 
   /* ---------- site health: read straight from the site and GitHub ---------- */
@@ -863,7 +1013,7 @@
     }
     fill('feedT', bad.map(function (x) { return row(x); }), 'Every employer answered on the last build.', 6);
     fill('feedAll', list.map(function (x) { return row(x, true); }), 'No employers.', 6);
-    $('feedAllBox').querySelector('summary').textContent = 'All ' + list.length + ' employers';
+    $('feedAllT').textContent = 'All ' + list.length + ' employers';
     return bad.length;
   }
 
@@ -916,7 +1066,7 @@
   }
 
   /* ---------- blog ---------- */
-  var bl = { days: 30, month: null, sched: null, site: null, stats: null, showAll: false };
+  var bl = { days: 30, month: null, sched: null, site: null, stats: null };
   var KIND_NAMES = { article: 'Article', daily: 'Daily Savannah', reading: 'Reading list', index: 'Blog list pages' };
   var CLICK_NAMES = { whatsapp: 'WhatsApp channel', jobs: 'Jobs board', newsletter: 'Newsletter sign-up', share: 'Share', article: 'Another article', sponsor: 'Sponsor link (paid articles)', outbound: 'Link to another site', cta: 'Other button' };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1000,13 +1150,10 @@
     var last = upcoming.length ? upcoming[upcoming.length - 1].date : null, gaps = [];
     if (last) for (var g = addDays(today, 1); g <= last; g = addDays(g, 1)) if (!sched.some(function (a) { return a.date === g; })) gaps.push(g);
     $('blQueueNote').textContent = upcoming.length ? upcoming.length + ' waiting' + (gaps.length ? '; ' + gaps.length + ' day' + (gaps.length === 1 ? '' : 's') + ' up to ' + dayOnly(last + 'T12:00:00Z') + ' have no article' : '; one every day up to ' + dayOnly(last + 'T12:00:00Z')) : '';
-    var shown = bl.showAll ? upcoming : upcoming.slice(0, 14);
-    fill('blQueue', shown.map(function (a) {
+    fill('blQueue', upcoming.map(function (a) {
       var r = el('tr'); td(r, dayShort(a.date)); td(r, srcLink(a)); td(r, a.cat, 'dim');
       td(r, Math.round((Date.parse(a.date) - Date.parse(today)) / DAY) + ' d', 'n'); return r;
     }), 'Nothing scheduled. Convert written drafts with scripts/breakout_to_post.py.', 4);
-    $('blQueueAll').hidden = upcoming.length <= 14;
-    $('blQueueAll').textContent = bl.showAll ? 'Show the next 14' : 'Show all ' + upcoming.length;
 
     // pages
     var pv = {}; if (S) S.pages.forEach(function (p) { pv[p.path] = p; });
@@ -1057,15 +1204,14 @@
   }
   $('blPrev').addEventListener('click', function () { moveMonth(-1); });
   $('blNext').addEventListener('click', function () { moveMonth(1); });
-  $('blQueueAll').addEventListener('click', function () { bl.showAll = !bl.showAll; drawBlog(); });
   $('blSpan').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-bdays]'); if (!b) return;
     [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    bl.days = +b.getAttribute('data-bdays'); loadBlogStats();
+    bl.days = +b.getAttribute('data-bdays'); ['blTop', 'blSrc', 'blClicks', 'blCamp'].forEach(first); loadBlogStats();
   });
 
   /* ---------- hackathons ---------- */
-  var hk = { data: null, ended: null, all: false, q: '' };
+  var hk = { data: null, ended: null, q: '' };
   function hkPage(h) { return link('/hackathons/event/' + h.page + '/', h.title, true); }
   function hkUsd(p) { var m = /^\$\s?([\d,]+)/.exec(p || ''); return m ? +m[1].replace(/,/g, '') : 0; }
   function hkDays(d, today) { return Math.round((Date.parse(d) - Date.parse(today)) / DAY); }
@@ -1105,30 +1251,26 @@
       var x = src[k]; return row(x, [[k], [x.ok ? badge('ok', 'yes') : badge('bad', 'no')], [x.ok ? num(x.found) : (x.why || ''), x.ok ? 'n' : 'dim'], [x.ok ? num(x.kept || 0) : '–', 'n']]);
     }) : (function () { var c = {}; H.forEach(function (h) { c[h.source] = (c[h.source] || 0) + 1; }); return Object.keys(c).map(function (k) { return row(null, [[k], ['–', 'dim'], ['–', 'n'], [num(c[k]), 'n']]); }); })(), 'No sources.', 4);
     drawThemes();
-    fill('hkPrize', H.filter(function (h) { return hkUsd(h.prize); }).sort(function (a, b) { return hkUsd(b.prize) - hkUsd(a.prize); }).slice(0, 10).map(function (h) {
+    fill('hkPrize', H.filter(function (h) { return hkUsd(h.prize); }).sort(function (a, b) { return hkUsd(b.prize) - hkUsd(a.prize); }).map(function (h) {
       return row(h, [[hkPage(h), 'w'], [h.prize, 'n'], [dayOnly(h.deadline + 'T12:00:00Z'), 'dim']]);
     }), 'None state a prize in dollars.', 3);
-    fill('hkJoined', joined.filter(function (h) { return h.joined; }).slice(0, 10).map(function (h) {
+    fill('hkJoined', joined.filter(function (h) { return h.joined; }).map(function (h) {
       return row(h, [[hkPage(h), 'w'], [num(h.joined), 'n'], [dayOnly(h.deadline + 'T12:00:00Z'), 'dim']]);
     }), 'No sign-up counts.', 3);
     var q = hk.q.toLowerCase();
     var list = H.filter(function (h) { return !q || (h.title + ' ' + (h.host || '') + ' ' + (h.themes || []).join(' ')).toLowerCase().indexOf(q) >= 0; });
-    var shown = hk.all || q ? list : list.slice(0, 20);
-    fill('hkAll', shown.map(function (h) {
+    fill('hkAll', list.map(function (h) {
       return row(h, [[dayOnly(h.deadline + 'T12:00:00Z')], [hkPage(h), 'w'], [(h.starts === h.ends ? '' : dayOnly(h.starts + 'T12:00:00Z') + ' – ') + dayOnly(h.ends + 'T12:00:00Z'), 'dim'], [h.source, 'dim'], [h.prize || '–', 'n'], [h.joined ? num(h.joined) : '–', 'n']]);
     }), q ? 'No match.' : 'No open hackathons.', 6);
-    $('hkMore').hidden = !!q || list.length <= 20;
-    $('hkMore').textContent = hk.all ? 'Show the first 20' : 'Show all ' + list.length;
     $('hkEndNote').textContent = ended.length ? ended.length + ' kept for 60 days' : '';
-    fill('hkEnded', ended.slice(0, 15).map(function (g) {
+    fill('hkEnded', ended.map(function (g) {
       return row(g, [[dayOnly(g.ended + 'T12:00:00Z')], [link('/hackathons/event/' + g.page + '/', g.title, true), 'w'], [g.source || '', 'dim']]);
     }), 'None yet: the list starts with the next daily run.', 3);
     fill('hkReddit', (d.shared || []).map(function (p) {
       return row(p, [[p.date ? dayOnly(p.date + 'T12:00:00Z') : '–'], [link(p.link || p.url || '#', p.title || p.link || 'post', true), 'w']]);
     }), 'Nothing this time. Reddit often turns away the daily run.', 2);
   }
-  $('hkMore').addEventListener('click', function () { hk.all = !hk.all; drawHackathons(); });
-  $('hkQ').addEventListener('input', function () { hk.q = this.value.trim(); drawHackathons(); });
+  $('hkQ').addEventListener('input', function () { hk.q = this.value.trim(); first('hkAll'); drawHackathons(); });
 
 
   /* hackathon visitors (the jobs board counter, board "hk") and the themes table */
@@ -1196,7 +1338,7 @@
   $('hvSpan').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-hdays]'); if (!b) return;
     [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    hv.days = +b.getAttribute('data-hdays'); loadHkStats();
+    hv.days = +b.getAttribute('data-hdays'); ['hvViewed', 'hvApplied', 'hvHosts', 'hvSrc', 'hvQ', 'hvF', 'hvCamp'].forEach(first); loadHkStats();
   });
 
   /* ---------- start ---------- */
@@ -1209,8 +1351,8 @@
     }
     first.then(function () {
       if (!sess()) { signedOut(); return; }
-      $('signin').hidden = true; $('dash').hidden = false; $('nav').hidden = false;
-      return load();
+      $('signin').hidden = true; $('dash').hidden = $('nav').hidden = $('bar').hidden = false; document.body.classList.add('in');
+      show(); return load();
     });
   }
   start();
