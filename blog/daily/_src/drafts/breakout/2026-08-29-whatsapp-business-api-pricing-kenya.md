@@ -55,6 +55,8 @@ At **100,000 chargeable replies a month**, the bill is about **KES 52,000**, bef
 - **Stay on the free app** if one or two people can handle your chats by hand.
 - **Audit chatbots.** A bot that sends three messages where one would do triples your cost.
 
+Still choosing a bot? Aisha, which The Tech Hut builds, lists [what to look for in a WhatsApp chatbot](https://aisha.thetechhut.co/whatsapp-chatbot-kenya). Whichever you pick, ours included, ask how Meta’s charges apply before you sign up.
+
 ## Quick answers
 
 **Is WhatsApp Business free in Kenya?** The free WhatsApp Business app is, when you reply manually. The paid WhatsApp Business Platform charges about KES 0.52 per reply outside the free window.
