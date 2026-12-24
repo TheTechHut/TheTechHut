@@ -131,6 +131,22 @@ await t('the overview has the marketplace, payments, lists and config, and survi
   assert.equal(JSON.stringify(r.body).includes('sk_test_x'), false, 'no secrets in the overview');
 });
 
+await t('one part can be asked for by itself, and an email service that is down says so', async () => {
+  const e = env(); await withSale(e);
+  const { session } = await adminSession(e);
+  const one = await call(e, '/admin/overview', { session, only: 'market' });
+  assert.deepEqual(Object.keys(one.body).filter((k) => !['_status', 'at', 'admin'].includes(k)), ['market']);
+  const real = globalThis.fetch;
+  globalThis.fetch = (u, o) => (String(u).includes('/contacts/lists/') ? Promise.reject(new Error('timeout')) : real(u, o));
+  try {
+    const all = await call(e, '/admin/overview', { session });
+    assert.match(all.body.newsletter.error, /Brevo did not answer/);
+    assert.equal(all.body.newsletter.total, undefined, 'no total rather than a wrong 0');
+    assert.equal(all.body.market.totals.members, 2, 'the rest still loads');
+  } finally { globalThis.fetch = real; }
+  assert.equal((await call(e, '/admin/overview', { only: 'market' })).status, 401);
+});
+
 console.log('\nactions');
 await t('hide and restore any prompt, and clear its reports', async () => {
   const e = env(); const { pid } = await withSale(e);

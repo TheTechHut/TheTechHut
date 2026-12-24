@@ -59,7 +59,7 @@ function endedPage(g, open, site) {
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:url" content="' + url + '">\n' +
     '  <meta property="og:image" content="' + site + '/assets/img/social/hackathons.jpg">\n' +
-    '  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=10"></script>\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=11"></script>\n' +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>' +
     '<nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/" aria-current="page">Hackathons</a><a href="/remote/">Remote</a><a href="/blog/">Blog</a></nav></div></header>\n' +

@@ -447,33 +447,41 @@
   function load() {
     $('whoAt').textContent = 'loading…';
     var site = loadHealth();
-    return authed('overview').then(function (j) {
-      if (j._status !== 200) { if (j._status !== 401) toast(j.error || 'Could not load the dashboard.'); return; }
-      data = j;
-      $('who').hidden = false; $('whoEmail').textContent = j.admin;
-      $('whoAt').textContent = 'updated ' + when(j.at);
-      $('sumAt').textContent = 'as of ' + when(j.at);
-      drawPayments(j.payments); loadAbandoned(); drawMarket(j.market); drawLists(j.newsletter); drawEvents(j.events); drawGames(j.games); if (jb.board === 'tth' && jb.days === 30) drawJobs(j.jobs); else loadJobs(); drawConfig(j.config);
-      loadAnnouncements();
-      loadBlog();
-      loadHackathons();
-      loadHkStats();
-      return site.then(function (h) { drawSummary(j, h); });
-    }).catch(function (e) { toast('Could not reach the Worker: ' + e.message); });
+    data = {};
+    [].forEach.call(document.querySelectorAll('.db-err.box'), function (n) { n.remove(); });
+    var parts = { market: drawMarket, payments: drawPayments, newsletter: drawLists, events: drawEvents, games: drawGames, config: drawConfig, jobs: function (x) { if (jb.board === 'tth' && jb.days === 30) drawJobs(x); else loadJobs(); } };
+    var health = null, went = Object.keys(parts), failed = [];
+    var wait = setTimeout(function () { if (went.length) $('whoAt').textContent = 'still waiting for ' + went.map(function (k) { return { newsletter: 'Brevo', payments: 'Paystack' }[k] || k; }).join(', '); }, 4000);
+    drawSummary(data, null);
+    site.then(function (h) { health = h; drawSummary(data, h); }, function () {});
+    loadAbandoned(); loadAnnouncements(); loadBlog(); loadHackathons(); loadHkStats();
+    // Each part is its own request, drawn as soon as it answers, so one slow service never holds up the rest.
+    return Promise.all(Object.keys(parts).map(function (k) {
+      return authed('overview', { only: k }).then(function (j) {
+        if (j._status === 401) return;
+        if (j._status !== 200) throw new Error(j.error || 'HTTP ' + j._status);
+        data[k] = j[k]; $('who').hidden = false; $('whoEmail').textContent = j.admin; $('sumAt').textContent = 'as of ' + when(j.at);
+        parts[k](j[k]); drawSummary(data, health);
+      }).catch(function (e) { failed.push(k); if (k !== 'config') errorBox({ newsletter: 'lists' }[k] || k, e.message); })
+        .then(function () { went.splice(went.indexOf(k), 1); });
+    })).then(function () {
+      clearTimeout(wait); $('whoAt').textContent = 'updated ' + when(Date.now());
+      if (failed.length === Object.keys(parts).length) toast('Could not reach the Worker.');
+    });
   }
 
   function drawSummary(j, h) {
     var m = j.market && !j.market.error ? j.market.totals : null, p = j.payments && !j.payments.error ? j.payments : null;
     var problems = (h && h.problems) || 0;
     kpis('sumK', [
-      [p ? kes(p.last30.kes) : '–', 'Revenue, 30 days', p ? (p.mode === 'test' ? 'Paystack test mode' : num(p.last30.count) + ' payments') : 'Paystack unavailable'],
+      [p ? kes(p.last30.kes) : '–', 'Revenue, 30 days', p ? (p.mode === 'test' ? 'Paystack test mode' : num(p.last30.count) + ' payments') : j.payments ? 'Paystack is not answering' : 'waiting for Paystack'],
       [m ? num(m.members) : '–', 'Marketplace members', m ? '+' + num(m.members7) + ' this week' : ''],
       [m ? num(m.sales30) : '–', 'Prompt sales, 30 days', m ? kes(m.revenue30) : ''],
-      [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', 'all lists'],
+      [j.newsletter && !j.newsletter.error ? num(j.newsletter.total) : '–', 'Email subscribers', !j.newsletter ? 'waiting for Brevo' : j.newsletter.error ? 'Brevo is not answering' : 'all lists'],
       [j.jobs && !j.jobs.error ? num(j.jobs.totals.uniq) : '–', 'Jobs board visitors, 30 days', j.jobs && !j.jobs.error ? num(j.jobs.totals.applies) + ' apply clicks' : ''],
       [j.games && !j.games.error ? num(j.games.live) : '–', 'Playing games now', j.games && !j.games.error ? num(j.games.visits) + ' visits in all' : ''],
       [j.events && !j.events.error ? num(j.events.upcoming) : '–', 'Upcoming events', ''],
-      [problems ? String(problems) : 'OK', 'Site health', problems ? 'see Site health' : 'all fresh'],
+      [!h ? '–' : problems ? String(problems) : 'OK', 'Site health', !h ? 'checking' : problems ? 'see Site health' : 'all fresh'],
       [m ? String(m.reported + m.unmailed) : '–', 'Marketplace to check', m ? m.reported + ' reported, ' + m.unmailed + ' emails pending' : ''],
     ]);
   }

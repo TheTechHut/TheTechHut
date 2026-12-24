@@ -841,6 +841,7 @@ export async function brevo(env, to, mail, tag, headers) {
   if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return false;
   try {
     const r = await fetch(BREVO + '/smtp/email', {
+      signal: AbortSignal.timeout(10000),       // when Brevo is down, say so; do not keep people waiting on a sign-in
       method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ sender: { name: env.BREVO_SENDER_NAME || 'The Tech Hut', email: env.BREVO_SENDER_EMAIL }, to: [{ email: to }],
         replyTo: { email: 'info@thetechhut.co' }, subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: [tag], ...(headers ? { headers } : {}) }),

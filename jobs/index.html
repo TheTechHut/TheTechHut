@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
-    <script src="/assets/js/motion.js?v=10"></script>
+    <script src="/assets/js/motion.js?v=11"></script>
   <style>
     [hidden] { display: none !important; }
 
@@ -244,7 +244,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   </style>
-    <link rel="stylesheet" href="/assets/css/account.css?v=1">
+    <link rel="stylesheet" href="/assets/css/account.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -825,13 +825,15 @@
     all.forEach(function (j) { if (j.stage === undefined) j.stage = stageOf(j.title, j.level); });
     return TTHMatch.jobs(me.profile, all);
   }
+  var FITME = '<aside class="fitme" data-guests aria-label="Your account"><div><h3>Tired of scrolling past jobs that were never for you?</h3><p>There are {n} roles here, and the right one can close while you read the wrong ones. Tell us your field, level and location once, and see only what fits.</p></div>' +
+    '<a class="btn" href="/account/" data-next="/account/#jobs" data-join="Pick the roles you want once, and see only the ones that fit.">Show me my matches</a></aside>';
   function drawFits() { var f = all.length ? fits() : null; $('yshown').textContent = f ? '(' + f.length + ')' : ''; }
   function renderYou() {
     var list = $('list'), A = acc(), me = A && A.signedIn() ? A.me() : null, f = fits();
     $('pager').hidden = true;
     if (!A || (A.signedIn() && !me)) { list.innerHTML = skeleton; return; }
     if (!A.signedIn()) {
-      list.innerHTML = '<div class="youbox"><h3>See only the roles that fit you</h3><p>Pick your field, level and location once. Your matches wait here on every visit, and a daily email is there if you want it. Free, no password.</p><button type="button" class="btn buy" data-signin>Sign in or join</button></div>';
+      list.innerHTML = '<div class="youbox"><h3>See only the roles that fit you</h3><p>Pick your field, level and location once. Your matches wait here on every visit, and a daily email is there if you want it. Free, no password.</p><button type="button" class="btn buy" data-signin>Show me my matches</button></div>';
       return;
     }
     if (!f) { list.innerHTML = '<div class="youbox"><h3>What are you looking for, ' + esc(me.user.name) + '?</h3><p>Pick your field, level and location, and the roles that fit appear here.</p><a class="btn buy" href="/account/#jobs">Choose my roles</a></div>'; return; }
@@ -960,6 +962,7 @@
     var from = (page - 1) * PAGE;
     var cards = view.slice(from, from + PAGE).map(function (j) { return card(j); });
     if (page === 1) cards.splice(Math.min(3, cards.length), 0, portalStrip());
+    if (page === 1 && view.length > 8) cards.splice(6, 0, FITME.replace('{n}', all.length));
     list.innerHTML = cards.join('');
     renderPager(pages, from);
   }

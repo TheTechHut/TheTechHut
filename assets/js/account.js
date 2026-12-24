@@ -4,6 +4,8 @@
  *   TTHAccount.open({ why, next })   the sign-in window: Google, or a link by email
  *   TTHAccount.save({ profile, name })  .job(job, on)  .isSaved(id)  .bringArcade()  .signOut()
  *   document 'tth:account'     fires whenever the member or their choices change
+ *   <a href="/account/" data-join="why" data-next="/account/#jobs">   opens the sign-in window; without this script it is a link
+ *   data-guests                 on anything only for people who have not signed in (html.member hides it)
  *
  * The session is the prompt marketplace's (localStorage tthMarketSession), so its members are
  * already signed in here. The copy of the profile kept in this browser (tthAccount) is removed on
@@ -52,7 +54,7 @@
   function drawNav() {
     var bar = document.querySelector('.masthead.hut-ready .masthead-main'), menu = document.getElementById('hut-destinations');
     if (!bar) return;
-    var on = !!get(KEY);
+    var on = !!get(KEY); document.documentElement.classList.toggle('member', on);
     var a = bar.querySelector('.hut-user');
     if (!a) {
       a = document.createElement('a'); a.className = 'hut-user';
@@ -77,10 +79,10 @@
 
   /* ---------- the sign-in window ---------- */
   var dlg = null, opts = {};
-  var WHY = 'One account for matched jobs, saved roles, the games leaderboard and the prompt marketplace.';
+  var WHY = 'Stop starting over on every visit. One free account keeps the Hut set up for you.';
   function build() {
     dlg = document.createElement('dialog'); dlg.className = 'acc-dlg'; dlg.setAttribute('aria-labelledby', 'accTitle');
-    dlg.innerHTML = '<button class="acc-x" type="button" aria-label="Close">&times;</button><p class="acc-kick">Your Tech Hut account</p><h2 id="accTitle">Sign in or join</h2><p class="acc-why"></p>' +
+    dlg.innerHTML = '<button class="acc-x" type="button" aria-label="Close">&times;</button><p class="acc-kick">Your Tech Hut account</p><h2 id="accTitle">Sign in or join</h2><p class="acc-why"></p><ul class="acc-get"><li>Jobs that fit your field, level and location</li><li>Saved roles on every device</li><li>Your name on the arcade leaderboard</li></ul>' +
       '<div class="acc-google"></div><div class="acc-or"><span>or use your email</span></div>' +
       '<form novalidate><label for="accEmail">Email</label><input id="accEmail" type="email" name="email" autocomplete="email" placeholder="you@email.com" required>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="acc-hp"><button class="btn buy" type="submit">Email me a sign-in link</button></form>' +
@@ -146,6 +148,10 @@
     return true;
   }
   window.addEventListener('hashchange', link);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-join]'); if (!a || get(KEY) || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); open({ why: a.getAttribute('data-join') || '', next: a.getAttribute('data-next') || '' });
+  });
 
   window.TTHAccount = {
     signedIn: function () { return !!get(KEY); },

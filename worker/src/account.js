@@ -254,7 +254,7 @@ async function mailLink(env, email, next, ip, g) {
   if (lim && lim.ok === false) return { status: 429, error: 'Too many sign-in emails. Wait a few minutes and try again.' };
   if (!(await emailDomainOk(email))) return { status: 400, error: 'That email address cannot receive mail. Check the part after the @.' };
   const t = await sign({ k: 'l', a: 1, e: email, n: rid(16), x: Date.now() + LINK_TTL, ...(g ? { g } : {}) }, env.MARKET_SECRET);
-  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, error: 'Could not send the email. Try again in a minute.' };
+  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
 }
 async function opened(env, r, now) {
   if (r.welcome && (await brevo(env, r.user.email, accountWelcome(r.user), 'account-welcome'))) await call(env, { op: 'welcomed', uid: r.user.id });

@@ -134,8 +134,8 @@
     if (!p || editing) {
       el.innerHTML = '<span class="akick">Your arcade card</span>' +
         '<h3>' + (p ? 'Change your nickname' : 'Get on the leaderboard') + '</h3>' +
-        (p ? '' : '<p>' + offer() + (member() ? 'Pick the name everyone sees. It counts on every device you sign in on.' : 'Sign in to keep your play time on every device and get a verified tick, or just pick a nickname for this browser.') + '</p>') +
-        (!p && !member() ? '<button type="button" class="btn" id="asignin">Sign in or join</button><div class="aor"><span>or</span></div>' : '') +
+        (p ? '' : '<p>' + offer() + (member() ? 'Pick the name everyone sees. It counts on every device you sign in on.' : 'With only a nickname, your scores live in this browser. Clear it or change phones and they are gone. Sign in and your rank follows you to every device, with a tick beside your name.') + '</p>') +
+        (!p && !member() ? '<button type="button" class="btn" id="asignin">Keep my scores</button><div class="aor"><span>or</span></div>' : '') +
         joinForm(p ? p.name : member() ? member().user.name.slice(0, 20) : '') +
         '<p class="apriv">The boards show your nickname and play time, never your email.</p>' +
         (p ? '<button type="button" class="alink" id="acancel">Cancel</button>' : '');
@@ -199,7 +199,7 @@
   }
 
   function signIn() {
-    if (acc()) acc().open({ why: 'Keep your leaderboard name and play time on every device you use.' });
+    if (acc()) acc().open({ why: 'Your rank and play time, on every device you use.' });
     else location.href = '/account/';
   }
   // Four games to try: kinds they said they like, then kinds they play, never one they have played.
