@@ -2,12 +2,10 @@
  * player card, badges and "playing now" chips on game cards).
  * Needs games-data.js and games-live.js on the page first.
  *
- * Sign in with Google stays hidden until GOOGLE_CLIENT_ID is filled in below
- * and the same id and GAMES_SECRET are set on the Worker (worker/README.md).
+ * Signing in is the whole site's (assets/js/account.js): a member's leaderboard name and play
+ * time live on their account. A nickname with no account still works, in one browser.
  */
 (function () {
-  var GOOGLE_CLIENT_ID = '789355539846-91igvf3r339pv2k7acvvj0au6r4gtfc4.apps.googleusercontent.com';   // e.g. '1234-abc.apps.googleusercontent.com'
-
   var A = window.TTHArcade, D = window.TTHGames;
   var root = document.getElementById('arcade');
   if (!A || !D || !root) return;
@@ -27,7 +25,7 @@
     return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
   }
   function gname(slug) { return NAMES[slug] ? NAMES[slug].name : slug; }
-  function tick(v) { return v ? ' <span class="ver" title="Signed in with Google">&#10003;</span>' : ''; }
+  function tick(v) { return v ? ' <span class="ver" title="Signed-in member">&#10003;</span>' : ''; }
   function $(id) { return document.getElementById(id); }
 
   /* ---- leaderboards ------------------------------------------------------ */
@@ -120,6 +118,8 @@
   window.TTHBadges = BADGES;                 // arcade.js celebrates a new one
   var editing = false;
 
+  function acc() { return window.TTHAccount; }
+  function member() { return acc() && acc().signedIn() ? acc().me() : null; }
   // What they played before joining goes on the boards with them.
   function offer() { var g = A.guest && A.guest(); return g ? '<b>Join and the ' + dur(g.secs) + ' you just played' + (g.games === 1 ? ' of ' + esc(gname(g.slug)) : '') + ' go on the board.</b> ' : ''; }
   function joinForm(prefill, msg) {
@@ -134,13 +134,13 @@
     if (!p || editing) {
       el.innerHTML = '<span class="akick">Your arcade card</span>' +
         '<h3>' + (p ? 'Change your nickname' : 'Get on the leaderboard') + '</h3>' +
-        (p ? '' : '<p>' + offer() + 'Pick a nickname, or sign in with Google for a verified tick.' + (A.guest && A.guest() ? '' : ' Your play time counts from the moment you join.') + '</p>') +
-        joinForm(p && p.name) +
-        (!p && GOOGLE_CLIENT_ID ? '<div class="aor"><span>or</span></div><div id="agbtn"></div>' : '') +
-        '<p class="apriv">We keep your nickname and how long you play here. Google sign-in keeps a scrambled id, never your email.</p>' +
+        (p ? '' : '<p>' + offer() + (member() ? 'Pick the name everyone sees. It counts on every device you sign in on.' : 'With only a nickname, your scores live in this browser. Clear it or change phones and they are gone. Sign in and your rank follows you to every device, with a tick beside your name.') + '</p>') +
+        (!p && !member() ? '<button type="button" class="btn" id="asignin">Keep my scores</button><div class="aor"><span>or</span></div>' : '') +
+        joinForm(p ? p.name : member() ? member().user.name.slice(0, 20) : '') +
+        '<p class="apriv">The boards show your nickname and play time, never your email.</p>' +
         (p ? '<button type="button" class="alink" id="acancel">Cancel</button>' : '');
       bindForm();
-      if (!p && GOOGLE_CLIENT_ID) loadGoogle();
+      if ($('asignin')) $('asignin').onclick = signIn;
       if (p) $('acancel').onclick = function () { editing = false; drawCard(); };
       return;
     }
@@ -150,7 +150,7 @@
     }).join('');
     var s = period === 'all' ? (m && m.all) || null : m;     // the card follows the boards on screen
     el.innerHTML = '<span class="akick">Your arcade card &middot; ' + (period === 'all' ? 'all time' : 'this month') + '</span>' +
-      '<h3>' + esc(p.name) + tick(p.kind === 'google') + '</h3>' +
+      '<h3>' + esc(p.name) + tick(p.kind === 'google' || p.kind === 'account') + '</h3>' +
       '<dl class="astats">' +
         '<div><dt>Rank</dt><dd>' + (s && s.rank ? '#' + s.rank : '&ndash;') + '</dd></div>' +
         '<div><dt>' + (period === 'all' ? 'All time' : 'This month') + '</dt><dd>' + dur(s ? s.secs : 0) + '</dd></div>' +
@@ -159,12 +159,17 @@
       '</dl>' +
       '<ul class="abadges" aria-label="Badges">' + badges + '</ul>' +
       '<p class="amsg">' + (m && m.secs ? 'Keep playing: time counts in any game marked Plays here.' : 'Open any game marked Plays here and your time starts counting.') + '</p>' +
+      (p.kind === 'account' ? '' : '<button type="button" class="btn" id="akeep">' + (member() ? 'Add this play time to my account' : 'Sign in to keep this on every device') + '</button>') +
       '<div class="aacts"><button type="button" class="alink" id="aedit">Change nickname</button>' +
       '<button type="button" class="alink" id="aleave">Leave the leaderboard</button></div>';
     $('aedit').onclick = function () { editing = true; drawCard(); };
+    if ($('akeep')) $('akeep').onclick = function () {
+      if (!member()) { signIn(); return; }
+      this.disabled = true; acc().bringArcade().then(function () { drawCard(); refresh(); }, function (e) { drawCard(); $('ame').querySelector('.amsg').textContent = e.message; });
+    };
     $('aleave').onclick = function () {
       if (!window.confirm('Remove your nickname and all your play time, this month’s and all time, from the leaderboards?')) return;
-      A.leave().then(function () { editing = false; drawCard(); refresh(); });
+      (p.kind === 'account' ? acc().save({ profile: { nick: '' } }) : A.leave()).then(function () { editing = false; drawCard(); refresh(); }, function (e) { $('ame').querySelector('.amsg').textContent = e.message; });
     };
   }
   function bindForm() {
@@ -176,6 +181,12 @@
         $('amsg').textContent = 'Use 2 to 20 letters, numbers, spaces, dots or dashes.'; $('amsg').className = 'amsg bad'; return;
       }
       $('amsg').textContent = 'Saving…'; $('amsg').className = 'amsg';
+      // A member's name is kept on their account; the Worker says no to names that can't go on a public board.
+      if (member() && (!A.player() || A.player().kind === 'account')) {
+        acc().save({ profile: { nick: v } }).then(function () { editing = false; drawCard(); refresh(); },
+          function (e) { $('amsg').textContent = e.message; $('amsg').className = 'amsg bad'; });
+        return;
+      }
       A.setNickname(v).then(function (d) {
         if (d && d.nameOk === false) {
           editing = !!A.player(); drawCard();
@@ -186,27 +197,25 @@
       });
     };
   }
-  function loadGoogle() {
-    function render() {
-      var box = $('agbtn'); if (!box || !window.google || !google.accounts) return;
-      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: function (r) {
-        var name = ($('anick') && $('anick').value.trim()) || '';
-        A.signInWithGoogle(r.credential, name).then(function (res) {
-          var nick = name || res.name;
-          if (nick) return A.setNickname(nick).then(function () { editing = false; drawCard(); refresh(); });
-          editing = true; drawCard();
-        }).catch(function () { $('amsg').textContent = 'Google sign-in didn’t work. Try again, or use a nickname.'; $('amsg').className = 'amsg bad'; });
-      } });
-      google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular' });
-    }
-    if (window.google && google.accounts) return render();
-    if (!document.getElementById('gsi')) {
-      var s = document.createElement('script'); s.id = 'gsi'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = render;
-      document.head.appendChild(s);
-    }
-  }
 
-  A.onUpdate(function () { if (!editing && !(document.activeElement && document.activeElement.id === 'anick')) drawCard(); });
+  function signIn() {
+    if (acc()) acc().open({ why: 'Your rank and play time, on every device you use.' });
+    else location.href = '/account/';
+  }
+  // Four games to try: kinds they said they like, then kinds they play, never one they have played.
+  function tryNext() {
+    var box = $('foryou'), M = window.TTHMatch; if (!box || !M) return;
+    var me = member(), m = (A.last() || {}).me, likes = me ? me.profile.likes : [];
+    var picks = M.games(D.GAMES, { likes: likes, played: (m && m.played) || [], phone: matchMedia('(pointer: coarse)').matches, popular: board ? board.games.map(function (g) { return g.slug; }) : [] }, 4);
+    box.hidden = !picks.length; if (!picks.length) return;
+    var cat = {}; D.CATS.forEach(function (c) { cat[c[0]] = c[1]; });
+    $('foryouList').innerHTML = picks.map(function (x) {
+      var g = x.game; return '<a href="' + (g.embed ? '/games/play/?g=' + encodeURIComponent(g.slug) : esc(g.url) + '" target="_blank" rel="noopener') + '"><b>' + esc(g.name) + '</b>' + esc(g.line) +
+        '<span>' + (x.liked ? 'You like ' : 'You have played ') + esc(cat[g.cat] || g.cat) + '</span></a>';
+    }).join('');
+  }
+  document.addEventListener('tth:account', function () { if (!editing) drawCard(); tryNext(); });
+  A.onUpdate(function () { if (!editing && !(document.activeElement && document.activeElement.id === 'anick')) drawCard(); tryNext(); });
   document.addEventListener('tth:grid', marks);
   drawCard();
   root.hidden = false;                       // visible from the start; boards fill in when they load

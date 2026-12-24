@@ -18,8 +18,12 @@
  *   The copy is in SAY, below. Every number in it is real: the hackathons and jobs are counted from today's lists,
  *   and left out if they cannot be read. Keep it that way.
  *
- * To look at them: add ?show=tour, ?show=whatsapp, ?show=whatsapp2 or ?show=whatsapp3 to any page's address.
- * That counts as nothing. What this file remembers stays in the visitor's own browser: tthGuide, tthWa, tthVisit.
+ * THE ACCOUNT CARD
+ *   Asks people who have not signed in to create an account. Same manners as the WhatsApp card, and only one of the two
+ *   in any visit. Its copy and limits are in JOIN, below.
+ *
+ * To look at them: add ?show=tour, ?show=account, ?show=whatsapp, ?show=whatsapp2 or ?show=whatsapp3 to any page's address.
+ * That counts as nothing. What this file remembers stays in the visitor's own browser: tthGuide, tthWa, tthJoin, tthVisit.
  */
 (function () {
   'use strict';
@@ -44,6 +48,15 @@
       d: 'If you’d hate to miss the right job, event or hackathon, join over 9,000 people on our WhatsApp channel. We won’t show you this again.' }
   };
 
+  // The account card, for people who have not signed in: twice at most, at least 10 days apart, and never within two days of
+  // the WhatsApp card. jobs: problem, agitate, solve. read: before, after, bridge. any: attention, interest, desire, action.
+  var JOIN_GAPS = [0, 10], APART = 2;
+  var JOIN = {
+    jobs: { t: 'Still searching from scratch every time?', d: 'Same filters, same roles, and the one that fits can close while you look. Tell us what you want once, and your matches will be waiting.', b: 'Show me my matches', next: '/account/#jobs' },
+    read: { t: 'You read about tech. Now let it find you.', d: 'Today you hunt for the next role between articles. Imagine opening the Hut to the ones that fit you. A free account gets you there in about a minute.', b: 'Set up my account', next: '/account/#jobs' },
+    any: { t: 'New: make the Hut yours.', d: 'You can now sign in. See jobs that fit you, keep the ones you like, and hold your place on the arcade leaderboard. It’s free, and there’s no password.', b: 'Create my account', next: '/account/' }
+  };
+
   /* ------------------------------------------------------------------ what we remember */
   function read(store, key) { try { return JSON.parse(window[store].getItem(key)) || {}; } catch (e) { return {}; } }
   function save(store, key, v) { try { window[store].setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -52,7 +65,7 @@
   function never() { var w = wa(); w.off = 1; save('localStorage', 'tthWa', w); }
 
   var path = location.pathname.replace(/index\.html$/, ''), arc = document.querySelector('.arc');
-  var show = (/[?&]show=(tour|whatsapp[23]?)\b/.exec(location.search) || [])[1] || '';
+  var show = (/[?&]show=(tour|whatsapp[23]?|account)\b/.exec(location.search) || [])[1] || '';
   var quiet = /^\/(admin|account|games\/play|gomycodecasestudy|data_privacy_policy|terms|data-deletion|communities\/db|remote\/list|maintenance|advertise|recruiters|jobs-for-your-community)(\/|\.|$)|\/welcome\/?$/.test(path);
   var sells = document.body.classList.contains('sell'), buying = sells || /^\/(shop|jobs\/daily)\//.test(path);
   var deep = /^\/(blog\/(daily|reading)\/\d|blog\/(?!daily\/?$|reading\/?$)[^\/]+|jobs\/role\/|hackathons\/event\/)/.test(path);
@@ -236,7 +249,7 @@
     if (!show) { g[k + 'N'] = (g[k + 'N'] || 0) + 1; save('localStorage', 'tthGuide', g); visit.g = Date.now(); save('sessionStorage', 'tthVisit', visit); }
     offered = true;
     var c = put('gd-hello' + (arc ? ' gd-arc' : ''), 'Take a tour', '<img src="/assets/img/favicon-192.png" alt="" width="60" height="60"><div><p class="gd-t">' + (arc ? 'First time in the arcade?' : 'Karibu! Welcome to the Hut.') + '</p><p class="gd-d">' +
-      (arc ? 'Here’s how to find your way around it. It takes 30 seconds.' : 'The site has a new look. Take a quick tour, and you’ll know where everything is.') +
+      (arc ? 'Here’s how to find your way around it. It takes 30 seconds.' : 'The site has a new look, and you can now sign in. Take a quick tour, and you’ll know where everything is.') +
       '</p></div><div class="gd-acts"><button type="button" class="gd-yes">Show me around</button><button type="button" class="gd-no">No thanks</button></div>', 25);
     var rail = arc && innerWidth < 768 && box(el('.arc-rail'));
     if (rail) { c.style.top = rail.bottom + 14 + 'px'; c.style.bottom = 'auto'; }      // under the games, clear of the Play button
@@ -252,9 +265,15 @@
 
   /* ------------------------------------------------------------------ the WhatsApp card */
   var DAY = 864e5, active = 0, deepest = 0;
+  function calm(at, days) { return Date.now() - (at || 0) >= days * DAY; }
+  function mayJoin() {
+    var j = read('localStorage', 'tthJoin'), n = j.n || 0;
+    return keeps && window.TTHAccount && !window.TTHAccount.signedIn() && !j.off && n < JOIN_GAPS.length && calm(j.at, JOIN_GAPS[n]) && calm(wa().at, APART) &&
+      !(visit.c || quiet || buying || arc || offered);
+  }
   function mayAsk() {
     var w = wa(), n = w.n || 0;
-    return !(!keeps || w.off || n >= GAPS.length || Date.now() - (w.at || 0) < GAPS[n] * DAY || visit.c || visit.wa || quiet || buying || arc || offered);
+    return !(!keeps || !calm(read('localStorage', 'tthJoin').at, APART) || w.off || n >= GAPS.length || Date.now() - (w.at || 0) < GAPS[n] * DAY || visit.c || visit.wa || quiet || buying || arc || offered);
   }
   function engaged() {                                 // reading this page properly, or moving around the site
     return Date.now() - (visit.g || 0) > 9e4 && ((active >= 45 && deepest >= .5) || (visit.p === 2 && active >= 25) || (visit.p > 2 && active >= 15));
@@ -293,6 +312,18 @@
     });
   }
 
+  function join(looking) {
+    var j = read('localStorage', 'tthJoin'), x = JOIN[/^\/jobs\//.test(path) ? 'jobs' : /^\/blog\//.test(path) ? 'read' : 'any'];
+    if (!looking) { j.n = (j.n || 0) + 1; j.at = Date.now(); if (j.n >= JOIN_GAPS.length) j.off = 1; save('localStorage', 'tthJoin', j); visit.c = 1; save('sessionStorage', 'tthVisit', visit); }
+    var c = put('gd-wa gd-join', 'Create an account', '<div class="gd-pic"><img src="/assets/img/favicon-192.png" alt="" width="54" height="54"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.7-4 3.500-6 7.500-6s6.800 2 7.500 6"/></svg></i></div>' +
+      '<p class="gd-t">' + x.t + '</p><div class="gd-in"><p class="gd-d">' + x.d + '</p><div class="gd-acts"><a class="gd-yes" href="/account/">' + x.b + '</a><button type="button" class="gd-no">Not now</button></div><p class="gd-f">Google or email. Delete it any time.</p></div><button type="button" class="gd-x" aria-label="Not now">&times;</button>', 30);
+    c.querySelector('.gd-x').addEventListener('click', c.shut); c.querySelector('.gd-no').addEventListener('click', c.shut);
+    c.querySelector('.gd-yes').addEventListener('click', function (e) {
+      if (!window.TTHAccount || e.metaKey || e.ctrlKey) return;
+      e.preventDefault(); c.shut(); window.TTHAccount.open({ why: x.next === '/account/' ? '' : 'Pick the roles you want once, and see only the ones that fit.', next: x.next });
+    });
+  }
+
   /* ------------------------------------------------------------------ once a second: is it time for either? */
   function depth() { var h = document.documentElement.scrollHeight; deepest = Math.max(deepest, (scrollY + innerHeight) / h); }
   addEventListener('scroll', depth, { passive: true }); depth();
@@ -304,15 +335,18 @@
     if (arc && arc.dataset.state !== 'open') { since = 0; return; }
     since++;
     if (since >= waits && !offered && mayOffer() && !busy()) { offer(); return; }
-    if (active >= 15 && mayAsk() && engaged() && !busy()) ask();
+    if (active < 15 || !engaged() || busy()) return;
+    // Whichever has been shown less goes first; on the jobs board, that is the account when they are level.
+    var a = mayAsk(), b = mayJoin(), more = (wa().n || 0) - (read('localStorage', 'tthJoin').n || 0);
+    if (b && (!a || more > 0 || (more === 0 && /^\/jobs\//.test(path)))) join(); else if (a) ask();
   }
 
   window.TTHGuide = { tour: asked };
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/css/guide.css?v=1';
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/css/guide.css?v=2';
   css.onload = function () {
     styled = true;
     if (window.TTHTourAsked) { asked(); setInterval(second, 1000); return; }
-    if (show === 'tour') setTimeout(offer, 600); else if (show) setTimeout(function () { ask(+show.slice(8) || 1); }, 600);
+    if (show === 'tour') setTimeout(offer, 600); else if (show === 'account') setTimeout(function () { join(true); }, 600); else if (show) setTimeout(function () { ask(+show.slice(8) || 1); }, 600);
     if (!show) setInterval(second, 1000);
   };
   document.head.appendChild(css);

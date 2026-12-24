@@ -55,7 +55,10 @@ html.arc-lock, html.arc-lock body { overflow:hidden }
 .arc-tabs button span { max-width:0; overflow:hidden; white-space:nowrap; opacity:0; margin-left:-9px; transition:max-width .35s,opacity .25s,margin .35s } .arc-tabs button:hover { color:#fff; background:#ffffff1f } .arc-tabs button:is([aria-pressed="true"],:hover,:focus-visible) span { max-width:190px; opacity:1; margin-left:0 }
 .arc-tabs button[aria-pressed="true"] { background:#fff; color:#0a1f3d; padding-inline:17px } .arc-tabs button:focus-visible { outline-offset:1px }
 .arc-side { display:flex; align-items:center; gap:14px; flex:none; font-size:14px; font-weight:600 } .arc-clock { font:700 17px/1 'Plus Jakarta Sans',Inter,sans-serif; font-variant-numeric:tabular-nums }
-.arc-live { display:inline-flex; align-items:center; gap:8px; color:#dff5ea } .arc-live[hidden] { display:none }
+/* how many are here, and visits so far: beside the clock, and on the front door */
+.arc-live { display:inline-flex; align-items:center; gap:16px; margin:0; color:#dff5ea; white-space:nowrap; font-variant-numeric:tabular-nums } .arc-live[hidden] { display:none } .arc-live b { color:#fff }
+.arc-live i { display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:50%; background:#2ecc71; box-shadow:0 0 0 0 #2ecc7199; animation:arc-live 2.2s infinite } @keyframes arc-live { 70%,100% { box-shadow:0 0 0 9px #2ecc7100 } }
+.arc-pills { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px } .arc-pills .arc-live { font-size:14px; font-weight:600 }
 
 .arc-rail { --tile:clamp(70px,10.500vh,96px); --big:clamp(112px,18vh,168px); --gap:14px; position:relative; height:var(--big); margin-top:clamp(14px,2.600vh,28px); padding:0 var(--pad) }
 .arc-probe { position:absolute; visibility:hidden; width:var(--tile); height:1px }
@@ -83,7 +86,7 @@ html.arc-lock, html.arc-lock body { overflow:hidden }
 @media(max-width:900px) {
   .arc { --pad:18px; min-height:600px } .arc-gate { justify-content:flex-start; padding-top:26px } .arc-gate > * { max-width:none } .arc-gate:before { background:linear-gradient(180deg,#061328e6,#06132899 48%,transparent 70%) } .arc h1 { font-size:clamp(38px,11vw,64px); margin:14px 0 10px } .arc .arc-lede { margin-bottom:20px; font-size:16px } .arc-gate .arc-sound { margin-top:14px }
   .arc-top { gap:8px } .arc-clock, .arc-top .arc-sound span, .arc-again { display:none!important } .arc-top .arc-sound { padding:9px 12px } .arc-tabs button[aria-pressed="false"] span { display:none }
-  .arc-live { font-size:12.500px }
+  .arc-side .arc-live { position:absolute; top:7px; left:var(--pad); right:var(--pad); justify-content:space-between; font-size:12px; line-height:1.3; pointer-events:none } .arc-side .arc-live i { width:7px; height:7px; margin-right:6px }
   .arc-layer .sharp, .arc-layer.own .sharp { left:-3%; right:-3%; bottom:34%; top:-3%; inset-inline:-3%; -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent); mask-image:linear-gradient(180deg,#000 62%,transparent) } .arc-layer:not(.own) .sharp { bottom:-3%; -webkit-mask-image:none; mask-image:none } .arc-layer.small .sharp { left:6%; right:6%; top:30%; bottom:40%; -webkit-mask-image:none; mask-image:none }
   .arc-bg:after { background:linear-gradient(0deg,#040d1cfa 0,#040d1ce0 32%,transparent 66%),linear-gradient(180deg,#040d1cbf 0,transparent 30%) }
   .arc-rail { --tile:64px; --big:clamp(118px,19vh,160px); --gap:12px } .arc-foot { gap:10px } .arc .arc-play { flex:1 1 auto; justify-content:center; padding:19px 22px; font-size:18px } .arc-foot .arc-prev, .arc-foot .arc-next, .arc-count { display:none } .arc-luck span { display:none } .arc-foot .arc-luck { padding:15px; min-width:56px; min-height:56px; justify-content:center } .arc-line { margin:8px 0 12px !important; font-size:15.500px } .arc-tags { margin-bottom:16px !important }
@@ -118,7 +121,7 @@ html.arc-only .arc { flex:1 1 0; height:auto; min-height:0; max-height:none } ht
 .arc-panel .ame p b { color:#fff } .arc-tags .anow.zero { display:none!important } .arc-ask button { white-space:nowrap }
 @media(max-width:380px) { .arc-ask { gap:12px; padding:16px 16px 16px 14px } .arc-ask > svg { width:40px; height:40px; padding:8px; border-radius:13px } .arc-ask b { font-size:17px } .arc-ask button { padding:10px 14px; font-size:14px } }
 .arc-toasts { position:absolute; z-index:8; left:0; right:0; top:clamp(92px,14vh,130px); display:grid; justify-items:center; pointer-events:none; padding:0 16px } .arc-toast { display:flex; align-items:center; gap:15px; max-width:440px; padding:15px 26px 15px 16px; color:#241600; background:#fbb91e; border:3px solid #05080c; border-radius:22px; box-shadow:0 7px 0 #05080c,0 26px 60px #fbb91e66; opacity:0; transform:translateY(-70px) scale(.7) rotate(-3deg); transition:transform .5s cubic-bezier(.2,1.600,.4,1),opacity .2s } .arc-toast.in { opacity:1; transform:none } .arc-toast svg { width:42px; height:42px; flex:none; padding:8px; background:#fff; border-radius:14px } .arc-toast p { margin:0 } .arc-toast b { display:block; font:800 18px/1.25 'Plus Jakarta Sans',Inter,sans-serif; letter-spacing:-.02em } .arc-toast span { font:600 13.500px/1.4 Inter,sans-serif }
-@media(max-width:900px) { .arc-panel { padding:34px 18px 30px } .arc-shut { right:14px } .arc-live { display:none } }
+@media(max-width:900px) { .arc-panel { padding:34px 18px 30px } .arc-shut { right:14px } }
 
 /* the site's navbar waits above the screen: it slides down for a pointer at the top edge, a tap on the top strip,
    or the Tab key (arcade.js adds .nav-away and .nav-in) */

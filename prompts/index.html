@@ -36,7 +36,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
-    <script src="/assets/js/motion.js?v=9"></script>
+    <script src="/assets/js/motion.js?v=11"></script>
     <style>
         /* Prompt marketplace. Built on thh.css: ink, mint, green; Newsreader headlines,
            Plex Mono labels, ruled columns, square corners. */
@@ -463,6 +463,10 @@
   /* ---------- sign in ---------- */
   var DEFAULT_WHY = "We'll email you a link. Click it and you're signed in. New here? The same link creates your account.";
   function askSignin(why, then) {
+    if (window.TTHAccount) {      // the site's own sign-in: Google or email
+      try { if (then) sessionStorage.setItem('tthMarketAfter', JSON.stringify(then)); } catch (e) {}
+      window.TTHAccount.open({ why: why || 'Buy, share and sell prompts with your Tech Hut account.' }); return;
+    }
     $('siWhy').textContent = why || DEFAULT_WHY;
     try { if (then) sessionStorage.setItem('tthMarketAfter', JSON.stringify(then)); } catch (e) {}
     msg($('siMsg'), ''); $('siBtn').disabled = false; $('siBtn').textContent = 'Email me a sign-in link';
@@ -569,7 +573,7 @@
     });
   });
   $('signOut').addEventListener('click', function () {
-    setSess(null); state.me = null; state.mine = []; state.bought = []; drawAcct(); close($('dlgAccount')); toast('Signed out on this device.');
+    if (window.TTHAccount) window.TTHAccount.signOut(); setSess(null); state.me = null; state.mine = []; state.bought = []; drawAcct(); close($('dlgAccount')); toast('Signed out on this device.');
   });
 
   /* ---------- sell ---------- */
@@ -730,7 +734,7 @@
     }
     first.then(function () { return Promise.all([load(), refreshMe()]); }).then(function () {
       popStart();
-      if (m) resume();
+      if (m || state.me) resume();
       else if (/^#(account|sell)$/.test(location.hash)) {   // links from a prompt's page
         var which = location.hash === '#sell' ? 'sell' : 'mine';
         history.replaceState(null, '', location.pathname);

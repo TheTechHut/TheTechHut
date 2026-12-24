@@ -148,6 +148,11 @@
     }
     layout();
     bar.classList.add('hut-ready');
+    // The member's account: header button, sign-in window (assets/js/account.js).
+    if (!document.documentElement.hasAttribute('data-no-account')) {
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/css/account.css?v=2' }));
+      document.head.appendChild(Object.assign(document.createElement('script'), { src: '/assets/js/account.js?v=2' }));
+    }
     desktop.addEventListener('change', layout);
     button.addEventListener('click', () => setOpen(menu.hidden));
     nav.addEventListener('keydown', event => {
@@ -225,8 +230,8 @@
 
 // Loaded only where they have something to do:
 //   blogbar.js  the blog's section bar: the newsletter sign-up, and the marquee on phones
-//   guide.js    the first-visit walkthrough and the WhatsApp card. Someone who has taken (or turned down) the tour and
-//               has finished with the card never downloads it again, unless they press "Take the tour" in the menu.
+//   guide.js    the first-visit walkthrough, and the WhatsApp and account cards. Someone who has taken (or turned down) the
+//               tour and has finished with both cards never downloads it again, unless they press "Take the tour" in the menu.
 (function () {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
   function add(src) {
@@ -234,7 +239,7 @@
     const s = document.createElement('script'); s.src = src; s.async = true;
     document.head.appendChild(s);
   }
-  const guide = () => add('/assets/js/guide.js?v=1');
+  const guide = () => add('/assets/js/guide.js?v=2');
   document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
     const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
     if (!a || /[?&]show=/.test(location.search)) return;
@@ -246,7 +251,8 @@
     if (document.querySelector('.blogbar')) add('/assets/js/blogbar.js?v=1');
     if (!document.querySelector('.masthead')) return;                    // the game player and other pages without the menu
     const seen = read('tthGuide'), card = read('tthWa'), kind = document.querySelector('.arc') ? 'arcade' : 'site';
-    if (seen[kind] && card.off && !/[?&]show=/.test(location.search)) return;
+    let member = false; try { member = !!localStorage.getItem('tthMarketSession'); } catch (e) { /* private mode */ }
+    if (seen[kind] && card.off && (member || read('tthJoin').off) && !/[?&]show=/.test(location.search)) return;
     const later = () => (window.requestIdleCallback || setTimeout)(guide, { timeout: 2500 });
     if (document.readyState === 'complete') later(); else addEventListener('load', later);
   }

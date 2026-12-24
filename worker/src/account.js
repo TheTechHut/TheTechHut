@@ -1,0 +1,398 @@
+/**
+ * One Tech Hut account, for the whole site.
+ *
+ * It is the prompt marketplace's account (market.js: same people, same `u:` records, same
+ * session token), opened up to the rest of the site, so nobody who joined there loses
+ * anything or has to sign in again. The staff sign-ins (/admin/, /events/ posting and the
+ * partner dashboards) are separate on purpose: a member session never opens them.
+ *
+ * Two ways in, one account per email address:
+ *   - an emailed link (one use, 20 minutes), or
+ *   - Sign in with Google. Google proves a Gmail or Workspace address by itself. For any
+ *     other address Google may have checked it long ago, so the first time we email a link
+ *     to that address too; after that Google works in one press.
+ *
+ * Stored in the Market object, beside u:<uid>:
+ *   pf:<uid>   { cats, regions, level, skills, likes, nick, alert, alertAt, day, sent }
+ *              what they told us they want, their leaderboard name ('' = not on the boards),
+ *              whether they asked for the daily email, and which roles it already carried
+ *   sv:<uid>   [ { id, title, company, location, url, page, at } ]      saved jobs
+ *   g:<hash>   uid      a Google account number, scrambled with MARKET_SECRET
+ *
+ * Routes (POST, JSON, `session` in the body unless noted):
+ *   /account/login    { email, next, website }     -> { ok }             email a link back to `next`
+ *   /account/google   { credential, next }         -> { session, user } | { check: true } (link emailed)
+ *   /account/session  { t }                        -> { session, user }  swap a link
+ *   /account/me       { full? }                    -> { user, profile, saved, arcade }, and with full: games, prompts
+ *   /account/save     { profile: {…}, name? }      -> the same
+ *   /account/job      { job, on }                  -> { saved }
+ *   /account/arcade   { pid, sig? }                -> the same as me; moves this browser's play time in
+ *   /account/export                                -> everything we hold on the account
+ *   /account/close    { confirm: 'DELETE' }        -> { ok }
+ *   GET|POST /account/unsubscribe?t=               stop the daily email
+ *
+ * runAlerts() is the daily email of matching roles, called by the Worker's cron.
+ */
+import { sign, unsign, meView, nameFromEmail, call, session, brevo, promptPath, LINK_TTL, SESSION_TTL } from './market.js';
+import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
+import { cleanName, verifyGoogleToken, hmac, stubOf, googlePid } from './games.js';
+import M from '../../assets/js/match.js';
+
+const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co';
+const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const MAX_SAVED = 100, MAX_SENT = 300;
+export const GAME_CATS = ['africa', 'code', 'shooters', 'strategy', 'racing', 'puzzle', 'arcade', 'sandbox', 'io', 'retro', 'idle'];
+const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const words = (s, max) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const pick = (list, from) => (Array.isArray(list) ? from.filter((x) => list.includes(x)) : []);
+
+/* ------------------------------------------------------------------ input */
+
+/** Only our own public pages, so a sign-in link can never send anyone elsewhere. */
+export function safeNext(s) {
+  if (typeof s !== 'string' || s.length > 200) return '/account/';
+  const game = /^\/games\/play\/\?g=[a-z0-9-]{1,40}$/.test(s);
+  if (!game && !/^\/([A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*([A-Za-z0-9_-][A-Za-z0-9_.-]*)?$/.test(s)) return '/account/';
+  return /^\/(admin|partner|gomycode)(\/|$)/i.test(s) ? '/account/' : s;
+}
+export function cleanProfile(p, before = {}) {
+  const out = { ...before };
+  if ('cats' in p) out.cats = pick(p.cats, M.CATS);
+  if ('regions' in p) out.regions = pick(p.regions, M.REGIONS);
+  if ('level' in p) out.level = Object.prototype.hasOwnProperty.call(M.LEVELS, p.level) ? p.level : '';
+  if ('likes' in p) out.likes = pick(p.likes, GAME_CATS);
+  if ('skills' in p) {
+    const seen = new Set();
+    out.skills = (Array.isArray(p.skills) ? p.skills : String(p.skills || '').split(',')).map((s) => words(s, 30))
+      .filter((s) => s.length > 0 && /[\p{L}\p{N}]/u.test(s) && !/https?:|www\.|@/i.test(s) && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 12);
+  }
+  return out;
+}
+function cleanJob(j) {
+  if (!j || typeof j !== 'object') return null;
+  const url = typeof j.url === 'string' && /^https:\/\/[^\s"'<>]{4,600}$/.test(j.url) ? j.url : '';
+  const page = typeof j.page === 'string' && /^[a-z0-9-]{1,140}$/.test(j.page) ? j.page : '';
+  const id = words(String(j.id == null ? '' : j.id), 200), title = words(j.title, 160);
+  if (!id || !title || (!url && !page)) return null;
+  return { id, title, company: words(j.company, 100), location: words(j.location, 120), url, page };
+}
+/** What the browser may see: not the list of roles already emailed. */
+const view = (pf) => ({ cats: pf.cats || [], regions: pf.regions || [], level: pf.level || '', skills: pf.skills || [], likes: pf.likes || [], nick: pf.nick || '', alert: !!pf.alert });
+
+/* ------------------------------------------------- inside the Market object */
+
+/** Finds or creates the member for a proven email address. Shared by links and Google. */
+export async function enter(st, { email, g }, now) {
+  const eh = await sha256Hex(email);
+  let uid = await st.get('e:' + eh);
+  let u = uid && (await st.get('u:' + uid));
+  if (!u) {
+    uid = rid(12);
+    u = { id: uid, email, name: nameFromEmail(email), created: now, welcome: 'pending' };
+    await st.put({ ['u:' + uid]: u, ['e:' + eh]: uid });
+  }
+  if (g) {
+    if (!(u.g || []).includes(g)) { u.g = [...(u.g || []), g]; await st.put('u:' + u.id, u); }
+    await st.put('g:' + g, u.id);
+  }
+  return u;
+}
+
+/** The account's own operations; null if `b.op` is not one of them. */
+export async function accountOp(st, b, now) {
+  const u = b.uid ? await st.get('u:' + b.uid) : null;
+  const need = ['acct', 'acctSave', 'acctJob', 'acctClose', 'alertDone'].includes(b.op);
+  if (need && !u) return { error: 'no user' };
+  const all = async () => ({ user: meView(u), profile: (await st.get('pf:' + u.id)) || {}, saved: (await st.get('sv:' + u.id)) || [] });
+  switch (b.op) {
+    case 'google': {
+      const uid = await st.get('g:' + b.g);
+      const known = uid && (await st.get('u:' + uid));
+      if (known) return { user: meView(known), welcome: known.welcome === 'pending' };
+      if (!b.sure) return { check: true };                       // confirm this address by email first
+      const made = await enter(st, { email: b.email, g: b.g }, now);
+      return { user: meView(made), welcome: made.welcome === 'pending' };
+    }
+    case 'acct': return all();
+    case 'acctSave': {
+      const before = (await st.get('pf:' + u.id)) || {};
+      const pf = { ...cleanProfile(b.profile || {}, before) };
+      if ('nick' in (b.profile || {})) pf.nick = b.profile.nick;   // already checked by the Worker
+      if ('alert' in (b.profile || {})) {
+        const on = !!b.profile.alert;
+        if (on && !before.alert) pf.alertAt = now;                 // when they asked for it
+        pf.alert = on;
+      }
+      await st.put('pf:' + u.id, pf);
+      if (b.name && b.name !== u.name) { u.name = b.name; await st.put('u:' + u.id, u); }
+      return all();
+    }
+    case 'acctJob': {
+      let list = ((await st.get('sv:' + u.id)) || []).filter((x) => x.id !== b.job.id);
+      if (b.on) list = [{ ...b.job, at: now }, ...list].slice(0, MAX_SAVED);
+      await st.put('sv:' + u.id, list);
+      return { saved: list };
+    }
+    case 'acctClose': {
+      // Buyers keep what they paid for, so a sold prompt is hidden, not erased. Payment records stay for tax rules.
+      const dropped = [];
+      for (const p of [...(await st.list({ prefix: 'p:' })).values()].filter((x) => x.uid === u.id)) {
+        if (p.sales > 0) { p.hidden = true; await st.put('p:' + p.id, p); }
+        else { dropped.push(...(p.media || [])); await st.delete('p:' + p.id); }
+      }
+      await st.delete(['u:' + u.id, 'e:' + (await sha256Hex(u.email)), 'pf:' + u.id, 'sv:' + u.id, ...(u.g || []).map((g) => 'g:' + g)]);
+      return { ok: true, dropped };
+    }
+    case 'alertDue': {
+      const due = [];
+      let left = 0;
+      for (const [k, pf] of await st.list({ prefix: 'pf:' })) {
+        if (!pf.alert || pf.day === b.day || !M.wants(pf)) continue;
+        if (due.length >= b.limit) { left++; continue; }
+        const who = await st.get('u:' + k.slice(3));
+        if (who) due.push({ uid: who.id, email: who.email, name: who.name, profile: pf });
+      }
+      return { due, left };
+    }
+    case 'alertDone': {
+      const pf = (await st.get('pf:' + u.id)) || {};
+      pf.day = b.day; pf.sent = [...(b.ids || []), ...(pf.sent || [])].slice(0, MAX_SENT);
+      await st.put('pf:' + u.id, pf); return { ok: true };
+    }
+    case 'alertOff': {
+      const pf = await st.get('pf:' + b.uid); if (!pf) return { ok: false };
+      pf.alert = false; await st.put('pf:' + b.uid, pf); return { ok: true };
+    }
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ emails */
+
+const shell = (inner) => '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#102c4f;line-height:1.55">'
+  + '<p style="font-weight:800;font-size:18px;letter-spacing:.5px;margin:0">THE TECH HUT</p><p style="margin:0 0 20px;font-size:13px;color:#526579">A home for tech people.</p>' + inner + '</div>';
+const button = (href, label) => '<p style="margin:22px 0"><a href="' + href + '" style="background:#0c7d62;color:#fff;padding:13px 24px;border-radius:30px;text-decoration:none;font-weight:700">' + label + '</a></p>';
+
+export function linkEmail(link) {
+  return { subject: 'Your Tech Hut sign-in link',
+    html: shell('<p style="font-size:17px">Press the button to sign in. There is no password, and if you are new, this creates your account.</p>' + button(link, 'Sign in to The Tech Hut')
+      + '<p style="font-size:13px;color:#526579">The link works once, for 20 minutes. If you did not ask for it, ignore this email: nothing happens.</p>'),
+    text: 'Sign in to The Tech Hut (works once, for 20 minutes):\n\n' + link + '\n\nIf you did not ask for it, ignore this email.\n' };
+}
+export function accountWelcome(u) {
+  const items = [['/account/', 'Choose the roles you want', 'and the jobs board shows the ones that fit.'], ['/games/', 'Join the games leaderboard', 'and keep your play time on every device.'], ['/prompts/', 'Buy, share or sell AI prompts', 'with the same account.']];
+  return { subject: 'Welcome to The Tech Hut',
+    html: shell('<p style="font-size:17px">Hi ' + esc(u.name) + ', your account is ready. One sign-in now works across the site.</p><ul style="padding-left:18px">'
+      + items.map(([h, a, b]) => '<li style="margin:0 0 8px"><a href="' + SITE + h + '" style="color:#0c7d62;font-weight:700">' + a + '</a> ' + b + '</li>').join('') + '</ul>' + button(SITE + '/account/', 'Open my account')
+      + '<p style="font-size:13px;color:#526579">You can download or delete your data on your account page at any time.</p>'),
+    text: 'Hi ' + u.name + ', your account is ready.\n\n' + items.map(([h, a, b]) => '- ' + a + ' ' + b + ' ' + SITE + h).join('\n') + '\n' };
+}
+const jobUrl = (j) => (j.page ? SITE + '/jobs/role/' + encodeURIComponent(j.page) + '/' : j.url);
+export function alertEmail(name, matches, remote, unsub) {
+  const n = matches.length, first = matches[0].job;
+  const subject = n === 1 ? first.title + ' at ' + (first.company || 'a new employer') : n + ' new roles for you: ' + first.title + ' and more';
+  const rows = matches.map(({ job: j, why }) => '<div style="border:1px solid #dce8e5;border-radius:14px;padding:14px 16px;margin:0 0 10px"><a href="' + esc(jobUrl(j)) + '" style="color:#102c4f;font-weight:700;font-size:16px;text-decoration:none">' + esc(j.title) + '</a>'
+    + '<div style="font-size:14px;color:#526579">' + esc([j.company, j.location].filter(Boolean).join(' · ')) + '</div>' + (why.length ? '<div style="font-size:13px;color:#0c7d62">Matches: ' + esc(why.slice(0, 4).join(', ')) + '</div>' : '') + '</div>').join('');
+  const more = remote ? '<p>There ' + (remote === 1 ? 'is 1 more remote role' : 'are ' + remote + ' more remote roles') + ' that fit you on the site.</p>' : '';
+  return { subject: subject.slice(0, 140),
+    html: shell('<p style="font-size:17px">Hi ' + esc(name) + ', here ' + (n === 1 ? 'is a new role that fits' : 'are new roles that fit') + ' what you asked for.</p>' + rows + more + button(SITE + '/jobs/#foryou', 'See all my matches')
+      + '<p style="font-size:13px;color:#526579">You get this because you turned on daily matches in your Tech Hut account. <a href="' + SITE + '/account/#jobs" style="color:#526579">Change what you see</a> or <a href="' + unsub + '" style="color:#526579">stop these emails</a>.</p>'),
+    text: 'Hi ' + name + ',\n\n' + matches.map(({ job: j }) => '- ' + j.title + ', ' + [j.company, j.location].filter(Boolean).join(', ') + '\n  ' + jobUrl(j)).join('\n') + '\n\nAll your matches: ' + SITE + '/jobs/#foryou\nStop these emails: ' + unsub + '\n' };
+}
+
+/* ------------------------------------------------------------- daily email */
+
+export const ALERTS_PER_RUN = 30;
+/**
+ * New roles (data/jobs-new.json, written by scripts/build_jobs_board.js) matched to everyone
+ * who asked for them. At most one email a day each, never an empty one, never the same role
+ * twice. Runs a few times each morning; people left over from one run are first in the next.
+ * Remote-anywhere roles are counted, not listed: they are the paid list's, as in send_digest.py.
+ */
+export async function runAlerts(env, now) {
+  if (!env.MARKET || !env.MARKET_SECRET || !env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL || env.JOB_ALERTS === 'off') return { off: true };
+  const day = new Date(now + 3 * HOUR).toISOString().slice(0, 10);              // Nairobi date
+  const { due, left } = await call(env, { op: 'alertDue', day, limit: ALERTS_PER_RUN });
+  if (!due.length) return { sent: 0, due: 0 };
+  const r = await fetch(SITE + '/data/jobs-new.json?t=' + Math.floor(now / HOUR), { signal: AbortSignal.timeout(15000) });
+  const d = r.ok ? await r.json().catch(() => null) : null;
+  if (!d || !Array.isArray(d.jobs) || now - Date.parse(d.updated) > 36 * HOUR) return { error: 'jobs-new.json is missing or old' };
+  let sent = 0, none = 0, failed = 0;
+  for (const p of due) {
+    const seen = new Set(p.profile.sent || []);
+    const fits = M.jobs(p.profile, d.jobs.filter((j) => !seen.has(j.id)), now);
+    const list = fits.filter((m) => m.job.region !== 'Remote').slice(0, 10);
+    if (!list.length) { none++; await call(env, { op: 'alertDone', uid: p.uid, day, ids: [] }); continue; }
+    const unsub = API + '/account/unsubscribe?t=' + (await sign({ k: 'ju', u: p.uid, x: now + 400 * DAY }, env.MARKET_SECRET));
+    const ok = await brevo(env, p.email, alertEmail(p.name, list, fits.length - fits.filter((m) => m.job.region !== 'Remote').length, unsub), 'job-matches',
+      { 'List-Unsubscribe': '<' + unsub + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+    if (ok) { sent++; await call(env, { op: 'alertDone', uid: p.uid, day, ids: list.map((m) => m.job.id) }); } else failed++;
+  }
+  return { sent, none, failed, left };
+}
+
+/* ------------------------------------------------------------------ routes */
+
+const arcadeKey = (env) => env.GAMES_SECRET || env.MARKET_SECRET;
+const arcadeOp = async (env, body) => (await stubOf(env).fetch('https://game-stats/' + body.op, { method: 'POST', body: JSON.stringify(body) })).json();
+/** The member's leaderboard identity: a scrambled id, so the boards never hold the account id. */
+export async function arcadeId(env, uid) {
+  const pid = 'a_' + (await hmac(env.MARKET_SECRET, 'arcade:' + uid)).slice(0, 22);
+  return { pid, sig: await hmac(arcadeKey(env), pid) };
+}
+async function everything(env, r) {
+  const nick = (r.profile && r.profile.nick) || '';
+  return { user: r.user, profile: view(r.profile || {}), saved: r.saved || [], arcade: nick ? { ...(await arcadeId(env, r.user.id)), name: nick } : null };
+}
+
+async function mailLink(env, email, next, ip, g) {
+  if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return { status: 503, error: 'Sign-in emails are switching on. Try again soon.' };
+  const lim = await guard(env, { op: 'hit', keys: [                              // shared with the marketplace's own limits
+    { k: 'mlb:' + ip, limit: LIMITS.ipBurst.limit, window: LIMITS.ipBurst.window },
+    { k: 'mle:' + (await sha256Hex(email)), limit: LIMITS.emailDay.limit, window: LIMITS.emailDay.window }] });
+  if (lim && lim.ok === false) return { status: 429, error: 'Too many sign-in emails. Wait a few minutes and try again.' };
+  if (!(await emailDomainOk(email))) return { status: 400, error: 'That email address cannot receive mail. Check the part after the @.' };
+  const t = await sign({ k: 'l', a: 1, e: email, n: rid(16), x: Date.now() + LINK_TTL, ...(g ? { g } : {}) }, env.MARKET_SECRET);
+  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
+}
+async function opened(env, r, now) {
+  if (r.welcome && (await brevo(env, r.user.email, accountWelcome(r.user), 'account-welcome'))) await call(env, { op: 'welcomed', uid: r.user.id });
+  return { session: await sign({ k: 's', u: r.user.id, x: now + SESSION_TTL }, env.MARKET_SECRET), user: r.user };
+}
+
+export async function handleAccount(req, env, url, origin, { json, allowedOrigins }) {
+  const route = url.pathname.slice(9), now = Date.now();
+  if (!env.MARKET || !env.MARKET_SECRET) return json({ error: 'Accounts are switching on. Try again soon.' }, 503, origin);
+
+  if (route === 'unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
+    const t = await unsign(url.searchParams.get('t') || '', env.MARKET_SECRET, 'ju', now);
+    if (t) await call(env, { op: 'alertOff', uid: t.u });
+    return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily matches | The Tech Hut</title><body style="margin:40px auto">'
+      + shell('<h1 style="font-size:26px">' + (t ? 'Daily matches are off.' : 'That link is not valid.') + '</h1><p>' + (t ? 'Your matches are still on the jobs board whenever you want them.' : 'Turn the email off on your account page, or write to info@thetechhut.co.') + '</p>' + button(SITE + '/account/#jobs', 'Open my account')) + '</body>',
+      { status: t ? 200 : 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+  }
+  if (req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
+  if (!allowedOrigins.includes(origin)) return json({ error: 'forbidden' }, 403, origin);
+  const b = (await req.json().catch(() => null)) || {};
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+
+  if (route === 'login') {
+    if (typeof b.website === 'string' && b.website.trim()) return json({ ok: true }, 200, origin);   // honeypot
+    const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: 'Enter a valid email address.' }, 400, origin);
+    const r = await mailLink(env, email, b.next, ip);
+    return r.ok ? json({ ok: true }, 200, origin) : json({ error: r.error }, r.status, origin);
+  }
+
+  if (route === 'google') {
+    if (!env.GOOGLE_CLIENT_ID) return json({ error: 'Google sign-in is switching on. Use your email instead.' }, 503, origin);
+    const lim = await guard(env, { op: 'hit', keys: [{ k: 'agl:' + ip, limit: 30, window: HOUR }] });
+    if (lim && lim.ok === false) return json({ error: 'Too many tries. Wait a few minutes and try again.' }, 429, origin);
+    let p = null;
+    try { p = await verifyGoogleToken(b.credential, env.GOOGLE_CLIENT_ID); } catch (e) { return json({ error: 'Could not check with Google. Try again, or use your email.' }, 502, origin); }
+    const email = p && typeof p.email === 'string' ? p.email.trim().toLowerCase() : '';
+    if (!p || !email || p.email_verified !== true) return json({ error: 'Google could not confirm that account. Use your email instead.' }, 401, origin);
+    const g = (await hmac(env.MARKET_SECRET, 'google:' + p.sub)).slice(0, 32);
+    // Google runs these addresses itself, so its word is enough. See the note at the top.
+    const sure = /@(gmail|googlemail)\.com$/.test(email) || (typeof p.hd === 'string' && email.endsWith('@' + p.hd.toLowerCase()));
+    const r = await call(env, { op: 'google', g, email, sure });
+    if (r.check) {
+      const m = await mailLink(env, email, b.next, ip, g);
+      return m.ok ? json({ check: true, email }, 200, origin) : json({ error: m.error }, m.status, origin);
+    }
+    // Play time from the arcade's old Google sign-in is the same person's: bring it along.
+    if (env.GAME_STATS && env.GAMES_SECRET) {
+      try {
+        const old = await googlePid(env, p.sub);
+        const me = await arcadeId(env, r.user.id);
+        const acct = await call(env, { op: 'acct', uid: r.user.id });
+        const moved = await arcadeOp(env, { op: 'merge', from: old, to: me.pid, name: acct.profile.nick || '' });
+        if (moved.name && !acct.profile.nick) await call(env, { op: 'acctSave', uid: r.user.id, profile: { nick: moved.name } });
+      } catch (e) { /* sign-in matters more; the next one tries again */ }
+    }
+    return json(await opened(env, r, now), 200, origin);
+  }
+
+  if (route === 'session') {
+    const p = await unsign(b.t, env.MARKET_SECRET, 'l', now);
+    if (!p) return json({ error: 'That sign-in link has expired or is not valid. Ask for a new one.' }, 400, origin);
+    const r = await call(env, { op: 'login', email: p.e, nonce: p.n, g: p.g });
+    if (r.error) return json({ error: 'That sign-in link was already used. Ask for a new one.' }, 400, origin);
+    return json(await opened(env, r, now), 200, origin);
+  }
+
+  const u = await session(env, b.session, now);
+  if (!u) return json({ error: 'signin' }, 401, origin);
+
+  if (route === 'me') {
+    const out = await everything(env, await call(env, { op: 'acct', uid: u.id }));
+    if (b.full === true) {        // the dashboard (/account/) also shows play time and prompts
+      const [games, market] = await Promise.all([
+        out.arcade && env.GAME_STATS ? arcadeOp(env, { op: 'card', pid: out.arcade.pid }).catch(() => null) : null,
+        call(env, { op: 'me', uid: u.id })]);
+      out.games = (games && games.me) || null;
+      out.prompts = { mine: (market.mine || []).map((p) => ({ title: p.title, price: p.price, sales: p.sales || 0, hidden: !!p.hidden, path: p.path })),
+        bought: (market.bought || []).map((p) => ({ title: p.title, amount: p.amount || 0, at: p.at, path: p.path })) };
+    }
+    return json(out, 200, origin);
+  }
+
+  if (route === 'save') {
+    const p = b.profile && typeof b.profile === 'object' ? { ...b.profile } : {};
+    let name;
+    if ('name' in b) {
+      name = words(b.name, 30);
+      if (name.length < 2 || /https?:|www\.|[<>{}\\@]/i.test(name)) return json({ error: 'Use 2 to 30 letters or numbers for your name.' }, 400, origin);
+    }
+    const before = await call(env, { op: 'acct', uid: u.id });
+    const was = before.profile.nick || '';
+    if ('nick' in p) {
+      p.nick = p.nick ? cleanName(String(p.nick)) : '';
+      if (p.nick === null) return json({ error: 'That name can\u2019t go on a public board. Use 2 to 20 letters, numbers, spaces, dots or dashes.', field: 'nick' }, 400, origin);
+    }
+    const r = await call(env, { op: 'acctSave', uid: u.id, profile: p, name });
+    if (env.GAME_STATS && 'nick' in p && p.nick !== was) {
+      const me = await arcadeId(env, u.id);
+      // '' takes them off the boards and deletes their play records, as "Leave the leaderboard" always has.
+      await arcadeOp(env, p.nick ? { op: 'rename', pid: me.pid, name: p.nick } : { op: 'forget', pid: me.pid });
+    }
+    return json(await everything(env, r), 200, origin);
+  }
+
+  if (route === 'job') {
+    const job = cleanJob(b.job);
+    if (!job) return json({ error: 'Could not save that role.' }, 400, origin);
+    return json(await call(env, { op: 'acctJob', uid: u.id, job, on: b.on !== false }), 200, origin);
+  }
+
+  if (route === 'arcade') {
+    const pid = typeof b.pid === 'string' ? b.pid : '';
+    const mine = /^n_[A-Za-z0-9_-]{20,40}$/.test(pid) || (/^g_[A-Za-z0-9_-]{22}$/.test(pid) && env.GAMES_SECRET && b.sig === (await hmac(env.GAMES_SECRET, pid)));
+    if (!mine || !env.GAME_STATS) return json({ error: 'Could not find that player.' }, 400, origin);
+    const lim = await guard(env, { op: 'hit', keys: [{ k: 'arm:' + u.id, limit: 5, window: DAY }] });
+    if (lim && lim.ok === false) return json({ error: 'You have moved play time a few times today. Try again tomorrow.' }, 429, origin);
+    let acct = await call(env, { op: 'acct', uid: u.id });
+    const me = await arcadeId(env, u.id);
+    const moved = await arcadeOp(env, { op: 'merge', from: pid, to: me.pid, name: acct.profile.nick || '' });
+    const nick = acct.profile.nick || moved.name || cleanName(String(b.name || '')) || '';
+    if (nick !== (acct.profile.nick || '')) acct = await call(env, { op: 'acctSave', uid: u.id, profile: { nick } });
+    return json(await everything(env, acct), 200, origin);
+  }
+
+  if (route === 'export') {
+    const [acct, market] = await Promise.all([call(env, { op: 'acct', uid: u.id }), call(env, { op: 'me', uid: u.id })]);
+    const games = env.GAME_STATS ? await arcadeOp(env, { op: 'card', pid: (await arcadeId(env, u.id)).pid }) : null;
+    return json({ exported: new Date(now).toISOString(), account: { ...acct.user, joined: new Date(u.created).toISOString() }, preferences: view(acct.profile), dailyEmailSince: acct.profile.alert && acct.profile.alertAt ? new Date(acct.profile.alertAt).toISOString() : null,
+      savedJobs: acct.saved, prompts: market.mine, boughtPrompts: market.bought, games: (games && games.me) || null }, 200, origin);
+  }
+
+  if (route === 'close') {
+    if (b.confirm !== 'DELETE') return json({ error: 'Type DELETE to confirm.' }, 400, origin);
+    if (env.GAME_STATS) await arcadeOp(env, { op: 'forget', pid: (await arcadeId(env, u.id)).pid });
+    const r = await call(env, { op: 'acctClose', uid: u.id });
+    if (r.dropped && r.dropped.length && env.MEDIA) await env.MEDIA.delete(r.dropped).catch(() => {});
+    return json({ ok: true }, 200, origin);
+  }
+  return json({ error: 'not found' }, 404, origin);
+}

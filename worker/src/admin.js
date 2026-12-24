@@ -11,7 +11,7 @@
  * Routes (POST, JSON, `session` in the body except for login/session):
  *   /admin/login         { email }                   -> { ok }       email a sign-in link
  *   /admin/session       { t }                       -> { session, email }
- *   /admin/overview      { session }                 -> { market, payments, newsletter, events, games, config }
+ *   /admin/overview      { session, only? }          -> { market, payments, newsletter, events, games, jobs, config }, or just the part named in `only`
  *   /admin/prompt        { session, id, action }     -> { ok }       hide | restore | clear (reports)
  *   /admin/resend        { session, uid, pid, who }  -> { ok }       resend a purchase email (buyer | seller)
  *   /admin/event-delete  { session, id }             -> { ok }       remove an event posted on /events/
@@ -19,7 +19,9 @@
  *   /admin/remind        { session, keys }           -> sample reminder to the signed-in admin (sending is automatic)
  *
  * Every section of the overview is read separately, so one failing source
- * (Paystack, Brevo, Luma) shows as an error on its card and the rest load.
+ * (Paystack, Brevo, Luma) shows as an error on its card and the rest load. The page asks for
+ * the parts one by one, and nothing outside is waited for longer than WAIT, so a service that
+ * hangs (Brevo on 24 December 2026) costs its own card and nothing else.
  * Site freshness (data files, GitHub Actions, scheduled articles) is read by
  * the page itself from public URLs and needs nothing here.
  */
@@ -41,6 +43,12 @@ export const siteAdmins = (env) =>
   String(env.SITE_ADMINS || env.EVENTS_ADMINS || 'info@thetechhut.co').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
 const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
 const events = (env, body) => env.EVENTS.get(env.EVENTS.idFromName('v1')).fetch('https://do/', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json());
+const WAIT = 8000;
+/** fetch() that gives up after WAIT and says who did not answer. */
+async function ask(who, url, init) {
+  try { return await fetch(url, { ...init, signal: AbortSignal.timeout(WAIT) }); }
+  catch (e) { throw new Error(who + ' did not answer. It may be down; try again later.'); }
+}
 const settled = async (fn) => { try { return await fn(); } catch (e) { return { error: String((e && e.message) || e).slice(0, 200) }; } };
 
 export function adminLoginEmail(link) {
@@ -97,7 +105,7 @@ function marketSummary(m, now) {
 async function payments(env, now) {
   if (!env.PAYSTACK_SECRET_KEY) return { error: 'PAYSTACK_SECRET_KEY is not set' };
   const get = async (path) => {
-    const r = await fetch(PAYSTACK + path, { headers: { Authorization: 'Bearer ' + env.PAYSTACK_SECRET_KEY } });
+    const r = await ask('Paystack', PAYSTACK + path, { headers: { Authorization: 'Bearer ' + env.PAYSTACK_SECRET_KEY } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.status === false) throw new Error(j.message || 'Paystack HTTP ' + r.status);
     return j.data;
@@ -127,11 +135,12 @@ async function newsletter(env) {
   const lists = [['CV Pack', env.BREVO_LIST_ID], ['Daily Savannah', env.BREVO_LIST_ID_DAILY], ['Daily job alert', env.BREVO_LIST_ID_JOBS]];
   const out = await Promise.all(lists.map(async ([name, id]) => {
     if (!id) return { name, error: 'list id not set' };
-    const r = await fetch(BREVO + '/contacts/lists/' + encodeURIComponent(id), { headers: { 'api-key': env.BREVO_API_KEY, Accept: 'application/json' } });
+    const r = await ask('Brevo', BREVO + '/contacts/lists/' + encodeURIComponent(id), { headers: { 'api-key': env.BREVO_API_KEY, Accept: 'application/json' } }).catch((e) => ({ ok: false, json: async () => ({ message: e.message }) }));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { name, error: j.message || 'Brevo HTTP ' + r.status };
     return { name, id: Number(id), subscribers: j.uniqueSubscribers != null ? j.uniqueSubscribers : j.totalSubscribers, blacklisted: j.totalBlacklisted || 0 };
   }));
+  if (out.length && out.every((l) => l.error)) return { error: out[0].error, lists: out };       // no total rather than a wrong 0
   return { lists: out, total: out.reduce((s, l) => s + (l.subscribers || 0), 0) };
 }
 
@@ -213,12 +222,14 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (!s || !siteAdmins(env).includes(s.e)) return json({ error: 'signin' }, 401, origin);
 
   if (route === 'overview') {
-    const [market, pay, news, ev, gm, jobs] = await Promise.all([
-      settled(async () => (env.MARKET ? marketSummary(await adminMarket(env), now) : { error: 'MARKET is not bound' })),
-      settled(() => payments(env, now)), settled(() => newsletter(env)), settled(() => eventsSummary(env, now)), settled(() => games(env)),
-      settled(() => jobStatsSummary(env, now, Number(b.days) || 30)),
-    ]);
-    return json({ at: now, admin: s.e, market, payments: pay, newsletter: news, events: ev, games: gm, jobs, config: config(env) }, 200, origin);
+    const parts = {
+      market: async () => (env.MARKET ? marketSummary(await adminMarket(env), now) : { error: 'MARKET is not bound' }),
+      payments: () => payments(env, now), newsletter: () => newsletter(env), events: () => eventsSummary(env, now), games: () => games(env),
+      jobs: () => jobStatsSummary(env, now, Number(b.days) || 30), config: () => config(env),
+    };
+    const want = Object.prototype.hasOwnProperty.call(parts, String(b.only)) ? [b.only] : Object.keys(parts), out = { at: now, admin: s.e };
+    await Promise.all(want.map(async (k) => { out[k] = await settled(parts[k]); }));
+    return json(out, 200, origin);
   }
   if (route === 'jobs') {
     const board = ['gmc', 'hk'].includes(b.board) ? b.board : 'tth';

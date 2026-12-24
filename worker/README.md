@@ -567,3 +567,19 @@ A private page for running the whole site. Code: `src/admin.js` and `admin/index
   `X-Robots-Tag` header.
 
 Tests: `node test/admin.test.mjs` (part of `npm test`).
+
+## One account for the whole site (src/account.js)
+
+Members sign in once, by emailed link or with Google, for job matches, saved jobs, the games
+leaderboard and the prompt marketplace. It is the marketplace's account, so existing members and
+sessions carry on. Staff sign-ins (/admin/, events, partner dashboards) stay separate.
+
+- **Deploy the Worker before the site**: `npx wrangler deploy`. The pages call `/account/*`, and
+  the old pages keep working with the new Worker.
+- **No new secrets.** It uses MARKET_SECRET, GAMES_SECRET, GOOGLE_CLIENT_ID, BREVO_API_KEY and BREVO_SENDER_EMAIL.
+- **Google**: https://thetechhut.co must be an authorised JavaScript origin of that client id
+  (it already is, for the arcade).
+- **Daily matches**: a second cron (9:47, 12:47 and 15:47 Nairobi) emails people who turned them on,
+  at most one a day each, 30 people a run. It reads https://thetechhut.co/data/jobs-new.json, which
+  scripts/build_jobs_board.js writes. Pause it with the variable `JOB_ALERTS = "off"`. Brevo's free
+  plan allows 300 emails a day across everything the site sends.

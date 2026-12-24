@@ -6,6 +6,7 @@
  * the live numbers:
  *   data-mode="full"     "12 online now · 3,482 visits"   (directory)
  *   data-mode="compact"  "12 online"                       (player bar)
+ *   data-mode="arcade"   "12 online now" and "3,482 visits" as two pieces, so a phone can place them apart (the console)
  * They stay hidden until the first answer, so if the Worker is down the page
  * simply doesn't show them.
  *
@@ -54,7 +55,10 @@
     var els = document.querySelectorAll('[data-games-stats]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      el.innerHTML = el.getAttribute('data-mode') === 'compact'
+      var mode = el.getAttribute('data-mode');
+      el.innerHTML = mode === 'arcade'
+        ? '<span><i aria-hidden="true"></i><b>' + nf(live) + '</b> online now</span> <span><b>' + nf(d.visits) + '</b> ' + (d.visits === 1 ? 'visit' : 'visits') + '</span>'
+        : mode === 'compact'
         ? '<span class="live-dot" aria-hidden="true"></span>' + nf(live) + ' online'
         : '<span class="live-dot" aria-hidden="true"></span><b>' + nf(live) + '</b> online now' +
           '<span class="sep" aria-hidden="true"> &middot; </span><b>' + nf(d.visits) + '</b> ' +
@@ -84,6 +88,12 @@
       return d;
     }).catch(function () { return null; });
   }
+
+  // Signed in to a Tech Hut account, or out of it: the player follows (assets/js/account.js writes KEY).
+  document.addEventListener('tth:account', function () {
+    var now = loadPlayer();
+    if (JSON.stringify(now) !== JSON.stringify(player)) { player = now; last = null; ping(); emit({}); }
+  });
 
   window.TTHArcade = {
     api: API,
