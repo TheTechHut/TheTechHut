@@ -1,0 +1,101 @@
+/* The walkthrough and the WhatsApp card (assets/js/guide.js). Loaded only when one of them may show. */
+
+/* ------------------------------------------------------------------ the small card, bottom right (bottom of a phone) */
+.gd-card { position: fixed; z-index: 48; right: 22px; bottom: 22px; width: min(396px, calc(100vw - 24px)); box-sizing: border-box; overflow: hidden;
+  color: #41566b; background: #fff; border: 1px solid #d6e2df; border-radius: 24px; box-shadow: 0 26px 80px #0c23404d, 0 3px 10px #0c234014;
+  font: 400 15px/1.55 Inter, system-ui, sans-serif; letter-spacing: 0; text-align: left; touch-action: pan-x pinch-zoom;
+  opacity: 0; transform: translateY(26px) scale(.97); transform-origin: 85% 100%; transition: opacity .3s ease, transform .5s cubic-bezier(.2, 1.2, .3, 1); }
+.gd-card.in { opacity: 1; transform: none; }
+.gd-card *, .gd-tour * { box-sizing: border-box; }
+.gd-card p, .gd-tour p { margin: 0; max-width: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; }
+.gd-card img, .gd-tour img { display: block; flex: none; max-width: none; margin: 0; border: 0; box-shadow: none; }
+.gd-card .gd-t, .gd-tour .gd-t { font: 800 20px/1.25 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.03em; color: #102c4f; text-wrap: balance; }
+.gd-card .gd-d { margin-top: 7px; text-wrap: pretty; }
+.gd-card b { font-weight: 700; color: #102c4f; }
+.gd-card button, .gd-card a, .gd-tour button, .gd-tour a { font: 700 14.5px/1.35 Inter, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; text-transform: none; cursor: pointer; }
+.gd-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 15px; }
+.gd-yes { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; margin: 0; padding: 11px 19px; color: #fff; background: #0c7d62; border: 0; border-radius: 14px; box-shadow: none; transition: background .2s; }
+.gd-yes:hover { color: #fff; background: #08664f; }
+.gd-yes svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gd-no { min-height: 46px; margin: 0; padding: 11px 13px; color: #41566b; background: none; border: 0; border-radius: 14px; box-shadow: none; }
+.gd-no:hover { color: #102c4f; background: #eef4f2; }
+.gd-card :focus-visible, .gd-tour :focus-visible { outline: 3px solid #f2bc52; outline-offset: 2px; }
+
+/* the offer of a tour */
+.gd-hello { display: grid; grid-template-columns: 58px 1fr; gap: 0 16px; padding: 20px 20px 17px; }
+.gd-hello img { width: 58px; height: 58px; border-radius: 17px; }
+.gd-hello .gd-acts { grid-column: 2; margin-top: 14px; }
+.gd-hello.in img { animation: gd-wave 1s .5s ease both; }
+@keyframes gd-wave { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-9deg); } 40%, 80% { transform: rotate(9deg); } }
+.gd-arc { color: #b9cbe0; background: #0b1c38; border-color: #29486f; box-shadow: 0 26px 80px #000a; }
+.gd-arc .gd-t { color: #fff; }
+.gd-arc .gd-yes { color: #06281f; background: #35e0ae; } .gd-arc .gd-yes:hover { color: #06281f; background: #6ff0c9; }
+.gd-arc .gd-no { color: #b9cbe0; } .gd-arc .gd-no:hover { color: #fff; background: #ffffff14; }
+
+/* the WhatsApp card */
+.gd-wa { display: grid; grid-template-columns: 54px 1fr; gap: 0 16px; padding: 20px 20px 15px; }
+.gd-pic { position: relative; width: 54px; height: 54px; }
+.gd-pic img { width: 54px; height: 54px; border-radius: 16px; }
+.gd-pic i { position: absolute; right: -8px; bottom: -8px; display: grid; place-items: center; width: 28px; height: 28px; color: #fff; background: #0c7d62; border: 2px solid #fff; border-radius: 50%; }
+.gd-pic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.gd-wa.in .gd-pic i { animation: gd-ping .55s .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes gd-ping { from { transform: scale(0); } }
+.gd-wa .gd-t { align-self: center; padding-right: 30px; }
+.gd-in { grid-column: 1 / -1; padding-top: 6px; }
+.gd-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; margin: 0; padding: 0; color: #41566b; background: none; border: 0; border-radius: 50%; box-shadow: none; }
+.gd-card .gd-x { font: 400 25px/1 Inter, system-ui, sans-serif; }
+.gd-x:hover { color: #102c4f; background: #eef4f2; }
+.gd-card .gd-f { margin-top: 7px; font-size: 13px; color: #5a6c7e; }
+
+/* ------------------------------------------------------------------ the walkthrough: a light on one thing at a time */
+.gd-tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: none; color: #41566b; font: 400 15px/1.55 Inter, system-ui, sans-serif; cursor: pointer; outline: none; }
+.gd-tour::backdrop { background: none; }
+.gd-hole { position: absolute; border-radius: 15px; box-shadow: 0 0 0 3px #f2bc52, 0 0 34px 6px #f2bc5266, 0 0 0 200vmax #0b1f3bbf; pointer-events: none; transition: left .38s cubic-bezier(.3, .9, .3, 1), top .38s cubic-bezier(.3, .9, .3, 1), width .38s cubic-bezier(.3, .9, .3, 1), height .38s cubic-bezier(.3, .9, .3, 1); }
+.gd-tour.whole .gd-hole { box-shadow: 0 0 0 200vmax #0b1f3bbf; }
+.gd-tip { position: absolute; width: min(368px, calc(100vw - 24px)); padding: 17px 20px 17px; background: #fff; border-radius: 22px; box-shadow: 0 24px 70px #0006; cursor: auto; transition: left .38s cubic-bezier(.3, .9, .3, 1), top .38s cubic-bezier(.3, .9, .3, 1); }
+.gd-arrow { position: absolute; top: -8px; width: 18px; height: 18px; margin-left: -9px; background: #fff; border-radius: 4px 0 0 0; transform: rotate(45deg); }
+.gd-arrow.down { top: auto; bottom: -8px; border-radius: 0 0 4px 0; }
+.gd-arrow[hidden] { display: none; }
+.gd-top { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 9px; }
+.gd-top img { width: 38px; height: 38px; border-radius: 11px; }
+.gd-n { flex: 1; font-size: 13.5px; font-weight: 600; color: #5a6c7e; }
+.gd-tour .gd-skip { min-height: 44px; margin: 0 -10px 0 0; padding: 10px 12px; color: #41566b; background: none; border: 0; border-radius: 12px; }
+.gd-tour .gd-skip:hover { color: #102c4f; background: #eef4f2; }
+.gd-tour .gd-d { margin-top: 5px; text-wrap: pretty; }
+.gd-foot { display: flex; align-items: center; gap: 6px; margin-top: 15px; }
+.gd-dots { display: flex; flex: 1; gap: 6px; }
+.gd-dots i { width: 7px; height: 7px; border-radius: 9px; background: #cfdcd8; transition: width .3s, background .3s; }
+.gd-dots i.on { width: 20px; background: #19af87; }
+.gd-tour .gd-back { min-height: 44px; margin: 0; padding: 10px 14px; color: #102c4f; background: none; border: 0; border-radius: 13px; }
+.gd-tour .gd-back:hover { background: #eef4f2; }
+.gd-tour .gd-next { min-height: 44px; margin: 0; padding: 10px 21px; color: #fff; background: #0c7d62; border: 0; border-radius: 13px; }
+.gd-tour .gd-next:hover { background: #08664f; }
+.gd-tour [hidden] { display: none; }
+.gd-go { display: none; }
+.gd-tour.end .gd-tip { width: min(430px, calc(100vw - 24px)); padding: 26px 24px 22px; }
+.gd-tour.end .gd-t { font-size: 25px; }
+.gd-tour.end .gd-top { margin-bottom: 12px; } .gd-tour.end .gd-top img { width: 54px; height: 54px; border-radius: 16px; }
+.gd-tour.end .gd-dots { visibility: hidden; }
+.gd-tour.end .gd-go { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 17px; }
+.gd-go a { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px; color: #075a45; background: #e4f7ef; border: 1px solid #bfe6d8; border-radius: 14px; text-align: center; }
+.gd-go a:hover { color: #fff; background: #0c7d62; border-color: #0c7d62; }
+html.nav-show .masthead { transform: none !important; visibility: visible !important; transition-delay: 0s !important; }
+
+@media (max-width: 767px) {
+  .gd-card { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; transform-origin: 50% 100%; }
+  .gd-hello { grid-template-columns: 50px 1fr; gap: 0 14px; padding: 17px 16px 14px; } .gd-hello img { width: 50px; height: 50px; border-radius: 15px; }
+  .gd-wa { grid-template-columns: 48px 1fr; gap: 0 16px; padding: 15px 16px 12px; } .gd-pic, .gd-pic img { width: 48px; height: 48px; border-radius: 14px; } .gd-x { top: 4px; right: 4px; }
+  .gd-card .gd-t { font-size: 18px; } .gd-wa .gd-acts { margin-top: 11px; }
+  .gd-tip { padding: 13px 17px 14px; } .gd-top { margin-bottom: 5px; }
+}
+@media (max-width: 374px) { .gd-hello .gd-acts { grid-column: 1 / -1; } .gd-card .gd-t { font-size: 17px; } .gd-acts { gap: 4px 2px; } .gd-card .gd-yes, .gd-card .gd-no { font-size: 14px; } .gd-card .gd-yes { padding: 11px 12px; } .gd-card .gd-no { padding: 11px 8px; }
+  .gd-dots { gap: 4px; } .gd-dots i { width: 5px; height: 5px; } .gd-dots i.on { width: 14px; } .gd-tour .gd-back { padding: 10px; } }
+/* phones on their side: shorter, so the page behind is still there */
+@media (max-height: 480px) {
+  .gd-card { left: auto; right: 12px; bottom: 12px; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; }
+  .gd-tip { width: min(350px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; } .gd-top { margin-bottom: 0; } .gd-foot { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-card, .gd-hole, .gd-tip, .gd-dots i { transition: none; } .gd-hello.in img, .gd-wa.in .gd-pic i { animation: none; }
+}
+@media print { .gd-card, .gd-tour { display: none; } }

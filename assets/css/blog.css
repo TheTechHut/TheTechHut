@@ -10,7 +10,7 @@
 .blogbar { background: var(--ink); position: sticky; top: 0; z-index: 45; }
 .blogbar .wrap { display: flex; align-items: center; gap: 22px; min-height: 50px; overflow-x: auto; scrollbar-width: none; }
 .blogbar .wrap::-webkit-scrollbar { display: none; }
-.blogbar .wrap.drifts { position: relative; scroll-behavior: auto; } .blogbar .wrap.drifts > * { flex: none; }   /* the phone marquee: assets/js/motion.js */
+.blogbar .wrap.drifts { position: relative; scroll-behavior: auto; } .blogbar .wrap.drifts > * { flex: none; }   /* the phone marquee: assets/js/blogbar.js */
 .blogbar .name { font-family: var(--serif); font-weight: 700; font-size: 19px; color: #fff; text-decoration: none; white-space: nowrap; margin-right: 6px; }
 .blogbar .name em { font-style: italic; font-weight: 500; color: var(--mint); }
 .blogbar a.cat { color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; padding: 14px 0 12px; border-bottom: 3px solid transparent; }
@@ -20,6 +20,37 @@
 .blogbar a.sub { margin-left: auto; color: var(--ink); background: var(--mint); font-weight: 700; font-size: 14px; padding: 7px 12px;
   border-radius: 3px; text-decoration: none; white-space: nowrap; }
 .blogbar a.sub:hover { background: var(--mint-2); color: var(--ink); }
+/* once assets/js/blogbar.js runs: a pill that opens the sign-up under the bar, pinned at the right on small screens */
+.blogbar.live a.sub { display: inline-flex; align-items: center; gap: 8px; border-radius: 30px; padding: 9px 16px; min-height: 20px; flex: none; cursor: pointer; }
+.blogbar.live a.sub svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.blogbar.live a.sub[aria-expanded="true"] { background: #fff; }
+.blogbar.pinned { display: flex; align-items: center; }
+.blogbar.pinned .wrap { flex: 1 1 0; width: auto; min-width: 0; margin: 0; padding-right: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+.blogbar.pinned a.sub { margin: 0 14px 0 6px; padding: 9px 14px; }
+.newsbox { position: absolute; top: calc(100% + 10px); width: min(420px, calc(100vw - 24px)); box-sizing: border-box; padding: 24px 24px 20px; color: #41566b; background: #fff; border: 1px solid #d6e2df; border-radius: 22px; box-shadow: 0 24px 70px #0c234047; font: 400 15px/1.55 Inter, system-ui, sans-serif; }
+.newsbox[hidden] { display: none; }
+.newsbox p { margin: 0; max-width: none; font: inherit; color: inherit; }
+.newsbox .nb-t { padding-right: 40px; font: 800 23px/1.2 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.035em; color: #102c4f; }
+.newsbox .nb-d { margin: 7px 0 16px; }
+.newsbox form { position: relative; margin: 0; }
+.newsbox label { display: block; margin: 0 0 6px; font: 700 13.5px/1.4 Inter, sans-serif; color: #102c4f; }
+.newsbox .nb-row { display: flex; gap: 8px; }
+.newsbox input[type="email"] { flex: 1 1 0; min-width: 0; width: auto; box-sizing: border-box; margin: 0; padding: 12px 15px; font: 400 16px/1.4 Inter, sans-serif; color: #102c4f; background: #fff; border: 1px solid #b3c5c0; border-radius: 13px; }
+.newsbox form button { flex: none; margin: 0; padding: 12px 18px; font: 700 15px/1.4 Inter, sans-serif; color: #fff; background: #0c7d62; border: 0; border-radius: 13px; cursor: pointer; }
+.newsbox form button:hover { background: #08664f; }
+.newsbox form button[disabled] { opacity: .75; cursor: default; }
+.newsbox .nb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.newsbox .nb-m { font-weight: 600; font-size: 14.5px; }
+.newsbox .nb-m:not(:empty) { margin-top: 12px; }
+.newsbox .nb-m.ok { color: #075a45; }
+.newsbox .nb-m.bad { color: #9b2020; }
+.newsbox .nb-f { margin-top: 12px; font-size: 13px; color: #5a6c7e; }
+.newsbox a { color: #0c7d62; }
+.newsbox .nb-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; font: 400 26px/1 Inter, sans-serif; color: #102c4f; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.newsbox .nb-x:hover { background: #eef4f2; }
+.newsbox :focus-visible { outline: 3px solid #f2bc52; outline-offset: 2px; }
+@media (max-width: 767px) { .newsbox { left: 12px; right: 12px; width: auto; padding: 20px 18px 18px; } }
+@media print { .newsbox { display: none; } }
 
 /* ---- top stories band ---- */
 .topband { background: var(--ink); color: #fff; padding: 22px 0 34px; border-bottom: 6px solid var(--mint); }
