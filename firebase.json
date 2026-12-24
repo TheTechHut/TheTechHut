@@ -676,6 +676,11 @@
         "source": "/blog/daily/2026-12-24{,/}",
         "destination": "/blog/daily/2026-12-24-kra-moves-tax-filing-deadline-april/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-25{,/}",
+        "destination": "/blog/daily/2026-12-25-cbk-bans-ai-only-mobile-money-approvals/",
+        "type": 301
       }
     ],
     "rewrites": [
