@@ -47,7 +47,7 @@
         '<span class="v">' + dur(g.secs) + ' · ' + g.plays + (g.plays === 1 ? ' play' : ' plays') + '</span>';
     }, 'Nothing played ' + when + '. Open any game marked Plays here.');
     list($('aplayers'), (all ? board.playersAll || [] : board.players).slice(0, 5), function (p) {
-      return '<b>' + esc(p.name) + tick(p.verified) + '</b><span class="v">' + dur(p.secs) +
+      return '<b>' + esc(p.name) + tick(p.verified) + (mine(p) ? ' <i class="you">you</i>' : '') + '</b><span class="v">' + dur(p.secs) +
         (p.top && NAMES[p.top] ? ' · mostly ' + esc(gname(p.top)) : '') + '</span>';
     }, 'No one on the board ' + when + '. Join below and play to take first place.');
     list($('asessions'), (all ? board.sessionsAll || [] : board.sessions).slice(0, 5), function (s) {
@@ -63,6 +63,11 @@
       drawBoards(); drawCard();
     });
   });
+  // Is this row the player on this screen? The name and the rank both have to match.
+  function mine(row) {
+    var p = A.player(), me = (A.last() || {}).me, all = period === 'all', s = all ? me && me.all : me, rows = all ? board.playersAll || [] : board.players;
+    return !!(p && s && s.rank && p.name === row.name && rows.indexOf(row) === s.rank - 1);
+  }
   // "Playing now" and "Top 3 this month" chips on the game cards below.
   function marks() {
     if (!board) return;
@@ -99,6 +104,7 @@
     ['Hall of fame', 'Be in the top 10 players of all time', function (m) { return m.all && m.all.rank && m.all.rank <= 10 && m.all.secs >= 60; }],
     ['Made in Africa', 'Play Matatu Manager', function (m) { return (m.played || []).indexOf('matatu-manager') >= 0; }]
   ];
+  window.TTHBadges = BADGES;                 // arcade.js celebrates a new one
   var editing = false;
 
   function acc() { return window.TTHAccount; }
@@ -200,7 +206,7 @@
   document.addEventListener('tth:grid', marks);
   drawCard();
   root.hidden = false;                       // visible from the start; boards fill in when they load
-  if (location.hash === '#arcade') setTimeout(function () { root.scrollIntoView({ block: 'start' }); }, 50);
+  if (location.hash === '#arcade' && !document.documentElement.classList.contains('arc-only')) setTimeout(function () { root.scrollIntoView({ block: 'start' }); }, 50);
   refresh();
   setInterval(function () { if (!document.hidden) refresh(); }, 30000);
 })();
