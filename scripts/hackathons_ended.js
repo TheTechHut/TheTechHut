@@ -59,9 +59,9 @@ function endedPage(g, open, site) {
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta property="og:title" content="' + esc(title) + '">\n  <meta property="og:url" content="' + url + '">\n' +
     '  <meta property="og:image" content="' + site + '/assets/img/social/hackathons.jpg">\n' +
-    '  <link rel="stylesheet" href="/assets/css/thh.css">\n' +
+    '  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=9"></script>\n' +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
-    '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>' +
+    '<header class="masthead"><div class="wrap masthead-main"><a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>' +
     '<nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/" aria-current="page">Hackathons</a><a href="/remote/">Remote</a><a href="/blog/">Blog</a></nav></div></header>\n' +
     '<main id="main"><div class="wrap" style="max-width:760px;padding:40px 0 64px">\n' +
     '  <p><a href="/hackathons/">&larr; All hackathons</a></p>\n' +

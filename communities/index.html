@@ -20,250 +20,89 @@
     <meta property="og:site_name" content="The Tech Hut Communities">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="en_GB">
-    <style>
-        /* two ruled columns: what goes wrong, what the database fixes */
-        .split { display: grid; gap: 28px 40px; grid-template-columns: 1fr 1.25fr; margin-top: 26px; }
-        .split > div { border-top: 2px solid var(--ink); padding-top: 14px; }
-        .split h3 { font-size: 22px; }
-        .split p { font-size: 16px; }
-        ul.crosses { list-style: none; padding: 0; margin: 16px 0 0; }
-        ul.crosses li { position: relative; padding-left: 22px; margin-bottom: 8px; font-size: 16px; color: var(--text); }
-        ul.crosses li::before { content: ""; position: absolute; left: 1px; top: .78em; width: 10px; height: 2px; background: var(--dim); }
-
-        /* the look-inside strip: two stills and the screen recording */
-        .shots { display: grid; gap: 24px 28px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; }
-        .shots figure { margin: 0; border-top: 2px solid var(--ink); padding-top: 12px; }
-        .shots .frame { aspect-ratio: 4 / 3; background: var(--paper-3); border: 1px solid var(--rule); overflow: hidden; }
-        .shots img, .shots video { display: block; width: 100%; height: 100%; object-fit: contain; }
-        .shots figcaption { font-size: 14.5px; color: var(--muted); margin-top: 10px; }
-
-        /* who it is for, beside how it stays current */
-        .twocol { display: grid; gap: 32px 48px; grid-template-columns: 1.2fr 1fr; align-items: start; }
-        .twocol .index-list li { font-size: 16.5px; color: var(--text); }
-        .twocol .index-list b { font-family: var(--serif); font-size: 18px; font-weight: 600; }
-        .updates-section { border-top: 4px solid var(--mint); background: var(--paper-2); padding: 18px 20px 6px; }
-        .updates-section h3 { font-size: 24px; }
-
-        /* four features read better as one row of four than three plus an orphan */
-        #inside .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        @media (max-width: 1000px) { #inside .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 560px) { #inside .cards { grid-template-columns: 1fr; } }
-
-        /* the price: the script rewrites #priceTag as <small>Ksh.</small>250 */
-        .buybox .now small { margin-right: 6px; }
-        .buybox .was { display: inline-block; margin-right: 10px; }
-        .buybox .per { font-family: var(--mono); font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; display: block; }
-        .buybox .btn { display: block; text-align: center; margin-top: 24px; }
-
-        @media (max-width: 860px) {
-            .split, .twocol { grid-template-columns: 1fr; }
-            .shots { grid-template-columns: 1fr; }
-        }
-    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
 </head>
-<body>
+<body class="v2p sell community">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#inside">What is inside</a><a href="#demo-image">A look inside</a><a href="#audience">Who it is for</a><a class="btn" href="#pricing">Get it &middot; KSh 250</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap">
-            <span class="pill">African Tech Community Database</span>
-            <h1>50+ African tech communities, <em>vetted</em> and in one list.</h1>
-            <p class="lede">
-                Stop spending hours searching. Get a vetted list of 50+ active professional tech groups
-                across Africa, with direct links to join them, and start seeing tech opportunities every day.
-            </p>
-            <div class="cta-row">
-                <a href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)" class="btn light">Get the database &mdash; KSh <span data-price>250</span></a>
-                <a class="btn ghost" href="#inside">See what is inside</a>
-            </div>
-            <p class="cta-note">One-time purchase &middot; lifetime updates included</p>
-        </div>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">FIND YOUR PEOPLE</span>
+            <h1>Your next opportunity starts with <em>connection.</em></h1>
+            <p class="lede">Stop wasting hours searching. Get 50+ vetted, active tech groups across Africa in one list, with direct links to join them today.</p>
+            <p class="from">Lifetime access for <b>KSh <span data-price>250</span></b> <s>KSh 500</s></p>
+            <div class="cta-row"><a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get the database &rarr;</a><a class="btn ghost" href="#preview">See inside</a></div>
+            <p class="cta-note">M-Pesa or card &middot; one payment &middot; lifetime updates</p>
+            <ul class="proof"><li><b>38</b>customers so far</li><li><b>50+</b>vetted communities</li><li><b>Every 2 weeks</b>links checked, groups added</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>African Tech Community Database</span><em>The real thing</em></div><img src="/assets/img/database_picture.png" alt="The database page: Tech Communities and Groups for techies in Africa, starting with Hackathon Hub." style="display:block;width:100%;max-height:560px;object-fit:cover;object-position:top" decoding="async"></div></div>
     </header>
 
-    <section id="problem">
+    <section class="band afterhero" id="problem">
         <div class="wrap">
-            <div class="figures">
-                <div><b>38</b><span>Customers so far</span></div>
-                <div><b>50+</b><span>Curated communities</span></div>
-                <div><b>Bi-weekly</b><span>New groups added, links checked</span></div>
-                <div><b>Lifetime</b><span>Updates included in one payment</span></div>
-            </div>
-
-            <span class="eyebrow" style="margin-top:44px">Why it exists</span>
-            <h2>Tired of searching for your tribe?</h2>
-            <p class="tight" style="max-width:62ch">
-                The African tech ecosystem is booming, but finding the right, active community to join
-                is difficult. We solved it for you.
-            </p>
-
-            <div class="split">
-                <div>
-                    <h3>The problem with searching</h3>
-                    <ul class="crosses">
-                        <li>You join ghost groups that offer no value.</li>
-                        <li>You miss out on exclusive job opportunities and mentorship.</li>
-                        <li>You waste time searching platforms instead of building your career.</li>
-                        <li>You struggle to find groups specific to niche stacks or roles.</li>
-                    </ul>
-                </div>
-                <div>
-                    <h3>What the database fixes</h3>
-                    <p>It is a curated, categorised and verified database rather than a bare list. We have
-                       done the searching, so you can go straight to connecting, learning and earning.</p>
-                    <ul class="ticks">
-                        <li><b>50+ vetted communities:</b> quality over quantity.</li>
-                        <li><b>Instant connectivity:</b> go from zero to connected in minutes.</li>
-                        <li><b>Verified activity:</b> no more ghost groups.</li>
-                        <li><b>Future-proof:</b> lifetime updates are included with your purchase.</li>
-                    </ul>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>Tired of searching for your tribe?</h2><p>African tech is booming, but finding the right active group is hard. We did the searching for you.</p></div>
+            <div class="vs"><div data-reveal><h3>Searching on your own</h3><ul class="ticks no"><li>You join ghost groups that offer no value.</li><li>You miss job opportunities and mentorship shared inside groups.</li><li>You spend time searching platforms instead of building your career.</li><li>You can&rsquo;t find groups for your niche stack or role.</li></ul></div><div data-reveal><h3>With the database</h3><p class="copy">A curated, categorised and checked database, not a bare list.</p><ul class="ticks "><li><b>50+ vetted communities:</b> quality over quantity.</li><li><b>Direct links:</b> go from zero to connected in minutes.</li><li><b>Checked activity:</b> say goodbye to ghost groups.</li><li><b>Lifetime updates</b> included in one payment.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get access to 50+ groups &rarr;</a></div>
         </div>
     </section>
 
-    <section id="inside">
+    <section class="band white" id="inside">
         <div class="wrap">
-            <span class="eyebrow">What you get</span>
-            <h2>What is inside</h2>
-
-            <div class="cards">
-                <div class="card">
-                    <span class="n">Stack and role</span>
-                    <h3>Filter by stack and role</h3>
-                    <p>Find groups for Python, JavaScript, data science, product management, design and
-                       any other niche technology stack or professional role.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Links</span>
-                    <h3>Direct access links</h3>
-                    <p>One-click links to join groups on Slack, Discord, Telegram and WhatsApp, with no
-                       complicated application processes.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Region</span>
-                    <h3>Regional and local focus</h3>
-                    <p>Whether you are in the capital, a major city or working remotely, find local
-                       networks to expand your reach within the country.</p>
-                </div>
-                <div class="card">
-                    <span class="n">Updates</span>
-                    <h3>Lifetime updates included</h3>
-                    <p>The tech world changes fast. Your one-time purchase includes future updates as
-                       new, valuable communities emerge.</p>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">What you get</span><h2>Everything you need to find your people.</h2></div>
+            <div class="g4"><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15"/></svg></span><h3>Filter by stack and role</h3><p>Python, JavaScript, data science, product, design and other stacks or roles.</p></article><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8"/><path d="M15 7h6v6"/></svg></span><h3>Direct join links</h3><p>One tap to join on Slack, Discord, Telegram and WhatsApp. No application process.</p></article><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.700 5.600 3.700 9s-1.200 6.400-3.700 9c-2.500-2.600-3.700-5.600-3.700-9S9.500 5.600 12 3z"/></svg></span><h3>Regional and local groups</h3><p>In the capital, in a major city or working remotely, find a network near you.</p></article><article class="v2-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.3 8.500 1.800 2-1.500 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><h3>Lifetime updates</h3><p>New groups are added and links checked every two weeks, at no extra cost.</p></article></div><div class="buyrow"><a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get the database &rarr;</a></div>
         </div>
     </section>
 
-    <section id="demo-image">
+    <section class="band after-white" id="preview">
         <div class="wrap">
-            <span class="eyebrow">A look inside</span>
-            <h2>See how the database works</h2>
-            <p class="tight" style="max-width:62ch">
-                The database is sortable and filterable. Here is what it looks like, plus a short
-                screen recording of it in use.
-            </p>
-
-            <div class="shots">
-                <figure>
-                    <div class="frame">
-                        <img src="../assets/img/connection_meme.jpg"
-                             alt="Meme: in 2010 you asked an uncle in Nairobi to find you a job; in 2025 the connection is being in the right WhatsApp groups. Below it, a WhatsApp group post about an entry-level .NET role."
-                             loading="lazy">
-                    </div>
-                    <figcaption>2010 versus 2025: the connection now is being in the right WhatsApp group.</figcaption>
-                </figure>
-                <figure>
-                    <div class="frame">
-                        <img src="../assets/img/database_picture.png"
-                             alt="The database page: Tech Communities and Groups for techies in Africa, starting with Hackathon Hub."
-                             loading="lazy">
-                    </div>
-                    <figcaption>The database itself, grouped and described one community at a time.</figcaption>
-                </figure>
-                <figure>
-                    <div class="frame">
-                        <video autoplay muted loop controls>
-                            <source src="../assets/videos/database_video_sneak_peak.mp4" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
-                    </div>
-                    <figcaption>A short screen recording of the database in use.</figcaption>
-                </figure>
-            </div>
-
-            <div class="cta-row" style="margin-top:28px">
-                <a href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)" class="btn">Get access to 50+ tech groups</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Sneak peek</span><h2>See how the database works.</h2><p>A short recording of it in use, and why it matters.</p></div>
+            <div class="shots" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+                <figure data-reveal><div class="frame"><video autoplay muted loop playsinline controls><source src="/assets/videos/database_video_sneak_peak.mp4" type="video/mp4">Your browser does not support the video tag.</video></div><figcaption>A short screen recording of the database in use.</figcaption></figure>
+                <figure data-reveal><div class="frame"><img src="/assets/img/connection_meme.jpg" alt="Meme: in 2010 you asked an uncle in Nairobi to find you a job; in 2025 the connection is being in the right WhatsApp groups. Below it, a WhatsApp group post about an entry-level .NET role." loading="lazy"></div><figcaption>2010 versus 2025: the connection now is being in the right WhatsApp group.</figcaption></figure></div>
         </div>
     </section>
 
-    <section class="audience" id="audience">
-        <div class="wrap twocol">
-            <div>
-                <span class="eyebrow">Who it is for</span>
-                <h2>Built for people working in African tech</h2>
-                <ul class="index-list" style="margin-top:20px">
-                    <li><b>Software developers</b> looking for advanced technical discussions.</li>
-                    <li><b>Product managers and designers</b> seeking mentorship and market insights.</li>
-                    <li><b>Tech founders</b> who need early testing feedback and investor networks.</li>
-                    <li><b>Students and entry-level techies</b> looking for learning resources.</li>
-                    <li><b>Remote workers</b> seeking local connection in their current base.</li>
-                </ul>
-            </div>
-            <div class="updates-section">
-                <span class="eyebrow">How it stays current</span>
-                <h3>Updated every two weeks</h3>
-                <p>We actively scout the country for the best new tech groups and update the database
-                   with verified links <b>bi-weekly</b>. Your access never expires.</p>
-            </div>
-        </div>
-    </section>
+    <section class="band white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>Connected in three steps.</h2><p class="copy">No subscription, and nothing to install.</p><div style="margin-top:24px"><a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get the database &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pay KSh 250 once</h3><p>By M-Pesa or card.</p></li><li data-reveal><h3>Open the database</h3><p>Filter it by your stack, role or region.</p></li><li data-reveal><h3>Join the groups that fit</h3><p>Tap the link and say hello. New groups keep appearing in your copy.</p></li></ol></div></section>
 
-    <section class="pricing" id="pricing">
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>This database is perfect for:</h2></div><ul><li data-reveal><b>Software developers</b>looking for advanced technical discussions.</li><li data-reveal><b>Product managers and designers</b>seeking mentorship and market insights.</li><li data-reveal><b>Tech founders</b>who need early testing feedback and investor networks.</li><li data-reveal><b>Students and entry-level techies</b>looking for learning resources.</li><li data-reveal><b>Remote workers</b>seeking local connection where they live.</li></ul></div></section>
+
+    <section class="band after-white" id="pricing">
         <div class="wrap">
-            <span class="eyebrow">Get it</span>
-            <h2>Stop searching and start connecting</h2>
-            <p class="tight" style="max-width:62ch">
-                One payment and the searching is done. 38 people have bought it so far.
-            </p>
-
-            <div class="buybox">
-                <span class="launch">Launch price</span>
-                <div style="margin-top:14px">
-                    <span class="was">Ksh. 500</span>
-                    <span class="now" id="priceTag"><small>Ksh.</small>250</span>
-                    <span class="per">One-time purchase &middot; lifetime access &middot; priced in Kenyan shillings</span>
-                </div>
-                <ul class="ticks">
-                    <li>50+ vetted, active tech communities across Africa</li>
-                    <li>Direct join links for Slack, Discord, Telegram and WhatsApp groups</li>
-                    <li>Filter by stack, role and region</li>
-                    <li>New groups and checked links every two weeks, for life</li>
-                </ul>
-                <a href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)" class="btn light">Get the database &mdash; KSh <span data-price>250</span></a>
-            </div>
-
-            <div class="cta-row" style="margin-top:28px">
-                <a class="btn ghost" href="/shop/">Everything we make</a>
-                <a class="btn ghost" href="/jobs/">Browse the free jobs board</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Price</span><h2>Stop searching. Start connecting.</h2><p>38 people have bought it so far.</p></div>
+            <div class="pcard" data-buy-here><span class="tagx">Launch price</span>
+                <div class="amt"><small>KSh</small><span data-price>250</span></div>
+                <p class="per"><s>KSh 500</s> one payment, lifetime access</p>
+                <ul class="ticks "><li>50+ vetted, active tech communities across Africa</li><li>Direct join links for Slack, Discord, Telegram and WhatsApp</li><li>Filter by stack, role and region</li><li>New groups and checked links every two weeks</li></ul>
+                <a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get the database</a>
+                <p class="safe">M-Pesa or card</p></div>
         </div>
     </section>
+
+    <section class="band " id="faq">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>How do I get access?</h3><p>Pay by M-Pesa or card and we send your access using the email and WhatsApp number you give at checkout.</p></div><div data-reveal><h3>Do I pay again for updates?</h3><p>No. New groups and checked links are included for life.</p></div><div data-reveal><h3>Is it only for developers?</h3><p>No. There are groups for product, design, data, founders, students and remote workers too.</p></div><div data-reveal><h3>Is there something free I can join?</h3><p>Yes, our <a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" target="_blank" rel="noopener">WhatsApp channel</a> shares jobs, news and events for free.</p></div></div>
+        </div>
+    </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your people are out there.</span><h2>Make your next connection count.</h2><p>50+ vetted African tech communities for KSh 250, once.</p></div><a class="btn" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get the database &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy Community database"><p><span>Community database &middot; </span><b>KSh 250</b></p><a class="btn buy" href="#" data-pay="communities" data-pay-label="the African Tech Community Database (KSh 250)">Get it now</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">

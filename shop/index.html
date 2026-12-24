@@ -29,277 +29,140 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
 </head>
 
-<body>
+<body class="v2p shop">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/" aria-current="page">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#free">Free</a><a href="#bundle">Bundle</a><a href="#paid">Products</a><a class="btn" href="/jobs/">Jobs board</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap">
-            <span class="pill">Everything in one place</span>
-            <h1>Most of what we make <em>is free.</em></h1>
-            <p class="lede">
-                The jobs board, the CV pack, the morning briefing and the tools page cost nothing and
-                always will — they are how you find out whether we are any good. The paid things are
-                for people in an active job hunt who would rather buy back a few weeks.
-            </p>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap hut-split">
+        <div>
+            <span class="pill">THE TECH HUT SHOP</span>
+            <h1>Tools for the journey. <em class="own">Most are free.</em></h1>
+            <p class="lede">We build practical resources to help people find work, sharpen their skills and connect with the African tech ecosystem. Start with the free tools. Choose paid resources when they save you time.</p>
             <div class="cta-row">
-                <a class="btn light" href="#free">Start with the free side →</a>
-                <a class="btn ghost" href="#bundle">See the bundle</a>
+                <a class="btn" href="#free">Explore free resources &rarr;</a>
+                <a class="btn ghost" href="#paid">Browse all products</a>
             </div>
         </div>
+        <div class="hut-stage duo" aria-hidden="true">
+            <div class="blob"></div>
+            <img class="photo main-photo" alt="" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=1000&amp;q=82">
+            <img class="photo top-photo" alt="" decoding="async" src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&amp;fit=crop&amp;w=800&amp;q=82">
+            <div class="sticker">Useful by design<strong>Learn · Work · Grow</strong></div>
+        </div>
+        </div>
     </header>
+    <div class="strip" aria-hidden="true"><div><span>Jobs board</span><span>CV Pack</span><span>Daily Savannah</span><span>Remote-from-Kenya list</span><span>ATS Pass</span><span>CV Blueprint</span><span>Early Access</span><span>Community database</span><span>Jobs board</span><span>CV Pack</span><span>Daily Savannah</span><span>Remote-from-Kenya list</span><span>ATS Pass</span><span>CV Blueprint</span><span>Early Access</span><span>Community database</span><span>Jobs board</span><span>CV Pack</span><span>Daily Savannah</span><span>Remote-from-Kenya list</span><span>ATS Pass</span><span>CV Blueprint</span><span>Early Access</span><span>Community database</span><span>Jobs board</span><span>CV Pack</span><span>Daily Savannah</span><span>Remote-from-Kenya list</span><span>ATS Pass</span><span>CV Blueprint</span><span>Early Access</span><span>Community database</span></div></div>
 
-    <section id="free">
+    <section class="band after-white" id="free">
         <div class="wrap">
-            <span class="eyebrow">Free, permanently</span>
-            <h2>No payment, no email required</h2>
-
-            <div class="grid2">
-                <div class="prod free">
-                    <span class="kind">Free · updated live</span>
-                    <h3>The Jobs Board</h3>
-                    <p class="tagline">thetechhut.co/jobs</p>
-                    <p>Openings read straight from 86 employers' own hiring systems and refreshed every
-                       time you open the page. Filter by Kenya, the rest of Africa or remote.</p>
-                    <div class="money"><span class="amt"><small>KSh</small> 0</span></div>
-                    <a class="btn ghost go" href="/jobs/">Open the board</a>
-                </div>
-
-                <div class="prod free">
-                    <span class="kind">Free</span>
-                    <h3>The CV Pack</h3>
-                    <p class="tagline">Which system reads your CV</p>
-                    <p>The applicant tracking system behind the apply button at every major Kenyan
-                       employer, the six formatting rules that satisfy all of them, and a copy-paste
-                       CV skeleton.</p>
-                    <div class="money"><span class="amt"><small>KSh</small> 0</span></div>
-                    <a class="btn ghost go" href="/cv-pack/">Open the pack</a>
-                </div>
-
-                <div class="prod free">
-                    <span class="kind">Free · every morning</span>
-                    <h3>The Daily Savannah</h3>
-                    <p class="tagline">African tech, in one read</p>
-                    <p>Startups, funding, fintech, policy and infrastructure across the continent.
-                       Every story sourced and linked, no hot takes.</p>
-                    <div class="money"><span class="amt"><small>KSh</small> 0</span></div>
-                    <a class="btn ghost go" href="/blog/daily/">Read today's edition</a>
-                </div>
-
-                <div class="prod free">
-                    <span class="kind">Free</span>
-                    <h3>Tools</h3>
-                    <p class="tagline">Getting paid from abroad</p>
-                    <p>What Kenyan tech people actually use to receive money from foreign employers,
-                       which employer-of-record names to say in an interview, and where each one falls
-                       down.</p>
-                    <div class="money"><span class="amt"><small>KSh</small> 0</span></div>
-                    <a class="btn ghost go" href="/tools/">See the tools</a>
-                </div>
+            <div class="head"><span class="eyebrow">Free, permanently</span><h2>Start with the good stuff.</h2>
+                <p>No payment and no email required. They are how you find out whether we are any good.</p></div>
+            <div class="g4">
+                <article class="v2-card"><span class="kind">Free &middot; updated live</span><h3>The Jobs Board</h3><p class="tagline">thetechhut.co/jobs</p><p>Openings read straight from 86 employers&rsquo; own hiring systems and refreshed every time you open the page. Filter by Kenya, the rest of Africa or remote.</p>
+                    <div class="cost">KSh 0</div><a class="btn" href="/jobs/">Open the board &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Free</span><h3>The CV Pack</h3><p class="tagline">Which system reads your CV</p><p>The applicant tracking system behind the apply button at every major Kenyan employer, the six formatting rules that satisfy all of them, and a copy-paste CV skeleton.</p>
+                    <div class="cost">KSh 0</div><a class="btn" href="/cv-pack/">Open the pack &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Free &middot; every morning</span><h3>The Daily Savannah</h3><p class="tagline">African tech, in one read</p><p>Startups, funding, fintech, policy and infrastructure across the continent. Every story sourced and linked, no hot takes.</p>
+                    <div class="cost">KSh 0</div><a class="btn" href="/blog/daily/">Read today&rsquo;s edition &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Free</span><h3>Tools</h3><p class="tagline">Getting paid from abroad</p><p>What Kenyan tech people actually use to receive money from foreign employers, which employer-of-record names to say in an interview, and where each one falls down.</p>
+                    <div class="cost">KSh 0</div><a class="btn" href="/tools/">See the tools &rarr;</a></article>
             </div>
         </div>
     </section>
 
-    <section id="bundle">
+    <section class="band white" id="bundle">
         <div class="wrap">
-            <span class="eyebrow">The best value</span>
-            <h2>The Job Hunt Bundle</h2>
-            <p class="tight" style="max-width:62ch">
-                Everything a person in an active search needs, in one payment, instead of buying four
-                things over four weeks.
-            </p>
-
-            <div class="bundle">
+            <div class="offer" data-reveal>
                 <div>
-                    <h3 style="font-size:20px">What's inside</h3>
+                    <span class="eyebrow">The best value</span>
+                    <h2>The Job Hunt Bundle</h2>
+                    <p>Everything a person in an active search needs, in one payment. It is all yours to keep except the Early Access months, which run from the day you join.</p>
                     <ul class="ledger">
                         <li><span>The Remote-From-Kenya List</span> <b>KSh 500</b></li>
                         <li><span>The CV Blueprint and templates</span> <b>KSh 250</b></li>
-                        <li><span>One ATS Pass — your CV rewritten for one role</span> <b>KSh 1,000</b></li>
+                        <li><span>One ATS Pass: your CV rewritten for one role</span> <b>KSh 1,000</b></li>
                         <li><span>African Tech Community Database</span> <b>KSh 250</b></li>
                         <li><span>Early Access, three months</span> <b>KSh 600</b></li>
                         <li class="sum"><span>Bought separately</span> <b>KSh 2,600</b></li>
                     </ul>
-                    <p style="margin-top:14px">
-                        The ATS Pass alone takes a week off your search. Everything is yours to keep
-                        except the Early Access months, which run from the day you join.
-                    </p>
                 </div>
-                <div class="right">
-                    <span class="was">KSh 2,600</span>
-                    <span class="now"><small>KSh</small> 1,500</span>
-                    <span style="color:var(--dim)">ONE PAYMENT · SAVE KSh 1,100</span>
-                    <a class="btn light" data-pay="bundle"
-                       data-pay-label="the Job Hunt Bundle (KSh 1,500)"
-                       href="#" style="display:block;margin-top:20px">Get the bundle</a>
-                    <p style="color:var(--dim);margin:12px 0 0">M-Pesa or card</p>
+                <div class="buy">
+                    <s>KSh 2,600</s>
+                    <div class="price">KSh 1,500</div>
+                    <p>One payment &middot; save KSh 1,100</p>
+                    <a class="btn" data-pay="bundle" data-pay-label="the Job Hunt Bundle (KSh 1,500)" href="#">Get the bundle &rarr;</a>
+                    <p>M-Pesa or card</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="paid">
+    <section class="band after-white" id="paid">
         <div class="wrap">
-            <span class="eyebrow">Individually</span>
-            <h2>For people job hunting</h2>
-
-            <div class="grid2">
-                <div class="prod">
-                    <span class="kind">Launch price</span>
-                    <h3>The Remote-From-Kenya List</h3>
-                    <p class="tagline">Updated every morning</p>
-                    <p>Every morning we scan more than 3,700 live openings to find the ones that will employ you while you
-                       sit in Nairobi. Company by company, role by role, with the apply link.</p>
-                    <div class="money">
-                        <span class="strike">KSh 1,000</span>
-                        <span class="amt"><small>KSh</small> 500</span>
-                        <span class="unit">one payment · lifetime updates</span>
-                    </div>
-                    <a class="btn go" href="/remote/">See what's on it</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">Launch price · 10 slots a week</span>
-                    <h3>ATS Pass</h3>
-                    <p class="tagline">We rewrite it, you send it</p>
-                    <p>Send your CV and the role. In 24 hours it comes back formatted for the exact
-                       hiring system that employer runs, with the keyword set for that role.</p>
-                    <div class="money">
-                        <span class="strike">KSh 2,000</span>
-                        <span class="amt"><small>KSh</small> 1,000</span>
-                        <span class="unit">per CV, per role</span>
-                    </div>
-                    <a class="btn go" href="/ats-pass/">How it works</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">Guide and templates</span>
-                    <h3>The CV Blueprint</h3>
-                    <p class="tagline">How to craft a winning CV</p>
-                    <p>The full guide plus ready-to-edit templates, written for engineers, data and
-                       product people applying through machine-read systems.</p>
-                    <div class="money">
-                        <span class="amt"><small>KSh</small> 250</span>
-                        <span class="unit">one payment</span>
-                    </div>
-                    <a class="btn ghost go" href="/cv.html">See the blueprint</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">Monthly</span>
-                    <h3>Early Access</h3>
-                    <p class="tagline">Openings a day before everyone</p>
-                    <p>Every role goes to the Early Access group 24 hours before the public channel,
-                       screened, with a Monday shortlist and somewhere to ask questions.</p>
-                    <div class="money">
-                        <span class="amt"><small>KSh</small> 250</span>
-                        <span class="unit">a month · cancel any time</span>
-                    </div>
-                    <a class="btn ghost go" href="/early-access/">See what's in it</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">Launch price · lifetime updates</span>
-                    <h3>African Tech Community Database</h3>
-                    <p class="tagline">50+ vetted groups across Africa</p>
-                    <p>The curated list of active tech communities across the continent, refreshed
-                       fortnightly. Our first product, and the one that proved people here will pay
-                       for work someone else has already done.</p>
-                    <div class="money">
-                        <span class="strike">KSh 500</span>
-                        <span class="amt"><small>KSh</small> 250</span>
-                        <span class="unit">one payment · lifetime updates</span>
-                    </div>
-                    <a class="btn ghost go" href="/communities/">See the database</a>
-                </div>
+            <div class="head"><span class="eyebrow">Individual products</span><h2>Buy back a little time.</h2>
+                <p>For people in an active job hunt who would rather buy back a few weeks.</p></div>
+            <div class="g5">
+                <article class="v2-card"><span class="kind">Launch price</span><h3>The Remote-From-Kenya List</h3><p class="tagline">Updated frequently</p><p>Every morning we scan more than 3,700 live openings to find the ones that will employ you while you sit in Nairobi. Company by company, role by role, with the apply link.</p>
+                    <div class="cost"><s>KSh 1,000</s>KSh 500 <small>one payment &middot; lifetime updates</small></div><a class="btn" href="/remote/">See what&rsquo;s on it &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Launch price &middot; 10 slots a week</span><h3>ATS Pass</h3><p class="tagline">We rewrite it, you send it</p><p>Send your CV and the role. In 24 hours it comes back formatted for the exact hiring system that employer runs, with the keyword set for that role.</p>
+                    <div class="cost"><s>KSh 2,000</s>KSh 1,000 <small>per CV, per role</small></div><a class="btn" href="/ats-pass/">How it works &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Guide and templates</span><h3>The CV Blueprint</h3><p class="tagline">How to craft a winning CV</p><p>The full guide plus ready-to-edit templates, written for engineers, data and product people applying through machine-read systems.</p>
+                    <div class="cost">KSh 250 <small>one payment</small></div><a class="btn" href="/cv.html">See the blueprint &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Monthly</span><h3>Early Access</h3><p class="tagline">Openings a day before everyone</p><p>Every role goes to the Early Access group 24 hours before the public channel, screened, with a Monday shortlist and somewhere to ask questions.</p>
+                    <div class="cost">KSh 250 <small>a month &middot; cancel any time</small></div><a class="btn" href="/early-access/">See what&rsquo;s in it &rarr;</a></article>
+                <article class="v2-card"><span class="kind">Launch price &middot; lifetime updates</span><h3>African Tech Community Database</h3><p class="tagline">50+ vetted groups across Africa</p><p>The curated list of active tech communities across the continent, refreshed fortnightly.</p>
+                    <div class="cost"><s>KSh 500</s>KSh 250 <small>one payment</small></div><a class="btn" href="/communities/">See the database &rarr;</a></article>
             </div>
         </div>
     </section>
 
-    <section id="pro">
+    <section class="band" id="pro">
         <div class="wrap">
-            <span class="eyebrow">A different audience</span>
-            <h2>For people building something</h2>
-
-            <div class="grid2">
-                <div class="prod">
-                    <span class="kind">Kit and masterclass</span>
-                    <h3>SEO Automation Kit</h3>
-                    <p class="tagline">Build search traffic that compounds</p>
-                    <p>The automation kit and masterclass for people who need a site to actually rank —
-                       founders, marketers and anyone tired of writing fluff that nobody finds.</p>
-                    <div class="money">
-                        <span class="amt"><small>KES</small> 4,500</span>
-                        <span class="unit">one payment · lifetime updates</span>
-                    </div>
-                    <a class="btn ghost go" href="/seo.html">See the curriculum</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">For employers</span>
-                    <h3>Reach our audience</h3>
-                    <p class="tagline">8,900 Kenyan tech people</p>
-                    <p>Job blasts, featured roles and sponsorship of the morning briefing. Your public
-                       openings are already on our board free — this buys attention on the day it
-                       matters.</p>
-                    <div class="money">
-                        <span class="amt"><small>from KSh</small> 3,500</span>
-                        <span class="unit">per role</span>
-                    </div>
-                    <a class="btn ghost go" href="/advertise/">See the rate card</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">For community builders</span>
-                    <h3>A jobs board for your community</h3>
-                    <p class="tagline">Your domain, your employers</p>
-                    <p>The same self-maintaining board we run, set up for your market. Free feasibility
-                       check first — send ten employers and we tell you how many we can read.</p>
-                    <div class="money">
-                        <span class="amt"><small>from KSh</small> 5,000</span>
-                        <span class="unit">setup, then monthly</span>
-                    </div>
-                    <a class="btn ghost go" href="/jobs-for-your-community/">See how it works</a>
-                </div>
-
-                <div class="prod">
-                    <span class="kind">For hiring teams</span>
-                    <h3>Apprenticeship partnerships</h3>
-                    <p class="tagline">Talent trained to your spec</p>
-                    <p>We reverse-engineer your job descriptions into a curriculum, train a cohort
-                       against it, and you get first access to people built for your roles.</p>
-                    <div class="money"><span class="amt" style="font-size:18px">Let's talk</span></div>
-                    <a class="btn ghost go" href="/recruiters/">See the model</a>
-                </div>
+            <div class="head"><span class="eyebrow">A different audience</span><h2>For people building something.</h2></div>
+            <div class="g4">
+                <article class="v2-card c1"><span class="kind">Kit and masterclass</span><h3>SEO Automation Kit</h3><p class="tagline">Build search traffic that compounds</p><p>For people who need a site to actually rank: founders, marketers and anyone tired of writing fluff that nobody finds.</p>
+                    <div class="cost">KES 4,500 <small>one payment</small></div><a class="btn" href="/seo.html">See the curriculum &rarr;</a></article>
+                <article class="v2-card c2"><span class="kind">For employers</span><h3>Reach our audience</h3><p class="tagline">Over 9,000 Kenyan tech people</p><p>Job blasts, featured roles and sponsorship of the morning briefing. Your public openings are already on our board free; this buys attention on the day it matters.</p>
+                    <div class="cost"><small>from</small> KSh 3,500 <small>per role</small></div><a class="btn" href="/advertise/">See the rate card &rarr;</a></article>
+                <article class="v2-card c3"><span class="kind">For community builders</span><h3>A jobs board for your community</h3><p class="tagline">Your domain, your employers</p><p>The same self-maintaining board we run, set up for your market. Free feasibility check first: send ten employers and we tell you how many we can read.</p>
+                    <div class="cost"><small>from</small> KSh 5,000 <small>setup, then monthly</small></div><a class="btn" href="/jobs-for-your-community/">See how it works &rarr;</a></article>
+                <article class="v2-card c4"><span class="kind">For hiring teams</span><h3>Apprenticeship partnerships</h3><p class="tagline">Talent trained to your spec</p><p>We reverse-engineer your job descriptions into a curriculum, train a cohort against it, and you get first access to people built for your roles.</p>
+                    <div class="cost">Let&rsquo;s talk</div><a class="btn" href="/recruiters/">See the model &rarr;</a></article>
             </div>
-
-            <div class="callout tip" style="margin-top:28px">
-                <b>Everything is one payment unless it says otherwise.</b> No subscriptions you have
-                to remember to cancel, no card kept on file, no automatic renewal. Early Access is the
-                only recurring thing we sell, and it stops the moment you stop paying for it.
-            </div>
-
-            <div class="cta-row" style="margin-top:24px">
-                <a class="btn ghost" href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" target="_blank" rel="noopener">Join the free channel →</a>
-                <a class="btn ghost" href="mailto:info@thetechhut.co">Ask us something →</a>
+            <p class="smallprint"><b>Everything is one payment unless it says otherwise.</b> No subscriptions you have to remember to cancel, no card kept on file, no automatic renewal. Early Access is the only recurring thing we sell, and it stops the moment you stop paying for it.</p>
+            <div class="note-row">
+                <a class="btn ghost" href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" target="_blank" rel="noopener">Join the free channel &rarr;</a>
+                <a class="btn ghost" href="mailto:info@thetechhut.co">Ask us something &rarr;</a>
             </div>
         </div>
     </section>
 
-    <section class="section" aria-label="Recommended CV service" style="padding:34px 0"><div class="wrap"><div style="background:#f5f3ed;border:1px solid #e4dfd2;border-top:4px solid #39a875;border-radius:14px;padding:clamp(22px,4vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px"><div style="max-width:680px"><span style="font:600 12px/1.4 sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#397b62">INDEPENDENT SERVICE</span><h2 style="margin:8px 0;font-size:clamp(22px,3vw,30px);color:#142b50">Looking for someone to help with your CV?</h2><p style="margin:0;color:#45515d;line-height:1.65">Alongside The Tech Hut’s own guides and resources, you can explore this independent CV service for hands-on help preparing or polishing your CV.</p></div><a href="https://www.mnimoniko.com/cv?via=thetechhut" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;background:#142b50;color:#fff;text-decoration:none;font-weight:700;padding:13px 19px;border-radius:8px;white-space:nowrap">Get CV help ↗</a></div></div></section>
-<footer class="sitefoot">
+    <section class="band">
+        <div class="wrap">
+            <div class="goldbar" data-reveal><div><span class="eyebrow">Not sure where to start?</span><h2>Explore the free side first.</h2>
+                <p>Find a role, read the daily briefing and get useful tools without paying a thing.</p></div>
+                <a class="btn" href="/jobs/">Start with the jobs board &rarr;</a></div>
+        </div>
+    </section>
+
+    <section class="section" aria-label="Recommended CV service" style="padding:0 0 clamp(44px,5vw,72px);border:0"><div class="wrap"><div style="background:#fff;border:1px solid #e4e9e4;border-radius:22px;padding:clamp(22px,4vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px"><div style="max-width:680px"><span style="font:600 12px/1.4 sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#397b62">INDEPENDENT SERVICE</span><h2 style="margin:8px 0;font-size:clamp(22px,3vw,30px);color:#142b50">Looking for someone to help with your CV?</h2><p style="margin:0;color:#45515d;line-height:1.65">Alongside The Tech Hut’s own guides and resources, you can explore this independent CV service for hands-on help preparing or polishing your CV.</p></div><a href="https://www.mnimoniko.com/cv?via=thetechhut" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;background:#142b50;color:#fff;text-decoration:none;font-weight:700;padding:13px 19px;border-radius:40px;white-space:nowrap">Get CV help ↗</a></div></div></section>
+    </main>
+
+    <footer class="sitefoot">
         <div class="wrap">
             <div class="sitefoot-grid">
                 <div>

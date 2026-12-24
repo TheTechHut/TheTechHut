@@ -405,6 +405,89 @@ await t('a game added to the site counts without redeploying the Worker', async 
   assert.equal(r.playing, undefined, 'without env only built-in slugs count');
 });
 
+console.log('\nleaders, and joining after playing');
+
+const G = GAME_SLUGS[0], G2 = GAME_SLUGS[1];
+const join = (env, s, p, name, x = {}, ip) => call(env, '/games/ping', { sid: s, pid: nick(p), name, claim: true, ...x }, { ip }).then(r => r.body);
+
+await t('each game has a leader, this month and all time', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  await play(env, sid(1), G, 300, { pid: nick('a'), name: 'Achieng' }, '1.1.1.1');
+  await play(env, sid(2), G, 120, { pid: nick('b'), name: 'Baraka' }, '1.1.1.2');
+  await play(env, sid(3), G2, 30, { pid: nick('b'), name: 'Baraka' }, '1.1.1.2');
+  const b = await board(env);
+  assert.deepEqual(b.leaders[G], { name: 'Achieng', verified: false, secs: 300 });
+  assert.deepEqual(b.leadersAll[G], { name: 'Achieng', verified: false, secs: 300 });
+  assert.equal(b.leaders[G2], undefined);                       // under a minute leads nothing
+});
+
+await t('time played without a name is offered back in that tab, and joining adds it once', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  await play(env, sid(1), G, 240); await play(env, sid(1), G2, 60);
+  await call(env, '/games/leave', { sid: sid(1) });
+  const back = (await call(env, '/games/ping', { sid: sid(1) })).body;
+  assert.deepEqual(back.guest, { secs: 300, slug: G, games: 2 });
+  assert.equal((await call(env, '/games/ping', { sid: sid(2) })).body.guest, undefined);     // nobody else sees it
+  const j = await join(env, sid(1), 'a', 'Achieng');
+  assert.equal(j.claimed, 300); assert.equal(j.me.secs, 300); assert.equal(j.me.rank, 1); assert.equal(j.me.games, 2); assert.equal(j.me.best, 240);
+  const again = await join(env, sid(1), 'a', 'Achieng');
+  assert.equal(again.claimed, undefined); assert.equal(again.me.secs, 300);
+  assert.equal((await join(env, sid(1), 'b', 'Baraka')).me.secs, 0);
+  const b = await board(env);
+  assert.equal(b.players.length, 1); assert.equal(b.sessions[0].secs, 240);
+  assert.equal(b.games.find(x => x.slug === G).secs, 240);       // the game's own total is not counted twice
+});
+
+await t('it works when the offer comes before the goodbye, and after the object was evicted', async () => {
+  const ns = fakeNamespace(), env = { GAME_STATS: ns };
+  await play(env, sid(1), G, 120);
+  assert.equal((await call(env, '/games/ping', { sid: sid(1) })).body.guest.secs, 120);
+  await call(env, '/games/leave', { sid: sid(1) });
+  const env2 = { GAME_STATS: fakeNamespace(ns.store) };
+  assert.equal((await call(env2, '/games/ping', { sid: sid(1) })).body.guest.secs, 120);
+  await play(env2, sid(3), G, 90, {}, '9.9.9.9');                 // this tab just vanishes
+  tick(200);
+  const env3 = { GAME_STATS: fakeNamespace(ns.store) };
+  await call(env3, '/games/ping', { sid: sid(4) });
+  assert.equal((await join(env3, sid(3), 'c', 'Cherono')).claimed, 90);
+});
+
+await t('less than a minute is not offered, and a day later it is gone', async () => {
+  const ns = fakeNamespace(), env = { GAME_STATS: ns };
+  await play(env, sid(1), G, 30);
+  assert.equal((await call(env, '/games/ping', { sid: sid(1) })).body.guest, undefined);
+  await play(env, sid(2), G, 600, {}, '2.2.2.2'); await call(env, '/games/leave', { sid: sid(2) });
+  tick(25 * 3600);
+  const r = await join(env, sid(2), 'a', 'Achieng');
+  assert.equal(r.claimed, undefined); assert.equal(r.me.secs, 0);
+  assert.equal([...ns.store.keys()].filter(k => k.startsWith('gt:')).length, 0);
+});
+
+await t('several tabs at once are counted as one when claimed', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  for (let i = 0; i <= 10; i++) { for (const n of [1, 2, 3]) await call(env, '/games/ping', { sid: sid(n), slug: G }); if (i < 10) tick(30); }
+  let me; for (const n of [1, 2, 3]) me = (await join(env, sid(n), 'a', 'Achieng')).me;
+  assert.ok(me.secs >= 295 && me.secs <= 305, 'got ' + me.secs);
+});
+
+await t('a refused nickname or a missing claim leaves the time where it is', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  await play(env, sid(1), G, 120); await call(env, '/games/leave', { sid: sid(1) });
+  assert.equal((await join(env, sid(1), 'a', 'admin')).nameOk, false);
+  assert.equal((await call(env, '/games/ping', { sid: sid(1), pid: nick('a'), name: 'Achieng' })).body.me.secs, 0);
+  assert.equal((await join(env, sid(1), 'a', 'Achieng')).claimed, 120);
+});
+
+await t('a claim carries on from there, and leaving the boards removes it', async () => {
+  const env = { GAME_STATS: fakeNamespace() };
+  await play(env, sid(1), G, 120); await call(env, '/games/leave', { sid: sid(1) }); tick(5);
+  await join(env, sid(1), 'a', 'Achieng');
+  await play(env, sid(1), G, 60, { pid: nick('a'), name: 'Achieng' });
+  assert.equal((await board(env)).players[0].secs, 180);
+  await call(env, '/games/forget', { pid: nick('a') });
+  const b = await board(env); assert.equal(b.players.length, 0); assert.deepEqual(b.leaders, {}); assert.equal(b.sessions.length, 0);
+});
+
 globalThis.fetch = realFetch;
 Date.now = realNow;
 console.log(`\n${pass} passed, ${fail} failed`);

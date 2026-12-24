@@ -35,19 +35,13 @@
     }); } catch (e) {}
     </script>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
     <style>
         /* Prompt marketplace. Built on thh.css: ink, mint, green; Newsreader headlines,
            Plex Mono labels, ruled columns, square corners. */
         [hidden] { display: none !important; }
-        .pm-head { padding-bottom: 44px; }
-        .pm-head-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: center; }
-        .pm-head h1 { max-width: 18ch; }
         /* Rounded, unlike the square editorial images elsewhere: the marketplace is the community's space. */
-        .pm-hero-img { margin: 0 0 14px 14px; position: relative; isolation: isolate; }
-        .pm-hero-img::after { content: ''; position: absolute; left: -14px; bottom: -14px; width: 46%; height: 42%; border-radius: 28px; background: var(--mint); z-index: -1; }
-        .pm-hero-img img { display: block; width: 100%; height: auto; aspect-ratio: 50 / 38; object-fit: cover; background: var(--paper-3); border-radius: 28px; }
         .pm-acct { margin-top: 18px; font-size: 15.5px; color: var(--text); }
         .pm-acct p { margin: 0; }
         .pm-link.pm-strong { color: var(--ink); font-weight: 700; font-size: 15.5px; text-decoration-color: var(--mint); text-underline-offset: 3px; }
@@ -121,67 +115,85 @@
         .pm-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px;
             border-left: 3px solid var(--mint); font-size: 15px; max-width: calc(100vw - 40px); z-index: 1000; box-sizing: border-box; }
         @media (max-width: 760px) {
-            .pm-head-grid { grid-template-columns: 1fr; gap: 26px; }
             .pm-dlg { padding: 22px 18px 20px; }
             .pm-list li { flex-direction: column; align-items: flex-start; }
         }
     </style>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
 </head>
-<body>
+<body class="v2p sell market pmm">
 <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
 <main id="main">
-<header class="pagehead pm-head">
-  <div class="wrap pm-head-grid">
-    <div>
-      <span class="eyebrow">Prompt marketplace</span>
-      <h1>Prompts that work, <em>from people who use them.</em></h1>
-      <p class="lede">Buy, sell and share AI prompts with The Tech Hut community: for CVs, code, content, data and more. Sign in with just your email. Sellers keep 90% of every sale, paid straight to their account.</p>
-      <div class="cta-row">
-        <button class="btn mint" type="button" data-act="sell">Sell or share a prompt</button>
-        <a class="btn ghost" href="#browse">Browse prompts</a>
-      </div>
-      <div class="pm-acct" aria-live="polite">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Prompt marketplace</span>
+            <h1>Prompts that work, <em>from people who use them.</em></h1>
+            <p class="lede">Stop fighting a blank chat. Get a ready-made prompt for your CV, business, code, content or studies, paste it into your AI, and get to work.</p>
+            <p class="from"><span class="js-from"></span> <b class="js-min"></b></p>
+            <div class="cta-row"><a class="btn buy" href="#browse">Browse prompts &rarr;</a><button class="btn ghost" type="button" data-act="sell">Sell your own</button></div>
+            <p class="cta-note">M-PESA or card &middot; opens straight after you pay &middot; no subscription</p>
+            <ul class="proof"><li id="heroLive" hidden><b id="heroCount">&nbsp;</b>prompts live now</li><li><b>90%</b>of each sale goes to the seller</li><li><b>1 email</b>to sign in, no password</li></ul>
+            <div class="pm-acct" aria-live="polite">
         <p id="acctOut">No password needed. <button class="pm-link pm-strong" type="button" data-act="signin">Sign in or join with your email</button></p>
         <p id="acctIn" hidden>Signed in as <b id="acctName"></b> <span id="acctMeta" class="pm-dim"></span> &middot; <button class="pm-link pm-strong" type="button" data-act="account">My account</button></p>
       </div>
-    </div>
-    <figure class="pm-hero-img">
-      <img src="https://images.unsplash.com/photo-1604933762021-54a5858c9832?q=75&amp;w=1000&amp;h=760&amp;auto=format&amp;fit=crop" width="1000" height="760"
-           alt="A young woman with long braids working on a laptop at a desk; a stock photo" fetchpriority="high" decoding="async" onerror="this.parentNode.remove()">
-    </figure>
-  </div>
-</header>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>Same AI, different prompt</span><em>Example</em></div><div class="two vsprompt"><div><h4>A quick question</h4><p>Write me a cover letter for a data job.</p><p class="out">You get a letter that could be about anyone.</p></div>
+                <div class="good"><h4>A worked-out prompt</h4><p>You are the hiring manager at <var>{company}</var>. Read <var>{job ad}</var> and <var>{my CV}</var>. Pick the three requirements I meet best. Write 180 words: one line on why this company, three proofs with numbers, one clear ask. Ask me for anything missing before you write.</p><p class="out">You get a letter about you, for that job.</p></div></div></div></div>
+    </header>
 
-<section id="browse" class="pm-browse">
-  <div class="wrap">
-    <div class="pm-tools">
+    <section class="band pm-browse afterhero" id="browse" data-buy-here><div class="wrap"><div class="head center"><span class="eyebrow">Browse</span><h2>Find the one you need.</h2><p>Open any prompt to see what it does, a preview and examples from the seller.</p></div>
+<div class="pm-tools">
       <label class="pm-search"><span class="sr-only">Search prompts</span><input type="search" id="q" placeholder="Search prompts: cover letter, SQL, LinkedIn post…"></label>
       <label class="pm-free"><input type="checkbox" id="freeOnly"> Free only</label>
     </div>
     <div class="pm-cats" id="cats" role="group" aria-label="Categories"></div>
     <p class="pm-count" id="count" aria-live="polite">Loading prompts…</p>
     <div class="pm-grid" id="grid"></div>
-  </div>
-</section>
+</div></section>
 
-<section class="pm-how">
-  <div class="wrap">
-    <div class="section-head"><h2>How it works</h2></div>
-    <div class="cards">
-      <div class="card"><span class="n">01 &middot; Join in one click</span><h3>Email, then a link</h3><p>No password to remember. We email you a sign-in link; the first one creates your account.</p></div>
-      <div class="card"><span class="n">02 &middot; Post a prompt</span><h3>Free or paid</h3><p>Share a prompt for free, or set a price from KES 50. Buyers see your title, description and a short preview; the full prompt unlocks when they buy.</p></div>
-      <div class="card"><span class="n">03 &middot; Get paid</span><h3>90% to you, automatically</h3><p>Buyers pay by M-PESA or card through Paystack. Paystack sends 90% straight to your bank account; The Tech Hut keeps 10%.</p></div>
-    </div>
-  </div>
-</section>
-</main>
+    <section class="band white" id="problem">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Why buy a prompt?</span><h2>Someone already did the hard part.</h2></div>
+            <div class="vs"><div data-reveal><h3>Starting from a blank chat</h3><ul class="ticks no"><li>You type one line and get a generic answer.</li><li>You spend an evening rewording the same request.</li><li>You forget the instruction that made it work last time.</li><li>You don&rsquo;t know what to ask for.</li></ul></div><div data-reveal><h3>Using a worked-out prompt</h3><p class="copy">Written by a member of the community, ready to paste.</p><ul class="ticks "><li><b>See before you pay:</b> description, preview and examples.</li><li><b>Opens at once,</b> with a copy sent to your email.</li><li><b>Yours to keep</b> and adapt, including for paid work.</li><li><b>Paste and go</b> in the AI tool you already use.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="#browse">Browse prompts &rarr;</a></div>
+        </div>
+    </section>
+
+    <section class="band after-white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">For buyers</span><h2>Three steps to a better answer.</h2><p class="copy">You only need an email address and the AI tool you already use.</p><div style="margin-top:24px"><a class="btn buy" href="#browse">Browse prompts &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pick a prompt</h3><p>Check the preview and which AI tools it works with.</p></li><li data-reveal><h3>Pay by M-PESA or card</h3><p>Free prompts open without an account. Paid ones unlock as soon as Paystack confirms.</p></li><li data-reveal><h3>Copy, fill in and paste</h3><p>Replace the marked parts, like {job ad}, with your own details.</p></li></ol></div></section>
+
+    <section class="band white" id="sellers"><div class="wrap"><div class="offer" data-reveal><div><span class="eyebrow">For sellers</span><h2>Have a prompt you rely on? Sell it.</h2><p>Post it in a few minutes. You set the price, from KES 50 to KES 20,000, or share it for free. Paystack pays you directly on its normal schedule.</p>
+                <ul class="ledger"><li><span>You price your prompt at</span> <b>KES 500</b></li><li><span>The Tech Hut keeps 10%</span> <b>KES 50</b></li><li class="sum"><span>Your share of every sale</span> <b>KES 450</b></li></ul>
+                <p style="margin-top:12px;font-size:13.5px">Paystack&rsquo;s transaction fee comes out of your share.</p></div>
+                <div class="buy"><div class="price">90%</div><p>of every sale is yours</p><button class="btn goldb" type="button" data-act="sell">Post a prompt</button><ul class="ticks "><li>Buyers see only your title, description and preview</li><li>The full prompt unlocks when they pay</li><li>Add example images and a YouTube demo</li></ul></div></div></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Prompts for real work.</h2></div><ul><li data-reveal><b>Job seekers</b>who want a stronger CV, cover letter or interview answer.</li><li data-reveal><b>Business owners</b>who need marketing, plans and customer replies.</li><li data-reveal><b>Students</b>who want a tutor that explains and tests them.</li><li data-reveal><b>Developers and creators</b>who want repeatable results, not lucky ones.</li></ul></div></section>
+
+    <section class="band after-white" id="faq">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>How do I get the prompt after paying?</h3><p>It opens on its page straight away, we email you a copy, and it stays in My account on any device you sign in on.</p></div><div data-reveal><h3>Do I need an account?</h3><p>Not for free prompts. To buy or sell, sign in with your email. We send a link, so there is no password.</p></div><div data-reveal><h3>Which AI tools do they work with?</h3><p>Each listing says. Many work in any AI tool, and some are written for ChatGPT, Claude or Gemini.</p></div><div data-reveal><h3>Can I use a prompt for client work?</h3><p>Yes. You can use and adapt it for your own work, including paid work. You can&rsquo;t resell or republish the prompt itself.</p></div><div data-reveal><h3>What if it isn&rsquo;t what was described?</h3><p>Email <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> within 14 days with your payment reference. The <a href="/terms/#refunds">refund terms</a> explain when we refund. Results do vary between AI tools.</p></div><div data-reveal><h3>When do sellers get paid?</h3><p>Paystack splits each payment and sends the seller&rsquo;s share to their bank on its normal settlement schedule.</p></div></div>
+        </div>
+    </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your next good answer is one paste away.</span><h2>Find your prompt.</h2><p>Or post one you already use, and keep 90%.</p></div><a class="btn " href="#browse">Browse prompts &rarr;</a></div></div></section>
+    </main>
+    <aside class="soldpop" id="soldPop" aria-label="A sale on the marketplace" inert>
+        <button class="shut" type="button" id="soldShut" aria-label="Close">&times;</button>
+        <div class="row"><span class="face" id="soldFace" aria-hidden="true"></span><div><p><b id="soldWho"></b> <span id="soldCount"></span></p><p class="what" id="soldWhat"></p></div></div>
+        <p class="nudge" id="soldNudge">You could start earning today.</p>
+        <button class="btn buy" type="button" data-act="sell" id="soldGo">Sell your prompt</button>
+    </aside>
+    <div class="buybar" role="region" aria-label="Browse Prompt marketplace"><p><span>Prompt marketplace &middot; </span><b><span class="js-from" style="display:inline"></span> <span class="js-min" style="display:inline"></span></b></p><a class="btn buy" href="#browse">Browse &rarr;</a></div>
 
 <!-- Sign in -->
 <dialog class="pm-dlg pm-narrow" id="dlgSignin" aria-labelledby="siTitle">
@@ -365,6 +377,8 @@
   function drawCats() {
     $('cats').innerHTML = '';
     CATS.forEach(function (c) {
+      // only categories that have something in them, once the list is here
+      if (state.prompts.length && c[0] !== 'all' && c[0] !== state.cat && !state.prompts.some(function (p) { return p.cat === c[0]; })) return;
       var b = el('button', null, c[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(state.cat === c[0]));
       b.addEventListener('click', function () { state.cat = c[0]; drawCats(); drawGrid(); });
       $('cats').appendChild(b);
@@ -403,7 +417,8 @@
       a.appendChild(top);
       a.appendChild(el('h3', null, p.title));
       a.appendChild(el('p', 'pm-card-desc', p.desc));
-      a.appendChild(el('p', 'pm-card-meta', 'by ' + p.seller + ' · ' + (modelName[p.model] || 'Any AI') + (p.sales ? ' · ' + p.sales + ' sold' : '')));
+      a.appendChild(el('p', 'pm-card-meta', 'by ' + p.seller + ' · ' + (modelName[p.model] || 'Any AI') + (p.sales ? ' · ' + p.sales + (p.price > 0 ? ' sold' : ' opened') : '')));
+      a.appendChild(el('span', 'go', p.price > 0 ? 'See the prompt \u2192' : 'Open it free \u2192'));
       g.appendChild(a);
     });
   }
@@ -411,9 +426,17 @@
      (/prompts/list.json) is drawn straight away; the live list replaces it. */
   var LIST_KEY = 'tthPromptList', live = false;
   function remember(list) { try { localStorage.setItem(LIST_KEY, JSON.stringify({ t: Date.now(), prompts: list })); } catch (e) {} }
+  function listed() {
+    $('heroCount').textContent = state.prompts.length; $('heroLive').hidden = !state.prompts.length;
+    var paid = state.prompts.map(function (p) { return Number(p.price) || 0; }).filter(function (n) { return n > 0; });
+    var min = paid.length ? Math.min.apply(null, paid) : 0, free = paid.length < state.prompts.length;
+    document.querySelectorAll('.js-from').forEach(function (n) { n.textContent = min ? (free ? 'Free, or from' : 'Prompts from') : ''; });
+    document.querySelectorAll('.js-min').forEach(function (n) { n.textContent = min ? price(min) : (state.prompts.length ? 'Free' : ''); });
+    drawCats(); drawGrid();
+  }
   function early(list) {
     if (live || !Array.isArray(list) || !list.length) return;
-    state.prompts = list; drawGrid();
+    state.prompts = list; listed();
   }
   function warmStart() {
     try { var c = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); if (c && Date.now() - c.t < 7 * 864e5) early(c.prompts); } catch (e) {}
@@ -431,7 +454,7 @@
         if (state.prompts.length) return;   // keep the saved list on screen
         $('count').textContent = j.error || 'The marketplace is switching on. Check back soon.'; state.prompts = []; return;
       }
-      live = true; state.prompts = j.prompts || []; drawGrid(); remember(state.prompts);
+      live = true; state.prompts = j.prompts || []; listed(); remember(state.prompts);
     }).catch(function () { if (!state.prompts.length) $('count').textContent = 'Could not load prompts. Check your connection and reload.'; });
   }
 
@@ -629,6 +652,43 @@
     });
   });
 
+  /* ---------- a card about real sales ----------
+     Only what the public list says: who sold, which prompt, how many copies, at what price.
+     Nothing is made up, and no time is given because the list does not carry one. With no
+     sales it never shows. Closing it, or pressing its button, keeps it away for 7 days. */
+  var POP_KEY = 'tthSoldPop', pop = $('soldPop'), popTimer = null, popLeft = 0, popAt = 0, popOn = false, popStarted = false;
+  function popWait(ms, fn) { clearTimeout(popTimer); popTimer = setTimeout(fn, ms); }
+  function popShow(on) { popOn = on; pop.classList.toggle('on', on); pop.inert = !on; }
+  function popEnd() { clearTimeout(popTimer); popShow(false); popLeft = 0; try { localStorage.setItem(POP_KEY, String(Date.now())); } catch (e) {} }
+  function sold() {
+    var mine = state.mine.map(function (p) { return p.id; });
+    return state.prompts.filter(function (p) { return p.price > 0 && p.sales > 0 && mine.indexOf(p.id) < 0; });
+  }
+  function popNext() {
+    var list = sold();
+    if (popLeft < 1 || !list.length) return;
+    // Not over a dialog, a message, or someone typing; try again shortly.
+    if (document.hidden || document.querySelector('dialog[open]') || !$('toast').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { popWait(4000, popNext); return; }
+    var p = list[popAt++ % list.length]; popLeft--;
+    $('soldFace').textContent = (p.seller || 'M').charAt(0).toUpperCase();
+    $('soldWho').textContent = p.seller || 'A member';
+    $('soldCount').textContent = p.sales === 1 ? 'sold a prompt priced at ' + price(p.price) : 'has sold ' + p.sales + ' copies at ' + price(p.price);
+    $('soldWhat').textContent = '\u201c' + (p.title.length > 62 ? p.title.slice(0, 60).replace(/\s+\S*$/, '') + '\u2026' : p.title) + '\u201d';
+    $('soldNudge').textContent = state.mine.length ? 'Your next prompt could be one of these.' : 'You could start earning today. Keep 90% of every sale.';
+    popShow(true); popWait(9000, popHide);
+  }
+  function popHide() {
+    if (pop.matches(':hover') || pop.contains(document.activeElement)) { popWait(2500, popHide); return; }   // being read
+    popShow(false); if (popLeft > 0) popWait(18000, popNext);
+  }
+  function popStart() {
+    var last = 0; try { last = Number(localStorage.getItem(POP_KEY)) || 0; } catch (e) {}
+    if (popStarted || Date.now() - last < 7 * 864e5 || !sold().length) return;
+    popStarted = true; popLeft = Math.min(3, sold().length); popWait(6000, popNext);
+  }
+  $('soldShut').addEventListener('click', popEnd);
+  $('soldGo').addEventListener('click', popEnd);
+
   /* ---------- buttons with data-act ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -669,6 +729,7 @@
       });
     }
     first.then(function () { return Promise.all([load(), refreshMe()]); }).then(function () {
+      popStart();
       if (m) resume();
       else if (/^#(account|sell)$/.test(location.hash)) {   // links from a prompt's page
         var which = location.hash === '#sell' ? 'sell' : 'mine';

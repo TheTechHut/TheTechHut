@@ -199,6 +199,41 @@
     { slug: 'trimps', name: 'Trimps', cat: 'idle', url: 'https://trimps.github.io/', legal: 'open-source', phone: true, embed: true,
       by: 'Trimps team', line: 'Lead little Trimps through zones of fights, gathering and upgrades. Long-haul idle strategy.' }
   ];
-  var api = { CATS: CATS, GAMES: G };
+  // The picture each maker publishes for link previews (og:image), shown from the maker's own address and
+  // checked in Chrome on 23 Dec 2026. A game without one, or whose picture stops loading, gets a backdrop
+  // painted by arcade-scenes.js. No copies are kept on this site.
+  var ART = {
+    'lagos-life': 'https://vatarverse.com/opengraph-image.jpg',
+    'flexbox-froggy': 'https://flexboxfroggy.com/images/screenshot.png',
+    'grid-garden': 'https://cssgridgarden.com/images/screenshot.png',
+    'sql-murder-mystery': 'https://mystery.knightlab.com/174092-clue-illustration.png',
+    'krunker': 'https://assets.krunker.io/promo/og_1200x630.jpg',
+    'shell-shockers': 'https://www.shellshock.io/img/previewImage_shellShockers.webp',
+    'venge': 'https://venge.io/thumbnail.jpg',
+    'kour': 'https://kour.io/TemplateData/background-og.webp',
+    'evio': 'https://ev.io/themes/ev/images/ev-io-og-image.png',
+    'deadshot': 'https://deadshot.io/promo/thumbnail.png',
+    'distrito-rabisco': 'https://rabisco.net/og_image.jpg',
+    'narrow-one': 'https://narrow.one/static/img/thumb.png',
+    'openfront': 'https://cdn.ofedge.io/game_assets/_assets/images/KeyArt.685e710f0d1c.jpg',
+    'shapez': 'https://shapez.io/og_thumb.png',
+    'polytrack': 'https://www.kodub.com/apps/polytrack/image',
+    'slow-roads': 'https://slowroads.io/meta-winter-01.jpg',
+    'hexgl': 'https://hexgl.bkcore.com/image.png',
+    'dashcraft': 'https://dashcraft.io/assets/banner-lSKTo06k.png',
+    '2048': 'https://play2048.co/ogImage.jpg',
+    'little-alchemy-2': 'https://littlealchemy2.com/static/img/little-alchemy-2-fb-thumbnail.jpg',
+    'skribbl': 'https://skribbl.io/img/thumbnail.png',
+    'sudoku': 'https://sudoku.coach/img/other/sudokuCoachOpenGraph-1200x630.png',
+    'globle': 'https://globle-game.com/globle-preview.png',
+    'line-rider': 'https://www.linerider.com/_v2270.0/social.png',
+    'bloxd': 'https://bloxd.io/textures/miscImages/bloxd_io_free_online_games.jpg',
+    'infinite-craft': 'https://neal.fun/share-cards/infinite-craft.png',
+    'orb-farm': 'https://orb.farm/assets/thumbnail.png',
+    'agar': 'https://agar.io/img/1200x630.png',
+    'moomoo': 'https://moomoo.io/img/og-image.jpg',
+    'zombs-royale': 'https://zombsroyale.io/asset/image/share-card.png'
+  };
+  var api = { CATS: CATS, GAMES: G, ART: ART };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TTHGames = api;
 })(this);

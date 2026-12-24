@@ -44,7 +44,7 @@ DAILY = os.path.join(ROOT, 'blog', 'daily')
 SRC = os.path.join(DAILY, '_src')
 EDS = os.path.join(SRC, 'editions')
 SITE = 'https://thetechhut.co'
-FONTS = '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="/assets/css/thh.css">\n  <script src="/assets/js/motion.js?v=1"></script>\n  <link rel="stylesheet" href="/assets/css/blog.css">'
+FONTS = '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=9"></script>\n  <link rel="stylesheet" href="/assets/css/blog.css?v=6">'
 
 def section(layout, name, pattern):
     m = re.search(pattern, layout, re.S)
@@ -465,15 +465,15 @@ if os.path.exists(home_index):
     h = open(home_index, encoding='utf-8').read()
     m = re.search(r'(<!-- HOME-DAILY:START[^>]*-->)(.*?)(<!-- HOME-DAILY:END -->)', h, re.S)
     if m:
-        top = eds[0]
-        earlier = ''.join(
-            f'<li><time datetime="{e["slug"]}">{e["datetext"]}</time>'
-            f'<a href="/blog/daily/{e["path"]}/">{e["lead_title"]}</a></li>'
-            for e in eds[1:4])
-        block = (f'\n                <span class="label">The Daily Savannah &middot; {html.escape(top["no"])}</span>'
-                 f'\n                <h2><a href="/blog/daily/{top["path"]}/">{top["lead_title"]}</a></h2>'
-                 f'\n                <p class="dek">{top["lede"]}</p>'
-                 f'\n                <ul class="earlier">{earlier}</ul>\n                ')
+        cards = []
+        for edition in eds[:4]:
+            url = f'/blog/daily/{edition["path"]}/'
+            cards.append(
+                f'<article class="article"><img src="{edition["img"]}" alt="" loading="lazy" decoding="async">'
+                f'<div class="story-body"><small>{edition["datetext"]}</small>'
+                f'<h3><a href="{url}">{edition["lead_title"]}</a></h3>'
+                f'<a href="{url}">Read edition →</a></div></article>')
+        block = '\n' + '\n'.join(cards) + '\n'
         h = h[:m.start(2)] + block + h[m.end(2):]
         open(home_index, 'w', encoding='utf-8').write(h)
         print('Updated the latest edition on the home page')

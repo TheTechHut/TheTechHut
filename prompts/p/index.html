@@ -28,19 +28,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://api.thetechhut.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
     <style>
         /* A prompt's own page, styled like the prompt marketplace. Built on thh.css: ink, mint, green; Newsreader headlines,
            Plex Mono labels, ruled columns, square corners. */
         [hidden] { display: none !important; }
-        .pm-head { padding-bottom: 44px; }
-        .pm-head-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: center; }
-        .pm-head h1 { max-width: 18ch; }
         /* Rounded, unlike the square editorial images elsewhere: the marketplace is the community's space. */
-        .pm-hero-img { margin: 0 0 14px 14px; position: relative; isolation: isolate; }
-        .pm-hero-img::after { content: ''; position: absolute; left: -14px; bottom: -14px; width: 46%; height: 42%; border-radius: 28px; background: var(--mint); z-index: -1; }
-        .pm-hero-img img { display: block; width: 100%; height: auto; aspect-ratio: 50 / 38; object-fit: cover; background: var(--paper-3); border-radius: 28px; }
         .pm-acct { margin-top: 18px; font-size: 15.5px; color: var(--text); }
         .pm-acct p { margin: 0; }
         .pm-link.pm-strong { color: var(--ink); font-weight: 700; font-size: 15.5px; text-decoration-color: var(--mint); text-underline-offset: 3px; }
@@ -107,94 +101,100 @@
         .pm-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px;
             border-left: 3px solid var(--mint); font-size: 15px; max-width: calc(100vw - 40px); z-index: 1000; box-sizing: border-box; }
         @media (max-width: 760px) {
-            .pm-head-grid { grid-template-columns: 1fr; gap: 26px; }
             .pm-dlg { padding: 22px 18px 20px; }
             .pm-list li { flex-direction: column; align-items: flex-start; }
         }
 
-        /* A prompt's own page */
-        .pp-wrap { padding-top: 26px; padding-bottom: 56px; }
-        .pp-crumbs { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 22px; }
-        .pp-crumbs a { color: var(--green); }
-        .pp { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 44px; align-items: start; border-top: 3px solid var(--ink); padding-top: 22px; }
-        .pp-title { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; margin: 10px 0 10px; max-width: 22ch; }
-        .pp-by { color: var(--dim); font-size: 15px; margin: 0 0 18px; }
-        .pp-desc { font-size: 18.5px; line-height: 1.6; margin: 0 0 22px; white-space: pre-line; max-width: 62ch; }
-        .pp-body { max-height: none; }
-        .pp-media { display: grid; gap: 12px; margin: 0 0 24px; max-width: 760px; }
-        .pp-media.n2, .pp-media.n3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        .pp-media a { display: block; background: var(--rule); }
-        .pp-media img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; }
-        .pp-yt { position: relative; display: block; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; margin: 0 0 24px; padding: 0; border: 0; background: #000 center / cover no-repeat; cursor: pointer; }
-        .pp-yt span { position: absolute; inset: 0; margin: auto; width: 74px; height: 52px; border-radius: 12px; background: rgba(7,59,76,.9); color: #fff; font-size: 22px; display: grid; place-items: center; }
+        /* A prompt's own page: the layout is in pages-v2.css (.pmp) */
+        .pp-media { display: grid; gap: 12px; } .pp-media.n2, .pp-media.n3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .pp-media img { display: block; width: 100%; height: auto; object-fit: contain; }
+        .pp-yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000 center / cover no-repeat; cursor: pointer; }
+        .pp-yt span { position: absolute; inset: 0; margin: auto; width: 74px; height: 52px; border-radius: 12px; background: rgba(12,35,64,.9); color: #fff; font-size: 22px; display: grid; place-items: center; }
         .pp-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-        .pp-buy { position: sticky; top: 18px; border-top: 2px solid var(--ink); padding-top: 14px; }
-        .pp-price { font: 600 34px/1.1 var(--serif); color: var(--ink); margin: 0 0 6px; }
-        .pp-note { color: var(--dim); font-size: 14.5px; margin: 0 0 14px; }
-        .pp-acts { display: grid; gap: 10px; }
-        .pp-acts .btn { width: 100%; text-align: center; box-sizing: border-box; }
-        .pp-facts { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14.5px; }
-        .pp-facts li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
-        .pp-facts b { color: var(--ink); text-align: right; }
-        .pp-foot { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 16px; }
-        .pp-foot .pm-fine a, .pp-foot .pm-fine button { margin-right: 2px; }
-        .pp-missing { border-top: 3px solid var(--ink); padding-top: 22px; max-width: 60ch; }
-        @media (max-width: 860px) {
-            .pp { grid-template-columns: 1fr; gap: 26px; }
-            .pp-buy { position: static; }
-        }
+        .pp-facts { list-style: none; padding: 0; } .pp-facts li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--rule); } .pp-facts b { color: var(--ink); text-align: right; }
     </style>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
 </head>
-<body>
+<body class="v2p sell market pmp">
 <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
 <main id="main">
-<div class="wrap pp-wrap">
-  <nav class="pp-crumbs" aria-label="Breadcrumb"><a href="/prompts/">Prompt marketplace</a> <span aria-hidden="true">/</span> <span id="ppCrumb">Prompt</span></nav>
+    <article class="pp-page" id="pp" aria-busy="true">
+    <header class="hero" data-still><div class="wrap">
+        <nav class="pp-crumbs" aria-label="Breadcrumb"><a href="/prompts/">Prompt marketplace</a> <span aria-hidden="true">/</span> <span id="ppCrumb">Prompt</span></nav>
+        <div class="pitch">
+            <span class="pill" id="ppCat">Loading&hellip;</span>
+            <h1 id="ppTitle">Loading the prompt&hellip;</h1>
+            <p class="lede" id="ppLead"></p>
+            <p class="from"><span id="ppFrom">One payment of</span> <b class="js-price"></b></p>
+            <div class="cta-row" id="ppActions"></div>
+            <p class="formmsg" id="ppMsg" role="status"></p>
+            <p class="cta-note" id="ppNote"></p>
+            <ul class="proof" id="ppBy"></ul>
+        </div></div>
+        <div class="show">
+            <div class="win" id="ppBodyWrap" hidden><div class="bar"><i></i><i></i><i></i><span>The full prompt</span><button class="btn ghost pm-small" type="button" id="ppCopy">Copy</button></div><div class="in"><pre id="ppBody"></pre></div></div>
+            <div class="win" id="ppMediaWrap" hidden><div class="bar"><i></i><i></i><i></i><span>What it makes</span><em>From the seller</em></div><div class="in"><div class="pp-media" id="ppMedia" hidden></div>
+                <button type="button" class="pp-yt" id="ppYt" hidden aria-label="Play the seller's video"><span aria-hidden="true">&#9654;</span></button></div></div>
+            <div id="ppPreviewTop"></div>
+            <div class="win pp-pitch" id="ppLocked" hidden><div class="bar"><i></i><i></i><i></i><span>The full prompt</span><em>Locked</em></div><div class="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="10.500" width="15" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg><b>The seller hasn&rsquo;t added a preview.</b><p id="ppLockedNote"></p></div></div>
+        </div>
+    </header>
 
-  <article class="pp" id="pp" aria-busy="true">
-    <div class="pp-main">
-      <span class="eyebrow" id="ppCat">Loading…</span>
-      <h1 id="ppTitle" class="pp-title">Loading the prompt…</h1>
-      <p class="pp-by" id="ppBy"></p>
-      <p class="pp-desc" id="ppDesc"></p>
-      <div class="pp-media" id="ppMedia" hidden></div>
-      <button type="button" class="pp-yt" id="ppYt" hidden aria-label="Play the seller's video"><span aria-hidden="true">&#9654;</span></button>
-      <div class="pm-preview" id="ppPreviewWrap" hidden><span class="label">Preview</span><pre id="ppPreview"></pre></div>
-      <div id="ppBodyWrap" hidden>
-        <div class="pm-body-head"><span class="label">The prompt</span><button class="btn ghost pm-small" type="button" id="ppCopy">Copy</button></div>
-        <pre id="ppBody" class="pm-body pp-body"></pre>
-      </div>
+    <div class="pp-after">
+    <section class="band afterhero" id="ppWhat"><div class="wrap"><div class="head center"><span class="eyebrow">What you get</span><h2>What this prompt does.</h2></div><div class="g3" id="ppParts" hidden></div><p id="ppDesc"></p></div></section>
+
+    <section class="band" id="ppPeek" hidden><div class="wrap"><div class="head center"><span class="eyebrow">Sneak peek</span><h2>See a part before you pay.</h2><p>The seller chose what to show here.</p></div>
+        <div class="win" id="ppPreviewWrap" hidden><div class="bar"><i></i><i></i><i></i><span>Preview</span><em>From the seller</em></div><div class="in"><pre id="ppPreview"></pre></div></div></div></section>
+
+    <div class="pp-pitch">
+    <section class="band white" id="why">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Why it helps</span><h2>Skip the blank chat.</h2></div>
+            <div class="vs"><div data-reveal><h3>Starting from scratch</h3><ul class="ticks no"><li>You type one line and get a generic answer.</li><li>You spend an evening rewording the same request.</li><li>The version that worked gets lost in an old chat.</li></ul></div><div data-reveal><h3>With this prompt</h3><p class="copy">You start from instructions someone has already worked out.</p><ul class="ticks "><li><b>Works with <span class="js-model"></span>.</b></li><li><b>Ready to paste,</b> with your own details added.</li><li><b>Yours to keep</b> and adapt, including for paid work.</li></ul></div></div><div class="buyrow"><button class="btn buy" type="button" data-buy disabled>Get this prompt</button></div>
+        </div>
+    </section>
+
+    <section class="band after-white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>Working in minutes.</h2><p class="copy">You need the prompt, and the AI tool you already use.</p><div style="margin-top:24px"><button class="btn buy" type="button" data-buy disabled>Get this prompt</button></div></div>
+            <ol class="how"><li data-reveal><h3><span id="ppStep1">Pay by M-PESA or card</span></h3><p><span id="ppStep1b"></span></p></li><li data-reveal><h3>Copy it and add your details</h3><p>Replace any marked parts with your own information.</p></li><li data-reveal><h3>Paste it into <span class="js-model"></span></h3><p>Read the result, then ask for changes in the same chat.</p></li></ol></div></section>
+
+    <section class="band white" id="price"><div class="wrap"><div class="head center"><span class="eyebrow">Price</span><h2 id="ppPriceHead">One payment. Yours to keep.</h2></div>
+        <div class="pcard" id="ppBuy" data-buy-here hidden><span class="tagx">AI prompt</span><div class="amt js-price" id="ppPrice"></div><p class="per" id="ppPer"></p><ul class="pp-facts" id="ppFacts"></ul><button class="btn buy" type="button" data-buy disabled>Get this prompt</button><p class="safe" id="ppSafe"></p></div></div></section>
+
+    <section class="band after-white" id="faq">
+        <div class="wrap">
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3><span id="ppQ1">How do I get it after paying?</span></h3><p><span id="ppA1"></span></p></div><div data-reveal><h3>Can I use it for client work?</h3><p>Yes. You can use and adapt it for your own work, including paid work. You can&rsquo;t resell or republish the prompt itself.</p></div><div data-reveal><h3>Who wrote it?</h3><p><span class="js-seller"></span>, a member of the marketplace. The seller is responsible for what the prompt contains.</p></div><div data-reveal><h3>What if it isn&rsquo;t what was described?</h3><p>Results vary between AI tools. If it is materially different from the description, email <a href="mailto:info@thetechhut.co">info@thetechhut.co</a> within 14 days with your payment reference. See the <a href="/terms/#refunds">refund terms</a>.</p></div></div>
+        </div>
+    </section>
     </div>
 
-    <aside class="pp-buy" id="ppBuy" hidden>
-      <p class="pp-price" id="ppPrice"></p>
-      <p class="pp-note" id="ppNote"></p>
-      <div class="pp-acts" id="ppActions"></div>
-      <p class="formmsg" id="ppMsg" role="status"></p>
-      <ul class="pp-facts" id="ppFacts"></ul>
-    </aside>
-  </article>
+    <section class="band" id="ppMore" hidden><div class="wrap"><div class="head center"><span class="eyebrow">More prompts</span><h2>You may also like.</h2></div><div class="pm-grid" id="ppMoreGrid"></div><div class="buyrow"><a class="btn ghost" href="/prompts/">See all prompts</a></div></div></section>
 
-  <div class="pp-missing" id="ppMissing" hidden>
-    <h1 class="pp-title">That prompt is no longer here.</h1>
-    <p>The seller may have removed it, or the link is wrong. If you bought it, it is still in <a href="/prompts/#account">My account</a> and in the email we sent you.</p>
-    <p><a class="btn" href="/prompts/">Browse the marketplace</a></p>
-  </div>
+    <section class="band pp-pitch"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow" id="ppGoldCat"></span><h2>Ready to use it?</h2><p><span class="js-title"></span> &middot; <span class="js-price"></span></p></div><button class="btn " type="button" data-buy disabled>Get this prompt</button></div></div></section>
+    </div>
+    </article>
 
-  <div class="pp-foot" id="ppFoot" hidden>
+    <div class="pp-missing wrap" id="ppMissing" hidden>
+        <h1 class="pp-title">That prompt is no longer here.</h1>
+        <p>The seller may have removed it, or the link is wrong. If you bought it, it is still in <a href="/prompts/#account">My account</a> and in the email we sent you.</p>
+        <p><a class="btn buy" href="/prompts/">Browse the marketplace</a></p>
+    </div>
+    <div class="wrap"><div class="pp-foot" id="ppFoot" hidden>
     <p class="pm-acct" id="acctOut">No password needed. <button class="pm-link pm-strong" type="button" data-act="signin">Sign in or join with your email</button></p>
     <p class="pm-acct" id="acctIn" hidden>Signed in as <b id="acctName"></b> &middot; <a class="pm-link pm-strong" href="/prompts/#account">My account</a></p>
     <p class="pm-fine"><a class="pm-link" href="/prompts/">&larr; All prompts</a> &middot; <a class="pm-link" href="/prompts/#sell">Sell your own prompt</a> &middot; <button type="button" class="pm-link" id="ppReport">Report this prompt</button></p>
-  </div>
-</div>
-</main>
+  </div></div>
+    </main>
+    <div class="buybar" role="region" aria-label="Get this prompt"><p><span class="js-title"></span> <b class="js-price"></b></p><button class="btn buy" type="button" data-buy disabled>Get this prompt</button></div>
 
 <!-- Sign in -->
 <dialog class="pm-dlg pm-narrow" id="dlgSignin" aria-labelledby="siTitle">
@@ -302,7 +302,15 @@
     var t = $('toast'); t.textContent = text; t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, long ? 9000 : 4500);
   }
-  function msg(text, ok) { var n = $('ppMsg'); n.textContent = text || ''; n.className = 'formmsg' + (text ? (ok ? ' ok' : ' bad') : ''); }
+  function msg(text, ok) {
+    var n = $('ppMsg'); n.textContent = text || ''; n.className = 'formmsg' + (text ? (ok ? ' ok' : ' bad') : '');
+    if (text && !ok && n.getBoundingClientRect().bottom < 60) toast(text);   // pressed further down the page
+  }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function fill(sel, text) { each(sel, function (n) { n.textContent = text; }); }
+  // Every other button on the page does what the main one at the top does.
+  function buttons(label) { each('[data-buy]', function (b) { b.textContent = label; b.disabled = false; }); }
+  each('[data-buy]', function (b) { b.addEventListener('click', function () { var m = $('ppActions').querySelector('button'); if (m) m.click(); }); });
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function price(p) { return p > 0 ? 'KES ' + Number(p).toLocaleString('en-KE') : 'Free'; }
   function openDlg(d) { if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
@@ -334,22 +342,82 @@
   }
 
   /* ---------- the prompt ---------- */
+  // Many sellers write "Who it's for: … What it produces: … Paste in: …". Show those as
+  // cards. Anything else keeps the seller's own words: the first sentence leads, the rest follows.
+  function parts(desc) {
+    var text = String(desc || '').replace(/[\u200b\ufeff]/g, '').trim(), out = [], intro = '', m, last = null;
+    var re = /(^|\n)[ \t]*(who it[\u2019']?s for|what it (?:produces|does|makes)|(?:what (?:you|to) )?paste in|what you paste in|what you need|what you get|how to use(?: it)?|best for)[ \t]*:[ \t]*/gi;
+    while ((m = re.exec(text))) {
+      if (last) last.text = text.slice(last.at, m.index).trim(); else intro = text.slice(0, m.index).trim();
+      last = { head: m[2].charAt(0).toUpperCase() + m[2].slice(1), at: re.lastIndex }; out.push(last);
+    }
+    if (last) last.text = text.slice(last.at).trim();
+    out = out.filter(function (x) { return x.text; });
+    var from = intro || (out.filter(function (x) { return /produces|does|makes|get/i.test(x.head); })[0] || out[0] || {}).text || text;
+    var s = /^[\s\S]*?[.!?](?=\s|$)/.exec(from), lead = (s ? s[0] : from.split('\n')[0]).trim(), whole = true;
+    if (lead.length > 210) { lead = lead.slice(0, 200).replace(/\s+\S*$/, '').replace(/[,;:\u2014-]+$/, '') + '\u2026'; whole = false; }
+    return { lead: lead, cards: out.length > 1 ? out : [], rest: out.length > 1 ? (whole ? intro.slice(lead.length).trim() : intro) : whole ? text.slice(lead.length).trim() : text };
+  }
   function draw(p) {
     prompt = p;
+    var paid = p.price > 0, model = p.model && p.model !== 'any' && p.model !== 'other' && MODEL[p.model] ? MODEL[p.model] : 'your AI tool';
+    var d = parts(p.desc);
     $('pp').removeAttribute('aria-busy');
-    $('ppCat').textContent = (CAT[p.cat] || 'Prompt') + ' · ' + (MODEL[p.model] || 'Any AI');
-    $('ppTitle').textContent = p.title; $('ppCrumb').textContent = p.title;
-    $('ppBy').textContent = 'by ' + (p.seller || 'Member') + (p.sales ? ' · ' + p.sales + (p.price > 0 ? ' sold' : ' opened') : '');
-    $('ppDesc').textContent = p.desc || '';
+    $('ppCat').textContent = (CAT[p.cat] || 'Other') + ' prompt'; $('ppGoldCat').textContent = (CAT[p.cat] || 'Other') + ' prompt';
+    $('ppTitle').textContent = p.title; $('ppCrumb').textContent = p.title; fill('.js-title', p.title);
+    $('ppLead').textContent = d.lead; $('ppLead').hidden = !d.lead;
+    fill('.js-price', price(p.price)); fill('.js-model', model === 'your AI tool' && p.model === 'any' ? 'any AI tool' : model); fill('.js-seller', p.seller || 'Member');
+    $('ppFrom').textContent = paid ? 'One payment of' : 'This prompt is';
+    var by = $('ppBy'); by.innerHTML = '';
+    [[MODEL[p.model] || 'Any AI', 'Works with'], [p.seller || 'Member', 'By']].concat(p.sales ? [[p.sales, paid ? 'sold' : 'opened']] : []).forEach(function (f) {
+      var li = el('li'); li.appendChild(document.createTextNode(f[1] + ' ')); li.appendChild(el('b', null, f[0]));
+      if (f[1] === 'sold' || f[1] === 'opened') li.insertBefore(li.lastChild, li.firstChild);
+      by.appendChild(li);
+    });
+    var box = $('ppParts'); box.innerHTML = ''; box.hidden = !d.cards.length;
+    d.cards.forEach(function (c) { var a = el('article', 'v2-card'); a.appendChild(el('h3', null, c.head)); a.appendChild(el('p', null, c.text)); box.appendChild(a); });
+    $('ppDesc').textContent = d.rest; $('ppDesc').hidden = !d.rest; $('ppWhat').hidden = !d.rest && !d.cards.length;
     drawMedia(p);
+    // The preview sits in the window at the top, unless the seller has pictures or a video to show there.
+    var seen = !$('ppMedia').hidden || !$('ppYt').hidden;
+    $('ppMediaWrap').hidden = !seen;
     $('ppPreview').textContent = p.preview || ''; $('ppPreviewWrap').hidden = !p.preview;
-    $('ppPrice').textContent = price(p.price);
+    (seen ? $('ppPeek').querySelector('.wrap') : $('ppPreviewTop')).appendChild($('ppPreviewWrap'));
+    $('ppPeek').hidden = !(seen && p.preview); $('ppPreviewTop').hidden = seen || !p.preview;
+    $('ppLocked').hidden = seen || !!p.preview;
+    $('ppLockedNote').textContent = paid ? 'It opens here as soon as you pay.' : 'Press the button above to open it. It is free.';
+    // Words that differ between free and paid.
+    $('ppStep1').textContent = paid ? 'Pay by M-PESA or card' : 'Open it';
+    $('ppStep1b').textContent = paid ? 'Sign in with your email first. The full prompt opens on this page straight after you pay.' : 'Free, with no account.';
+    $('ppPriceHead').textContent = paid ? 'One payment. Yours to keep.' : 'Free to use.';
+    $('ppPer').textContent = paid ? 'one payment, no subscription' : 'no account needed';
+    $('ppSafe').textContent = paid ? 'M-PESA or card, through Paystack' : 'Shared by a member of the community';
+    $('ppQ1').textContent = paid ? 'How do I get it after paying?' : 'How do I get it?';
+    $('ppA1').textContent = paid ? 'It opens on this page straight away, we email you a copy, and it stays in My account on any device you sign in on.' : 'Press the button and the full prompt opens on this page, ready to copy.';
     var facts = $('ppFacts'); facts.innerHTML = '';
     [['Works with', MODEL[p.model] || 'Any AI'], ['Category', CAT[p.cat] || 'Other'], ['Seller', p.seller || 'Member'],
      ['Listed', new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })]].forEach(function (f) {
       var li = el('li'); li.appendChild(el('span', null, f[0])); li.appendChild(el('b', null, f[1])); facts.appendChild(li);
     });
+    if (!$('ppActions').children.length) {   // holds the button's place until we know what it should do
+      var wait = el('button', 'btn buy', paid ? 'Buy for ' + price(p.price) : 'Show the full prompt'); wait.type = 'button'; wait.disabled = true; $('ppActions').appendChild(wait);
+    }
     $('ppBuy').hidden = false; $('ppFoot').hidden = false;
+    document.body.classList.add('ready');
+  }
+  // Three more prompts: the same category first, then the best sellers.
+  function more(p) {
+    api('prompts').then(function (j) {
+      var list = (j.prompts || []).filter(function (x) { return x.id !== p.id && /^\/prompts\/p\//.test(x.path || ''); });
+      list = list.filter(function (x) { return x.cat === p.cat; }).concat(list.filter(function (x) { return x.cat !== p.cat; })).slice(0, 3);
+      var g = $('ppMoreGrid'); g.innerHTML = '';
+      list.forEach(function (x) {
+        var a = el('a', 'pm-card'), top = el('div', 'pm-card-top'); a.href = x.path;
+        top.appendChild(el('span', 'pm-cat', CAT[x.cat] || 'Other')); top.appendChild(el('span', 'tag', price(x.price))); a.appendChild(top);
+        a.appendChild(el('h3', null, x.title)); a.appendChild(el('p', 'pm-card-desc', x.desc)); a.appendChild(el('p', 'pm-card-meta', 'by ' + x.seller)); g.appendChild(a);
+      });
+      $('ppMore').hidden = !list.length;
+    }).catch(function () {});
   }
   // The seller's example images, and their YouTube video. The video loads only
   // when pressed, from youtube-nocookie.com, so a visit sends nothing to YouTube.
@@ -359,7 +427,7 @@
     list.forEach(function (k, i) {
       var a = el('a'); a.href = API + 'media/' + k; a.target = '_blank'; a.rel = 'noopener';
       var img = el('img'); img.src = API + 'media/' + k; img.alt = 'Example ' + (i + 1) + ' from the seller of ' + (p.title || 'this prompt');
-      img.loading = i ? 'lazy' : 'eager'; img.decoding = 'async'; img.onerror = function () { a.remove(); };
+      img.loading = i ? 'lazy' : 'eager'; img.decoding = 'async'; img.onerror = function () { a.remove(); if (!box.children.length) { box.hidden = true; if ($('ppYt').hidden) $('ppMediaWrap').hidden = true; } };
       a.appendChild(img); box.appendChild(a);
     });
     var yt = $('ppYt'), id = /^[A-Za-z0-9_-]{11}$/.test(p.yt || '') ? p.yt : '';
@@ -377,20 +445,21 @@
     };
   }
   function showBody(text, note) {
-    $('ppBody').textContent = text; $('ppBodyWrap').hidden = false;
+    $('ppBody').textContent = text; $('ppBodyWrap').hidden = false; document.body.classList.add('owned');
     var acts = $('ppActions'); acts.innerHTML = '';
-    var c = el('button', 'btn', 'Copy the prompt'); c.type = 'button'; c.addEventListener('click', copy); acts.appendChild(c);
+    var c = el('button', 'btn buy', 'Copy the prompt'); c.type = 'button'; c.addEventListener('click', copy); acts.appendChild(c);
     $('ppNote').textContent = note || '';
   }
   function actions() {
-    var p = prompt, acts = $('ppActions'); acts.innerHTML = '';
+    var p = prompt, acts = $('ppActions');
     if (!(p.price > 0)) {
+      acts.innerHTML = '';
       $('ppNote').textContent = 'Free to use. No account needed.';
-      var show = el('button', 'btn mint', 'Show the full prompt'); show.type = 'button';
+      var show = el('button', 'btn buy', 'Show the full prompt'); buttons('Show the full prompt'); show.type = 'button';
       show.addEventListener('click', function () {
         show.disabled = true;
         authed('open', { id: p.id }).then(function (j) {
-          if (j.body) showBody(j.body, 'Free to use. Copy it into ' + (MODEL[p.model] && p.model !== 'any' && p.model !== 'other' ? MODEL[p.model] : 'your AI tool') + '.');
+          if (j.body) { showBody(j.body, 'Free to use. Copy it into ' + (MODEL[p.model] && p.model !== 'any' && p.model !== 'other' ? MODEL[p.model] : 'your AI tool') + '.'); $('ppBodyWrap').scrollIntoView({ block: 'center' }); }
           else { show.disabled = false; msg(j.error || 'Could not open it. Try again.'); }
         });
       });
@@ -401,8 +470,9 @@
     var check = sess() ? authed('open', { id: p.id }) : Promise.resolve({ _status: 402 });
     return check.then(function (j) {
       if (j.body) { showBody(j.body, me && p.seller === me.name ? 'This is your prompt. Buyers see the title, description and preview until they pay.' : 'You own this prompt. A copy is also in your email.'); return; }
-      $('ppNote').textContent = 'Pay by M-PESA or card through Paystack. The full prompt opens here straight away, and we email you a copy.';
-      var buy = el('button', 'btn mint', 'Buy for ' + price(p.price)); buy.type = 'button';
+      acts.innerHTML = ''; buttons('Buy for ' + price(p.price));
+      $('ppNote').textContent = 'M-PESA or card through Paystack. It opens here straight away, and we email you a copy.';
+      var buy = el('button', 'btn buy', 'Buy for ' + price(p.price)); buy.type = 'button';
       buy.addEventListener('click', function () { startBuy(buy); });
       acts.appendChild(buy);
     });
@@ -519,14 +589,14 @@
         }
         var p = j.prompt;
         if (location.pathname !== p.path) history.replaceState(null, '', p.path);   // tidy the slug
-        setHead(p); draw(p);
+        setHead(p); draw(p); more(p);
         if (paid && paid.body) { showBody(paid.body, paid.mailed ? 'Paid. A copy is also in your email.' : 'Paid. It is saved in My account too.'); return; }
         return actions().then(function () {
           if (paid && paid.paidNoSession) msg('Paid. Check your email for the prompt, or sign in with the email you paid with to open it here.', true);
           else if (m && sess() && p.price > 0 && $('ppBodyWrap').hidden) msg('You are signed in. Press Buy to continue.', true);
         });
       });
-    }).catch(function () { $('ppTitle').textContent = 'Could not load this prompt.'; $('ppCat').textContent = 'Check your connection and reload'; });
+    }).catch(function () { if (prompt) { msg('Could not reach the marketplace. Check your connection and reload.'); return; } $('ppTitle').textContent = 'Could not load this prompt.'; $('ppCat').textContent = 'Check your connection and reload'; });
   }
   // The sign-in link opened in a tab that already had this page.
   window.addEventListener('hashchange', function () {

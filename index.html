@@ -109,189 +109,59 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
-
-<style>
-  /* front page only */
-  .front { padding: 44px 0 48px; border-bottom: 1px solid var(--rule); }
-  .front-grid { display: grid; gap: 40px 56px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
-  .front h1 { font-size: clamp(38px, 5.4vw, 64px); max-width: 15ch; }
-  .front .lede { margin-bottom: 28px; }
-  .today { border-top: 2px solid var(--ink); padding-top: 12px; }
-  .today .label { margin-bottom: 6px; }
-  .today h2 { font-size: 26px; line-height: 1.18; margin: 0 0 10px; }
-  .today h2 a { color: var(--ink); text-decoration: none; }
-  .today h2 a:hover { text-decoration: underline; }
-  .today .dek { font-size: 16px; color: var(--muted); margin: 0 0 14px; }
-  .today .earlier { list-style: none; padding: 0; margin: 0 0 14px; border-top: 1px solid var(--rule); }
-  .today .earlier li { border-bottom: 1px solid var(--rule); padding: 9px 0; font-size: 15.5px; line-height: 1.4; }
-  .today .earlier time { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
-  .today .earlier a { color: var(--ink); text-decoration: none; }
-  .today .earlier a:hover { text-decoration: underline; }
-
-  .desk { display: grid; gap: 32px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .desk-col { border-top: 2px solid var(--ink); padding-top: 12px; }
-  .desk-col h3 { font-size: 24px; margin: 0 0 4px; }
-  .desk-col > p { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--muted); margin: 0 0 12px; line-height: 1.35; }
-  .desk-col ul { list-style: none; margin: 0; padding: 0; }
-  .desk-col li { border-top: 1px solid var(--rule); padding: 11px 0; }
-  .desk-col li a { font-weight: 700; color: var(--ink); text-decoration: none; }
-  .desk-col li a:hover { text-decoration: underline; }
-  .desk-col li .price { font-family: var(--mono); font-size: 12px; color: var(--green); margin-left: 6px; white-space: nowrap; }
-  .desk-col li span.d { display: block; font-size: 15px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
-
-  .feature { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
-  .feature figure { margin: 0; }
-  .feature img { display: block; width: 100%; height: auto; }
-  .feature figcaption { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 8px; }
-  .video { position: relative; aspect-ratio: 16 / 9; background: var(--ink); max-width: 860px; }
-  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .partners { display: grid; gap: 24px 48px; grid-template-columns: minmax(0, 1.4fr) auto; align-items: end;
-              border-top: 4px solid var(--mint); padding-top: 18px; }
-  .partners h2 { margin-bottom: 8px; }
-  .partners p { margin: 0; color: var(--muted); max-width: 58ch; }
-
-  @media (max-width: 960px) {
-    .desk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 760px) {
-    .front { padding: 28px 0 36px; }
-    .front-grid, .feature, .partners { grid-template-columns: 1fr; }
-    .desk { grid-template-columns: 1fr; }
-  }
-</style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/home-v2.css?v=8">
+    <script defer src="/assets/js/motion.js?v=9"></script>
+    <script defer src="/assets/js/home-v2.js?v=4"></script>
 </head>
-
-<body>
+<body id="top" data-hut-home>
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
 
     <main id="main">
-    <div class="front">
-        <div class="wrap front-grid">
-            <div>
-                <span class="eyebrow">Kenya&rsquo;s tech career hub</span>
-                <h1>Tech work you can take from Kenya, and the skills to <em>get it</em>.</h1>
-                <p class="lede">The Tech Hut helps Kenyans build careers in tech. Learn on live projects with mentors, find jobs you can
-                    actually take from Nairobi, get your CV past recruiter software, and keep up with Kenya&rsquo;s tech
-                    scene in one daily read.</p>
-                <div class="cta-row">
-                    <a href="/jobs/" class="btn">Find a job</a>
-                    <a href="/apprenticeship/" class="btn ghost">Join the apprenticeship</a>
-                </div>
-            </div>
-            <aside class="today" aria-label="Latest from the Daily Savannah">
-                <!-- HOME-DAILY:START generated by scripts/build_daily.py, do not edit by hand -->
-                <span class="label">The Daily Savannah &middot; Edition Nº 105</span>
-                <h2><a href="/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/">KCB completes Pesapal stake acquisition to expand digital payments</a></h2>
-                <p class="dek">KCB Group has completed its acquisition of a minority stake in digital payments company Pesapal to build an end-to-end payments stack; the High Court ordered the communications regulator to slash mobile termination rates to KES 0.06; and Bank of India paused Kenya core banking operations after detecting an unauthorised access attempt on its mobile banking platform.</p>
-                <ul class="earlier"><li><time datetime="2026-12-22">Tuesday, 22 December 2026</time><a href="/blog/daily/2026-12-22-kenya-joins-waico-founding-member/">Kenya joins global AI body as a founding member</a></li><li><time datetime="2026-12-20">Sunday, 20 December 2026</time><a href="/blog/daily/2026-12-20-microsoft-nairobi-adc-engineers-exit/">Microsoft Africa Development Centre engineers mark their final days in Nairobi</a></li><li><time datetime="2026-12-19">Saturday, 19 December 2026</time><a href="/blog/daily/2026-12-19-intacel-gets-ca-licence-mvno/">IntaCel gets regulator approval and a million phone numbers to launch MVNO</a></li></ul>
-                <!-- HOME-DAILY:END -->
-                <a class="link-arrow" href="/blog/daily/">All editions of the Daily Savannah &rarr;</a>
-            </aside>
-        </div>
-    </div>
+<section class="hero" aria-label="Welcome to The Tech Hut"><div class="wrap hero-grid"><div class="v2-hero-content"><span class="pill">YOUR PEOPLE. YOUR SPACE. YOUR FUTURE.</span><h1>Find your people.<br>Build your future.<span>Welcome to the tech <i class="hero-end">hut <img src="/assets/img/favicon-192.png" alt="" width="192" height="192"></i></span></h1><p>A home for developers, creatives, founders and curious minds. Connect with people, learn through experience and discover opportunities to grow in technology.</p><div class="actions-row"><a class="btn primary" href="/communities/">Explore the Hut&nbsp; →</a><a class="btn" href="/jobs/">Find opportunities</a></div><div class="note"><b>♧</b> Built around people who love building things.</div></div><div class="art" aria-label="The Tech Hut community in action"><div class="blob"></div><img class="photo main-photo" src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&fit=crop&w=900&q=85" alt="A man checking his phone beside his laptop" decoding="async" fetchpriority="high"><img class="photo top-photo" src="https://images.unsplash.com/photo-1655720357872-ce227e4164ba?auto=format&fit=crop&w=900&q=85" alt="Three women in a meeting" decoding="async"><img class="photo bottom-photo" src="https://images.unsplash.com/photo-1720700126947-a6ba1ebba73d?auto=format&fit=crop&w=900&q=85" alt="Professionals talking at an event" decoding="async"><span class="tag learn-tag">LEARN</span><span class="tag connect-tag">CONNECT</span><span class="tag build-tag">BUILD</span><div class="v2-floating-label"><span class="v2-orb" aria-hidden="true">✦</span><span><strong>Made for people who build</strong><small>Learn · Connect · Create</small></span></div></div></div></section>
+<div class="v2-signal" aria-label="Explore jobs, learning, community and resources"><div class="v2-signal-track" id="v2-signal-track"><span>Community first</span><span>Build real things</span><span>Learn by doing</span><span>Explore opportunities</span><span>Create together</span><span>Growing African tech</span>&nbsp;&nbsp;</div></div><section class="pillars" id="pillars"><div class="wrap pillar-grid" id="what-we-do"><div class="intro"><span class="eyebrow">ONE COMMUNITY. MANY POSSIBILITIES.</span><h2 class="title">There’s a place for you here.</h2><p class="copy">Whether you’re just starting out or already building the future, there’s a way to get involved.</p></div>
 
-    <section id="what-we-do" aria-labelledby="wwd-title">
-        <div class="wrap">
-            <div class="section-head"><h2 id="wwd-title">What we do</h2><a href="/shop/">Everything we make &rarr;</a></div>
-            <div class="desk">
-                <div class="desk-col">
-                    <h3>Learn</h3>
-                    <p>Build skills on real work, with people who do it for a living.</p>
-                    <ul>
-                        <li><a href="/apprenticeship/">Apprenticeship</a><span class="d">Live projects with industry mentors, and certifications that show what you can do.</span></li>
-                        <li><a href="/events/">Events</a><span class="d">Meetups and build nights with other people learning tech in Kenya.</span></li>
-                        <li><a href="/blog/">The Blog</a><span class="price">Free</span><span class="d">Tutorials and career guides, written for people learning by doing.</span></li>
-                        <li><a href="/prompts/">Prompt marketplace</a><span class="price">Free to join</span><span class="d">Buy, sell and share AI prompts with the community. Sellers keep 90%.</span></li>
-                    </ul>
-                </div>
-                <div class="desk-col">
-                    <h3>Find work</h3>
-                    <p>Jobs you can actually take from Kenya, and a CV that gets read.</p>
-                    <ul>
-                        <li><a href="/jobs/">Tech jobs</a><span class="price">Free</span><span class="d">Live listings from employers that hire in tech. Filter by role, type and date.</span></li>
-                        <li><a href="/jobs/daily/">Daily job alert</a><span class="price">Free</span><span class="d">New openings from employers&rsquo; own career pages, in your inbox every morning.</span></li>
-                        <li><a href="/remote/">Remote-from-Kenya list</a><span class="price">KSh 500</span><span class="d">Most &ldquo;remote&rdquo; jobs won&rsquo;t hire you here. These will.</span></li>
-                        <li><a href="/cv-pack/">CV Pack</a><span class="price">Free</span><span class="d">The applicant tracking systems Kenyan employers use, and the rules to get past them.</span></li>
-                        <li><a href="/early-access/">Early Access</a><span class="price">From KSh 250</span><span class="d">See new roles before they reach the public board.</span></li>
-                    </ul>
-                </div>
-                <div class="desk-col">
-                    <h3>Stay informed</h3>
-                    <p>Know what is happening in Kenyan tech without hunting for it.</p>
-                    <ul>
-                        <li><a href="/blog/daily/">The Daily Savannah</a><span class="price">Free</span><span class="d">Startups, funding, fintech, policy and infrastructure in one digest at 9pm. Every story sourced.</span></li>
-                        <li><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" target="_blank" rel="noopener noreferrer">WhatsApp channel</a><span class="price">Free</span><span class="d">Jobs, news and events sent straight to your phone.</span></li>
-                        <li><a href="/tools/">Tools we recommend</a><span class="d">Remote work, learning and developer tools, with an honest note on where each falls short.</span></li>
-                    </ul>
-                </div>
-                <div class="desk-col">
-                    <h3>Hire and partner</h3>
-                    <p>Reach Kenyan tech talent, or run a jobs board of your own.</p>
-                    <ul>
-                        <li><a href="/advertise/">Advertise with us</a><span class="d">Put your roles, product or event in front of our job seekers and daily readers.</span></li>
-                        <li><a href="/jobs-for-your-community/">A jobs board for your community</a><span class="d">A branded board for your school, meetup or network, set up for you.</span></li>
-                        <li><a href="mailto:info@thetechhut.co">Talk to us</a><span class="d">info@thetechhut.co</span></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
+<article class="card connect-card"><div class="symbol">♟</div><h3>Connect.</h3><p>Meet your people. Find collaborators, join conversations and attend events.</p><a href="/communities/">Explore community&nbsp; →</a><img src="https://images.unsplash.com/photo-1577896849786-738ed6c78bd3?auto=format&fit=crop&w=600&q=80" alt="A family playing a board game together in their living room" decoding="async" loading="lazy"></article>
 
-    <section id="apprenticeship">
-        <div class="wrap feature">
-            <div>
-                <span class="eyebrow">The apprenticeship</span>
-                <h2>Learn on live projects, guided by industry mentors</h2>
-                <p>Our apprenticeship puts you on real projects with experienced professionals. You earn as you build
-                    experience, and finish with certifications that show employers what you can do.</p>
-                <p><a href="/apprenticeship/" class="btn">Join the apprenticeship</a></p>
-            </div>
-            <figure>
-                <picture>
-                    <source srcset="/assets/img/pexels-cottonbro-6803525.webp" type="image/webp">
-                    <img id="hero_image" src="/assets/img/pexels-cottonbro-6803525.jpg" alt="A mentor guiding a developer through a live project" width="1400" height="933" loading="lazy" decoding="async">
-                </picture>
-                <figcaption>Apprentices work on live projects with a mentor.</figcaption>
-            </figure>
-        </div>
-    </section>
+<article class="card learn-card" id="apprenticeship"><div class="symbol">◇</div><h3>Learn.</h3><p>Turn knowledge into experience through apprenticeships, mentorship and projects.</p><a href="/apprenticeship/">Explore learning&nbsp; →</a><img src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&fit=crop&w=600&q=80" alt="A man checking his phone beside his laptop" decoding="async" loading="lazy"></article>
 
-    <section id="testimonials">
-        <div class="wrap">
-            <div class="section-head"><h2>Hear from our apprentices</h2></div>
-            <div class="video">
-                <iframe src="https://www.youtube.com/embed/hyDpjKFzs-I?si=0_jM7lkyOm0NDKsj"
-                    title="The Tech Hut apprentice testimonial video" loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-            </div>
-        </div>
-    </section>
+<article class="card grow-card"><div class="symbol">↗</div><h3>Grow.</h3><p>Discover career opportunities, resources and pathways into technology.</p><a href="/jobs/">Explore careers&nbsp; →</a><img src="https://images.unsplash.com/photo-1573496527892-904f897eb744?auto=format&fit=crop&w=600&q=80" alt="A smiling woman with glasses in front of a whiteboard" decoding="async" loading="lazy"></article>
 
-    <section id="partners">
-        <div class="wrap partners">
-            <div>
-                <h2>Hiring, or want to reach Kenyan tech talent?</h2>
+<article class="card build-card"><div class="symbol">▦</div><h3>Build.</h3><p>Collaborate with our development team to create meaningful digital products.</p><a href="mailto:info@thetechhut.co?subject=Building%20with%20The%20Tech%20Hut">Build with us&nbsp; →</a><img src="https://images.unsplash.com/photo-1739298061757-7a3339cee982?auto=format&fit=crop&w=600&q=80" alt="A team of five colleagues" decoding="async" loading="lazy"></article></div></section>
+<section class="events" id="events"><div class="wrap event-grid"><div class="intro"><span class="eyebrow">EVENTS, WORKSHOPS, HACKATHONS & MORE</span><h2 class="title">There’s always something happening in the Hut.</h2><p class="copy">From developer meetups to industry conversations, find events, workshops and community activities that fit your interests.</p><a class="btn" href="/events/">View all events&nbsp; →</a></div>
+<article class="feature"><span class="flag">COMMUNITY HIGHLIGHT</span><img src="https://images.unsplash.com/photo-1720700126947-a6ba1ebba73d?auto=format&fit=crop&w=900&q=85" alt="Audience at a technology event" decoding="async" loading="lazy"><div class="feature-body"><small>COMMUNITY EVENTS & MEETUPS</small><h3>Ideas are better when shared.</h3><p>Meet builders, exchange ideas and learn together at The Tech Hut.</p></div></article><div class="mini"><h4>Ways to get involved</h4><div class="mini-item"><img src="https://images.unsplash.com/photo-1634313946050-3fefb86a710b?auto=format&fit=crop&w=160&q=75" alt="A man checking his phone beside his laptop" decoding="async" loading="lazy"><div><strong>Hands-on workshops</strong><small>Learn by doing</small></div></div><div class="mini-item"><img src="https://images.unsplash.com/photo-1645620766046-b129a9c5f658?auto=format&fit=crop&w=160&q=75" alt="Two young people at a laptop" decoding="async" loading="lazy"><div><strong>Community hackathons</strong><small>Build with others</small></div></div><div class="mini-item"><img src="https://images.unsplash.com/photo-1653566031489-78ae0fa0872c?auto=format&fit=crop&w=160&q=75" alt="" decoding="async" loading="lazy"><div><strong>Career conversations</strong><small>Learn from experience</small></div></div></div><div class="mini"><h4>Inside the community</h4><div class="mini-item"><img src="https://images.unsplash.com/photo-1739285452644-3a2c009112fe?auto=format&fit=crop&w=160&q=75" alt="Two colleagues talking at a desk" decoding="async" loading="lazy"><div><strong>Meet your next collaborator</strong><small>Find your people</small></div></div><div class="mini-item"><img src="https://images.unsplash.com/photo-1577896849786-738ed6c78bd3?auto=format&fit=crop&w=160&q=75" alt="A family playing a board game together in their living room" decoding="async" loading="lazy"><div><strong>Share what you know</strong><small>Give back to the Hut</small></div></div><div class="mini-item"><img src="https://images.unsplash.com/photo-1739292774739-ee38cd9a5735?auto=format&fit=crop&w=160&q=75" alt="" decoding="async" loading="lazy"><div><strong>Celebrate your progress</strong><small>Grow together</small></div></div></div></div></section>
+<section class="careers" id="careers"><div class="wrap career-grid"><div><span class="eyebrow">MAKE YOUR NEXT MOVE</span><h2 class="title">Your next chapter starts here.</h2><p class="copy">Find opportunities that help you move forward in tech.</p></div><div><form action="/jobs/" method="get" class="job-search" id="job-search"><input id="job-query" name="search" type="search" placeholder="Search jobs, skills or roles…" aria-label="Search opportunities"><button type="submit" aria-label="Search">→</button></form><div class="caption" id="search-caption">Explore available opportunities</div><div class="job-types"><a class="job-card" href="/jobs/"><b>♧</b><strong>Tech jobs</strong><small>Find your next role.</small></a><a class="job-card" href="/apprenticeship/"><b>♙</b><strong>Apprenticeships</strong><small>Get real experience.</small></a><a class="job-card" href="/jobs/?search=internship"><b>◇</b><strong>Internships</strong><small>Gain hands-on skills.</small></a><a class="job-card" href="/jobs/?search=scholarship"><b>✧</b><strong>Scholarships</strong><small>Invest in your future.</small></a></div></div></div></section>
+<section class="stories" id="stories"><div class="wrap story-grid"><div class="story-intro"><span class="eyebrow">COMMUNITY STORIES</span><h2 class="title">Real people. Real journeys. Real progress.</h2><p class="copy">Meet the apprentices, builders and founders learning together, sharing ideas and creating solutions with The Tech Hut.</p><a class="btn" href="/communities/">Find your community&nbsp; →</a></div>
+<article class="story-card"><img src="/assets/img/cohort_one_group_photo.png" alt="The Tech Hut apprentices sharing their experiences" decoding="async" loading="lazy"><div class="story-body"><small>APPRENTICESHIP</small><h3>Learning by building — and growing together</h3><a href="apprentice-stories_test.html">Read the apprentice story&nbsp; →</a></div></article>
+<article class="story-card"><img src="https://i.ytimg.com/vi/UdYIjrqeeOE/hqdefault.jpg" alt="The Tech Hut community conversation" decoding="async" loading="lazy"><div class="story-body"><small>COMMUNITY SPOTLIGHT</small><h3>Turning bold ideas into solutions for real problems</h3><a href="community-spotlight_test.html">Read the community story&nbsp; →</a></div></article>
+<article class="story-card"><img src="/assets/img/cohort_one_group_photo.png" alt="Apprentices collaborating and learning" decoding="async" loading="lazy"><div class="story-body"><small>WATCH THE STORIES</small><h3>Hear directly from people in the community</h3><a href="/apprenticeship/#testimonials">Watch the video&nbsp; →</a></div></article></div></section>
+<section class="knowledge" id="knowledge"><div class="wrap knowledge-grid"><div class="knowledge-intro"><span class="eyebrow">THE KNOWLEDGE CORNER</span><h2 class="title">Stay curious. Stay connected.</h2><p class="copy">Get the latest tech news, tutorials, career advice and industry insights from Daily Savannah and our resource library.</p><a class="btn" href="/blog/daily/">Visit Daily Savannah&nbsp; →</a></div>
+<!-- HOME-DAILY:START generated by scripts/build_daily.py, do not edit by hand -->
+<article class="article"><img src="https://images.unsplash.com/photo-1615473659687-d88fa647684b?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" alt="" loading="lazy" decoding="async"><div class="story-body"><small>Wednesday, 23 December 2026</small><h3><a href="/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/">KCB completes Pesapal stake acquisition to expand digital payments</a></h3><a href="/blog/daily/2026-12-23-kcb-completes-pesapal-stake-acquisition/">Read edition →</a></div></article>
+<article class="article"><img src="https://images.unsplash.com/photo-1794390884071-a228d24889ca?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" alt="" loading="lazy" decoding="async"><div class="story-body"><small>Tuesday, 22 December 2026</small><h3><a href="/blog/daily/2026-12-22-kenya-joins-waico-founding-member/">Kenya joins global AI body as a founding member</a></h3><a href="/blog/daily/2026-12-22-kenya-joins-waico-founding-member/">Read edition →</a></div></article>
+<article class="article"><img src="https://images.unsplash.com/photo-1693464550496-8a6b114585b8?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" alt="" loading="lazy" decoding="async"><div class="story-body"><small>Sunday, 20 December 2026</small><h3><a href="/blog/daily/2026-12-20-microsoft-nairobi-adc-engineers-exit/">Microsoft Africa Development Centre engineers mark their final days in Nairobi</a></h3><a href="/blog/daily/2026-12-20-microsoft-nairobi-adc-engineers-exit/">Read edition →</a></div></article>
+<article class="article"><img src="https://images.unsplash.com/photo-1687422808278-d17b09489ed1?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop" alt="" loading="lazy" decoding="async"><div class="story-body"><small>Saturday, 19 December 2026</small><h3><a href="/blog/daily/2026-12-19-intacel-gets-ca-licence-mvno/">IntaCel gets regulator approval and a million phone numbers to launch MVNO</a></h3><a href="/blog/daily/2026-12-19-intacel-gets-ca-licence-mvno/">Read edition →</a></div></article>
+<!-- HOME-DAILY:END -->
+</div></section>
+<section class="voices wrap">
+  <div id="partners"><span class="eyebrow">Partner with the Hut</span>
+  <h2 class="title">Hiring, or want to reach Kenyan tech talent?</h2>
                 <p>Advertise your roles, product or event to the people reading our jobs board and daily digest, or launch a branded jobs board for your own community.</p>
-            </div>
-            <div class="cta-row">
-                <a href="/advertise/" class="btn">Advertise with us</a>
+            <div class="actions-row">
+                <a href="/advertise/" class="btn primary">Advertise with us</a>
                 <a href="/jobs-for-your-community/" class="btn ghost">Get a jobs board</a>
             </div>
-        </div>
-    </section>
-    </main>
-
+  </div>
+</section>
+<section class="bottom-cta" id="join"><div><span class="eyebrow" style="color:#624a13">YOUR PEOPLE ARE HERE.</span><h2>The future is better when we build it together.</h2><p>Come learn, connect, grow and build with us.</p></div><a class="btn" href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" target="_blank" rel="noopener noreferrer">Become part of The Tech Hut&nbsp; →</a></section>
+</main>
     <footer class="sitefoot">
         <div class="wrap">
             <div class="sitefoot-grid">

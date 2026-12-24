@@ -28,7 +28,7 @@
 (function () {
   var d = document.documentElement;
   try {
-    if (d.hasAttribute('data-no-motion')) return;
+    if (document.querySelector('script[src*="home-v2.js"]') || d.hasAttribute('data-no-motion')) return;
     if (/^\/games\/play\//.test(location.pathname)) return;
     if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window) || !window.Promise) return;
@@ -41,6 +41,8 @@
   css.id = 'motion-css';
   css.textContent =
     'html.motion-pending :is(' + HERO + '){visibility:hidden}' +
+    // room under each line so the reveal mask does not cut off g, p and y
+    '.m-line-mask{padding-bottom:.16em;margin-bottom:-.16em}' +
     // Lenis (from lenis/dist/lenis.css)
     'html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}' +
     '.lenis [data-lenis-prevent]{overscroll-behavior:contain}' +
@@ -61,11 +63,192 @@
 
   var V = '/assets/vendor/';
   var files = [V + 'gsap-3.15.0/gsap.min.js', V + 'gsap-3.15.0/ScrollTrigger.min.js', V + 'gsap-3.15.0/SplitText.min.js',
-               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=3'];
+               V + 'lenis-1.3.27/lenis.min.js', '/assets/js/motion-run.js?v=6'];
   files.forEach(function (src) {
     var s = document.createElement('script');
     s.src = src; s.async = false;                  // keep order, don't block the page
     s.onerror = function () { window.TTHMotion.reveal(); };
     document.head.appendChild(s);
   });
+})();
+// Navigation runs independently of animation preferences. Without JS the original
+// list stays visible and scrollable, including on older published articles.
+(function () {
+  function setupNavigation() {
+    const nav = document.querySelector('.masthead-main .sitenav');
+    if (!nav || nav.querySelector('.hut-toggle')) return;
+    const bar = nav.closest('.masthead');
+    const links = Array.from(nav.querySelectorAll('a'));
+    const menu = document.createElement('div');
+    menu.id = 'hut-destinations';
+    menu.className = 'hut-menu';
+    menu.hidden = true;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hut-toggle';
+    button.setAttribute('aria-controls', menu.id);
+    button.setAttribute('aria-expanded', 'false');
+
+    const desktop = matchMedia('(min-width: 1160px)');
+    const primary = ['/', '/communities/', '/apprenticeship/', '/jobs/', '/games/', '/blog/', '/shop/'];
+    const brand = bar.querySelector('.wordmark');
+    if (brand && !brand.querySelector('small')) {      // pages built before the brand was in their HTML
+      brand.innerHTML = '<span>THE TECH HUT<small>A home for tech people.</small></span>';
+    }
+    const search = document.createElement('a');
+    search.href = '/jobs/#q';
+    search.className = 'hut-search';
+    search.setAttribute('aria-label', 'Search jobs');
+    search.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
+    nav.after(search);
+    for (const path of [...primary, '/tools/', '/prompts/']) {
+      if (links.some(link => link.pathname === path)) continue;
+      const link = document.createElement('a');
+      link.href = path;
+      link.textContent = {'/':'Home', '/games/':'Games', '/communities/':'Community', '/tools/':'Tools', '/prompts/':'Prompts',
+        '/jobs/':'Jobs', '/apprenticeship/':'Apprenticeship', '/blog/':'Blog', '/shop/':'Shop'}[path];
+      links.push(link);
+    }
+    for (const link of links) {
+      if (link.pathname === '/jobs/') link.textContent = 'Opportunities';
+      if (link.pathname === '/blog/') link.textContent = 'Blog';
+      if (link.pathname === location.pathname.replace(/index\.html$/, '')) link.setAttribute('aria-current', 'page');
+    }
+    const join = bar.querySelector('.masthead-top a[href*="whatsapp.com"]');
+    {
+      const cta = join ? join.cloneNode(true) : Object.assign(document.createElement('a'),
+        { href: 'https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', rel: 'noopener' });   // job and hackathon pages have no top bar
+      cta.className = 'hut-join';
+      cta.textContent = 'Join the community ↗';
+      search.after(cta);
+    }
+    const email = bar.querySelector('a[href^="mailto:"]');
+    if (email) links.push(email.cloneNode(true));
+    const tour = document.createElement('button');       // the walkthrough, any time (assets/js/guide.js)
+    tour.type = 'button';
+    tour.className = 'hut-tour';
+    tour.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>Take the tour';
+    tour.addEventListener('click', () => { setOpen(false); document.dispatchEvent(new Event('tth:tour')); });
+    function setOpen(open) {
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    }
+    function layout() {
+      setOpen(false);
+      button.textContent = desktop.matches ? 'More' : 'Menu';
+      nav.append(button, menu);
+      for (const path of primary) {
+        const link = links.find(item => item.pathname === path);
+        if (desktop.matches) nav.insertBefore(link, button);
+        else menu.append(link);
+      }
+      for (const link of links) if (!primary.includes(link.pathname)) menu.append(link);
+      menu.append(tour);
+      button.classList.toggle('hut-current', !!menu.querySelector('[aria-current="page"]'));
+    }
+    layout();
+    bar.classList.add('hut-ready');
+    desktop.addEventListener('change', layout);
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!nav.contains(event.target) || event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('focusin', event => {
+      if (!nav.contains(event.target)) setOpen(false);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNavigation);
+  else setupNavigation();
+})();
+
+// A delegated listener also covers cards added by the jobs and events feeds.
+(function () {
+  if (document.body?.hasAttribute("data-hut-home") || !matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) return;
+  let frame, active;
+  document.addEventListener('pointermove', function (event) {
+    const card = event.target.closest('.card,.v2-card,.prod,.game,.tool,.ev-card,.results .job,.pm-card');
+    if (active !== card && active) {
+      for (const key of ['--tilt','--tilt-axis','--spot-x','--spot-y']) active.style.removeProperty(key);
+    }
+    active = card;
+    cancelAnimationFrame(frame);
+    if (!card) return;
+    frame = requestAnimationFrame(function () {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty('--spot-x', x * 100 + '%');
+      card.style.setProperty('--spot-y', y * 100 + '%');
+      card.style.setProperty('--tilt-axis', [0.5 - y, x - 0.5, 0].join(' '));
+      card.style.setProperty('--tilt', Math.hypot(x - 0.5, y - 0.5) * 4 + 'deg');
+    });
+  }, { passive: true });
+})();
+
+// Hero photos drift with the pointer (pages-v2.css reads --px and --py, -1 to 1).
+(function () {
+  if (!matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches) return;
+  let frame;
+  document.addEventListener('pointermove', function (event) {
+    const hero = event.target.closest && event.target.closest('header.hero, header.pagehead');
+    const stage = hero && hero.querySelector('.hut-stage.duo');
+    if (!stage) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () {
+      const r = hero.getBoundingClientRect();
+      stage.style.setProperty('--px', ((event.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+      stage.style.setProperty('--py', ((event.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+    });
+  }, { passive: true });
+})();
+
+// Keep the photographic layout intact if the image CDN is unavailable.
+(function () {
+  function fallback(image) {
+    if (!(image instanceof HTMLImageElement) || !image.matches('.hut-stage img, .photo-card img, [data-hut-home] main img') ||
+        !image.src.startsWith('https://')) return;
+    image.alt = '';
+    if (image.matches('.top-photo, .learn-card img')) image.src = '/assets/img/chic.webp';
+    else image.src = '/assets/img/cohort_one_group_photo.png';
+  }
+  document.addEventListener('error', event => fallback(event.target), true);
+  for (const image of document.images) {
+    if (image.complete && !image.naturalWidth) fallback(image);
+  }
+})();
+
+// Loaded only where they have something to do:
+//   blogbar.js  the blog's section bar: the newsletter sign-up, and the marquee on phones
+//   guide.js    the first-visit walkthrough and the WhatsApp card. Someone who has taken (or turned down) the tour and
+//               has finished with the card never downloads it again, unless they press "Take the tour" in the menu.
+(function () {
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
+  function add(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    document.head.appendChild(s);
+  }
+  const guide = () => add('/assets/js/guide.js?v=1');
+  document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
+    const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
+    if (!a || /[?&]show=/.test(location.search)) return;
+    const card = read('tthWa'); card.off = 1;
+    try { localStorage.setItem('tthWa', JSON.stringify(card)); } catch (err) { /* private mode */ }
+  }, true);
+  document.addEventListener('tth:tour', () => { if (!window.TTHGuide) { window.TTHTourAsked = true; guide(); } });
+  function start() {
+    if (document.querySelector('.blogbar')) add('/assets/js/blogbar.js?v=1');
+    if (!document.querySelector('.masthead')) return;                    // the game player and other pages without the menu
+    const seen = read('tthGuide'), card = read('tthWa'), kind = document.querySelector('.arc') ? 'arcade' : 'site';
+    if (seen[kind] && card.off && !/[?&]show=/.test(location.search)) return;
+    const later = () => (window.requestIdleCallback || setTimeout)(guide, { timeout: 2500 });
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

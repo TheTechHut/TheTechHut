@@ -49,14 +49,14 @@
         '<span class="v">' + dur(g.secs) + ' · ' + g.plays + (g.plays === 1 ? ' play' : ' plays') + '</span>';
     }, 'Nothing played ' + when + '. Open any game marked Plays here.');
     list($('aplayers'), (all ? board.playersAll || [] : board.players).slice(0, 5), function (p) {
-      return '<b>' + esc(p.name) + tick(p.verified) + '</b><span class="v">' + dur(p.secs) +
+      return '<b>' + esc(p.name) + tick(p.verified) + (mine(p) ? ' <i class="you">you</i>' : '') + '</b><span class="v">' + dur(p.secs) +
         (p.top && NAMES[p.top] ? ' · mostly ' + esc(gname(p.top)) : '') + '</span>';
     }, 'No one on the board ' + when + '. Join below and play to take first place.');
     list($('asessions'), (all ? board.sessionsAll || [] : board.sessions).slice(0, 5), function (s) {
       return '<b>' + esc(s.name) + tick(s.verified) + '</b><span class="v">' + dur(s.secs) + ' of ' + esc(gname(s.slug)) + '</span>';
     }, all ? 'The longest single sitting ever goes here.' : 'The longest single sitting this month goes here.');
     root.hidden = false;
-    marks();
+    marks(); leads();
   }
   document.querySelectorAll('.aperiod [data-period]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -65,6 +65,11 @@
       drawBoards(); drawCard();
     });
   });
+  // Is this row the player on this screen? The name and the rank both have to match.
+  function mine(row) {
+    var p = A.player(), me = (A.last() || {}).me, all = period === 'all', s = all ? me && me.all : me, rows = all ? board.playersAll || [] : board.players;
+    return !!(p && s && s.rank && p.name === row.name && rows.indexOf(row) === s.rank - 1);
+  }
   // "Playing now" and "Top 3 this month" chips on the game cards below.
   function marks() {
     if (!board) return;
@@ -78,6 +83,17 @@
       el.innerHTML = h; el.hidden = !h;
     });
   }
+  // Who leads the game on the console's screen (arcade.js leaves an empty chip for it).
+  function leads() {
+    document.querySelectorAll('[data-leader]').forEach(function (el) {
+      var slug = el.getAttribute('data-leader'), m = board && (board.leaders || {})[slug], a = board && (board.leadersAll || {})[slug], w = m || a, p = A.player();
+      if (!board || !board.leaders) { el.hidden = true; return; }           // an older Worker sends no leaders
+      var me = w && p && p.name === w.name;
+      el.lastChild.textContent = !w ? 'No leader yet: first place is open' : m ? (me ? 'You lead this month with ' : w.name + ' leads this month with ') + dur(w.secs) : (me ? 'Your record: ' : 'Record: ' + w.name + ', ') + dur(w.secs);
+      el.hidden = false;
+    });
+  }
+  document.addEventListener('tth:grid', leads);
   function offline() {
     // The Worker didn't answer (not deployed yet, or down). Show the section anyway so
     // "Join the leaderboard" links land somewhere useful; a nickname is still saved here.
@@ -101,8 +117,11 @@
     ['Hall of fame', 'Be in the top 10 players of all time', function (m) { return m.all && m.all.rank && m.all.rank <= 10 && m.all.secs >= 60; }],
     ['Made in Africa', 'Play Matatu Manager', function (m) { return (m.played || []).indexOf('matatu-manager') >= 0; }]
   ];
+  window.TTHBadges = BADGES;                 // arcade.js celebrates a new one
   var editing = false;
 
+  // What they played before joining goes on the boards with them.
+  function offer() { var g = A.guest && A.guest(); return g ? '<b>Join and the ' + dur(g.secs) + ' you just played' + (g.games === 1 ? ' of ' + esc(gname(g.slug)) : '') + ' go on the board.</b> ' : ''; }
   function joinForm(prefill, msg) {
     return '<form class="ajoin" id="ajoin" novalidate>' +
       '<label for="anick">Nickname</label>' +
@@ -115,7 +134,7 @@
     if (!p || editing) {
       el.innerHTML = '<span class="akick">Your arcade card</span>' +
         '<h3>' + (p ? 'Change your nickname' : 'Get on the leaderboard') + '</h3>' +
-        (p ? '' : '<p>Pick a nickname, or sign in with Google for a verified tick. Your play time counts from the moment you join.</p>') +
+        (p ? '' : '<p>' + offer() + 'Pick a nickname, or sign in with Google for a verified tick.' + (A.guest && A.guest() ? '' : ' Your play time counts from the moment you join.') + '</p>') +
         joinForm(p && p.name) +
         (!p && GOOGLE_CLIENT_ID ? '<div class="aor"><span>or</span></div><div id="agbtn"></div>' : '') +
         '<p class="apriv">We keep your nickname and how long you play here. Google sign-in keeps a scrambled id, never your email.</p>' +
@@ -187,11 +206,11 @@
     }
   }
 
-  A.onUpdate(function () { if (!editing) drawCard(); });
+  A.onUpdate(function () { if (!editing && !(document.activeElement && document.activeElement.id === 'anick')) drawCard(); });
   document.addEventListener('tth:grid', marks);
   drawCard();
   root.hidden = false;                       // visible from the start; boards fill in when they load
-  if (location.hash === '#arcade') setTimeout(function () { root.scrollIntoView({ block: 'start' }); }, 50);
+  if (location.hash === '#arcade' && !document.documentElement.classList.contains('arc-only')) setTimeout(function () { root.scrollIntoView({ block: 'start' }); }, 50);
   refresh();
   setInterval(function () { if (!document.hidden) refresh(); }, 30000);
 })();

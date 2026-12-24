@@ -29,192 +29,92 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
 </head>
 
-<body>
+<body class="v2p sell ">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#how">How it works</a><a href="#buy">Price</a><a href="/cv-pack/">Free CV pack</a><a class="btn" href="#buy">Book a slot</a></div></nav>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">Back in 24 hours &middot; 10 slots a week</span>
+            <h1>Your CV, rewritten <em>for the job you want.</em></h1>
+            <p class="lede">Send your CV and the role. We check which hiring system that employer runs, rebuild your CV so it reads cleanly there, and send it back with the keywords for that role.</p>
+            <p class="from">One CV, one role <b>KSh 1,000</b> <s>KSh 2,000</s></p>
+            <div class="cta-row"><a class="btn buy" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot &rarr;</a><a class="btn ghost" href="/cv-pack/">Do it yourself, free</a></div>
+            <p class="cta-note">M-Pesa or card &middot; one round of changes included</p>
+            <ul class="proof"><li><b>24 hours</b>on a working day</li><li><b>.docx + .pdf</b>both included</li><li><b>Full refund</b>if you don&rsquo;t need it</li></ul>
+        </div></div>
+        <div class="show"><div class="win "><div class="bar"><i></i><i></i><i></i><span>What the hiring system sees</span><em>Example</em></div><div class="two"><div><h4>Before</h4><pre><mark>[image]</mark>
+SKILLS <mark>JavaScript 2022 - Now</mark>
+React <mark>Software Dev</mark> Node.js
+<mark>&#9733;&#9733;&#9733;&#9733;&#9734;</mark>  Company ABC
+Responsible for coding features
+and attending meetings</pre></div><div class="good"><h4>After</h4><pre>EXPERIENCE
+<mark>Software Developer</mark>, Company ABC
+Nairobi, Kenya | 03/2022 - Present
+- Cut page load from 6s to 2s by
+  splitting the <mark>React</mark> bundle
+- Built the <mark>Node.js</mark> payments API used
+  by 3 internal teams
 
-    <header class="hero" id="main">
-        <div class="wrap">
-            <span class="pill">24-hour turnaround · 10 slots a week</span>
-            <h1>Your CV, rewritten <em>for the machine that reads it.</em></h1>
-            <p class="lede">
-                Send us your CV and the role you are going for. We check which hiring system that
-                employer actually runs, rebuild your CV in the format that system parses cleanly,
-                and send it back with the keyword set for that specific role. One working day.
-            </p>
-            <div class="cta-row">
-                <a class="btn light" href="#buy">Book a slot — KSh 1,000</a>
-                <a class="btn ghost" href="/cv-pack/">Or do it yourself, free</a>
-            </div>
-            <p class="cta-note" style="margin-top:18px">We will tell you honestly if your CV does not need this</p>
-        </div>
+SKILLS
+<mark>JavaScript</mark>, React, Node.js, SQL</pre></div></div></div></div>
     </header>
 
-    <section id="how">
+    <section class="band afterhero" id="problem">
         <div class="wrap">
-            <span class="eyebrow">How it works</span>
-            <h2>Four steps, one day</h2>
-
-            <div class="steps">
-                <div class="step">
-                    <span class="num"></span>
-                    <div>
-                        <h3>You pay and message us on WhatsApp</h3>
-                        <p>Send your CV in whatever state it is in — Word, PDF, a Canva export, a photo of
-                           a printout. Plus the link to the role you want, or the job title and company
-                           if you have not found the posting yet.</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <span class="num"></span>
-                    <div>
-                        <h3>We identify the system behind the apply button</h3>
-                        <p>Oracle, Taleo, Greenhouse, Lever, Ashby, Pinpoint, JazzHR — each one mangles a
-                           CV differently. We already track which employer runs which; that research is
-                           the reason this service exists and it is why a generic CV writer cannot do it.</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <span class="num"></span>
-                    <div>
-                        <h3>We rebuild it and run the parse check</h3>
-                        <p>One column, parser-safe headings, dates in the format the system expects, and
-                           your bullets rewritten as X-Y-Z with the numbers you actually have. Then we
-                           strip it to plain text to see exactly what the parser will see, and fix what breaks.</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <span class="num"></span>
-                    <div>
-                        <h3>You get three things back</h3>
-                        <p>The rewritten CV as both .docx and .pdf, the keyword set for that role with a
-                           note on where each term should appear, and the plain-text parse so you can see
-                           what changed and why. Within 24 hours on a working day.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="callout tip">
-                <b>One round of changes is included.</b> Read it, tell us what you would say differently,
-                and we fix it. It is your career history — we are formatting and sharpening it, not
-                taking it over.
-            </div>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>Good people get filtered by bad formatting.</h2></div>
+            <div class="vs"><div data-reveal><h3>What goes wrong</h3><ul class="ticks no"><li>Two columns, icons and skill bars turn into jumbled text.</li><li>Your job titles and dates land in the wrong boxes.</li><li>The words the recruiter searches for are missing.</li><li>You send the same CV everywhere and hear nothing.</li></ul></div><div data-reveal><h3>What you get back</h3><p class="copy">Hand-done by a person who knows which employer runs which system.</p><ul class="ticks "><li><b>Your CV rebuilt</b> as .docx and .pdf, in one clean column.</li><li><b>The keyword set</b> for that exact role, and where each term should go.</li><li><b>The plain-text view,</b> so you can see what the system sees.</li><li><b>One round of changes,</b> because it is your career history.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot for KSh 1,000 &rarr;</a></div>
         </div>
     </section>
 
-    <section id="limits">
+    <section class="band white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>Four steps, one day.</h2><p class="copy">Send whatever you have. A photo of a printout is fine.</p><div style="margin-top:24px"><a class="btn buy" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pay, then send your CV on WhatsApp</h3><p>Word, PDF, a Canva export or a photo, plus the link to the role or the job title and company.</p></li><li data-reveal><h3>We find the system behind the apply button</h3><p>Oracle, Taleo, Greenhouse, Lever, Ashby, Pinpoint, JazzHR: each one reads a CV differently, and we already track which employer runs which.</p></li><li data-reveal><h3>We rebuild it and test it</h3><p>Safe headings, the right date format, and bullets rewritten around the numbers you actually have. Then we strip it to plain text and fix what breaks.</p></li><li data-reveal><h3>You get it back and apply</h3><p>The CV in both formats, the keyword set and the plain-text view, within 24 hours on a working day.</p></li></ol></div></section>
+
+    <section class="band after-white" id="limits">
         <div class="wrap">
-            <span class="eyebrow">Before you pay us</span>
-            <h2>What we will not do</h2>
-            <div class="cards" style="margin-top:24px">
-                <div class="card">
-                    <span class="n">NO</span>
-                    <h3>Invent experience</h3>
-                    <p>We will not add a job you did not have, a degree you did not finish or a number you cannot defend in an interview. A CV that gets you into a room you cannot hold is worse than no CV.</p>
-                </div>
-                <div class="card">
-                    <span class="n">NO</span>
-                    <h3>Promise an interview</h3>
-                    <p>Formatting gets you read by a human. What happens next is your experience against everyone else's. Anyone promising you interviews for a thousand bob is selling you something else.</p>
-                </div>
-                <div class="card">
-                    <span class="n">NO</span>
-                    <h3>Take your money if you don't need it</h3>
-                    <p>Send the CV first if you like. If it already parses and reads well, we will say so, refund you and point you at the <a href="/cv-pack/" style="color:var(--accent)">free pack</a> instead.</p>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">Straight with you</span><h2>What we won&rsquo;t do.</h2></div>
+            <div class="g3"><article class="v2-card c1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/></svg></span><h3>Invent experience</h3><p>No job you didn&rsquo;t have, no degree you didn&rsquo;t finish, no number you can&rsquo;t defend in an interview.</p></article><article class="v2-card c2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8"/><path d="M15 7h6v6"/></svg></span><h3>Promise an interview</h3><p>Formatting gets you read by a human. What happens next is your experience against everyone else&rsquo;s.</p></article><article class="v2-card c3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 0-5 5L3.500 17.500l3 3 6-6a4 4 0 0 0 5-5l-2.500 2.500-3-3z"/></svg></span><h3>Take money you don&rsquo;t need to spend</h3><p>If your CV already reads well, we say so, refund you and point you to the <a href="/cv-pack/">free pack</a>.</p></article></div>
         </div>
     </section>
 
-    <section id="buy">
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>You found a role you really want</b>and don&rsquo;t want formatting to decide it.</li><li data-reveal><b>You keep hearing nothing back</b>after applying with the same CV.</li><li data-reveal><b>Your CV was made in Canva</b>or has columns, icons or a photo.</li><li data-reveal><b>You don&rsquo;t have the time</b>to learn every hiring system yourself.</li></ul></div></section>
+
+    <section class="band after-white" id="buy">
         <div class="wrap">
-            <span class="eyebrow">Book it</span>
-            <h2>ATS Pass</h2>
-
-            <div class="buybox">
-                <span class="launch">Launch price · while slots last</span>
-                <div style="margin-top:14px">
-                    <span class="was">KSh 2,000</span>
-                    <span class="now"><small>KSh</small> 1,000</span>
-                    <span style="color:var(--dim)">ONE CV · ONE ROLE · 24 HOURS</span>
-                </div>
-
-                <div class="slots" title="Slots this week">
-                    <span class="slot"></span><span class="slot"></span><span class="slot"></span>
-                    <span class="slot"></span><span class="slot"></span><span class="slot"></span>
-                    <span class="slot"></span><span class="slot"></span><span class="slot"></span>
-                    <span class="slot"></span>
-                </div>
-                <p style="color:var(--dim);margin:8px 0 0">Ten slots a week, because one person does this by hand</p>
-
-                <ul class="ticks">
-                    <li>Rewritten CV as .docx and .pdf</li>
-                    <li>Keyword set for the exact role you are applying to</li>
-                    <li>The plain-text parse, so you can see what the system sees</li>
-                    <li>One round of changes included</li>
-                    <li>Refunded in full if we think you do not need it</li>
-                </ul>
-
-                <a class="btn light" data-pay="ats-pass"
-                   data-pay-label="an ATS Pass (KSh 1,000)"
-                   href="#" style="display:block;margin-top:24px">Book a slot — KSh 1,000</a>
-                <p style="color:var(--dim);margin:12px 0 0">M-Pesa or card · then send the CV on WhatsApp</p>
-            </div>
-
-            <p style="margin-top:22px">
-                Hiring for a team instead?
-                <a href="/advertise/" style="color:var(--accent);font-weight:700">See the employer rates →</a>
-            </p>
+            <div class="head center"><span class="eyebrow">Price</span><h2>One CV. One role. 24 hours.</h2><p>Ten slots a week, because one person does this by hand.</p></div>
+            <div class="pcard" data-buy-here><span class="tagx">Launch price &middot; while slots last</span>
+                <div class="amt"><small>KSh</small>1,000</div>
+                <p class="per"><s>KSh 2,000</s> per CV, per role</p>
+                <ul class="ticks "><li>Rewritten CV as .docx and .pdf</li><li>Keyword set for the exact role</li><li>The plain-text view of what the system reads</li><li>One round of changes</li><li>Refunded in full if we think you don&rsquo;t need it</li></ul>
+                <a class="btn buy" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot</a>
+                <p class="safe">M-Pesa or card &middot; then send your CV on WhatsApp</p></div>
         </div>
     </section>
 
-    <section id="faq">
+    <section class="band " id="faq">
         <div class="wrap">
-            <span class="eyebrow">Fair questions</span>
-            <h2>Before you ask</h2>
-            <div class="faq" style="max-width:68ch">
-                <h3>How is this different from the free CV pack?</h3>
-                <p>The pack teaches you the rules and gives you a skeleton. This is us applying them to
-                   your CV, for a named employer, with the keyword research done. If you have the time
-                   and patience, do it yourself — the pack is genuinely complete.</p>
-
-                <h3>Will you do more than one role?</h3>
-                <p>Each booking covers one CV targeted at one role, because the keyword work is
-                   role-specific. A second role on the same CV is KSh 500 if booked at the same time.</p>
-
-                <h3>What if I have no work experience yet?</h3>
-                <p>Then say so when you book. Projects, coursework and internships can be framed with
-                   real numbers, and we will tell you which of yours carry weight — but be warned that
-                   a thin CV stays thin, and formatting cannot fix that.</p>
-
-                <h3>Do you keep my CV?</h3>
-                <p>We keep it while we work on it and delete it after your revision round, unless you
-                   ask us to hold it for a future booking. We never pass it to an employer without you
-                   telling us to.</p>
-
-                <h3>Is 24 hours realistic?</h3>
-                <p>On a working day, yes — that is why there are only ten slots a week. If you book
-                   on a Friday night, you get it Monday, and we will say so when you book.</p>
-            </div>
-
-            <div class="cta-row" style="margin-top:26px">
-                <a class="btn ghost" href="/cv-pack/">Read the free pack first →</a>
-                <a class="btn ghost" href="/remote/">Find roles worth the effort →</a>
-            </div>
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>How is this different from the free CV pack?</h3><p>The pack teaches the rules and gives you a skeleton. This is us applying them to your CV for a named employer, with the keyword research done. If you have the time, do it yourself: the pack is complete.</p></div><div data-reveal><h3>Will you do more than one role?</h3><p>Each booking is one CV for one role, because the keywords are different every time. A second role on the same CV is KSh 500 if you book it at the same time.</p></div><div data-reveal><h3>What if I have no work experience yet?</h3><p>Tell us when you book. Projects, coursework and internships can be framed with real numbers. A thin CV stays thin, though, and formatting can&rsquo;t fix that.</p></div><div data-reveal><h3>Do you keep my CV?</h3><p>Only while we work on it. We delete it after your changes unless you ask us to hold it, and never pass it to an employer without you telling us to.</p></div><div data-reveal><h3>Is 24 hours realistic?</h3><p>On a working day, yes. If you book on a Friday night you get it on Monday, and we say so when you book.</p></div><div data-reveal><h3>Hiring for a team instead?</h3><p>See the <a href="/advertise/">employer rates</a>.</p></div></div>
         </div>
     </section>
+
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Found the role?</span><h2>Send a CV that gets read.</h2><p>KSh 1,000, back in 24 hours on a working day. Still looking? See the <a href="/remote/">Remote-From-Kenya List</a>.</p></div><a class="btn" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy ATS Pass"><p><span>ATS Pass &middot; </span><b>KSh 1,000</b></p><a class="btn buy" href="#" data-pay="ats-pass" data-pay-label="an ATS Pass (KSh 1,000)">Book my slot</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">

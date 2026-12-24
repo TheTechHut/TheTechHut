@@ -32,206 +32,85 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
-    <style>
-        /* SEO kit sales page. Type, colour, masthead and footer come from the shared stylesheet. */
-        header.hero h1 { max-width: 19ch; }
-        header.hero .cta-note { margin-top: 26px; text-transform: none; letter-spacing: 0; font-size: 13px; }
-        .intro { max-width: 64ch; color: var(--muted); margin: 0 0 4px; }
-        .cards { margin-top: 22px; }
-
-        .modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 36px; margin-top: 24px; }
-        .module { border-top: 2px solid var(--ink); padding-top: 12px; }
-        .mnum { display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--green); margin-bottom: 8px; }
-        .module h3 { font-size: 22px; margin-bottom: 6px; }
-        .module p { font-size: 16px; color: var(--muted); margin: 0; }
-        .module ul.ticks { margin-top: 12px; }
-        .module ul.ticks li { font-size: 15.5px; margin-bottom: 6px; }
-
-        .bundle .right .sub { display: block; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
-        .price-note { font-size: 15px; color: var(--muted); margin: 6px 0 18px; }
-        .btn.pay { display: block; width: 100%; text-align: center; padding: 14px 20px; font-size: 16px; }
-        .bundle ul.ticks li { font-size: 16.5px; }
-
-        .faq-list { max-width: 760px; border-top: 1px solid var(--rule); }
-        .faq-list details { border-bottom: 1px solid var(--rule); }
-        .faq-list summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
-            padding: 16px 0; font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.3; }
-        .faq-list summary::-webkit-details-marker { display: none; }
-        .faq-list summary::after { content: "+"; font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--green); }
-        .faq-list details[open] summary::after { content: "\2212"; }
-        .faq-list details p { font-size: 16px; margin: -4px 0 18px; max-width: 66ch; }
-
-        @media (max-width: 760px) {
-            .modules { grid-template-columns: 1fr; }
-            .faq-list summary { font-size: 18px; }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
+    <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
+    <script src="/assets/js/sell.js?v=1" defer></script>
+    <script src="/assets/js/water.js?v=1" defer></script>
 </head>
 
-<body>
+<body class="v2p sell ">
 
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
         <div class="masthead-top"><div class="wrap"><span>Kenya's tech careers, reported daily</span><span class="hide-sm"><a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a> &middot; <a href="mailto:info@thetechhut.co">info@thetechhut.co</a></span></div></div>
         <div class="wrap masthead-main">
-            <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+            <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
             <nav class="sitenav" aria-label="Site"><a href="/blog/daily/">Daily</a><a href="/jobs/">Jobs</a><a href="/hackathons/">Hackathons</a><a href="/remote/">Remote</a><a href="/cv-pack/">CV Pack</a><a href="/shop/">Shop</a><a href="/events/">Events</a><a href="/games/">Games</a><a href="/apprenticeship/">Apprenticeship</a><a href="/blog/">Blog</a></nav>
         </div>
     </header>
-    <nav class="pagenav" aria-label="On this page"><div class="wrap"><span class="pagenav-label">On this page</span><a href="#why">Why it works</a><a href="#curriculum">Curriculum</a><a href="#purchase">Price</a><a href="#faq">Questions</a><a class="btn" href="#purchase">Buy the masterclass</a></div></nav>
-
-    <header class="hero" id="main">
-        <div class="wrap">
-            <span class="eyebrow">SEO Automation Kit &amp; Masterclass</span>
-            <h1>Stop writing filler. Build SEO <em>systems</em> that scale.</h1>
-            <p class="lede">A technical course in how search engines crawl, render and cite your site: crawl pipelines, schema you can deploy, and optimising for AI search (GEO).</p>
-
-            <div class="cta-row">
-                <a href="#purchase" class="btn">Get the kit · KES 4,500</a>
-                <a href="seo-guide.html" class="btn ghost">Read the free module</a>
-            </div>
-
-            <p class="cta-note">Built for technical operators at Nobuk Africa · Interview Dojo · ACRE Africa · Tirop's Angels</p>
-        </div>
+    <main id="main">
+    <header class="hero">
+        <div class="wrap"><div class="pitch">
+            <span class="pill">SEO Automation Kit &amp; Masterclass</span>
+            <h1>Get your site found by <em>Google and AI search.</em></h1>
+            <p class="lede">A technical course and kit for people who build websites: how search engines crawl, render and cite your site, with templates you can put to work the same day.</p>
+            <p class="from">Lifetime access for <b>KSh 4,500</b></p>
+            <div class="cta-row"><a class="btn buy" href="https://paystack.shop/pay/559v-00uot">Get the kit &rarr;</a><a class="btn ghost" href="/seo-guide.html">Read a free module</a></div>
+            <p class="cta-note">One payment &middot; lifetime updates &middot; secured by Paystack</p>
+            <ul class="proof"><li><b>4</b>modules</li><li><b>Ready-made</b>JSON-LD templates</li><li><b>Private</b>builder group</li></ul>
+        </div></div>
+        <div class="show"><div class="win dark"><div class="bar"><i></i><i></i><i></i><span>article-schema.json</span><em>Example</em></div><div class="in"><pre>{
+  <b>"@context"</b>: "https://schema.org",
+  <b>"@type"</b>: "Article",
+  <b>"headline"</b>: "How to receive payments from abroad in Kenya",
+  <b>"author"</b>: { "@type": "Person", "name": "Your Name" },
+  <b>"datePublished"</b>: "2026-12-23",
+  <b>"about"</b>: [{ "@type": "Thing", "name": "Mobile money" }]
+}</pre></div></div></div>
     </header>
 
-    <section id="why">
+    <section class="band afterhero" id="why">
         <div class="wrap">
-            <div class="section-head"><h2>Why most SEO manuals fail</h2></div>
-            <p class="intro">Standard marketing advice tells you to "write high-quality content" and pray. This playbook covers what search crawlers actually need from your code.</p>
-
-            <div class="cards">
-                <div class="card">
-                    <span class="n">01</span>
-                    <h3>Crawl optimisation</h3>
-                    <p>Set up your server so Googlebot can render and index your deeper pages on its first pass.</p>
-                </div>
-                <div class="card">
-                    <span class="n">02</span>
-                    <h3>GSC data mining</h3>
-                    <p>Stop guessing. Pull the search-intent modifiers hidden in your Google Search Console performance tables.</p>
-                </div>
-                <div class="card">
-                    <span class="n">03</span>
-                    <h3>Generative AI search</h3>
-                    <p>Structure your documentation so it gets cited by the AI tools people search with: ChatGPT, Perplexity and Gemini.</p>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">The problem</span><h2>&ldquo;Write quality content&rdquo; is not a plan.</h2></div>
+            <div class="vs"><div data-reveal><h3>Most SEO advice</h3><ul class="ticks no"><li>Tells you to publish more and hope.</li><li>Skips what a crawler needs from your code.</li><li>Leaves pages stuck on &ldquo;Crawled - currently not indexed&rdquo;.</li><li>Ignores ChatGPT, Perplexity and Gemini.</li></ul></div><div data-reveal><h3>This kit</h3><p class="copy">What search engines need from your site, and how to give it to them.</p><ul class="ticks "><li><b>Crawling:</b> get deeper pages rendered and indexed.</li><li><b>Search Console:</b> turn reports into a to-do list.</li><li><b>AI search:</b> structure pages so they can be cited.</li><li><b>Templates and checklists</b> you can use today.</li></ul></div></div><div class="buyrow"><a class="btn buy" href="https://paystack.shop/pay/559v-00uot">Get the kit &rarr;</a></div>
         </div>
     </section>
 
-    <section id="curriculum">
+    <section class="band white" id="curriculum">
         <div class="wrap">
-            <div class="section-head"><h2>The masterclass curriculum</h2></div>
-            <p class="intro">Five modules of real-world technical diagrams, validation assets and code components.</p>
-
-            <div class="modules">
-                <div class="module">
-                    <span class="mnum">Module 01</span>
-                    <h3>Search architecture &amp; indexing</h3>
-                    <p>How search robots evaluate application frameworks.</p>
-                    <ul class="ticks">
-                        <li>The Two-Wave Render Timeline Execution Limit</li>
-                        <li>Configuring production edge-rendering routes</li>
-                        <li>Resolving layout shifts and TTFB response friction</li>
-                    </ul>
-                </div>
-
-                <div class="module">
-                    <span class="mnum">Module 02</span>
-                    <h3>Google Search Console deep mining</h3>
-                    <p>Turn raw Search Console reports into development tasks.</p>
-                    <ul class="ticks">
-                        <li>Fixing 'Crawled - currently not indexed' block limits</li>
-                        <li>Converting impression bursts into active traffic funnels</li>
-                        <li>Automating sitemap verification pipelines securely</li>
-                    </ul>
-                </div>
-
-                <div class="module">
-                    <span class="mnum">Module 03</span>
-                    <h3>AI search &amp; Generative Engine Optimization</h3>
-                    <p>Make your product visible to modern AI tools.</p>
-                    <ul class="ticks">
-                        <li>How vector models extract citation targets</li>
-                        <li>Structuring explicit entity definition statements</li>
-                        <li>Building table frameworks optimized for LLM scrapers</li>
-                    </ul>
-                </div>
-
-                <div class="module">
-                    <span class="mnum">Module 04</span>
-                    <h3>Topical hub engineering</h3>
-                    <p>Stop your own pages competing for the same keyword, using a clear directory structure.</p>
-                    <ul class="ticks">
-                        <li>Structuring robust parent-pillar directory paths</li>
-                        <li>Contextual internal anchor linking frameworks</li>
-                        <li>Automating cross-route discovery distributions</li>
-                    </ul>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">What&rsquo;s inside</span><h2>Four modules, all practical.</h2><p>Technical diagrams, checks and code you can reuse.</p></div>
+            <div class="g2"><article class="v2-card"><span class="kind">Module 01</span><h3>Search architecture and indexing</h3><p>How search robots read application frameworks.</p><ul class="ticks "><li>How Google renders pages in two waves</li><li>Setting up edge rendering</li><li>Fixing layout shifts and slow first response</li></ul></article><article class="v2-card"><span class="kind">Module 02</span><h3>Search Console deep mining</h3><p>Turn raw reports into development tasks.</p><ul class="ticks "><li>Fixing &ldquo;Crawled - currently not indexed&rdquo;</li><li>Turning impressions into visits</li><li>Automating sitemap checks</li></ul></article><article class="v2-card"><span class="kind">Module 03</span><h3>AI search (GEO)</h3><p>Make your product visible to AI tools.</p><ul class="ticks "><li>How AI tools choose what to cite</li><li>Writing clear entity definitions</li><li>Building tables that AI tools can read</li></ul></article><article class="v2-card"><span class="kind">Module 04</span><h3>Topic hubs</h3><p>Stop your own pages competing for one keyword.</p><ul class="ticks "><li>Structuring parent and child pages</li><li>Internal links with context</li><li>Automating links between sections</li></ul></article></div><div class="buyrow"><a class="btn buy" href="https://paystack.shop/pay/559v-00uot">Get the kit &rarr;</a></div>
         </div>
     </section>
 
-    <section id="purchase">
+    <section class="band after-white" id="how"><div class="wrap duo-grid top"><div class="stick"><span class="eyebrow">How it works</span><h2>Learn it, then ship it.</h2><p class="copy">Not sure yet? <a href="/seo-guide.html">Read a free module</a> first.</p><div style="margin-top:24px"><a class="btn buy" href="https://paystack.shop/pay/559v-00uot">Get the kit &rarr;</a></div></div>
+            <ol class="how"><li data-reveal><h3>Pay KSh 4,500 once</h3><p>Checkout is handled by Paystack.</p></li><li data-reveal><h3>Work through the playbook</h3><p>Four modules, each ending in something you can apply.</p></li><li data-reveal><h3>Put the templates on your site</h3><p>Add the structured data, run the Search Console checklist and track what changes.</p></li></ol></div></section>
+
+    <section class="band who" id="audience"><div class="wrap"><div class="head center"><span class="eyebrow">Who it is for</span><h2>Perfect for you if&hellip;</h2></div><ul><li data-reveal><b>Developers</b>who are asked to &ldquo;do the SEO&rdquo; as well.</li><li data-reveal><b>Technical marketers</b>who want to fix causes, not symptoms.</li><li data-reveal><b>Product founders</b>who need traffic they don&rsquo;t pay for every month.</li><li data-reveal><b>Agencies and freelancers</b>who want a repeatable process for clients.</li></ul></div></section>
+
+    <section class="band after-white" id="purchase">
         <div class="wrap">
-            <div class="section-head"><h2>One price, lifetime updates</h2></div>
-            <p class="intro">Lifetime access to the full automation kit, and every update to it.</p>
-
-            <div class="bundle">
-                <div>
-                    <span class="eyebrow">What you get</span>
-                    <ul class="ticks">
-                        <li>Complete SEO Execution Masterclass Playbook</li>
-                        <li>Production-ready JSON-LD structured data templates</li>
-                        <li>GSC Diagnostic Checklist &amp; Error Resolution Maps</li>
-                        <li>Generative Engine Optimization (GEO) Framework</li>
-                        <li>Access to The Tech Hut private builder group</li>
-                    </ul>
-                </div>
-                <div class="right">
-                    <span class="sub">Complete access pass</span>
-                    <span class="now"><small>KES</small> 4,500</span>
-                    <p class="price-note">One-time purchase. Lifetime documentation updates included.</p>
-
-                    <a href="https://paystack.shop/pay/559v-00uot" id="payButton" class="btn pay">Get instant access</a>
-                </div>
-            </div>
+            <div class="head center"><span class="eyebrow">Price</span><h2>One price. Lifetime updates.</h2></div>
+            <div class="pcard" data-buy-here><span class="tagx">Complete access</span>
+                <div class="amt"><small>KSh</small>4,500</div>
+                <p class="per">one payment, no subscription</p>
+                <ul class="ticks "><li>The complete SEO masterclass playbook</li><li>Production-ready JSON-LD templates</li><li>Search Console checklist and error maps</li><li>The AI search (GEO) framework</li><li>Access to The Tech Hut private builder group</li></ul>
+                <a class="btn buy" id="payButton" href="https://paystack.shop/pay/559v-00uot">Get instant access</a>
+                <p class="safe">Secure payment by Paystack</p></div>
         </div>
     </section>
 
-    <section id="faq">
+    <section class="band " id="faq">
         <div class="wrap">
-            <div class="section-head"><h2>Questions</h2></div>
-
-            <div class="faq-list">
-                <details>
-                    <summary>Who is this playbook specifically built for?</summary>
-                    <p>This is built for developers, technical marketers, and product founders who want to skip the
-                        basic marketing fluff and focus on the deep, structural data mechanics that search engines use
-                        to parse websites.</p>
-                </details>
-                <details>
-                    <summary>Does this resource include lifetime template updates?</summary>
-                    <p>Yes. As search algorithms evolve—especially around AI retrieval and GEO systems—we regularly
-                        update our core configuration scripts, deployment blueprints, and checklists at no extra cost.
-                    </p>
-                </details>
-                <details>
-                    <summary>Can I apply these frameworks to client-side frameworks?</summary>
-                    <p>Yes. We focus on configuring Server-Side Rendering (SSR) and edge caching
-                        parameters so that modern front-end architectures are picked up during the first
-                        indexing wave.</p>
-                </details>
-            </div>
+            <div class="head center"><span class="eyebrow">Questions</span><h2>Before you ask.</h2></div>
+            <div class="faqs"><div data-reveal><h3>Who is it built for?</h3><p>Developers, technical marketers and product founders who want to skip the marketing fluff and work on what search engines actually read.</p></div><div data-reveal><h3>Are updates included?</h3><p>Yes. As search changes, especially around AI, we update the templates and checklists at no extra cost.</p></div><div data-reveal><h3>Does it work with React and other client-side apps?</h3><p>Yes. It covers server-side rendering and edge caching so modern front ends are picked up on the first indexing pass.</p></div><div data-reveal><h3>Can I try before I buy?</h3><p>Yes. <a href="/seo-guide.html">One module is free to read</a>.</p></div></div>
         </div>
     </section>
 
-    <div class="pagefoot"><div class="wrap">
-        <p>SEO Automation Kit &amp; Masterclass from The Tech Hut: technical SEO for clean, predictable search traffic.</p>
-    </div></div>
+    <section class="band"><div class="wrap"><div class="goldbar" data-reveal data-buy-here><div><span class="eyebrow">Your next visitor is searching now.</span><h2>Make sure they find you.</h2><p>KSh 4,500 once, with lifetime updates.</p></div><a class="btn" href="https://paystack.shop/pay/559v-00uot">Get the kit &rarr;</a></div></div></section>
+    </main>
+    <div class="buybar" role="region" aria-label="Buy SEO Automation Kit"><p><span>SEO Automation Kit &middot; </span><b>KSh 4,500</b></p><a class="btn buy" href="https://paystack.shop/pay/559v-00uot">Get the kit</a></div>
 
     <footer class="sitefoot">
         <div class="wrap">

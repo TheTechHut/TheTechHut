@@ -26,13 +26,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/thh.css">
-    <script src="/assets/js/motion.js?v=1"></script>
+    <link rel="stylesheet" href="/assets/css/thh.css?v=5">
+    <script src="/assets/js/motion.js?v=9"></script>
     <style>
         html, body { height: 100%; }
         body { display: flex; flex-direction: column; margin: 0; background: #0b1418; overflow: hidden; }
         .pbar { display: flex; align-items: center; gap: 10px 18px; padding: 8px 16px; background: var(--ink); color: #fff; flex-wrap: wrap; }
-        .pbar .wordmark { color: #fff; font-size: 19px; text-decoration: none; white-space: nowrap; }
+        .pbar .wordmark { display: flex; align-items: center; gap: 9px; color: #fff; font: 800 14px/1.15 var(--serif); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+        .pbar .wordmark::before { content: ""; width: 32px; height: 32px; flex: none; border-radius: 8px; background: url(/assets/img/favicon-192.png) center/cover; }
+        .pbar .wordmark small { display: block; font: 500 9.5px/1.5 var(--sans); color: #b9d3dc; }
         .pbar .wordmark .dot { color: var(--mint); }
         .ptitle { flex: 1 1 200px; min-width: 0; font-family: var(--sans); line-height: 1.25; }
         .ptitle b { display: block; color: #fff; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -65,13 +67,14 @@
             animation: livepulse 2s ease-out infinite; }
         @keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(6,214,160,.55); } 70% { box-shadow: 0 0 0 8px rgba(6,214,160,0); } 100% { box-shadow: 0 0 0 0 rgba(6,214,160,0); } }
         @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
-        @media (max-width: 560px) { .pbar .wordmark { display: none; } .pact a.all { display: none; } .plive { display: none; } .pme { display: none; } }
+        @media (max-width: 560px) { .pbar .wordmark > span { display: none; } .pact a.all { display: none; } .plive { display: none; } .pme { display: none; } }
     </style>
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=5">
 </head>
 
 <body>
     <div class="pbar">
-        <a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>
+        <a class="wordmark" href="/"><span>THE TECH HUT<small>A home for tech people.</small></span></a>
         <div class="ptitle"><b id="gname">Games</b><span id="gby"></span></div>
         <span class="plive" data-games-stats data-mode="compact" hidden></span>
         <a class="pme" id="pme" href="/games/#arcade" hidden></a>
@@ -81,10 +84,11 @@
     </div>
     <div class="stage" id="stage"></div>
 
-    <script src="/assets/js/games-data.js?v=20261109"></script>
-    <script src="/assets/js/games-live.js?v=20261027b" defer></script>
+    <script src="/assets/js/games-data.js?v=20261223"></script>
+    <script src="/assets/js/arcade-scenes.js?v=1"></script>
+    <script src="/assets/js/games-live.js?v=20261225" defer></script>
     <script>
-    // Arcade chip in the player bar: your rank and time this month, or an invitation to join.
+    // Arcade chip in the player bar: your rank and time this month, or an invitation to join. /games/#arcade opens the leaderboard panel.
     window.addEventListener('DOMContentLoaded', function () {
         var el = document.getElementById('pme');
         if (!el || !window.TTHArcade || !document.documentElement.getAttribute('data-game')) return;
@@ -146,6 +150,18 @@
                 sandbox: 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-orientation-lock'
             });
             stage.appendChild(frame);
+            // A loading screen with the game's picture, gone as soon as the game answers (6 seconds at most).
+            var wait = el('div', { 'class': 'pload', role: 'status' });
+            wait.appendChild(el('img', { src: '/assets/img/favicon-192.png', alt: '' }));
+            wait.appendChild(el('b', {}, g.name));
+            wait.appendChild(el('span', {}, 'Warming up the game\u2026'));
+            var art = (D.ART || {})[g.slug];
+            if (art) wait.style.backgroundImage = 'url("' + art + '")';
+            else if (window.TTHScenes) TTHScenes.url(g.slug, g.cat, 1280, 720).then(function (u) { wait.style.backgroundImage = 'url("' + u + '")'; });
+            stage.appendChild(wait);
+            var ready = function () { wait.classList.add('off'); setTimeout(function () { wait.remove(); }, 550); };
+            frame.addEventListener('load', function () { setTimeout(ready, 450); });
+            setTimeout(ready, 6000);
             var note = el('div', { 'class': 'pnote' });
             var span = el('span', {}, (g.phone ? '' : 'Best with a keyboard. ') + 'Game not loading or saving? ');
             var a2 = el('a', { href: g.url, target: '_blank', rel: 'noopener' }, 'Play it on ' + host(g.url));

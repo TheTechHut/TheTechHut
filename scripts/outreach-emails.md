@@ -26,12 +26,13 @@ enrolment windows have deadlines, which is what makes a channel campaign work.
 
 > **To:** partnerships / growth lead — look them up on LinkedIn, or start at the contact
 > form on moringaschool.com
-> **Subject:** 8,900 Kenyan devs — your next cohort, on one channel
+> **Subject:** Over 9,000 Kenyan devs — your next cohort, on one channel
 
 Hi [Name],
 
-I run The Tech Hut — a WhatsApp channel of 8,900 Kenyan tech people, plus a jobs board at
-thetechhut.co/jobs that pulls live openings straight from employers' hiring systems.
+I run The Tech Hut — a WhatsApp channel of over 9,000 Kenyan tech people, plus a jobs
+board at thetechhut.co/jobs that pulls live openings straight from employers' hiring
+systems.
 
 The people in that channel are exactly who you are trying to enrol: juniors looking for a
 first role, and self-taught developers who have worked out that they are missing structure.
@@ -57,7 +58,7 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 
 Hi [Name],
 
-The Tech Hut is a WhatsApp channel of 8,900 Kenyan tech people and a jobs board at
+The Tech Hut is a WhatsApp channel of over 9,000 Kenyan tech people and a jobs board at
 thetechhut.co/jobs. Everything I post is about getting hired, so the audience self-selects
 into people who are actively trying to move.
 
@@ -79,12 +80,12 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 ### A3 · Power Learn Project
 
 > **To:** partnerships / community lead — powerlearnprojectafrica.org
-> **Subject:** A channel of 8,900 Kenyan devs for your next PLP intake
+> **Subject:** A channel of over 9,000 Kenyan devs for your next PLP intake
 
 Hi [Name],
 
-I run The Tech Hut: a WhatsApp channel with 8,900 Kenyan tech followers, a live jobs board,
-and a daily briefing on African tech.
+I run The Tech Hut: a WhatsApp channel with over 9,000 Kenyan tech followers, a live jobs
+board, and a daily briefing on African tech.
 
 PLP and I are pointed at the same people — Kenyans trying to get into or move up in tech —
 and I suspect a good share of my channel either went through PLP or nearly did.
@@ -118,9 +119,9 @@ Hi [Name],
 Quick, no catch: M-KOPA's open roles are already listed on thetechhut.co/jobs. We pull them
 live from your Ashby board, free, because that is how our jobs board works. Have a look.
 
-What that listing does not do is put a specific role in front of anyone on the day you need
-it filled. That is what the channel is for — 8,900 Kenyan tech people, broadcast, read the
-same morning.
+What that listing does not do is put a specific role in front of anyone on the day you
+need it filled. That is what the channel is for — over 9,000 Kenyan tech people,
+broadcast, read the same morning.
 
 A job blast is KSh 3,500: I write the post, you approve it, it goes out within 24 hours and
 sits pinned at the top of the board for a week.
@@ -138,16 +139,16 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 ### B2 · Tala
 
 > **To:** Talent / People lead, Nairobi
-> **Subject:** Tala roles on our board — plus 8,900 devs on the channel
+> **Subject:** Tala roles on our board — plus 9,000+ devs on the channel
 
 Hi [Name],
 
 Tala's openings are already on thetechhut.co/jobs — we read them live from your Lever board,
 free. Worth a look to check we are representing them properly.
 
-Beyond the listing, I run a WhatsApp channel of 8,900 Kenyan tech people, mostly engineers
-and data folk. When a role needs volume fast, a post there moves more than a board listing
-does.
+Beyond the listing, I run a WhatsApp channel of over 9,000 Kenyan tech people, mostly
+engineers and data folk. When a role needs volume fast, a post there moves more than a
+board listing does.
 
 KSh 3,500 a role. I write it, you approve it, it goes out the next morning.
 
@@ -164,7 +165,7 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 ### B3 · Sun King
 
 > **To:** Talent Acquisition, East Africa
-> **Subject:** Hiring volume in Kenya? 8,900-strong channel, KSh 3,500 a role
+> **Subject:** Hiring volume in Kenya? 9,000-strong channel, KSh 3,500 a role
 
 Hi [Name],
 
@@ -172,7 +173,7 @@ Sun King hires at a volume most companies here do not, and your postings are alr
 onto our board at thetechhut.co/jobs from your Pinpoint careers site, free.
 
 For the roles where you need applicants fast, I can push a single role to a WhatsApp channel
-of 8,900 Kenyan tech people — KSh 3,500, written by us, live within 24 hours.
+of over 9,000 Kenyan tech people — KSh 3,500, written by us, live within 24 hours.
 
 For continuous hiring there is a monthly option at KSh 25,000 that covers unlimited blasts.
 
@@ -189,12 +190,12 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 ### B4 · Watu Credit
 
 > **To:** HR / Talent lead — watu.com/corporate/careers
-> **Subject:** Getting your Nairobi openings in front of 8,900 tech people
+> **Subject:** Getting your Nairobi openings in front of 9,000+ tech people
 
 Hi [Name],
 
-I run The Tech Hut — a jobs board at thetechhut.co/jobs and a WhatsApp channel with 8,900
-Kenyan tech followers.
+I run The Tech Hut — a jobs board at thetechhut.co/jobs and a WhatsApp channel with
+over 9,000 Kenyan tech followers.
 
 Watu's careers page sits on a system our board cannot read automatically, so unlike most
 employers we track, your roles are not pulled in for free — which means right now my audience
@@ -216,15 +217,16 @@ The Tech Hut · thetechhut.co · +254 115 017 058
 ### B5 · Apollo Agriculture
 
 > **To:** People / Talent lead, Nairobi
-> **Subject:** Apollo roles on our board — and a channel of 8,900
+> **Subject:** Apollo roles on our board — and a channel of over 9,000
 
 Hi [Name],
 
 Apollo's open roles already appear on thetechhut.co/jobs. We read them live from your Lever
 board, free of charge, and link straight to your application form.
 
-The part that costs money is attention: a WhatsApp channel of 8,900 Kenyan tech people where
-a single role gets written up and broadcast on the morning you need it. KSh 3,500 a role.
+The part that costs money is attention: a WhatsApp channel of over 9,000 Kenyan tech
+people where a single role gets written up and broadcast on the morning you need it.
+KSh 3,500 a role.
 
 Rates: https://thetechhut.co/advertise/
 
@@ -250,7 +252,7 @@ Hi [Name],
 Bumping this once in case it got buried.
 
 Short version: your roles are already on thetechhut.co/jobs for free, and a post to my
-8,900-member channel is KSh 3,500 — first one free while the launch offer lasts.
+9,000-member channel is KSh 3,500 — first one free while the launch offer lasts.
 
 If this is not for you, a one-line no is genuinely fine and I will stop emailing.
 

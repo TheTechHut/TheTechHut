@@ -1,0 +1,63 @@
+/* Shared glass masthead. The server-rendered links remain usable without JS. */
+.skip:not(:focus) { position:absolute; left:-9999px }
+.skip:focus { position:fixed; top:6px; left:8px; z-index:150; padding:10px; background:white; color:#102c4f }
+.masthead:not(.hut-ready) .sitenav { display:flex; gap:18px; overflow-x:auto; white-space:nowrap }
+@media screen {
+  body header.masthead { position:sticky; top:0; z-index:50; height:auto; background:#fafbf8e8;
+    border-bottom:1px solid #dbe7e5; backdrop-filter:blur(18px); box-shadow:0 2px 17px #12335709 }
+  .masthead.hut-ready .masthead-top { display:none }
+  .masthead.hut-ready .masthead-main { width:min(1320px,calc(100% - 80px)); max-width:none; margin:auto;
+    padding:0; min-height:76px; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; position:relative; gap:12px }
+  .masthead .wordmark { display:flex; align-items:center; gap:12px; color:#102c4f; text-decoration:none;
+    font:800 16px/1.15 'Plus Jakarta Sans',sans-serif; white-space:nowrap; letter-spacing:-.01em }
+  .masthead .wordmark:before { content:""; width:46px; height:46px; background:url(/assets/img/favicon-192.png) center/cover; border-radius:11px }
+  .masthead .wordmark small { display:block; font:500 10px/1.55 Inter,sans-serif; color:#586d82 }
+  .masthead .wordmark:before { flex:none }
+  .masthead.hut-ready .sitenav { display:flex; flex-wrap:nowrap; margin:auto; align-items:center; font:700 12px/1.4 Inter,sans-serif;
+    gap:clamp(14px,1.65vw,29px); overflow:visible; padding:0; width:auto }
+  .masthead.hut-ready .sitenav a { text-decoration:none; color:#102c4f; border:0; }
+  .hut-ready .sitenav>a { position:relative; padding:12px 0 }
+  .hut-ready .sitenav>a:after { content:'';position:absolute;bottom:6px;left:0;right:100%;height:2px;background:#19af87;transition:right .28s ease }
+  .hut-ready .sitenav>a:is(:hover,:focus-visible,[aria-current]):after { right:0 }
+  .masthead.hut-ready .sitenav a:hover { color:#08745d }
+  .hut-toggle { background: transparent; border: 0; border-bottom: 2px solid transparent;
+    color: #102c4f; font: inherit; cursor: pointer; padding: 11px 2px; }
+  .hut-toggle::after { content: ''; display: inline-block; width: 6px; height: 6px;
+    border: solid currentColor; border-width: 0 2px 2px 0; margin: 0 3px 3px 9px; transform: rotate(45deg); }
+  .hut-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+  .hut-menu:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    position: absolute; top: calc(100% - 5px); right: 16px; width: min(420px, 94vw);
+    max-height: calc(100vh - 135px); overflow: auto; background: white; padding: 12px;
+    border: 1px solid #dbe7e5; border-radius: 20px; box-shadow: 0 18px 52px #102c4f26; }
+  .hut-ready .hut-menu a { padding: 12px; border: none; border-radius: 10px; white-space: normal; overflow-wrap: anywhere; }
+  .hut-menu a:hover,.hut-menu a[aria-current] { background: #e4f7ef; }
+  .hut-menu .hut-tour { display:flex; align-items:center; gap:8px; padding:12px; margin:0; color:#08745d; background:none; border:0; border-radius:10px; font:inherit; text-align:left; cursor:pointer }
+  .hut-menu .hut-tour:hover { background:#e4f7ef } .hut-tour svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+
+  .hut-ready .hut-search,.hut-ready .hut-join { text-decoration:none; display:grid; place-items:center; flex:none }
+  .hut-ready .hut-search { width:37px; height:37px; border-radius:50%; background:white; color:#102c4f; border:1px solid #dce8e5 }
+  .hut-ready .hut-join { position:relative; overflow:hidden; color:white; background:#19af87; font:800 12px/1.45 Inter,sans-serif;
+    padding:12px 18px; border-radius:12px; box-shadow:0 8px 20px #19af872b }
+  .hut-ready .hut-join:hover { background:#08745d }
+  .hut-ready :focus-visible { outline:3px solid #f2bc52; outline-offset:3px }
+  body .pagenav,body .blogbar { top:77px }
+  html { scroll-padding-top:135px }
+  @media(max-width:1159px){
+    .masthead.hut-ready .sitenav { order:3; margin:0 }
+    .hut-ready .hut-search { margin-left:auto }
+    .hut-ready .hut-menu { inset-inline:0; width:auto }
+    .masthead.hut-ready .masthead-main { width:calc(100% - 40px) }
+  }
+  @media(max-width:730px){
+    .masthead.hut-ready .masthead-main { min-height:65px; gap:8px; width:calc(100% - 32px) }
+    .masthead .wordmark { font-size:13px; gap:7px }
+    .masthead .wordmark:before { width:36px; height:36px }
+    .masthead .wordmark small { font-size:9px }
+    .hut-ready .hut-search { display:none }
+    .hut-ready .hut-join { margin-left:auto; font-size:10px; padding:10px 9px }
+    .hut-ready .hut-menu a,.hut-menu .hut-tour { padding:12px 7px }
+    body .pagenav,body .blogbar { top:66px }
+  }
+  @media(max-width:375px){.hut-ready .hut-join { display:none }}
+}
+@media print { .hut-search,.hut-join,.hut-toggle,.skip { display:none } }

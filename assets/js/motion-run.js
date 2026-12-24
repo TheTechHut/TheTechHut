@@ -13,6 +13,7 @@
  *   7. A reading-progress bar on Daily Savannah and Reading List pages.
  */
 (function () {
+  function run() {
   var g = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText, Lenis = window.Lenis;
   var M = window.TTHMotion || { reveal: function () {} };
   if (!g || !ST) { M.reveal(); return; }
@@ -34,6 +35,7 @@
 
   /* 2. Hero ---------------------------------------------------------------- */
   var hero = document.querySelector('.front, header.hero, .pagehead, .art-hero');
+  if (hero && hero.hasAttribute('data-still')) hero = null;     // its text arrives later (prompts/p/): leave it alone
   function heroIn() {
     if (!hero || M.heroMotion === false) { M.reveal(); return; }   // phones: hero stays as painted (see motion.js)
     var h1 = hero.querySelector('h1');
@@ -57,6 +59,7 @@
     if (aside.length) tl.from(aside, { x: 24, autoAlpha: 0, duration: 0.8 }, 0.55);
     // one sweep of light across the emphasised words, e.g. "get it."
     $$('h1 em', hero).forEach(function (em) {
+      if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(em).color)) return;   // already a moving gradient (thh.css)
       em.classList.add('m-shine');
       g.fromTo(em, { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 1.6, ease: 'power2.inOut', delay: 1.0,
         onComplete: function () { em.classList.remove('m-shine'); } });
@@ -68,7 +71,7 @@
 
   /* 3. Scroll reveals ------------------------------------------------------ */
   var REVEAL = [
-    '.section-head', '.desk-col', '.feature > *', '.partners > *', '.card', '.cards > *',
+    '.section-head', '.v2p .head', '.v2-card', '[data-reveal]', '.facts > div', '.desk-col', '.feature > *', '.partners > *', '.card', '.cards > *',
     '.edition article.lead', '.edition .story', '.numbers .num', '.reading .pick', '.picks li',
     '.game', '.acard', '.index-list > li', '.callout', 'section .video', '.sitefoot-grid > *'
   ].join(',');
@@ -113,6 +116,11 @@
       scrollTrigger: { trigger: img.closest('figure, .pic') || img, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
+  /* 5b. The journey line draws itself as you scroll (apprenticeship) -------- */
+  $$('.v2p .journey').forEach(function (el) {
+    g.fromTo(el, { '--grow': 0 }, { '--grow': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 60%', scrub: 0.4 } });
+  });
+
   /* 6. Buttons lean towards the pointer ------------------------------------ */
   if (fine) {
     $$('.btn').forEach(function (b) {
@@ -146,4 +154,7 @@
       timer = setTimeout(function () { ST.refresh(); }, 200);
     }).observe(document.body);
   }
+  }
+  // With its files already cached this script can arrive before the page body has been read.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
