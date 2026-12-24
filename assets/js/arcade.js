@@ -162,7 +162,7 @@
   });
   var held = {}, padded = false;
   function pads(t) {
-    var list = navigator.getGamepads ? navigator.getGamepads() : [], p = null; for (var i = 0; i < list.length; i++) if (list[i] && list[i].connected) { p = list[i]; break; } if (!p) return; if (!padded) { padded = true; arc.classList.add('pad'); }
+    var list = navigator.getGamepads ? navigator.getGamepads() : [], p = null; for (var i = 0; i < list.length; i++) if (list[i] && list[i].connected) { p = list[i]; break; } if (!p || document.querySelector('dialog[open]')) return; if (!padded) { padded = true; arc.classList.add('pad'); }
     var b = function (n) { return p.buttons[n] && p.buttons[n].pressed; }, ax = p.axes[0] || 0, ay = p.axes[1] || 0;
     if (panelOn) { if (Math.abs(ay) > .25 || b(12) || b(13)) panel.scrollTop += (b(13) ? 1 : b(12) ? -1 : ay) * 11; var shut = b(1) || b(2); if (shut && !held.x) board(false); held.x = shut; return; }
     if (b(2) && !held.x) { held.x = 1; return board(true); } held.x = b(2);

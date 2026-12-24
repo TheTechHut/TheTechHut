@@ -111,7 +111,7 @@
     }
     for (const link of links) {
       if (link.pathname === '/jobs/') link.textContent = 'Opportunities';
-      if (link.pathname === '/blog/') link.textContent = 'Insights';
+      if (link.pathname === '/blog/') link.textContent = 'Blog';
       if (link.pathname === location.pathname.replace(/index\.html$/, '')) link.setAttribute('aria-current', 'page');
     }
     const join = bar.querySelector('.masthead-top a[href*="whatsapp.com"]');
@@ -124,6 +124,11 @@
     }
     const email = bar.querySelector('a[href^="mailto:"]');
     if (email) links.push(email.cloneNode(true));
+    const tour = document.createElement('button');       // the walkthrough, any time (assets/js/guide.js)
+    tour.type = 'button';
+    tour.className = 'hut-tour';
+    tour.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>Take the tour';
+    tour.addEventListener('click', () => { setOpen(false); document.dispatchEvent(new Event('tth:tour')); });
     function setOpen(open) {
       button.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
@@ -138,6 +143,7 @@
         else menu.append(link);
       }
       for (const link of links) if (!primary.includes(link.pathname)) menu.append(link);
+      menu.append(tour);
       button.classList.toggle('hut-current', !!menu.querySelector('[aria-current="page"]'));
     }
     layout();
@@ -222,61 +228,32 @@
   }
 })();
 
-// The blog's section bar drifts by like a marquee on phones, where it does not fit the screen. It is still an
-// ordinary scrolling row: a touch stops it, a swipe moves it by hand, and it sets off again a moment later.
+// Loaded only where they have something to do:
+//   blogbar.js  the blog's section bar: the newsletter sign-up, and the marquee on phones
+//   guide.js    the first-visit walkthrough and the WhatsApp card. Someone who has taken (or turned down) the tour and
+//               has finished with the card never downloads it again, unless they press "Take the tour" in the menu.
 (function () {
-  const phone = matchMedia('(max-width: 767px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const SPEED = 32, REST = 2500;                       // pixels a second; the wait after a touch, in ms
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
+  function add(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    document.head.appendChild(s);
+  }
+  const guide = () => add('/assets/js/guide.js?v=1');
+  document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
+    const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
+    if (!a || /[?&]show=/.test(location.search)) return;
+    const card = read('tthWa'); card.off = 1;
+    try { localStorage.setItem('tthWa', JSON.stringify(card)); } catch (err) { /* private mode */ }
+  }, true);
+  document.addEventListener('tth:tour', () => { if (!window.TTHGuide) { window.TTHTourAsked = true; guide(); } });
   function start() {
-    const row = document.querySelector('.blogbar .wrap');
-    if (!row) return;
-    let copies = [], lap = 0, at = 0, last = 0, frame = 0, wait = 0, holding = false, seen = true;
-    function run() { return copies.length && seen && !holding && !document.hidden; }
-    function tick(now) {
-      frame = 0;
-      if (!run()) return;
-      if (now < wait) { last = now; at = row.scrollLeft; frame = requestAnimationFrame(tick); return; }
-      at += Math.min(now - last, 50) / 1000 * SPEED; last = now;
-      while (lap && at >= lap) at -= lap;
-      row.scrollLeft = at;
-      frame = requestAnimationFrame(tick);
-    }
-    function go(rest) {
-      at = row.scrollLeft; if (lap && at >= lap) { at -= lap; row.scrollLeft = at; }
-      last = performance.now(); wait = Math.max(wait, last + rest);
-      if (!frame && run()) frame = requestAnimationFrame(tick);
-    }
-    function measure() {                               // from any item on show to its copy (the blog home hides the first)
-      const n = copies.length, i = copies.findIndex(c => c.offsetWidth);
-      lap = i < 0 ? 0 : copies[i].offsetLeft - row.children[row.children.length - 2 * n + i].offsetLeft;
-    }
-    function set() {
-      const want = phone.matches && !calm.matches;
-      if (!want && copies.length) { copies.forEach(c => c.remove()); copies = []; lap = 0; row.scrollLeft = 0; row.classList.remove('drifts'); }
-      if (want && !copies.length && row.scrollWidth > row.clientWidth + 4) {
-        const items = Array.from(row.children);
-        copies = items.map(el => {                     // a second set, so the row never runs out; for eyes only
-          const c = el.cloneNode(true);
-          c.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-current');
-          if (c.tagName === 'A') c.tabIndex = -1;
-          return row.appendChild(c);
-        });
-        row.classList.add('drifts');
-        measure();
-        go(1500);
-      } else if (copies.length) measure();
-    }
-    const hold = () => { holding = true; }, free = () => { if (holding) { holding = false; wait = 0; go(REST); } };
-    row.addEventListener('touchstart', hold, { passive: true });
-    row.addEventListener('touchend', free, { passive: true });
-    row.addEventListener('touchcancel', free, { passive: true });
-    row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hold(); });
-    row.addEventListener('focusout', free);
-    document.addEventListener('visibilitychange', () => go(0));
-    if ('IntersectionObserver' in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; go(0); }).observe(row);
-    phone.addEventListener('change', set); calm.addEventListener('change', set);
-    set();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+    if (document.querySelector('.blogbar')) add('/assets/js/blogbar.js?v=1');
+    if (!document.querySelector('.masthead')) return;                    // the game player and other pages without the menu
+    const seen = read('tthGuide'), card = read('tthWa'), kind = document.querySelector('.arc') ? 'arcade' : 'site';
+    if (seen[kind] && card.off && !/[?&]show=/.test(location.search)) return;
+    const later = () => (window.requestIdleCallback || setTimeout)(guide, { timeout: 2500 });
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
