@@ -67,6 +67,8 @@ Safaricom's notice was explicit that this table ended on **31 October 2026**, an
 - **Billing customers with account numbers (school fees, rent, utilities):** PayBill, where you choose who pays the fee.
 - **Paying suppliers often:** a Business Till, now that moving money out costs half as much.
 
+If your customers order in a WhatsApp chat, Aisha, the assistant The Tech Hut builds, has a guide to [taking M-Pesa payments on WhatsApp](https://aisha.thetechhut.co/blog/whatsapp-bot-mpesa-payments). It covers sharing a till number as well as payment links.
+
 ## How to check what you pay
 
 1. Look at the **confirmation SMS** for each transaction: it shows the charge.

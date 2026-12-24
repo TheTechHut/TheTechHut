@@ -43,6 +43,8 @@ Techweez found **no clear evidence** that large numbers of people are deleting u
 
 **For Kenyan businesses** that sell on WhatsApp: when customers use usernames, matching chats to customer records gets harder if you relied on numbers. Meta's answer is **Business-scoped User IDs**, which identify customers to your business account. You still have **no phone number** for SMS or calls unless the customer shares one, so ask for it when you need it (for delivery, for example).
 
+Aisha, the WhatsApp sales assistant The Tech Hut builds, asks for quantity and delivery details in the chat: see [how it takes an order on WhatsApp](https://aisha.thetechhut.co/whatsapp-order-bot).
+
 ## How to change settings
 
 The exact menu names may vary by app version:

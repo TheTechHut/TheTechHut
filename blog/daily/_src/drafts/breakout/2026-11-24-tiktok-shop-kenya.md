@@ -41,6 +41,8 @@ You can already sell through TikTok in Kenya without TikTok Shop:
 - **Take payment by M-PESA** (a Till or Paybill looks more trustworthy than a personal number) and confirm before you ship.
 - **Use the TikTok Creator Rewards or brand deals**, if you qualify, as another income stream.
 
+If buyers pay you from a WhatsApp chat, compare [the ways to get paid by M-Pesa on WhatsApp](https://aisha.thetechhut.co/blog/whatsapp-bot-mpesa-payments), from a till number to a payment link. The guide is by Aisha, the WhatsApp assistant The Tech Hut builds.
+
 Keep records of sales: income from selling on social media is **taxable**, like any other business income.
 
 ## Preparing for a launch

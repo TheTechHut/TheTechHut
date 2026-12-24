@@ -50,6 +50,8 @@ Only register through official ICC or TikTok pages; ignore anyone asking for pay
 - **Track what sells** and make more of that.
 - **Keep your promises** on delivery times; reviews travel fast.
 
+When those messages reach your WhatsApp, Aisha, which The Tech Hut builds, can send [automatic replies with your own prices, stock and delivery costs](https://aisha.thetechhut.co/whatsapp-auto-reply).
+
 ## Quick answers
 
 **Is the TikTok and ICC course free?** Yes. The online course is free and takes four to five hours, with a certificate.
