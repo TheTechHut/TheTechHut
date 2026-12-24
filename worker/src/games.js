@@ -5,7 +5,7 @@
  * One Durable Object (GameStats, named "games") holds everything, so every
  * visitor sees the same numbers wherever Cloudflare serves them from.
  *
- *   POST /games/ping   { sid, visit?, slug?, pid?, sig?, name? } -> { live, visits, me?, nameOk? }
+ *   POST /games/ping   { sid, visit?, slug?, pid?, sig?, name?, claim? } -> { live, visits, me?, guest?, claimed?, nameOk? }
  *   POST /games/leave  { sid }                                   -> { live, visits }
  *   GET  /games/board                                            -> this month's and all-time leaderboards
  *   POST /games/login  { credential }                            -> { pid, sig, name }  (Sign in with Google)
@@ -25,6 +25,13 @@
  *   random player id is kept in their browser) or signs in with Google. For
  *   Google players we keep a scrambled id derived from Google's account id,
  *   never the email or name, and show a tick next to the nickname they chose.
+ *
+ * Playing first, joining after
+ *   Time played without a name is kept for a day under the random tab id
+ *   (gt:<tab id>: seconds per game, and when), so that whoever is in that tab
+ *   can put it on the boards by joining: their first named ping says claim.
+ *   It is the time this object counted itself, it can be claimed once, and the
+ *   part that overlaps time the player already has is not counted again.
  *
  * What is stored
  *   Visit total; per game: play time and plays (this month and all time); per
@@ -52,6 +59,8 @@ const VISITS_PER_IP_PER_HOUR = 30;
 const ACCRUING_TABS_PER_IP = 6;
 const MAX_LIVE = 50000;
 const TOP_SESSIONS = 10;
+export const GUEST_MS = 24 * HOUR;              // how long time played without a name can still be claimed
+export const GUEST_MIN = 60;                    // seconds: less than this is not worth offering
 const SLUGS = new Set(GAME_SLUGS);
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 // New games reach the boards without a Worker redeploy: an unknown slug makes the
@@ -117,6 +126,8 @@ export class GameStats {
     this.sessions = new Map();  // "sid|slug" -> { pid, n, v, slug, s }
     this.tabRec = new Map();    // sid -> { w: month, played: [slug], sess: { slug: secs } }, mirrored to s:<sid>
     this.dead = new Set();      // s:<sid> keys to delete
+    this.bank = new Map();      // sid -> guest time from a closed tab, on its way to gt:<sid>
+    this.sweptAt = 0;           // last time old gt: records were cleared
     this.restored = false;
     this.visits = null;
     this.month = null;
@@ -178,10 +189,10 @@ export class GameStats {
     const rows = await this.state.storage.list({ prefix: 's:' });
     for (const [k, v] of rows) {
       const sid = k.slice(2);
-      if (!v || now - v.t > LIVE_MS) { this.dead.add(k); continue; }
+      if (!v || now - v.t > LIVE_MS) { if (v && v.gt) this.keepGuest(sid, v.gt); this.dead.add(k); continue; }
       this.seen.set(sid, { t: v.t, slug: v.slug, ip: v.ip, pid: v.pid });
       if (v.w !== this.month) continue;                // a tab left over from last month
-      const rec = { w: v.w, played: v.played || [], sess: v.sess || {} };
+      const rec = { w: v.w, played: v.played || [], sess: v.sess || {}, gt: v.gt || null };
       this.tabRec.set(sid, rec);
       for (const g of rec.played) this.played.add(sid + '|' + g);
       for (const [g, secs] of Object.entries(rec.sess)) this.sessions.set(sid + '|' + g, { s: secs, slug: g, pid: v.pid, n: v.n, v: v.vv });
@@ -201,6 +212,7 @@ export class GameStats {
     this.pm = new Map();
     const rows = await st.list({ prefix: 'pm:' + m + ':' });
     for (const [k, v] of rows) { const id = k.slice(('pm:' + m + ':').length); v.id = id; this.pm.set(id, v); }
+    for (const [sid, rec] of this.tabRec) if (rec.gt) this.keepGuest(sid, rec.gt);
     this.sessions.clear(); this.played.clear(); this.tabRec.clear();
   }
 
@@ -223,6 +235,10 @@ export class GameStats {
       const part = {}; for (const k of keys.slice(i, i + 128)) part[k] = puts[k];
       await st.put(part);
     }
+    for (const [sid, g] of [...this.bank]) {
+      this.bank.delete(sid);
+      await st.put('gt:' + sid, this.addGuest(await st.get('gt:' + sid), g));
+    }
     if (this.dead.size) {
       const gone = [...this.dead]; this.dead.clear();
       for (let i = 0; i < gone.length; i += 128) await st.delete(gone.slice(i, i + 128));
@@ -238,15 +254,83 @@ export class GameStats {
     this.dead.delete('s:' + sid);
     await this.state.storage.put('s:' + sid, {
       t: s.t, slug: s.slug, ip: s.ip, pid: s.pid, w: this.month,
-      n: sess && sess.n, vv: sess && sess.v, played: rec.played || [], sess: rec.sess || {},
+      n: sess && sess.n, vv: sess && sess.v, played: rec.played || [], sess: rec.sess || {}, gt: rec.gt || null,
     });
   }
 
   // Writes no longer wait for an alarm; one left over from the first version just flushes.
   async alarm() { await this.flush(); }
 
+  /* ---- time played before joining: { a: from, t: to, w: month, g: { slug: secs } } ---- */
+  addGuest(x, y) {
+    if (!x) return y;
+    const g = { ...x.g };
+    for (const [k, s] of Object.entries(y.g)) g[k] = r1((g[k] || 0) + s);
+    return { a: Math.min(x.a, y.a), t: Math.max(x.t, y.t), w: y.w, g };
+  }
+  keepGuest(sid, gt) { this.bank.set(sid, this.addGuest(this.bank.get(sid), gt)); }
+
+  /** Everything this tab has played without a name in the last day, closed or still running. */
+  async guestOf(sid, now) {
+    let g = await this.state.storage.get('gt:' + sid);
+    if (g && now - g.t > GUEST_MS) g = null;
+    if (this.bank.has(sid)) g = this.addGuest(g, this.bank.get(sid));
+    const rec = this.tabRec.get(sid);
+    if (rec && rec.gt) g = this.addGuest(g, rec.gt);
+    return g || null;
+  }
+
+  /** Put that time on the boards under the player who just joined. Returns the seconds added. */
+  async claim(sid, who, now) {
+    const gt = await this.guestOf(sid, now);
+    if (!gt) return 0;
+    this.bank.delete(sid);
+    const rec = this.tabRec.get(sid); if (rec) rec.gt = null;
+    await this.state.storage.delete('gt:' + sid);
+    const total = Object.values(gt.g).reduce((x, y) => x + y, 0);
+    const from = Math.max(gt.a, this.pidLast.get(who.pid) || 0);           // not what they already have
+    const share = total ? Math.min(1, Math.max(0, (gt.t - from) / 1000) / total) : 0;
+    if (total * share < 1) return 0;
+    const blank = { id: who.pid, n: who.name, v: who.v, s: 0, g: {}, b: 0 };
+    const p = this.pm.get(who.pid) || { ...blank, d: [] }, a = this.pa.get(who.pid) || { ...blank, g: {}, dn: 0, ld: '' };
+    const same = gt.w === this.month;                                       // last month's time is for all time only
+    for (const x of same ? [p, a] : [a]) {
+      x.n = who.name; x.v = who.v; x.id = who.pid; x.l = Math.max(x.l || 0, gt.t);
+      for (const [slug, secs] of Object.entries(gt.g)) { const s = r1(secs * share); x.s = r1(x.s + s); x.g[slug] = r1((x.g[slug] || 0) + s); x.b = Math.max(x.b || 0, s); }
+    }
+    for (const [slug, secs] of Object.entries(gt.g)) {
+      const sess = { s: r1(secs * share), slug, pid: who.pid, n: who.name, v: who.v };
+      if (same) this.updateTop('top', sid + '|' + slug, sess);
+      this.updateTop('topA', sid + '|' + slug, sess);
+    }
+    const day = dayOfMonth(gt.t), dk = dayKey(gt.t);
+    if (same && !p.d.includes(day)) p.d.push(day);
+    if (dk > (a.ld || '')) { a.ld = dk; a.dn = (a.dn || 0) + 1; }
+    if (same) this.pm.set(who.pid, p);
+    this.pa.set(who.pid, a);
+    this.pidLast.set(who.pid, Math.max(this.pidLast.get(who.pid) || 0, gt.t));
+    this.markDirty(null, who.pid);
+    return Math.round(total * share);
+  }
+
+  /** Guest time nobody claimed is deleted after a day (looked at once an hour). */
+  async sweepGuests(now) {
+    if (now - this.sweptAt < HOUR) return;
+    this.sweptAt = now;
+    const old = [];
+    for (const [k, g] of await this.state.storage.list({ prefix: 'gt:' })) if (!g || now - g.t > GUEST_MS) old.push(k);
+    for (let i = 0; i < old.length; i += 128) await this.state.storage.delete(old.slice(i, i + 128));
+  }
+
+  /** A tab has gone: what it played without a name stays claimable for a day. */
+  closeTab(sid) {
+    const rec = this.tabRec.get(sid);
+    if (rec && rec.gt) this.keepGuest(sid, rec.gt);
+    this.tabRec.delete(sid); this.dead.add('s:' + sid);
+  }
+
   prune(now) {
-    for (const [sid, s] of this.seen) if (now - s.t > LIVE_MS) { this.seen.delete(sid); this.tabRec.delete(sid); this.dead.add('s:' + sid); }
+    for (const [sid, s] of this.seen) if (now - s.t > LIVE_MS) { this.seen.delete(sid); this.closeTab(sid); }
     if (this.perIp.size > 10000) for (const [ip, w] of this.perIp) if (now - w.start > HOUR) this.perIp.delete(ip);
     if (this.counted.size > 100000) this.counted.clear();
     if (this.played.size > 100000) this.played.clear();
@@ -328,6 +412,10 @@ export class GameStats {
     this.updateTop('top', key, sess);
     this.updateTop('topA', key, sess);
 
+    if (!who) {
+      const g = rec.gt || (rec.gt = { a: now - dt * 1000, t: now, w: this.month, g: {} });
+      g.t = now; g.w = this.month; g.g[slug] = r1((g.g[slug] || 0) + dt);
+    }
     if (who) {
       const pdt = Math.min(dt, (now - (this.pidLast.get(who.pid) || 0)) / 1000);   // many tabs count once
       this.pidLast.set(who.pid, now);
@@ -394,7 +482,7 @@ export class GameStats {
     let list = this[which];
     const i = list.findIndex(t => t.k === id);
     const row = { k: id, p: sess.pid, n: sess.n, v: !!sess.v, slug: sess.slug, s: r1(sess.s) };
-    if (i >= 0) list[i] = row;
+    if (i >= 0) { if (list[i].p === row.p && list[i].s > row.s) return; list[i] = row; }      // a later, shorter sitting in the same tab
     else if (list.length < TOP_SESSIONS || row.s > list[list.length - 1].s) list.push(row);
     else return;
     list.sort((a, b) => b.s - a.s);
@@ -415,7 +503,13 @@ export class GameStats {
       .sort((a, b) => b.secs - a.secs || b.plays - a.plays);
     const allTime = Object.entries(this.ga).map(([slug, g]) => ({ slug, secs: Math.round(g.s), plays: g.p, live: live[slug] || 0 }))
       .sort((a, b) => b.secs - a.secs || b.plays - a.plays).slice(0, 20);
-    return { month: this.month, week: this.month, live: this.seen.size, visits: this.visits, liveBySlug: live,
+    // Who has played each game the most, for the line on that game's screen.
+    const leaders = map => {
+      const out = {};
+      for (const p of map.values()) for (const [slug, s] of Object.entries(p.g)) if (s >= 60 && (!out[slug] || s > out[slug].secs)) out[slug] = { name: p.n, verified: !!p.v, secs: Math.round(s) };
+      return out;
+    };
+    return { leaders: leaders(this.pm), leadersAll: leaders(this.pa), month: this.month, week: this.month, live: this.seen.size, visits: this.visits, liveBySlug: live,
              games, players: players(this.pm), sessions: sessions(this.top),
              allTime, playersAll: players(this.pa), sessionsAll: sessions(this.topA) };
   }
@@ -456,7 +550,7 @@ export class GameStats {
     if (op === 'rename') { await this.rename(b.pid, b.name); return Response.json({ ok: true }); }
     if (op === 'merge') return Response.json({ name: await this.merge(b.from, b.to, b.name) });
     if (op === 'leave') {
-      this.seen.delete(sid); this.tabRec.delete(sid); this.dead.add('s:' + sid);
+      this.seen.delete(sid); this.closeTab(sid);
     } else if (op === 'ping' && sid) {
       if (b.visit && !this.counted.has(sid)) {
         let w = this.perIp.get(b.ip || '');
@@ -466,14 +560,21 @@ export class GameStats {
       }
       const slug = (await this.knows(b.slug, now)) ? b.slug : null;
       const who = b.who || null;
+      if (who && b.claim) { const s = await this.claim(sid, who, now); if (s) out.claimed = s; }
       if (slug) this.credit(now, sid, slug, b.ip || '', who);
       if (this.seen.has(sid) || this.seen.size < MAX_LIVE) this.seen.set(sid, { t: now, slug, ip: b.ip || '', pid: who && who.pid });
       if (who) out.me = this.me(who.pid) || { name: who.name, verified: !!who.v, secs: 0, games: 0, best: 0, days: 0, rank: null, players: this.pm.size, played: [],
                                               all: { secs: 0, games: 0, best: 0, days: 0, rank: null, players: this.pa.size } };
+      if (!who && !slug) {                                       // back from a game: is there time to offer?
+        const g = await this.guestOf(sid, now), rows = g ? Object.entries(g.g).sort((x, y) => y[1] - x[1]) : [];
+        const secs = Math.round(rows.reduce((x, y) => x + y[1], 0));
+        if (secs >= GUEST_MIN) out.guest = { secs, slug: rows[0][0], games: rows.length };
+      }
       if (slug) out.playing = this.liveBySlug()[slug] || 1;
       await this.saveTab(sid);
     }
     this.prune(now);
+    await this.sweepGuests(now);
     await this.flush();
     return Response.json({ live: this.seen.size, visits: this.visits, ...out });
   }
@@ -593,7 +694,7 @@ export async function handleGames(req, env, url, origin, { json, allowedOrigins 
   const slug = typeof body.slug === 'string' ? body.slug : null;
   const r = await stubOf(env).fetch('https://game-stats/' + op, {
     method: 'POST',
-    body: JSON.stringify({ op, sid, visit: body.visit === true, slug, who: id.who, ip: req.headers.get('CF-Connecting-IP') || '' }),
+    body: JSON.stringify({ op, sid, visit: body.visit === true, claim: body.claim === true, slug, who: id.who, ip: req.headers.get('CF-Connecting-IP') || '' }),
   });
   const data = await r.json();
   if (id.nameOk === false) data.nameOk = false;

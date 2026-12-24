@@ -9,6 +9,8 @@
  * They stay hidden until the first answer, so if the Worker is down the page
  * simply doesn't show them.
  *
+ * Playing without joining: the Worker keeps that tab's time for a day, and joining adds it (see guest below).
+ *
  * Sent: a random tab id (sessionStorage), the game being played, and, only
  * if the visitor joined the leaderboard, their player id and nickname
  * (localStorage). window.TTHArcade lets the directory manage that player.
@@ -41,6 +43,9 @@
   var firstVisit = true;
   try { firstVisit = !sessionStorage.getItem('tthGamesVisit'); } catch (e) {}
   var last = null, listeners = [];
+  // Time this tab played before joining, as the Worker counted it: { secs, slug, games }. The first named ping claims it.
+  var guest = null; try { guest = JSON.parse(sessionStorage.getItem('tthGuest') || 'null'); } catch (e) {}
+  function setGuest(g) { guest = g || null; try { if (g) sessionStorage.setItem('tthGuest', JSON.stringify(g)); else sessionStorage.removeItem('tthGuest'); } catch (e) {} }
   var nf = function (n) { try { return Number(n).toLocaleString('en-KE'); } catch (e) { return String(n); } };
 
   function show(d) {
@@ -69,11 +74,12 @@
     var body = { sid: sid };
     if (firstVisit) body.visit = true;
     if (slug) body.slug = slug;
-    if (player) { body.pid = player.pid; body.name = player.name; if (player.sig) body.sig = player.sig; }
+    if (player) { body.pid = player.pid; body.name = player.name; if (player.sig) body.sig = player.sig; if (guest) body.claim = true; }
     return post('/games/ping', body).then(function (d) {
       if (!d || d._status !== 200) return null;
       if (firstVisit) { firstVisit = false; try { sessionStorage.setItem('tthGamesVisit', '1'); } catch (e) {} }
       show(d);
+      if (body.claim && d.nameOk !== false && !d.badId) setGuest(null); else if (!body.pid && !slug) setGuest(d.guest);
       if (d.nameOk !== false) emit(d);
       return d;
     }).catch(function () { return null; });
@@ -89,6 +95,7 @@
     api: API,
     player: function () { return player; },
     last: function () { return last; },
+    guest: function () { return player ? null : guest; },
     onUpdate: function (fn) { listeners.push(fn); if (last) fn(last, player); },
     // Join with a nickname: a random id kept in this browser, no account.
     setNickname: function (name) {
@@ -121,6 +128,7 @@
   ping();
   setInterval(ping, EVERY);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) ping(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) ping(); });      // back from a game to a page the browser kept
   window.addEventListener('pagehide', function () {
     try { navigator.sendBeacon(API + '/games/leave', JSON.stringify({ sid: sid })); } catch (e) {}
   });
