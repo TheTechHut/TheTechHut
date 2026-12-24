@@ -25,7 +25,7 @@
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && j.error === 'signin') { forget(); throw new Error('Your sign-in has ended. Sign in again.'); }
-        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.field = j.field; throw e; }
+        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.field = j.field; e.emailDown = !!j.emailDown; throw e; }
         return j;
       });
     }, function () { throw new Error('Could not reach the server. Check your connection.'); });
@@ -83,7 +83,7 @@
   function build() {
     dlg = document.createElement('dialog'); dlg.className = 'acc-dlg'; dlg.setAttribute('aria-labelledby', 'accTitle');
     dlg.innerHTML = '<button class="acc-x" type="button" aria-label="Close">&times;</button><p class="acc-kick">Your Tech Hut account</p><h2 id="accTitle">Sign in or join</h2><p class="acc-why"></p><ul class="acc-get"><li>Jobs that fit your field, level and location</li><li>Saved roles on every device</li><li>Your name on the arcade leaderboard</li></ul>' +
-      '<div class="acc-google"></div><div class="acc-or"><span>or use your email</span></div>' +
+      '<div class="acc-google"></div><p class="acc-paused" hidden>Email sign-in is paused while our email service is down. It comes back by itself. Already joined? Use the Google account with the same address.</p><div class="acc-or"><span>or use your email</span></div>' +
       '<form novalidate><label for="accEmail">Email</label><input id="accEmail" type="email" name="email" autocomplete="email" placeholder="you@email.com" required>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="acc-hp"><button class="btn buy" type="submit">Email me a sign-in link</button></form>' +
       '<p class="acc-msg" role="status"></p><p class="acc-fine">No password. New here? This creates your account. <a href="/data_privacy_policy/#account">How we use your data</a>.</p>';
@@ -98,7 +98,7 @@
       b.disabled = true; b.textContent = 'Sending…'; say('');
       post('login', { email: email, website: f.website.value, next: opts.next || here() })
         .then(function () { b.textContent = 'Link sent'; say('Check your inbox. We sent a link to ' + email + '. It works once, for 20 minutes. Check spam if you do not see it.', true); })
-        .catch(function (x) { b.disabled = false; b.textContent = 'Email me a sign-in link'; say(x.message); });
+        .catch(function (x) { b.disabled = false; b.textContent = 'Email me a sign-in link'; say(x.message); if (x.emailDown && window.google) { say(''); emailOff(true); } });
     });
   }
   function say(t, ok) { var m = dlg.querySelector('.acc-msg'); m.textContent = t; m.className = 'acc-msg' + (t ? (ok ? ' ok' : ' bad') : ''); }
@@ -109,7 +109,21 @@
     var b = dlg.querySelector('form button'); b.disabled = false; b.textContent = 'Email me a sign-in link';
     dlg.querySelector('.acc-why').textContent = opts.why || WHY; say('');
     if (!dlg.open) dlg.showModal();
-    google();
+    google(); ways();
+  }
+  // While Brevo is down the Worker turns email sign-in off, and this window offers Google alone.
+  var off = false, blocked = false;
+  function emailOff(x) {
+    off = x;
+    dlg.querySelector('form').hidden = x; dlg.querySelector('.acc-paused').hidden = !x;
+    dlg.querySelector('.acc-or').hidden = x || dlg.querySelector('.acc-google').hidden;
+    if (x && blocked) say(NO_GOOGLE);
+  }
+  var NO_GOOGLE = 'Google did not load. Check your connection or ad blocker, then open this window again.';
+  function ways() {
+    fetch(API + 'ways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && typeof j.email === 'boolean') emailOff(!j.email); }).catch(function () {});      // no answer: leave it as it is
   }
   function google() {
     var box = dlg.querySelector('.acc-google'), or = dlg.querySelector('.acc-or');
@@ -124,12 +138,13 @@
       } });
       box.innerHTML = '';
       window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(340, box.clientWidth || 300) });
-      box.hidden = or.hidden = false;
+      box.hidden = false; or.hidden = off;
     }
     if (window.google && window.google.accounts) { draw(); return; }
     box.hidden = or.hidden = true;                        // email alone until Google's button is ready
     if (document.getElementById('gsi')) return;
-    var s = document.createElement('script'); s.id = 'gsi'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw;
+    var s = document.createElement('script'); s.id = 'gsi'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = function () { blocked = false; draw(); };
+    s.onerror = function () { s.remove(); blocked = true; if (off) say(NO_GOOGLE); };
     document.head.appendChild(s);
   }
   // Signed in: every part of the page starts again knowing who this is.

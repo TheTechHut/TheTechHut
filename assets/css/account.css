@@ -20,6 +20,7 @@
 .acc-dlg .acc-x { position:absolute; top:10px; right:12px; width:44px; height:44px; border:0; background:none; font-size:26px; line-height:1; color:#102c4f; cursor:pointer }
 .acc-get { list-style:none; margin:-8px 0 20px; padding:0; display:grid; gap:7px } .acc-get li { position:relative; margin:0; padding-left:28px; color:#102c4f; font-weight:600; font-size:14.500px }
 .acc-get li:before { content:""; position:absolute; left:4px; top:5px; width:6px; height:11px; border:solid #0c7d62; border-width:0 2.500px 2.500px 0; transform:rotate(42deg) }
+.acc-dlg .acc-paused { margin:16px 0 0; padding:12px 14px; border-radius:12px; background:#fff4dc; color:#5c4100; font-size:14px; line-height:1.5 } .acc-paused[hidden], .acc-dlg form[hidden] { display:none }
 .acc-google { min-height:44px; display:grid; justify-items:center } .acc-google[hidden], .acc-or[hidden] { display:none }
 .acc-or { display:flex; align-items:center; gap:12px; margin:16px 0; font-size:13px } .acc-or:before, .acc-or:after { content:""; flex:1; height:1px; background:#dce8e5 }
 .acc-dlg label { display:block; font-weight:700; color:#102c4f; font-size:14px; margin-bottom:6px }

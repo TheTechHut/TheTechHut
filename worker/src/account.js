@@ -20,6 +20,7 @@
  *   g:<hash>   uid      a Google account number, scrambled with MARKET_SECRET
  *
  * Routes (POST, JSON, `session` in the body unless noted):
+ *   /account/ways     {}                           -> { email, google }  how people can sign in right now: no email while Brevo is down
  *   /account/login    { email, next, website }     -> { ok }             email a link back to `next`
  *   /account/google   { credential, next }         -> { session, user } | { check: true } (link emailed)
  *   /account/session  { t }                        -> { session, user }  swap a link
@@ -36,6 +37,7 @@
 import { sign, unsign, meView, nameFromEmail, call, session, brevo, promptPath, LINK_TTL, SESSION_TTL } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { cleanName, verifyGoogleToken, hmac, stubOf, googlePid } from './games.js';
+import { mailUp, PAUSED } from './mailstate.js';
 import M from '../../assets/js/match.js';
 
 const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co';
@@ -248,13 +250,15 @@ async function everything(env, r) {
 
 async function mailLink(env, email, next, ip, g) {
   if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return { status: 503, error: 'Sign-in emails are switching on. Try again soon.' };
+  if (!(await mailUp(env))) return { status: 503, down: true, error: g   // g: Google signed them in, but this address needs a link first
+    ? 'We confirm this address by email the first time, and the service that sends our emails is down. Use a Gmail or Google Workspace account, or try again later.' : PAUSED };
   const lim = await guard(env, { op: 'hit', keys: [                              // shared with the marketplace's own limits
     { k: 'mlb:' + ip, limit: LIMITS.ipBurst.limit, window: LIMITS.ipBurst.window },
     { k: 'mle:' + (await sha256Hex(email)), limit: LIMITS.emailDay.limit, window: LIMITS.emailDay.window }] });
   if (lim && lim.ok === false) return { status: 429, error: 'Too many sign-in emails. Wait a few minutes and try again.' };
   if (!(await emailDomainOk(email))) return { status: 400, error: 'That email address cannot receive mail. Check the part after the @.' };
   const t = await sign({ k: 'l', a: 1, e: email, n: rid(16), x: Date.now() + LINK_TTL, ...(g ? { g } : {}) }, env.MARKET_SECRET);
-  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
+  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, down: true, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
 }
 async function opened(env, r, now) {
   if (r.welcome && (await brevo(env, r.user.email, accountWelcome(r.user), 'account-welcome'))) await call(env, { op: 'welcomed', uid: r.user.id });
@@ -277,12 +281,15 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
   const b = (await req.json().catch(() => null)) || {};
   const ip = req.headers.get('CF-Connecting-IP') || '';
 
+  // Asked each time the sign-in window opens. Without Google set up, email is the only way in, so it is never hidden.
+  if (route === 'ways') return json({ email: !env.GOOGLE_CLIENT_ID || (await mailUp(env, now)), google: !!env.GOOGLE_CLIENT_ID }, 200, origin);
+
   if (route === 'login') {
     if (typeof b.website === 'string' && b.website.trim()) return json({ ok: true }, 200, origin);   // honeypot
     const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: 'Enter a valid email address.' }, 400, origin);
     const r = await mailLink(env, email, b.next, ip);
-    return r.ok ? json({ ok: true }, 200, origin) : json({ error: r.error }, r.status, origin);
+    return r.ok ? json({ ok: true }, 200, origin) : json({ error: r.error, ...(r.down ? { emailDown: true } : {}) }, r.status, origin);
   }
 
   if (route === 'google') {

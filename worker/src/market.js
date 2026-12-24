@@ -54,6 +54,7 @@
  */
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { accountOp, enter } from './account.js';
+import { mailUp, noteMail, PAUSED } from './mailstate.js';
 
 const SITE = 'https://thetechhut.co';
 /** The prompt's own page. The slug is only for people and search engines; the page reads the id. */
@@ -665,6 +666,7 @@ export async function handleMarket(req, env, url, origin, deps) {
     const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: 'Enter a valid email address.' }, 400, origin);
     if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return json({ error: 'Sign-in emails are switching on. Try again soon.' }, 503, origin);
+    if (!(await mailUp(env, now))) return json({ error: PAUSED, emailDown: true }, 503, origin);
     const g = await guard(env, { op: 'hit', keys: [
       { k: 'mlb:' + ip, limit: LIMITS.ipBurst.limit, window: LIMITS.ipBurst.window },
       { k: 'mle:' + (await sha256Hex(email)), limit: LIMITS.emailDay.limit, window: LIMITS.emailDay.window },
@@ -675,12 +677,7 @@ export async function handleMarket(req, env, url, origin, deps) {
     // Send them back to the page they signed in from (a prompt's own page), never off the marketplace.
     const next = typeof b.next === 'string' && /^\/prompts\/(p\/[a-z0-9]{6,20}\/([a-z0-9-]{1,60}\/)?)?$/.test(b.next) ? b.next : '/prompts/';
     const mail = loginEmail(SITE + next + '#login=' + t);
-    const r = await fetch(BREVO + '/smtp/email', {
-      method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: env.BREVO_SENDER_NAME || 'The Tech Hut', email: env.BREVO_SENDER_EMAIL }, to: [{ email }],
-        subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: ['market-login'] }),
-    });
-    if (!r.ok) return json({ error: 'Could not send the email. Try again in a minute.' }, 502, origin);
+    if (!(await brevo(env, email, mail, 'market-login'))) return json({ error: 'Could not send the email. Try again in a minute, or continue with Google.' }, 502, origin);
     return json({ ok: true }, 200, origin);
   }
 
@@ -846,8 +843,9 @@ export async function brevo(env, to, mail, tag, headers) {
       body: JSON.stringify({ sender: { name: env.BREVO_SENDER_NAME || 'The Tech Hut', email: env.BREVO_SENDER_EMAIL }, to: [{ email: to }],
         replyTo: { email: 'info@thetechhut.co' }, subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: [tag], ...(headers ? { headers } : {}) }),
     });
+    await noteMail(env, r.status);
     return r.ok;
-  } catch (e) { return false; }
+  } catch (e) { await noteMail(env, 0); return false; }
 }
 
 /** Congratulates the seller on a sale; like mailPrompt, once per purchase, retried until it works. */
