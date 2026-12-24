@@ -53,7 +53,7 @@ FONTS = ('  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">\n'
          '  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n'
          '  <script src="/assets/js/motion.js?v=11"></script>\n'
-         '  <link rel="stylesheet" href="/assets/css/blog.css?v=6">')
+         '  <link rel="stylesheet" href="/assets/css/blog.css?v=7">')
 ICONS = ('  <link rel="icon" href="/favicon.ico" sizes="any">\n'
          '  <link rel="icon" href="/assets/img/favicon-192.png" type="image/png" sizes="192x192">\n'
          '  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">')
@@ -260,7 +260,7 @@ def main():
 <main id="main">
   <div class="wrap feedwrap">
     <section id="latest" aria-labelledby="all-h">
-      <div class="feedhead"><h2 id="all-h">The Reading List</h2><span class="filter">{len(issues)} list{'s' if len(issues) != 1 else ''}</span></div>
+      <div class="feedhead"><h1 id="all-h">The Reading List</h1><span class="filter">{len(issues)} list{'s' if len(issues) != 1 else ''}</span></div>
       <p class="lede">Every week, a handful of developer articles worth your time, picked for developers in Kenya. Every link goes to the original author.</p>
       <ul class="river">
 {chr(10).join(row(d) for d in issues)}
@@ -271,7 +271,7 @@ def main():
         <h2>From the blog</h2>
         <ul>
           <li><a href="/blog/daily/">The Daily Savannah</a></li>
-          <li><a href="/blog/jobs/">Landing tech jobs in Kenya: the real talk</a></li>
+          <li><a href="/blog/tech-jobs-kenya/">Tech Jobs in Kenya: 5 Best Places to Find Them in 2026</a></li>
           <li><a href="/jobs/">The jobs board</a></li>
         </ul>
       </div>

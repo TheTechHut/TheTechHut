@@ -44,7 +44,7 @@ DAILY = os.path.join(ROOT, 'blog', 'daily')
 SRC = os.path.join(DAILY, '_src')
 EDS = os.path.join(SRC, 'editions')
 SITE = 'https://thetechhut.co'
-FONTS = '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=11"></script>\n  <link rel="stylesheet" href="/assets/css/blog.css?v=6">'
+FONTS = '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="/assets/css/thh.css?v=5">\n  <script src="/assets/js/motion.js?v=11"></script>\n  <link rel="stylesheet" href="/assets/css/blog.css?v=7">'
 
 def section(layout, name, pattern):
     m = re.search(pattern, layout, re.S)
@@ -375,7 +375,7 @@ index += f'''
 <main id="main">
   <div class="topband">
     <div class="wrap">
-      <div class="plate">The Daily <em>Savannah</em><small>Kenya's tech ecosystem, every evening at 9:00 PM EAT</small></div>
+      <div class="plate"><h1>The Daily <em>Savannah</em></h1><small>Kenya's tech ecosystem, every evening at 9:00 PM EAT</small></div>
       <div class="top-grid">
         {over(latest, True)}
         <div class="top-stack">{''.join(over(e) for e in eds[1:3])}</div>
@@ -401,7 +401,7 @@ index += f'''
           <li><a href="/blog/tech-jobs-kenya/">Tech Jobs in Kenya: 5 Best Places to Find Them in 2026</a></li>
           <li><a href="/blog/remote-jobs-kenya/">8 Best Places to Find Legit Remote Jobs in Kenya in 2026</a></li>
           <li><a href="/blog/dangote-ipo-fintech/">Fintechs Powering the Dangote IPO</a></li>
-          <li><a href="/blog/jobs/">Landing tech jobs in Kenya: the real talk</a></li>
+          <li><a href="/jobs/">Browse tech jobs in Kenya</a></li>
           <li><a href="/blog/ai_job_apocalypse/">The AI job apocalypse is coming. Are you prepared?</a></li>
           <li><a href="/blog/">Everything on the blog</a></li>
         </ul>
@@ -500,9 +500,9 @@ STATIC_PAGES = [
     ('/games/',                      '0.60', 'monthly'),
     ('/jobs-for-your-community/',    '0.60', 'monthly'),
     # Paid product pages. Both are root-level .html files, which is why they
-    # never appeared here before the check above was fixed.
-    ('/seo.html',                    '0.75', 'monthly'),
-    ('/cv.html',                     '0.75', 'monthly'),
+    # never appeared here before the check below was fixed. Listed without .html, which redirects.
+    ('/seo',                         '0.75', 'monthly'),
+    ('/cv',                          '0.75', 'monthly'),
     ('/early-access/',               '0.75', 'monthly'),
     ('/advertise/',                  '0.70', 'monthly'),
     ('/blog/dangote-ipo-fintech/',   '0.70', 'monthly'),
@@ -526,6 +526,8 @@ STATIC_PAGES = [
     ('/blog/job-application-letter-and-cv/', '0.75', 'monthly'),
     ('/apprenticeship/',             '0.80', 'monthly'),
     ('/events/',                     '0.70', 'weekly'),
+    ('/stories/apprentices/',        '0.50', 'monthly'),
+    ('/stories/community-spotlight/', '0.50', 'monthly'),
     ('/communities/',                '0.60', 'monthly'),
     ('/recruiters/',                 '0.60', 'monthly'),
     ('/afro-ip/',                    '0.50', 'monthly'),
@@ -543,7 +545,7 @@ for loc, pri, freq in STATIC_PAGES:
     # dropped from the sitemap however many times they were added here.
     if loc != '/':
         target = os.path.join(ROOT, loc.strip('/'))
-        if not (os.path.isdir(target) or os.path.isfile(target)):
+        if not (os.path.isdir(target) or os.path.isfile(target) or os.path.isfile(target + '.html')):
             continue
     rows.append((loc, today, freq, pri))
 # Articles released by scripts/publish_scheduled.py: list the live ones, or a

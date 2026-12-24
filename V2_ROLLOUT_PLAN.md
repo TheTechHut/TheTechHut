@@ -1,7 +1,7 @@
 # The Tech Hut — V2 site-wide rollout plan
 
 **Project:** V2 motion-led redesign of `thetechhut.co`
-**Approved visual prototype:** `test_v2.html`
+**Approved visual prototype:** `test_v2.html` (this and the other `*_test.html` prototypes were removed on 24 December 2026, after the redesign went live)
 **Start date:** 2026-12-23 (Africa/Nairobi)
 **Working branch:** `chore/redesign`
 **Maintenance preview:** `/maintenance` (`maintenance.html`), using `/assets/animations/tech-hut-maintenance.json`.
