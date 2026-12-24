@@ -80,7 +80,9 @@
     $('.arc-kick').textContent = catName[g.cat]; $('.arc-name').textContent = g.name; $('.arc-by').textContent = g.by; $('.arc-line').textContent = g.line;
     $('.arc-name').classList.toggle('long', g.name.length > 17);
     var tags = $('.arc-tags'); tags.innerHTML = ''; [[g.embed ? 'Plays here' : 'Opens on ' + host(g.url), g.embed ? 'yes' : ''], [g.phone ? 'Phone and desktop' : 'Keyboard'], [LEGAL[g.legal]]].forEach(function (t) { var e = make('span', t[1]); e.textContent = t[0]; tags.appendChild(e); });
-    var lv = make('span', 'amark'); lv.hidden = true; lv.setAttribute('data-arcade-slug', g.slug); tags.appendChild(lv); document.dispatchEvent(new Event('tth:grid'));
+    var lv = make('span', 'amark'); lv.hidden = true; lv.setAttribute('data-arcade-slug', g.slug); tags.appendChild(lv);
+    if (g.embed) { var ld = make('span', 'lead', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4.500 15L3 7l5 3.500L12 5l4 5.500L21 7l-1.500 8z"/></svg><span></span>'); ld.hidden = true; ld.setAttribute('data-leader', g.slug); tags.appendChild(ld); }
+    document.dispatchEvent(new Event('tth:grid'));
     var play = $('.arc-play'); play.href = g.embed ? '/games/play/?g=' + encodeURIComponent(g.slug) : g.url; if (g.embed) { play.removeAttribute('target'); play.removeAttribute('rel'); } else { play.target = '_blank'; play.rel = 'noopener'; }
     play.querySelector('span').textContent = g.embed ? 'Play' : 'Play on ' + host(g.url);
     var word = $('.arc-count'); word.textContent = (at + 1) + ' / ' + tiles.length; keep('tthArcAt', g.slug);
@@ -183,6 +185,20 @@
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
 
+  // Back from a game without having joined: offer to put that time on the board. Asked again only after more play.
+  function mins(s) { var m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + (m === 1 ? ' minute' : ' minutes') : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; }
+  var asked = null;
+  function invite() {
+    var g = window.TTHArcade && TTHArcade.guest && TTHArcade.guest(); if (!g || cup.hidden) { if (asked) { asked.remove(); asked = null; } return; }
+    if (asked || !open || panelOn || busy || g.secs < (+keep('tthAsked') || 0) + 60) return;
+    var c = asked = make('div', 'arc-ask', cup.querySelector('svg').outerHTML + '<div><b></b><span>Put it on the leaderboard?</span><div><button type="button" class="yes">Add my time</button><button type="button">Not now</button></div></div>');
+    c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Join the leaderboard');
+    c.querySelector('b').textContent = 'You played ' + mins(g.secs) + (g.games === 1 && by[g.slug] ? ' of ' + by[g.slug].name : ''); $('.arc-asks').appendChild(c); void c.offsetWidth; c.classList.add('in'); Snd.shelf(3);
+    function done() { keep('tthAsked', String(g.secs)); c.classList.remove('in'); asked = null; setTimeout(function () { c.remove(); }, 350); }
+    c.querySelector('.yes').addEventListener('click', function () { done(); board(true); var n = document.getElementById('anick'); if (n && !touched) n.focus({ preventScroll: true }); });
+    c.querySelector('.yes').nextSibling.addEventListener('click', function () { done(); if (tiles[at]) tiles[at].focus({ preventScroll: true }); });
+  }
+
   var waiting = [], talking = false;
   function toast() {
     if (talking || !open || !waiting.length) return; talking = true; var w = waiting.shift(), t = make('div', 'arc-toast', cup.querySelector('svg').outerHTML + '<p><b></b><span></span></p>');
@@ -192,6 +208,8 @@
   }
   // What this player had last time is kept in the browser, so only something new is celebrated.
   function news(d, p) {
+    invite();
+    if (d && d.claimed) waiting.push(['You’re on the board', mins(d.claimed) + ' added' + (d.me && d.me.rank ? ': you’re number ' + d.me.rank + ' this month' : '')]);
     var tag = cup.querySelector('b'), me = d && d.me; if (!p) { tag.hidden = true; cup.setAttribute('aria-label', 'Leaderboard'); try { localStorage.removeItem('tthTrophies'); } catch (e) {} return; }
     if (!me) return; tag.hidden = !me.rank; tag.textContent = '#' + me.rank; cup.setAttribute('aria-label', 'Leaderboard' + (me.rank ? ', you are number ' + me.rank + ' this month' : ''));
     var had = null; try { had = JSON.parse(localStorage.getItem('tthTrophies') || 'null'); } catch (e) {} if (had && had.pid !== p.pid) had = null;
@@ -215,7 +233,7 @@
   function enter(slug) {
     open = true; arc.dataset.state = 'open'; if (stopIdle) stopIdle(); keep('tthArcIn', '1');
     var sh = 0; if (slug && SHOW.indexOf(slug) < 0) sh = shelves.findIndex(function (s) { return s[0] === by[slug].cat; }); var m = /[?&]cat=([a-z]+)/.exec(location.search); if (m && catName[m[1]] && !slug) sh = shelves.findIndex(function (s) { return s[0] === m[1]; });
-    toShelf(sh, slug, true); requestAnimationFrame(drift); setTimeout(toast, 1600);
+    toShelf(sh, slug, true); requestAnimationFrame(drift); setTimeout(toast, 1600); setTimeout(invite, 1800);
   }
   function loaded(ms) { var list = SHOW.map(picture), out = []; list.forEach(function (p) { p.then(function (i) { if (i) out.push(i); }); }); SHOW.concat(['tetris', 'wordle', 'lichess', 'orb-farm', 'antimatter-dimensions', 'diablo', 'bitburner']).forEach(function (s, n) { setTimeout(function () { var c = document.createElement('canvas'); c.width = c.height = 220; Sc.paint(c.getContext('2d'), 220, 220, s, by[s].cat); out.push(c); }, 60 + n * 45); }); return out; }
   function start() {

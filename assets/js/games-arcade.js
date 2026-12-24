@@ -56,7 +56,7 @@
       return '<b>' + esc(s.name) + tick(s.verified) + '</b><span class="v">' + dur(s.secs) + ' of ' + esc(gname(s.slug)) + '</span>';
     }, all ? 'The longest single sitting ever goes here.' : 'The longest single sitting this month goes here.');
     root.hidden = false;
-    marks();
+    marks(); leads();
   }
   document.querySelectorAll('.aperiod [data-period]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -83,6 +83,17 @@
       el.innerHTML = h; el.hidden = !h;
     });
   }
+  // Who leads the game on the console's screen (arcade.js leaves an empty chip for it).
+  function leads() {
+    document.querySelectorAll('[data-leader]').forEach(function (el) {
+      var slug = el.getAttribute('data-leader'), m = board && (board.leaders || {})[slug], a = board && (board.leadersAll || {})[slug], w = m || a, p = A.player();
+      if (!board || !board.leaders) { el.hidden = true; return; }           // an older Worker sends no leaders
+      var me = w && p && p.name === w.name;
+      el.lastChild.textContent = !w ? 'No leader yet: first place is open' : m ? (me ? 'You lead this month with ' : w.name + ' leads this month with ') + dur(w.secs) : (me ? 'Your record: ' : 'Record: ' + w.name + ', ') + dur(w.secs);
+      el.hidden = false;
+    });
+  }
+  document.addEventListener('tth:grid', leads);
   function offline() {
     // The Worker didn't answer (not deployed yet, or down). Show the section anyway so
     // "Join the leaderboard" links land somewhere useful; a nickname is still saved here.
@@ -109,6 +120,8 @@
   window.TTHBadges = BADGES;                 // arcade.js celebrates a new one
   var editing = false;
 
+  // What they played before joining goes on the boards with them.
+  function offer() { var g = A.guest && A.guest(); return g ? '<b>Join and the ' + dur(g.secs) + ' you just played' + (g.games === 1 ? ' of ' + esc(gname(g.slug)) : '') + ' go on the board.</b> ' : ''; }
   function joinForm(prefill, msg) {
     return '<form class="ajoin" id="ajoin" novalidate>' +
       '<label for="anick">Nickname</label>' +
@@ -121,7 +134,7 @@
     if (!p || editing) {
       el.innerHTML = '<span class="akick">Your arcade card</span>' +
         '<h3>' + (p ? 'Change your nickname' : 'Get on the leaderboard') + '</h3>' +
-        (p ? '' : '<p>Pick a nickname, or sign in with Google for a verified tick. Your play time counts from the moment you join.</p>') +
+        (p ? '' : '<p>' + offer() + 'Pick a nickname, or sign in with Google for a verified tick.' + (A.guest && A.guest() ? '' : ' Your play time counts from the moment you join.') + '</p>') +
         joinForm(p && p.name) +
         (!p && GOOGLE_CLIENT_ID ? '<div class="aor"><span>or</span></div><div id="agbtn"></div>' : '') +
         '<p class="apriv">We keep your nickname and how long you play here. Google sign-in keeps a scrambled id, never your email.</p>' +
