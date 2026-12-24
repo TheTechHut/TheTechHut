@@ -220,6 +220,7 @@
                 </form>
                 <p class="formmsg" id="wlMsg"></p>
                 <p class="formnote">
+                    We reply by email, and may check in once if we do not hear from you.<br>
                     Or email <a href="mailto:info@thetechhut.co?subject=Jobs%20board%20for%20my%20community">info@thetechhut.co</a>
                     · WhatsApp <a href="https://wa.me/254115017058" target="_blank" rel="noopener">+254 115 017 058</a>
                 </p>
@@ -299,6 +300,11 @@
         var msg = document.getElementById('wlMsg');
         var btn = document.getElementById('wlBtn');
 
+        // A copy to our own server, which answers by email at once and reminds us (worker/src/followups.js). The form works without it.
+        function followUp(x) {
+            try { fetch('https://api.thetechhut.co/lead', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) }).catch(function () {}); } catch (e) {}
+        }
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var fd = new FormData(form);
@@ -320,6 +326,7 @@
                 method: 'POST', body: fd, headers: { 'Accept': 'application/json' }
             }).then(function (r) {
                 if (!r.ok) throw new Error('bad status');
+                followUp({ kind: 'community', email: email, name: fd.get('contact'), org: community, city: fd.get('city'), size: fd.get('size'), details: fd.get('employers') });
                 form.reset();
                 msg.className = 'formmsg ok';
                 msg.textContent = 'Got it. You will get the feasibility check back within two working days.';

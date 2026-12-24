@@ -8,7 +8,7 @@
   function tick(f, name, values) { [].forEach.call(f.elements[name], function (x) { x.checked = values.indexOf(x.value) >= 0; }); }
 
   /* ---------- one section at a time, named in the address so Back and links work ---------- */
-  var VIEWS = ['overview', 'matches', 'saved', 'jobs', 'games', 'prompts', 'details'], PER = 8, at = { match: 1, saved: 1, mine: 1, bought: 1 }, extra = null;
+  var VIEWS = ['overview', 'matches', 'saved', 'applied', 'jobs', 'games', 'prompts', 'emails', 'details'], PER = 8, at = { match: 1, saved: 1, applied: 1, mine: 1, bought: 1 }, extra = null;
   function show(move) {
     var v = location.hash.slice(1); if (VIEWS.indexOf(v) < 0) v = 'overview';
     [].forEach.call(document.querySelectorAll('[data-view]'), function (s) { s.hidden = s.getAttribute('data-view') !== v; });
@@ -58,7 +58,8 @@
       show();
     }
     var fits = board && M.wants(me.profile) ? M.jobs(me.profile, board) : null;
-    drawSaved(me); drawMatches(me, fits); drawOverview(me, fits); drawGames(me); drawPrompts();
+    $('mFollow').checked = me.emails ? me.emails.follow : true; $('mNews').checked = !!(me.emails && me.emails.news); $('mDaily').checked = !!me.profile.alert;
+    drawSaved(me); drawApplied(me); drawMatches(me, fits); drawOverview(me, fits); drawGames(me); drawPrompts();
   }
   function drawOverview(me, fits) {
     var hour = new Date().getHours(), g = extra && extra.games, pr = extra && extra.prompts, sold = pr ? pr.mine.reduce(function (n, p) { return n + (p.price > 0 ? p.sales : 0); }, 0) : 0, box = $('tiles');
@@ -114,6 +115,22 @@
     var open = board && board.length ? board.reduce(function (o, j) { o[String(j.id)] = 1; return o; }, {}) : null;
     pageOf('saved', me.saved, function () { drawSaved(A.me()); }).forEach(function (j) { var li = row(j, null, true); if (open && !open[j.id]) li.firstChild.appendChild(el('span', 'fitwhy', 'No longer on our board. It may have closed.')); ul.appendChild(li); });
   }
+  var SAID = [['', 'Waiting to hear'], ['interview', 'I have an interview'], ['offer', 'I got it'], ['none', 'No reply'], ['skip', 'I did not apply']];
+  function drawApplied(me) {
+    var list = me.applied || [], ul = $('appliedList'); ul.innerHTML = '';
+    count('applied', list.filter(function (x) { return !x.status; }).length);
+    $('appliedNote').textContent = list.length ? 'Roles you pressed Apply on while signed in. Only you see this.' : 'Nothing here yet. Press Apply on a role while you are signed in and it is added for you.';
+    ul.closest('.panel').hidden = !list.length;
+    pageOf('applied', list, function () { drawApplied(A.me()); }).forEach(function (j) {
+      var li = row(j, null, true), old = li.querySelector('.jsave'), sel = el('select', 'said'), x = el('button', 'jsave', 'Remove');
+      li.firstChild.appendChild(el('small', null, 'Applied ' + new Date(j.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
+      SAID.forEach(function (s) { var o = el('option', null, s[1]); o.value = s[0]; sel.appendChild(o); }); sel.value = j.status || ''; sel.setAttribute('aria-label', 'How it went: ' + j.title);
+      function set(v, node) { node.disabled = true; A.applied(j.id, v).catch(function (e) { node.disabled = false; A.note(e.message, true); }); }
+      sel.onchange = function () { set(sel.value, sel); if (sel.value === 'offer') A.note('Hongera! Would you tell others how you did it?', false, 'Tell my story', function () { location.href = '/stories/'; }); };
+      x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + j.title); x.onclick = function () { set('gone', x); };
+      old.remove(); var box = el('div', 'saidbox'); box.appendChild(sel); box.appendChild(x); li.appendChild(box); ul.appendChild(li);
+    });
+  }
   function drawMatches(me, fits) {
     var ul = $('matchList'); ul.innerHTML = ''; count('matches', fits ? fits.length : 0);
     ul.closest('.panel').hidden = !fits || !fits.length;
@@ -138,6 +155,15 @@
       function (me) { load(); return me.profile.nick ? 'Saved. You are on the leaderboard as ' + me.profile.nick + '.' : 'Saved. You are not on the leaderboard.'; });
     form('nameForm', 'nameMsg', function (f) { return { name: f.elements.name.value }; }, function () { return 'Saved.'; });
     $('bring').onclick = function () { var b = this; b.disabled = true; A.bringArcade().then(function (me) { b.disabled = false; $('nick').value = me.profile.nick; load(); status('gameMsg', 'Done. Your play time is on your account.'); }, function (x) { b.disabled = false; status('gameMsg', x.message, true); }); };
+    function mailSwitch(id, save, done) {
+      $(id).addEventListener('change', function () {
+        var box = this, on = box.checked; box.disabled = true; status('mailMsg', 'Saving\u2026');
+        save(on).then(function (me) { box.disabled = false; draw(); status('mailMsg', done(on, me)); }, function (x) { box.disabled = false; box.checked = !on; status('mailMsg', x.message, true); });
+      });
+    }
+    mailSwitch('mFollow', function (on) { return A.emails({ follow: on }); }, function (on) { return on ? 'Follow-ups are on.' : 'Follow-ups are off. Tips and news are off too.'; });
+    mailSwitch('mNews', function (on) { return A.emails({ news: on }); }, function (on) { return on ? 'Tips and news are on.' : 'Tips and news are off.'; });
+    mailSwitch('mDaily', function (on) { return A.save({ profile: { alert: on } }); }, function (on, me) { $('jobForm').alert.checked = on; return !on ? 'The daily email is off.' : M.wants(me.profile) ? 'You will get new matches in the morning.' : 'On. Now choose your roles under Job choices, so we know what to send.'; });
     function out() { A.signOut(); history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); }
     $('signOut').onclick = out; document.querySelector('[data-signout]').onclick = out;
     window.addEventListener('hashchange', function () { if (A.me() && !/signin=/.test(location.hash)) show(true); });

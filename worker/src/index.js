@@ -28,6 +28,7 @@
  *   POST /games/login { credential }             -> { pid, sig, name }  Sign in with Google (games.js)
  *   POST /games/forget { pid, sig? }             -> { ok }              leave the leaderboards (games.js)
  *   POST /account/*                              -> one sign-in for the site: profile, saved jobs (account.js)
+ *   POST /lead        { kind, email, … }        -> { ok }                          (followups.js)
  *   POST /admin/*                                -> the private site dashboard   (admin.js)
  *   GET  /health
  *
@@ -63,6 +64,7 @@ import { handleGames } from './games.js';
 import { handleMarket, settle as settleMarket } from './market.js';
 import { handleAccount, runAlerts, runWelcomes } from './account.js';
 import { autoRemind } from './abandoned.js';
+import { runFollowups, handleLead } from './followups.js';
 import { handleAdmin } from './admin.js';
 import { handleEvents } from './events.js';
 import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard.js';
@@ -73,7 +75,7 @@ export { JobStats } from './jobstats.js';
 export { BlogStats } from './blogstats.js';
 import { handleJobStats } from './jobstats.js';
 import { handleBlogStats } from './blogstats.js';
-import { handlePartner } from './partner.js';
+import { handlePartner, partnerTeams } from './partner.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
 export { Events } from './events.js';
@@ -511,6 +513,11 @@ export default {
         return json({ error: 'server error' }, 500, origin);
       }
     }
+    // Enquiries from employers and communities: answered at once, followed up. See followups.js.
+    if (url.pathname === '/lead') {
+      try { return await handleLead(req, env, origin, { json, allowedOrigins: ALLOWED_ORIGINS }); }
+      catch (e) { return json({ error: 'server error' }, 500, origin); }
+    }
     // One account for the whole site: sign-in, profile, saved jobs. See account.js.
     if (url.pathname.startsWith('/account/')) {
       try {
@@ -545,7 +552,9 @@ export default {
     ctx.waitUntil(runWelcomes(env, Date.now()).then((r) => console.log('welcomes', JSON.stringify(r)), (e) => console.log('welcomes failed', String(e && e.message || e))));
     // A second cron sends the daily job matches people asked for. See account.js.
     if (event && event.cron === ALERTS_CRON) {
-      ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e))));
+      ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e)))
+        // Then the follow-ups: saved roles, "did you hear back?", enquiries and the rest. See followups.js.
+        .then(() => runFollowups(env, Date.now(), { partners: partnerTeams })).then((r) => console.log('follow-ups', JSON.stringify(r)), (e) => console.log('follow-ups failed', String(e && e.message || e))));
       return;
     }
     ctx.waitUntil(autoRemind(env, PRODUCTS, Date.now()).then((r) => console.log('checkout reminders', JSON.stringify(r)),

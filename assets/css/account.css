@@ -80,3 +80,9 @@ html.member [data-guests] { display:none!important }
 }
 @media(min-width:731px) and (max-width:860px) { .side { top:76px } }
 @media(max-width:420px) { .tiles { gap:10px } .tiles > * { padding:15px } .acct .jl li { gap:4px 10px } }
+.acc-dlg .acc-news { display:flex; gap:10px; align-items:center; margin:0 0 16px; font-size:14.500px; font-weight:500; line-height:1.4; cursor:pointer } .acc-dlg .acc-news input { flex:none; width:20px; height:20px; margin:0; accent-color:#0c7d62 }
+.acc-note button { margin-left:12px; background:#fbb91e; color:#102c4f; border:0; border-radius:20px; padding:8px 14px; font-family:inherit; font-size:14px; font-weight:700; line-height:1.2; cursor:pointer }
+.acc-note { width:max-content }
+.saidbox { display:flex; gap:8px; align-items:center } .said { min-height:38px; max-width:210px; padding:0 10px; border:1px solid #b9c9c5; border-radius:12px; background:#fff; color:#102c4f; font:600 14px Inter,sans-serif }
+#mailSet .status { margin:4px 0 0 }
+@media(max-width:640px) { .saidbox { grid-column:1/-1 } .said { flex:1; max-width:none; font-size:16px } }

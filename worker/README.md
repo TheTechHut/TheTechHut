@@ -545,6 +545,30 @@ export the Notion page as Markdown to `private/communities-export.md` and run
 - The public list is cached for 5 minutes, so visitors may see a new event a
   few minutes after it is published.
 
+## Follow-up emails
+
+`src/followups.js` decides who hears from us and when; `src/followup-mails.js` holds the words. They
+follow the customer journey: saved roles, two weeks after Apply, new accounts, prompt sellers and
+buyers, shop buyers, Early Access ending, and enquiries from /advertise/ and /jobs-for-your-community/.
+The cron `47 6,9,12 * * *` runs them after the daily job matches.
+
+- **Limits**, all checked in one place (`fuClaim`): one follow-up per person every 3 days, each
+  email once per person or per role, 40 a day in all, 10 a run. Never to `SITE_ADMINS`.
+- **Two kinds.** `follow` is about something the person did here, and is on until they stop it.
+  `news` (tips and offers) needs the tick box in the sign-in window or on /account/ → Emails:
+  Kenya's data protection rules ask for consent to direct marketing.
+- **Stopping:** one click in any follow-up, no sign-in. It is kept as a scrambled address, so it
+  outlives a deleted account. Receipts and sign-in links still come.
+- **Saved roles** are checked against `data/jobs-open.json`, written by `scripts/build_jobs_board.js`
+  on every build. If it is missing, older than a day or under 100 roles, no role is called closed.
+- **Applications:** `account.js` in the browser notes a member's Apply press (`/account/apply`).
+  The email's buttons open `/account/answer`; opening it records nothing, because mail scanners open
+  every link. The page's own script or button sends the answer.
+- **Dashboard:** /admin/ → Follow-ups has counts, opens and presses (from Brevo, by tag `fu-<key>`),
+  a switch for each email and "Sample to me". Enquiries has "I replied", "Booked" and "Send results".
+- **Off by default:** `partner-month`, the monthly numbers to a partner's team.
+- **Pause everything:** the variable `FOLLOW_UPS = "off"`.
+
 ## The site dashboard (/admin/)
 
 A private page for running the whole site. Code: `src/admin.js` and `admin/index.html`.

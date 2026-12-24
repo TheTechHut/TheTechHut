@@ -16,6 +16,10 @@
  *   /admin/resend        { session, uid, pid, who }  -> { ok }       resend a purchase email (buyer | seller)
  *   /admin/event-delete  { session, id }             -> { ok }       remove an event posted on /events/
  *   /admin/welcome-test  { session }                 -> { ok }       the new-account welcome email, sent to the signed-in admin
+ *   /admin/follow        { session }                 -> every follow-up email with its results, and the enquiries (followups.js)
+ *   /admin/follow-switch { session, key, on }        -> { ok }       switch one follow-up on or off
+ *   /admin/follow-test   { session, key }            -> { ok }       a sample with made-up details, to the signed-in admin
+ *   /admin/lead          { session, id, action }     -> { ok }       new | talking | booked | closed | results | delete
  *   /admin/abandoned     { session }                 -> { checkouts }  unfinished Paystack checkouts (see abandoned.js)
  *   /admin/remind        { session, keys }           -> sample reminder to the signed-in admin (sending is automatic)
  *
@@ -32,6 +36,8 @@ import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
 import { abandonedList, sendReminders } from './abandoned.js';
 import { accountWelcome } from './account.js';
+import { adminFollow } from './followups.js';
+import { sample } from './followup-mails.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -292,6 +298,17 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (route === 'welcome-test') {
     const sent = await brevo(env, s.e, accountWelcome({ name: nameFromEmail(s.e) }), 'account-welcome-test');
     return sent ? json({ ok: true }, 200, origin) : json({ error: 'Could not send it. Brevo may be down.' }, 502, origin);
+  }
+  if (route === 'follow-test') {
+    const mail = sample(String(b.key || ''), nameFromEmail(s.e));
+    if (!mail) return json({ error: 'Unknown email.' }, 400, origin);
+    const sent = await brevo(env, s.e, mail, 'fu-sample');
+    return sent ? json({ ok: true }, 200, origin) : json({ error: 'Could not send it. Brevo may be down.' }, 502, origin);
+  }
+  if (['follow', 'follow-switch', 'lead'].includes(route)) {
+    if (!env.MARKET) return json({ error: 'MARKET is not bound' }, 503, origin);
+    const r = await settled(() => adminFollow(env, route, b, s.e, now));
+    return json(r, r && r.error ? 400 : 200, origin);
   }
   if (route === 'abandoned') {
     return json(await settled(async () => ({ checkouts: await abandonedList(env, deps.products || {}, now) })), 200, origin);

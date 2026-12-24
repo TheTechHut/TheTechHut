@@ -32,6 +32,8 @@ export const PARTNERS = {
 };
 const list = (s) => String(s || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
 export const partnerAdmins = (env, board) => [...new Set(list(env[PARTNERS[board].secret]).concat(siteAdmins(env)))];
+/** Each partner's own people (never us), for the monthly numbers in followups.js. */
+export const partnerTeams = (env) => Object.entries(PARTNERS).map(([board, p]) => ({ board, name: p.name, page: p.page, team: list(env[p.secret]) }));
 const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
 
 export function partnerLoginEmail(p, link) {

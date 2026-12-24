@@ -118,7 +118,7 @@
 </section>
 
 <nav class="db-nav" id="nav" hidden aria-label="Dashboard sections"><div class="wrap">
-    <a href="#summary">Summary</a><a href="#accounts">Accounts</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
+    <a href="#summary">Summary</a><a href="#accounts">Accounts</a><a href="#followups">Follow-ups</a><a href="#enquiries">Enquiries</a><a href="#health">Site health</a><a href="#payments">Payments</a><a href="#market">Marketplace</a>
     <a href="#lists">Email lists</a><a href="#jobs">Jobs board</a><a href="#blog">Blog</a><a href="#hackathons">Hackathons</a><a href="#events">Events</a><a href="#games">Games</a><a href="#config">Setup</a>
 </div></nav>
 
@@ -139,6 +139,20 @@
         <h3>Welcome email</h3>
         <p class="db-sub">Every new account gets one, straight after the first sign-in. If Brevo is down at that moment, the Worker tries again every 3 hours for 14 days.</p>
         <button type="button" class="ab" id="acTest">Send the welcome email to me</button>
+    </section>
+
+    <section class="db-sec" id="followups">
+        <h2>Follow-ups <small>emails the site sends by itself</small></h2>
+        <p class="db-sub">Checked at about 9:47, 12:47 and 15:47 every day. Nobody gets more than one follow-up every 3 days, one click stops them all, and admins never get any. "Tips and news" go only to people who ticked that box.</p>
+        <div class="kpis" id="fuK"></div>
+        <div class="db-tw"><table class="db-t" id="fuT"><thead><tr><th>Email</th><th>Sent when</th><th class="n">This month</th><th class="n">In all</th><th class="n">Opened, 30 d</th><th class="n">Pressed, 30 d</th><th>State</th><th></th></tr></thead><tbody></tbody></table></div>
+        <p class="db-sub">Opens are a guess: some mail apps open every email by themselves, and others hide it. Presses are the number to trust. What people do next is under Campaigns, in Jobs board and Blog.</p>
+    </section>
+
+    <section class="db-sec" id="enquiries">
+        <h2>Enquiries <small>from Advertise and Jobs for your community</small></h2>
+        <p class="db-sub">Each one is answered by email at once. If it is still New after a day, you get a reminder. When you have replied, press <b>I replied</b>: if they go quiet for 4 days, the site checks in once. Marking it booked or closed stops that.</p>
+        <div class="db-tw"><table class="db-t" id="ldT"><thead><tr><th>Came in</th><th>Who</th><th>What they want</th><th>State</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section class="db-sec" id="health">
@@ -404,6 +418,52 @@
       }), 'No unfinished checkouts in the last 14 days.', 6);
     }).catch(function (e) { err('abT', e); });
   }
+  /* ---------- follow-ups and enquiries (worker/src/followups.js) ---------- */
+  var OLD_WORKER = 'the Worker is still the older version. Deploy it, then refresh.';
+  function loadFollow() {
+    return authed('follow', {}).then(function (j) {
+      if (!j.emails) { var e = j._status === 404 ? OLD_WORKER : j.error || 'not available'; err('fuT', e); err('ldT', e); return; }
+      var month = j.emails.reduce(function (s, x) { return s + x.month; }, 0), said = j.said || {}, answers = ['interview', 'offer', 'none', 'skip'].reduce(function (s, k) { return s + (said[k] || 0); }, 0);
+      kpis('fuK', [[num(month), 'Sent this month', j.paused ? 'PAUSED with FOLLOW_UPS = off' : num(j.today) + ' today, at most ' + num(j.cap)],
+        [num(answers), 'Told us how it went', num(said.interview) + ' interviews, ' + num(said.offer) + ' got the job'], [num(j.news), 'Want tips and news', ''], [num(j.stopped), 'Stopped the emails', '']]);
+      fill('fuT', j.emails.map(function (x) {
+        var r = el('tr'), n = el('span', null, x.name); n.appendChild(el('br')); n.appendChild(el('span', 'dim', x.who + (x.kind === 'news' ? ' · tips and news only' : ''))); td(r, n); td(r, x.when, 'w');
+        td(r, num(x.month), 'n'); td(r, num(x.sent), 'n');
+        var s = x.stats; td(r, s && s.delivered ? Math.round(100 * s.opens / s.delivered) + '%' : '–', 'n'); td(r, s && s.delivered ? Math.round(100 * s.clicks / s.delivered) + '%' : '–', 'n');
+        td(r, x.on ? badge('ok', 'on') : badge('off', 'off'));
+        var c = td(r, ''); c.appendChild(btn('Sample to me', function () { return authed('follow-test', { key: x.key }).then(function (y) { toast(y._status === 200 ? 'Sent. Check your inbox.' : y.error || 'Could not send it.'); }); }));
+        c.appendChild(btn(x.on ? 'Switch off' : 'Switch on', function () { return authed('follow-switch', { key: x.key, on: !x.on }).then(function (y) { if (y._status !== 200) toast(y.error || 'Could not change it.'); return loadFollow(); }); }));
+        return r;
+      }), 'Nothing here.', 8);
+      drawLeads(j.leads || []);
+    }).catch(function (e) { err('fuT', e); err('ldT', e); });
+  }
+  var LEAD = { 'new': ['warn', 'new'], talking: ['ok', 'you replied'], booked: ['ok', 'booked'], closed: ['off', 'closed'] };
+  function drawLeads(list) {
+    function set(l, action, more) { return authed('lead', Object.assign({ id: l.id, action: action }, more || {})).then(function (y) { if (y._status !== 200) { toast(y.error || 'Could not do that.'); return; } if (action === 'results') toast('Results sent to ' + l.email + '.'); return loadFollow(); }); }
+    fill('ldT', list.map(function (l) {
+      var r = el('tr'); td(r, when(l.at));
+      var who = el('span', null, l.org || l.name || '(no name)'); who.appendChild(el('br')); who.appendChild(link('mailto:' + l.email, l.email)); if (l.name && l.org || l.phone) { who.appendChild(el('br')); who.appendChild(el('span', 'dim', [l.org ? l.name : '', l.phone].filter(Boolean).join(' · '))); } td(r, who);
+      var what = el('span', null, l.kind === 'community' ? 'A board for their community' : l.pkg || 'Advertising'); if (l.city || l.size) { what.appendChild(el('br')); what.appendChild(el('span', 'dim', [l.city, l.size].filter(Boolean).join(' · '))); }
+      if (l.details) { var d = el('details', 'feed-all'); d.appendChild(el('summary', null, 'Their message')); d.appendChild(el('p', null, l.details)); what.appendChild(d); }
+      if (l.results) { what.appendChild(el('br')); what.appendChild(el('span', 'dim', 'Results sent: ' + num(l.results.views) + ' views, ' + num(l.results.clicks) + ' clicks')); } td(r, what, 'w');
+      var b = LEAD[l.status] || LEAD['new']; td(r, badge(b[0], b[1]));
+      var c = td(r, '');
+      if (l.status === 'new') c.appendChild(btn('I replied', function () { return set(l, 'talking'); }));
+      if (l.status === 'new' || l.status === 'talking') c.appendChild(btn('Booked', function () { return set(l, 'booked'); }));
+      if (l.status === 'booked' && l.kind !== 'community') c.appendChild(btn('Send results', function () {
+        var v = prompt('How many views did the channel post get?'); if (v === null) return; var k = prompt('How many clicks did their link get?'); if (k === null) return;
+        v = v.replace(/[,\s]/g, ''); k = k.replace(/[,\s]/g, '');
+        if (!/^\d+$/.test(v) || !/^\d+$/.test(k)) { toast('Type both as numbers.'); return; }
+        if (!confirm('Email ' + l.email + ' now: ' + num(Number(v)) + ' views and ' + num(Number(k)) + ' clicks?')) return;
+        return set(l, 'results', { views: v, clicks: k });
+      }));
+      if (l.status !== 'closed') c.appendChild(btn('Close', function () { return set(l, 'closed'); }));
+      else c.appendChild(btn('Reopen', function () { return set(l, 'talking'); }));
+      c.appendChild(btn('Delete', function () { if (!confirm('Delete the enquiry from ' + (l.org || l.email) + '? This cannot be undone.')) return; return set(l, 'delete'); }, 'danger'));
+      return r;
+    }), 'No enquiries yet.', 5);
+  }
   /* ---------- announcements ---------- */
   var tested = {};
   function loadAnnouncements() {
@@ -476,7 +536,7 @@
     var wait = setTimeout(function () { if (went.length) $('whoAt').textContent = 'still waiting for ' + went.map(function (k) { return { newsletter: 'Brevo', payments: 'Paystack' }[k] || k; }).join(', '); }, 4000);
     drawSummary(data, null);
     site.then(function (h) { health = h; drawSummary(data, h); }, function () {});
-    loadAbandoned(); loadAnnouncements(); loadBlog(); loadHackathons(); loadHkStats();
+    loadAbandoned(); loadAnnouncements(); loadFollow(); loadBlog(); loadHackathons(); loadHkStats();
     // Each part is its own request, drawn as soon as it answers, so one slow service never holds up the rest.
     return Promise.all(Object.keys(parts).map(function (k) {
       return authed('overview', { only: k }).then(function (j) {

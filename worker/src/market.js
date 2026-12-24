@@ -54,6 +54,7 @@
  */
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { accountOp, enter } from './account.js';
+import { followOp } from './followups.js';
 import { mailUp, noteMail, PAUSED } from './mailstate.js';
 
 const SITE = 'https://thetechhut.co';
@@ -190,7 +191,7 @@ export class Market {
       case 'login': {            // first sign-in creates the account
         if (await st.get('n:' + b.nonce)) return ok({ error: 'used' });
         await st.put('n:' + b.nonce, now + LINK_TTL);
-        const u = await enter(st, { email: b.email, g: b.g }, now);
+        const u = await enter(st, { email: b.email, g: b.g, news: b.news }, now);
         // Members who joined before welcome emails existed have no flag, so they never get one.
         return ok({ user: meView(u), welcome: u.welcome === 'pending' });
       }
@@ -331,7 +332,7 @@ export class Market {
         const p = await st.get('p:' + b.pid);
         if (!p) return ok({ error: 'no prompt' });
         await st.put({ ['r:' + b.ref]: { uid: b.uid, pid: b.pid, at: now }, ['b:' + b.uid + ':' + b.pid]: { ref: b.ref, at: now, amount: b.amount } });
-        p.sales = (p.sales || 0) + 1; await st.put('p:' + p.id, p);
+        p.sales = (p.sales || 0) + 1; p.sold1 = p.sold1 || now; await st.put('p:' + p.id, p);
         return ok({ ok: true, first: true, mailed: false, sellerMailed: false, sales: p.sales });
       }
       case 'mailed': {          // an email about this purchase went out; don't send it again
@@ -341,7 +342,8 @@ export class Market {
         return ok({ ok: true });
       }
     }
-    const r = await accountOp(st, b, now);     // the site-wide account: profile, saved jobs, Google, daily email
+    const r = (await accountOp(st, b, now))    // the site-wide account: profile, saved jobs, Google, daily email
+      || (await followOp(st, b, now));         // follow-up emails, roles applied for, enquiries
     return ok(r || { error: 'unknown op' });
   }
 }
@@ -743,6 +745,7 @@ export async function handleMarket(req, env, url, origin, deps) {
     if (typeof b.youtube === 'string' && b.youtube.trim() && !c.prompt.yt) return json({ error: 'That YouTube link does not look right. Paste the link from the video\'s Share button.' }, 400, origin);
     const r = await call(env, { op: 'save', uid: u.id, id: b.id ? String(b.id) : null, prompt: c.prompt });
     if (r.dropped && r.dropped.length && env.MEDIA) await env.MEDIA.delete(r.dropped).catch(() => {});
+    if (r.error === 'payout') await call(env, { op: 'fuWant', uid: u.id });        // a reminder tomorrow if they stop here
     if (r.error === 'payout') return json({ error: 'payout', message: 'Add the bank account your earnings go to before you sell a paid prompt.' }, 400, origin);
     if (r.error === 'limit') return json({ error: 'You can post 20 prompts a day. Try again tomorrow.' }, 429, origin);
     if (r.error) return json({ error: 'You can only edit your own prompts.' }, 403, origin);

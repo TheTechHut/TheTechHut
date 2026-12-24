@@ -243,9 +243,19 @@ function newRoles(jobs, now) {
       cats: j.cats, tags: (j._tags || []).slice(0, 12), excerpt: String(j.excerpt || '').slice(0, 160) || undefined, date: j.date, page: j.page, url: j.url };
   });
 }
+// data/jobs-open.json: every open role in as few words as possible, for the Worker's follow-up
+// emails (worker/src/followups.js): is a saved role still open, and what else fits this person?
+var OPEN_OUT = path.join(ROOT, 'data', 'jobs-open.json');
+function openRoles(jobs) {
+  return jobs.map(function (j) {
+    return { id: j.id, title: j.title, company: j.company, location: j.location ? String(j.location).slice(0, 80) : undefined, region: j.region, stage: F.stageOf(j.title, j.level) || undefined,
+      cats: j.cats, tags: (j._tags || []).slice(0, 6), date: j.date, page: j.page, url: j.page ? undefined : j.url };
+  });
+}
 function writeNew(jobs, now) {
   var list = newRoles(jobs, now);
   fs.writeFileSync(NEW_OUT, JSON.stringify({ updated: now.toISOString(), jobs: list }));
+  fs.writeFileSync(OPEN_OUT, JSON.stringify({ updated: now.toISOString(), jobs: openRoles(jobs) }));
   return list.length;
 }
 
@@ -321,4 +331,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(function (e) { console.error(e); process.exit(1); });
-module.exports = { markSeen: markSeen, newRoles: newRoles, writeNew: writeNew, restingFeeds: restingFeeds, REST_HOURS: REST_HOURS, heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };
+module.exports = { markSeen: markSeen, newRoles: newRoles, writeNew: writeNew, openRoles: openRoles, restingFeeds: restingFeeds, REST_HOURS: REST_HOURS, heldRoles: heldRoles, HOLD_DAYS: HOLD_DAYS, feedsStatus: feedsStatus, goneRoles: goneRoles, GONE_DAYS: GONE_DAYS };
