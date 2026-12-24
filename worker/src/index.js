@@ -61,7 +61,7 @@
 import { handleNewsletter, newsletterConfigured } from './newsletter.js';
 import { handleGames } from './games.js';
 import { handleMarket, settle as settleMarket } from './market.js';
-import { handleAccount, runAlerts } from './account.js';
+import { handleAccount, runAlerts, runWelcomes } from './account.js';
 import { autoRemind } from './abandoned.js';
 import { handleAdmin } from './admin.js';
 import { handleEvents } from './events.js';
@@ -541,6 +541,8 @@ export default {
 
   // Cron (wrangler.toml [triggers]): automatic reminders for unfinished checkouts. See abandoned.js.
   async scheduled(event, env, ctx) {
+    // On every run: welcome emails that could not go out when the account was opened. See account.js.
+    ctx.waitUntil(runWelcomes(env, Date.now()).then((r) => console.log('welcomes', JSON.stringify(r)), (e) => console.log('welcomes failed', String(e && e.message || e))));
     // A second cron sends the daily job matches people asked for. See account.js.
     if (event && event.cron === ALERTS_CRON) {
       ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e))));

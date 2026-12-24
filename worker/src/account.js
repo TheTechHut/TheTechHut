@@ -32,7 +32,8 @@
  *   /account/close    { confirm: 'DELETE' }        -> { ok }
  *   GET|POST /account/unsubscribe?t=               stop the daily email
  *
- * runAlerts() is the daily email of matching roles, called by the Worker's cron.
+ * runAlerts() is the daily email of matching roles, and runWelcomes() sends welcome emails that
+ * could not go out at sign-in. Both are called by the Worker's cron.
  */
 import { sign, unsign, meView, nameFromEmail, call, session, brevo, promptPath, LINK_TTL, SESSION_TTL } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
@@ -146,6 +147,13 @@ export async function accountOp(st, b, now) {
       await st.delete(['u:' + u.id, 'e:' + (await sha256Hex(u.email)), 'pf:' + u.id, 'sv:' + u.id, ...(u.g || []).map((g) => 'g:' + g)]);
       return { ok: true, dropped };
     }
+    case 'welcomeDue': {        // opened an account while email was down: see runWelcomes()
+      const due = [];
+      for (const w of (await st.list({ prefix: 'u:' })).values()) {
+        if (w.welcome === 'pending' && w.created > now - WELCOME_FOR && w.created < now - WELCOME_AFTER && due.length < b.limit) due.push({ uid: w.id, email: w.email, name: w.name });
+      }
+      return { due };
+    }
     case 'alertDue': {
       const due = [];
       let left = 0;
@@ -182,13 +190,44 @@ export function linkEmail(link) {
       + '<p style="font-size:13px;color:#526579">The link works once, for 20 minutes. If you did not ask for it, ignore this email: nothing happens.</p>'),
     text: 'Sign in to The Tech Hut (works once, for 20 minutes):\n\n' + link + '\n\nIf you did not ask for it, ignore this email.\n' };
 }
+/**
+ * Sent once to every new account: straight after the first sign-in (opened()), or by the cron
+ * (runWelcomes()) if Brevo was down at that moment. The links carry utm_campaign=welcome, so
+ * the dashboard's Campaigns tables show what new people open. No counts in here: they go out of date.
+ */
 export function accountWelcome(u) {
-  const items = [['/account/', 'Choose the roles you want', 'and the jobs board shows the ones that fit.'], ['/games/', 'Join the games leaderboard', 'and keep your play time on every device.'], ['/prompts/', 'Buy, share or sell AI prompts', 'with the same account.']];
-  return { subject: 'Welcome to The Tech Hut',
-    html: shell('<p style="font-size:17px">Hi ' + esc(u.name) + ', your account is ready. One sign-in now works across the site.</p><ul style="padding-left:18px">'
-      + items.map(([h, a, b]) => '<li style="margin:0 0 8px"><a href="' + SITE + h + '" style="color:#0c7d62;font-weight:700">' + a + '</a> ' + b + '</li>').join('') + '</ul>' + button(SITE + '/account/', 'Open my account')
-      + '<p style="font-size:13px;color:#526579">You can download or delete your data on your account page at any time.</p>'),
-    text: 'Hi ' + u.name + ', your account is ready.\n\n' + items.map(([h, a, b]) => '- ' + a + ' ' + b + ' ' + SITE + h).join('\n') + '\n' };
+  const name = u && u.name ? String(u.name) : '';
+  const tag = '?utm_source=email&utm_medium=email&utm_campaign=welcome';
+  const steps = [
+    ['Say what you want', 'Pick your field, level and place once. The jobs board then shows the roles that fit you.', '/account/' + tag + '#jobs', 'Set up my matches'],
+    ['Save the good ones', 'Press Save on any role. It stays in your account, on your phone and your laptop.', '/jobs/' + tag, 'Open the jobs board'],
+    ['Get your CV past the software', 'The free CV Pack shows which hiring systems the big Kenyan tech employers use, and the rules that work in all of them.', '/cv-pack/' + tag, 'Get the free CV Pack'],
+  ];
+  const more = [['Hackathons you can enter from Kenya', '/hackathons/' + tag], ['The Daily Savannah, tech news every evening', '/blog/daily/' + tag],
+    ['AI prompts to use, share or sell', '/prompts/' + tag], ['The games arcade, for when you need a break', '/games/' + tag]];
+  const font = "font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif;";
+  const row = (inner, style) => '<tr><td style="' + style + '">' + inner + '</td></tr>';
+  const html = '<div style="display:none;max-height:0;overflow:hidden;opacity:0">Three quick things to do first. The first takes about a minute.</div>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f3;border-collapse:collapse"><tr><td align="center" style="padding:24px 12px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:24px;border-collapse:separate;overflow:hidden;' + font + 'color:#102c4f">'
+    + row('<table role="presentation" cellpadding="0" cellspacing="0"><tr><td><img src="' + SITE + '/assets/img/favicon-192.png" width="48" height="48" alt="" style="display:block;border-radius:12px"></td>'
+      + '<td style="padding-left:12px;' + font + 'color:#ffffff;font-weight:800;font-size:17px;line-height:1.25">THE TECH HUT<br><span style="font-weight:500;font-size:13px;color:#cfe3dd">A home for tech people.</span></td></tr></table>'
+      + '<h1 style="margin:30px 0 8px;' + font + 'font-size:36px;line-height:1.1;letter-spacing:-1px;color:#ffffff">Karibu' + (name ? ', ' + esc(name) : '') + '.</h1>'
+      + '<p style="margin:0;font-size:17px;line-height:1.5;color:#dcebe6">Your account is ready. Here are three things worth doing first.</p>', 'background:#102c4f;padding:30px 32px 34px')
+    + steps.map(([h, p, href, label], i) => row('<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="44" valign="top"><div style="width:34px;height:34px;border-radius:17px;background:#fbb91e;color:#102c4f;text-align:center;line-height:34px;font-weight:800;font-size:16px">' + (i + 1) + '</div></td>'
+      + '<td valign="top"><p style="margin:0 0 4px;font-size:19px;font-weight:800;letter-spacing:-.3px">' + h + '</p><p style="margin:0 0 ' + (i ? 6 : 14) + 'px;font-size:16px;line-height:1.5;color:#3f546c">' + p + '</p>'
+      + (i ? '<a href="' + SITE + href + '" style="color:#0c7d62;font-weight:700;font-size:16px">' + label + '</a>'
+        : '<a href="' + SITE + href + '" style="display:inline-block;background:#0c7d62;color:#ffffff;padding:14px 26px;border-radius:30px;text-decoration:none;font-weight:700;font-size:16px">' + label + '</a>')
+      + '</td></tr></table>', 'padding:' + (i ? 22 : 32) + 'px 32px 0')).join('')
+    + row('<div style="background:#eef6f3;border-radius:16px;padding:20px 22px"><p style="margin:0 0 8px;font-weight:800;font-size:16px">Also in the Hut</p>'
+      + more.map(([t, h]) => '<p style="margin:0 0 6px;font-size:16px;line-height:1.5"><a href="' + SITE + h + '" style="color:#0c7d62;font-weight:600">' + t + '</a></p>').join('') + '</div>', 'padding:30px 32px 0')
+    + row('<p style="margin:0 0 14px;font-size:16px;line-height:1.5">Stuck, or looking for something we don&rsquo;t have? Reply to this email. A person reads it.</p>'
+      + '<p style="margin:0;font-size:13px;line-height:1.5;color:#526579">You get this once, because you opened a Tech Hut account. There is no password: sign in with Google or an emailed link. You can download or delete your data on <a href="' + SITE + '/account/" style="color:#526579">your account page</a> at any time.</p>', 'padding:26px 32px 32px')
+    + '</table></td></tr></table>';
+  return { subject: 'Karibu' + (name ? ', ' + name : '') + '. Your Tech Hut account is ready', html,
+    text: 'Karibu' + (name ? ', ' + name : '') + '.\n\nYour Tech Hut account is ready. Three things worth doing first:\n\n'
+      + steps.map(([h, p, href], i) => (i + 1) + '. ' + h + '. ' + p + '\n   ' + SITE + href).join('\n\n') + '\n\nAlso in the Hut:\n' + more.map(([t, h]) => '- ' + t + ': ' + SITE + h).join('\n')
+      + '\n\nStuck? Reply to this email. A person reads it.\nYou get this once, because you opened a Tech Hut account. Download or delete your data any time: ' + SITE + '/account/\n' };
 }
 const jobUrl = (j) => (j.page ? SITE + '/jobs/role/' + encodeURIComponent(j.page) + '/' : j.url);
 export function alertEmail(name, matches, remote, unsub) {
@@ -232,6 +271,23 @@ export async function runAlerts(env, now) {
     if (ok) { sent++; await call(env, { op: 'alertDone', uid: p.uid, day, ids: list.map((m) => m.job.id) }); } else failed++;
   }
   return { sent, none, failed, left };
+}
+
+/* ----------------------------------------------------------- late welcomes */
+
+const WELCOMES_PER_RUN = 20, WELCOME_FOR = 14 * DAY, WELCOME_AFTER = 10 * MIN;
+/** The welcome email for new accounts whose first try failed. Not before 10 minutes, so it never races the sign-in, nor after 14 days. */
+export async function runWelcomes(env, now) {
+  if (!env.MARKET || !env.MARKET_SECRET || !env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return { off: true };
+  const { due } = await call(env, { op: 'welcomeDue', limit: WELCOMES_PER_RUN });
+  if (!due.length) return { sent: 0 };
+  if (!(await mailUp(env, now))) return { sent: 0, waiting: due.length, down: true };
+  let sent = 0;
+  for (const p of due) {
+    if (!(await brevo(env, p.email, accountWelcome(p), 'account-welcome'))) break;      // still down: leave the rest for the next run
+    await call(env, { op: 'welcomed', uid: p.uid }); sent++;
+  }
+  return { sent, waiting: due.length - sent };
 }
 
 /* ------------------------------------------------------------------ routes */

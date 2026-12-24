@@ -358,6 +358,10 @@ Community members post AI prompts, free or paid, and buy each other's. Code:
   the prompt's page (never who bought). Both go through Brevo and are flagged on the
   purchase (`mailed`, `sellerMailed`) so each is sent once; if Brevo fails, the next
   settle for that payment tries again.
+- **New accounts:** someone who joins through the site-wide sign-in gets `accountWelcome()`
+  (account.js) instead, right after the first sign-in. If Brevo is down then, `runWelcomes()`
+  sends it on a later cron run, for up to 14 days. Its links carry `utm_campaign=welcome`.
+  /admin/ → Accounts shows how many people joined each day and can send you a copy.
 - **Welcome emails:** a new member is emailed a welcome (three ways to take part,
   with buttons to post or browse) after their first sign-in; the account is flagged
   `welcome: 'pending'` until it is sent, so a failed send is retried at the next

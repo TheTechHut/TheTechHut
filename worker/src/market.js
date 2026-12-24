@@ -300,7 +300,7 @@ export class Market {
         for (const pu of purchases) counts[pu.uid] = (counts[pu.uid] || 0) + 1;
         return ok({
           members: users.map((u) => ({ id: u.id, email: u.email, name: u.name, created: u.created, payout: !!u.payout,
-            prompts: prompts.filter((x) => x.uid === u.id).length, bought: counts[u.id] || 0, welcomed: typeof u.welcome === 'number' })),
+            prompts: prompts.filter((x) => x.uid === u.id).length, bought: counts[u.id] || 0, welcomed: typeof u.welcome === 'number', waiting: u.welcome === 'pending' })),
           prompts: prompts.map((x) => ({ id: x.id, title: x.title, cat: x.cat, price: x.price, sales: x.sales || 0, reports: x.reports || 0,
             hidden: !!x.hidden, created: x.created, updated: x.updated, seller: byId[x.uid] ? byId[x.uid].email : null,
             sellerName: byId[x.uid] ? byId[x.uid].name : null, path: promptPath(x) })),
