@@ -141,9 +141,9 @@
         .game .tags .anow.zero i { background: #b7c6cb; }
     </style>
     <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
-    <link rel="stylesheet" href="/assets/css/arcade.css?v=3">
-    <!-- One screen, no scrolling: the leaderboards, the directory, the notes and the footer are hidden, not removed.
-         To bring them back, delete the next line. They also show when scripts are off or the arcade cannot load. -->
+    <link rel="stylesheet" href="/assets/css/arcade.css?v=4">
+    <!-- One screen, no scrolling: the directory, the notes and the footer are hidden, not removed.
+         The leaderboards open in a panel instead. To bring it all back, delete the next line. They also show when scripts are off or the arcade cannot load. -->
     <script>document.documentElement.classList.add('arc-only');</script>
 </head>
 
@@ -178,7 +178,7 @@
         <div class="arc-ui">
             <div class="arc-top">
                 <div class="arc-tabs" role="group" aria-label="Kinds of game"></div>
-                <div class="arc-side"><span class="arc-live" data-games-stats data-mode="compact" hidden></span><button type="button" class="arc-sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound on</span></button><span class="arc-clock" aria-hidden="true"></span></div>
+                <div class="arc-side"><span class="arc-live" data-games-stats data-mode="compact" hidden></span><button type="button" class="arc-cup" aria-haspopup="dialog" aria-expanded="false" aria-controls="arcPanel" aria-label="Leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.500H4.500c0 3 1.200 4.700 3.700 5M16 5.500h3.500c0 3-1.200 4.700-3.700 5M12 13v3.500M8.500 20h7M10 16.500h4l.7 3.500H9.300z"/></svg><b hidden></b></button><button type="button" class="arc-sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound on</span></button><span class="arc-clock" aria-hidden="true"></span></div>
             </div>
             <div class="arc-rail"><div class="arc-track" role="group" aria-label="Games"></div></div>
             <div class="arc-info" aria-live="polite">
@@ -190,9 +190,13 @@
                 <button type="button" class="arc-prev" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arc-next" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                 <span class="arc-count"></span>
                 <button type="button" class="arc-again">Replay the intro</button>
-                <div class="arc-hint" aria-hidden="true"><span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> games</span><span class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd> shelves</span><span class="k"><kbd>R</kbd> surprise</span><span class="g"><kbd>A</kbd> play</span><span class="g"><kbd>Y</kbd> surprise</span><span class="g"><kbd>LB</kbd><kbd>RB</kbd> shelves</span></div>
+                <div class="arc-hint" aria-hidden="true"><span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> games</span><span class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd> shelves</span><span class="k"><kbd>R</kbd> surprise</span><span class="k"><kbd>T</kbd> leaderboard</span><span class="g"><kbd>A</kbd> play</span><span class="g"><kbd>Y</kbd> surprise</span><span class="g"><kbd>X</kbd> leaderboard</span><span class="g"><kbd>LB</kbd><kbd>RB</kbd> shelves</span></div>
             </div>
         </div>
+        <!-- The leaderboards slide in here: arcade.js moves the section below (#arcade) into this panel. -->
+        <div class="arc-scrim" hidden></div>
+        <div class="arc-panel" id="arcPanel" role="dialog" aria-modal="true" aria-label="Leaderboards" data-lenis-prevent hidden><button type="button" class="arc-shut" aria-label="Close the leaderboards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="arc-toasts" role="status"></div>
     </section>
 
     <section class="arcade" id="arcade" aria-labelledby="arcade-h" hidden>
@@ -301,9 +305,9 @@
     <script src="/assets/js/games-data.js?v=20261223"></script>
     <script src="/assets/js/arcade-scenes.js?v=1"></script>
     <script src="/assets/js/arcade-launch.js?v=1" defer></script>
-    <script src="/assets/js/arcade.js?v=3" defer onerror="document.documentElement.classList.remove('arc-only')"></script>
+    <script src="/assets/js/arcade.js?v=4" defer onerror="document.documentElement.classList.remove('arc-only')"></script>
     <script src="/assets/js/games-live.js?v=20261027b" defer></script>
-    <script src="/assets/js/games-arcade.js?v=20261206" defer></script>
+    <script src="/assets/js/games-arcade.js?v=20261225" defer></script>
     <script>
     (function () {
         var D = window.TTHGames, CATS = D.CATS, GAMES = D.GAMES;
