@@ -142,6 +142,14 @@ export class PayGuard {
       if (first) await this.storage.put(k, { ...o, status: 'paid', paidAt: o.paidAt || now, receiptAt: now, via: b.via });
       return Response.json({ first });
     }
+    if (b.op === 'mail') {                       // is Brevo sending? see mailstate.js
+      const s = (await this.storage.get('mail')) || {};
+      if (b.sent === true) { s.ok = now; delete s.bad; }
+      if (b.sent === false) s.bad = now;
+      if (typeof b.check === 'boolean') s.check = { at: now, up: b.check };
+      if (typeof b.sent === 'boolean' || typeof b.check === 'boolean') await this.storage.put('mail', s);
+      return Response.json(s);
+    }
     return Response.json({ error: 'unknown op' }, { status: 400 });
   }
 

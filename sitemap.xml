@@ -85,13 +85,13 @@
     <priority>0.60</priority>
   </url>
   <url>
-    <loc>https://thetechhut.co/seo.html</loc>
+    <loc>https://thetechhut.co/seo</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://thetechhut.co/cv.html</loc>
+    <loc>https://thetechhut.co/cv</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -1115,5 +1115,17 @@
     <lastmod>2026-10-21</lastmod>
     <changefreq>never</changefreq>
     <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/stories/apprentices/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/stories/community-spotlight/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
   </url>
 </urlset>

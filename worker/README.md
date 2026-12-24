@@ -331,6 +331,9 @@ list and are never included; Kenya-based roles are listed first in each field.
 Community members post AI prompts, free or paid, and buy each other's. Code:
 `src/market.js` (one Durable Object, `Market`) and `prompts/index.html`.
 
+- **When Brevo is down** (`src/mailstate.js`): sign-in offers Google only, and email comes back by itself.
+  A failed email closes email sign-in for 5 minutes; after that a check of Brevo's `GET /v3/account`, at
+  most once a minute, decides. Nothing to switch on or off.
 - **Accounts:** email only. `POST /market/login` emails a sign-in link (Brevo) that
   works once, for 20 minutes; the page swaps it for a signed 60-day session kept in
   the browser. The first sign-in creates the account. No passwords are stored.
