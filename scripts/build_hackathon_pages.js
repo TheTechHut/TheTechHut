@@ -11,6 +11,10 @@
  * Every page shows what the organiser's listing states (dates, total prize,
  * each prize) and links to the organiser's own page as the place to enter.
  *
+ * The same run writes a plain list of links into /hackathons/ (between EVENTS:START and EVENTS:END), for
+ * crawlers and readers without JavaScript. The page's own script replaces it with the full cards.
+ * That edit is for the deploy only; there is no need to commit it.
+ *
  * The share image is drawn by scripts/hackathon_card.js and needs `sharp` and
  * `opentype.js`. Without them the pages use the list's image instead.
  *
@@ -100,6 +104,20 @@ function page(h, hasCard) {
     '</body>\n</html>\n';
 }
 
+function linkList(rows) {
+  var today = new Date().toISOString().slice(0, 10);
+  return '<ul class="hk-plain">' + rows.filter(function (h) { return h.deadline >= today; }).map(function (h) {
+    return '<li><a href="/hackathons/event/' + h.page + '/">' + esc(h.title.trim()) + '</a> ' + esc(h.place) + ', entries close ' + day(h.deadline) + '</li>';
+  }).join('') + '</ul>';
+}
+function writeLinks(rows) {
+  var file = path.join(ROOT, 'hackathons', 'index.html'), s = fs.readFileSync(file, 'utf8');
+  var a = s.search(/<!-- EVENTS:START[^>]*-->/), b = s.indexOf('<!-- EVENTS:END -->');
+  if (a < 0 || b < a) { console.log('hackathon pages: no EVENTS markers in hackathons/index.html, links not written'); return; }
+  a = s.indexOf('-->', a) + 3;
+  fs.writeFileSync(file, s.slice(0, a) + linkList(rows) + s.slice(b));
+}
+
 async function main() {
   var data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
   var rows = (data.hackathons || []).filter(function (h) { return h.page && /^[a-z0-9-]+$/.test(h.page) && /^https:\/\//.test(h.url || ''); });
@@ -118,6 +136,7 @@ async function main() {
     }
     fs.writeFileSync(path.join(dir, 'index.html'), page(h, hasCard));
   }
+  writeLinks(rows);
   // Hackathons that have ended: a short noindex page instead of a 404, never in the sitemap.
   var ended = [];
   try { ended = JSON.parse(fs.readFileSync(ENDED, 'utf8')).ended || []; } catch (e) { /* none yet */ }

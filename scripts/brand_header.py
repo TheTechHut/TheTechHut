@@ -9,7 +9,7 @@ VERSIONS, raise its number and run this once."""
 import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSIONS = {'css/thh.css': 5, 'css/blog.css': 6, 'css/home-v2.css': 9, 'css/pages-v2.css': 7,
+VERSIONS = {'css/thh.css': 5, 'css/blog.css': 7, 'css/home-v2.css': 9, 'css/pages-v2.css': 7,
             'js/motion.js': 11, 'js/home-v2.js': 4, 'js/sell.js': 1, 'js/water.js': 1,
             'css/arcade.css': 6, 'js/arcade.js': 6, 'js/arcade-launch.js': 1, 'js/arcade-scenes.js': 1}
 OLD = '<a class="wordmark" href="/">The Tech Hut<span class="dot">.</span></a>'
@@ -33,7 +33,7 @@ def update(s):
 def main():
     check = '--check' in sys.argv
     files = [f for f in subprocess.check_output(['git', '-C', ROOT, 'ls-files', '*.html'], text=True).split('\n')
-             if f and not re.search(r'(^|/)test\w*\.html$|_test(_\d)?\.html$', f)] + CODE
+             if f] + CODE
     n = 0
     for f in files:
         p = os.path.join(ROOT, f)

@@ -43,6 +43,111 @@
         "type": 301
       },
       {
+        "source": "/blog/jobs{,/}",
+        "destination": "/blog/tech-jobs-kenya/",
+        "type": 301
+      },
+      {
+        "source": "/apprentice-stories_test{,.html}",
+        "destination": "/stories/apprentices/",
+        "type": 301
+      },
+      {
+        "source": "/community-spotlight_test{,.html}",
+        "destination": "/stories/community-spotlight/",
+        "type": 301
+      },
+      {
+        "source": "/apprenticeship_test{,.html}",
+        "destination": "/apprenticeship/",
+        "type": 301
+      },
+      {
+        "source": "/ats_pass_test{,.html}",
+        "destination": "/ats-pass/",
+        "type": 301
+      },
+      {
+        "source": "/communities_test{,.html}",
+        "destination": "/communities/",
+        "type": 301
+      },
+      {
+        "source": "/communities_test_2{,.html}",
+        "destination": "/communities/",
+        "type": 301
+      },
+      {
+        "source": "/communities_test_3{,.html}",
+        "destination": "/communities/",
+        "type": 301
+      },
+      {
+        "source": "/cv_blueprint_test{,.html}",
+        "destination": "/cv",
+        "type": 301
+      },
+      {
+        "source": "/cv_pack_test{,.html}",
+        "destination": "/cv-pack/",
+        "type": 301
+      },
+      {
+        "source": "/early_access_test{,.html}",
+        "destination": "/early-access/",
+        "type": 301
+      },
+      {
+        "source": "/game_test{,.html}",
+        "destination": "/games/",
+        "type": 301
+      },
+      {
+        "source": "/job_hunt_bundle_test{,.html}",
+        "destination": "/shop/",
+        "type": 301
+      },
+      {
+        "source": "/job_test{,.html}",
+        "destination": "/jobs/",
+        "type": 301
+      },
+      {
+        "source": "/jobs_test{,.html}",
+        "destination": "/jobs/",
+        "type": 301
+      },
+      {
+        "source": "/prompts_test{,.html}",
+        "destination": "/prompts/",
+        "type": 301
+      },
+      {
+        "source": "/remote_list_test{,.html}",
+        "destination": "/remote/",
+        "type": 301
+      },
+      {
+        "source": "/seo_automation_test{,.html}",
+        "destination": "/seo",
+        "type": 301
+      },
+      {
+        "source": "/shop_test{,.html}",
+        "destination": "/shop/",
+        "type": 301
+      },
+      {
+        "source": "/test{,.html}",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/test_v2{,.html}",
+        "destination": "/",
+        "type": 301
+      },
+      {
         "source": "/blog/daily/2026-08-27{,/}",
         "destination": "/blog/daily/2026-08-27-kenya-falls-third-africa-vc-funding/",
         "type": 301
