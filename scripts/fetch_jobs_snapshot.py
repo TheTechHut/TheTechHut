@@ -664,7 +664,7 @@ def main():
     today = datetime.date.today().isoformat()
     os.makedirs(SNAPS, exist_ok=True)
 
-    snapshot, failures, notes = [], [], []
+    snapshot, failures, notes, answered = [], [], [], []
     for proven, feeds in ((True, FEEDS), (False, PROBATION)):
         for name, platform, slug in feeds:
             try:
@@ -675,6 +675,7 @@ def main():
                 (failures if proven else notes).append(msg if proven else 'on probation, did not answer: ' + msg)
                 continue
             rows = rows_from(platform, payload)
+            answered.append(name)
             for title, loc, url, posted in rows:
                 snapshot.append({
                     'company': name, 'platform': platform, 'title': title,
@@ -721,7 +722,8 @@ def main():
         return 1
 
     with open(os.path.join(SNAPS, today + '.json'), 'w') as fh:
-        json.dump({'date': today, 'count': len(snapshot), 'failures': failures,
+        # 'answered' lets the alerts tell an employer with nothing open from one we were not reading yet.
+        json.dump({'date': today, 'count': len(snapshot), 'failures': failures, 'answered': answered,
                    'notes': notes, 'roles': snapshot}, fh, separators=(',', ':'))
     update_first_seen(snapshot, today)
 

@@ -300,6 +300,7 @@ class WholeRun(unittest.TestCase):
         snap = _load(os.path.join(fj.SNAPS, datetime.date.today().isoformat() + '.json'))
         self.assertEqual(len(snap['failures']), 1)
         self.assertIn('Gone Co', snap['failures'][0])
+        self.assertEqual(snap['answered'], ['Good Co'])      # the alerts use this to spot newly added employers
 
     def test_himalayas_trouble_never_becomes_a_failure(self):
         code, snap, _, _ = self.run_main([], ['Himalayas page 1: HTTP 429 (rate limited, stopped)'])
@@ -380,7 +381,7 @@ class DigestIgnoresHimalayas(unittest.TestCase):
 
         def snap(date, roles):
             with open(os.path.join(d, date + '.json'), 'w') as fh:
-                json.dump({'date': date, 'count': len(roles), 'failures': [], 'roles': roles}, fh)
+                json.dump({'date': date, 'count': len(roles), 'failures': [], 'answered': ['A'], 'roles': roles}, fh)
         ats = {'company': 'A', 'platform': 'ashby', 'title': 'Backend Engineer', 'location': 'Nairobi', 'url': 'https://a/1',
                'posted': '2026-10-12T00:00:00+00:00', 'reach': 'local'}
         hm = {'company': 'H', 'platform': 'himalayas', 'title': 'Backend Engineer', 'location': 'Kenya',
