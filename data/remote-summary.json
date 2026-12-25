@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-24",
- "company_count": 68,
- "role_count": 536,
- "local_role_count": 155,
- "roles_scanned": 7709,
+ "updated": "2026-12-25",
+ "company_count": 64,
+ "role_count": 528,
+ "local_role_count": 157,
+ "roles_scanned": 7667,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -24,24 +24,6 @@
    ]
   },
   {
-   "company": "Rise Data Labs",
-   "platform": "himalayas",
-   "eligible": 58,
-   "total": 58,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "micro1",
-   "platform": "himalayas",
-   "eligible": 48,
-   "total": 48,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Supabase",
    "platform": "ashby",
    "eligible": 46,
@@ -50,6 +32,33 @@
     "Remote, Global",
     "Remote, EMEA",
     "Remote, EMEA; Europe"
+   ]
+  },
+  {
+   "company": "micro1",
+   "platform": "himalayas",
+   "eligible": 45,
+   "total": 45,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Rise Data Labs",
+   "platform": "himalayas",
+   "eligible": 43,
+   "total": 43,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "G2i Inc.",
+   "platform": "himalayas",
+   "eligible": 19,
+   "total": 19,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -64,8 +73,8 @@
   {
    "company": "Xperteez Technology",
    "platform": "himalayas",
-   "eligible": 12,
-   "total": 12,
+   "eligible": 10,
+   "total": 10,
    "locations": [
     "Worldwide"
    ]
@@ -115,15 +124,6 @@
    ]
   },
   {
-   "company": "Clera",
-   "platform": "himalayas",
-   "eligible": 5,
-   "total": 5,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Handshake",
    "platform": "himalayas",
    "eligible": 5,
@@ -142,10 +142,19 @@
    ]
   },
   {
-   "company": "Yodo1",
+   "company": "Clera",
    "platform": "himalayas",
    "eligible": 4,
    "total": 4,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Deccan AI",
+   "platform": "himalayas",
+   "eligible": 3,
+   "total": 3,
    "locations": [
     "Worldwide"
    ]
@@ -169,7 +178,7 @@
    ]
   },
   {
-   "company": "REW Technology",
+   "company": "Yodo1",
    "platform": "himalayas",
    "eligible": 3,
    "total": 3,
@@ -178,7 +187,7 @@
    ]
   },
   {
-   "company": "G2i Inc.",
+   "company": "REW Technology",
    "platform": "himalayas",
    "eligible": 3,
    "total": 3,
@@ -206,6 +215,15 @@
    ]
   },
   {
+   "company": "Yestonite LTD",
+   "platform": "himalayas",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Arkscale Ventures",
    "platform": "himalayas",
    "eligible": 2,
@@ -216,15 +234,6 @@
   },
   {
    "company": "iLogos Game Studios",
-   "platform": "himalayas",
-   "eligible": 2,
-   "total": 2,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Deccan AI",
    "platform": "himalayas",
    "eligible": 2,
    "total": 2,
@@ -306,19 +315,10 @@
    ]
   },
   {
-   "company": "Apollo Agriculture",
-   "platform": "lever",
-   "eligible": 1,
-   "total": 3,
-   "locations": [
-    "Anywhere (Remote)"
-   ]
-  },
-  {
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 190,
+   "total": 189,
    "locations": [
     "Global"
    ]
@@ -336,9 +336,18 @@
    "company": "Stripe (Paystack)",
    "platform": "greenhouse",
    "eligible": 1,
-   "total": 725,
+   "total": 721,
    "locations": [
     "New York City, Toronto, Chicago, EMEA, or Remote"
+   ]
+  },
+  {
+   "company": "Leads Icon",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -352,24 +361,6 @@
   },
   {
    "company": "Elvoro",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Enveritas",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Snackathon Foods",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -609,33 +600,6 @@
    "total": 1,
    "locations": [
     "Anywhere"
-   ]
-  },
-  {
-   "company": "OKX",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 2,
-   "locations": [
-    "EMEA"
-   ]
-  },
-  {
-   "company": "Databento",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA"
-   ]
-  },
-  {
-   "company": "EDB",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA"
    ]
   }
  ]

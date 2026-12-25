@@ -1,7 +1,58 @@
 {
- "updated": "2026-12-24T10:31:31.168Z",
- "count": 104,
+ "updated": "2026-12-25T10:42:20.868Z",
+ "count": 107,
  "ended": [
+  {
+   "ended": "2026-12-25",
+   "page": "frontier-26-32093",
+   "title": "FRONTIER//26",
+   "host": "LoveHack",
+   "place": "Online",
+   "starts": "2026-12-04",
+   "ends": "2026-12-24",
+   "deadline": "2026-12-24",
+   "url": "https://frontier26.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Beginner Friendly",
+    "Low/No Code"
+   ]
+  },
+  {
+   "ended": "2026-12-25",
+   "page": "inceptrix-3-0-32017",
+   "title": "Inceptrix 3.0",
+   "host": "Tech Council - Jain Univeristy",
+   "place": "Online",
+   "starts": "2026-11-05",
+   "ends": "2026-12-24",
+   "deadline": "2026-12-24",
+   "url": "https://inceptrix-hackathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Web"
+   ]
+  },
+  {
+   "ended": "2026-12-25",
+   "page": "plus-32421",
+   "title": "plus",
+   "host": "plus mobile",
+   "place": "nigeria",
+   "starts": "2026-12-18",
+   "ends": "2026-12-24",
+   "deadline": "2026-12-24",
+   "url": "https://plus.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Communication",
+    "Databases",
+    "Web"
+   ]
+  },
   {
    "ended": "2026-12-23",
    "page": "codegeist-2026-build-with-context-ship-with-confidence-31572",
