@@ -38,6 +38,7 @@ import { abandonedList, sendReminders } from './abandoned.js';
 import { accountWelcome } from './account.js';
 import { adminFollow } from './followups.js';
 import { sample } from './followup-mails.js';
+import { GREETINGS, sendGreeting, greetingStatus } from './greeting.js';
 
 const SITE = 'https://thetechhut.co';
 const PAGE = SITE + '/admin/';
@@ -291,8 +292,11 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (route === 'announce') {
     // Test first (only to the signed-in admin), then send in batches; the page repeats until none remain.
     const aid = String(b.aid || '');
-    if (b.status) return json({ announcements: await announcementStatus(env) }, 200, origin);
-    const r = await sendAnnouncement(env, aid, b.test ? { testTo: s.e } : { batch: 25 });
+    if (b.status) return json({ announcements: [...(await greetingStatus(env, now)), ...(await announcementStatus(env))] }, 200, origin);
+    const greet = Object.prototype.hasOwnProperty.call(GREETINGS, aid);
+    // Greetings go in smaller batches: each run also reads the lists, and the free plan allows 50 outside requests.
+    const opt = b.test ? { testTo: s.e } : { batch: greet ? 12 : 25 };
+    const r = greet ? await sendGreeting(env, aid, opt, now) : await sendAnnouncement(env, aid, opt);
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'welcome-test') {

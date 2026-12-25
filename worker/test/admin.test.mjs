@@ -211,7 +211,7 @@ await t('a test goes only to the admin; the real send reaches each member once, 
   assert.equal(test.status, 200, JSON.stringify(test.body));
   assert.deepEqual(mails.map((m) => m.to[0].email), ['boss@thetechhut.co']);
   assert.ok(/three example images/.test(mails[0].htmlContent));
-  let st = (await call(e, '/admin/announce', { session, status: true })).body.announcements[0];
+  let st = (await call(e, '/admin/announce', { session, status: true })).body.announcements.find((x) => x.id === 'media-2026-11');
   assert.equal(st.sent, 0); assert.equal(st.remaining, 3);
 
   mails = [];
@@ -229,7 +229,7 @@ await t('a test goes only to the admin; the real send reaches each member once, 
   const unsub = annMail.headers['List-Unsubscribe'].slice(1, -1).replace('https://api.thetechhut.co', 'https://api.test');
   const u = await worker.fetch(new Request(unsub), e);
   assert.equal(u.status, 200); assert.ok(/Done/.test(await u.text()));
-  st = (await call(e, '/admin/announce', { session, status: true })).body.announcements[0];
+  st = (await call(e, '/admin/announce', { session, status: true })).body.announcements.find((x) => x.id === 'media-2026-11');
   assert.equal(st.off, 1);
   const bad = await worker.fetch(new Request('https://api.test/market/unsubscribe?t=forged'), e);
   assert.equal(bad.status, 400);

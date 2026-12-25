@@ -55,6 +55,7 @@
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { accountOp, enter } from './account.js';
 import { followOp } from './followups.js';
+import { greetOp } from './greeting.js';
 import { mailUp, noteMail, PAUSED } from './mailstate.js';
 
 const SITE = 'https://thetechhut.co';
@@ -343,7 +344,7 @@ export class Market {
       }
     }
     const r = (await accountOp(st, b, now))    // the site-wide account: profile, saved jobs, Google, daily email
-      || (await followOp(st, b, now));         // follow-up emails, roles applied for, enquiries
+      || (await followOp(st, b, now)) || (await greetOp(st, b, now));         // follow-up emails, roles applied for, enquiries
     return ok(r || { error: 'unknown op' });
   }
 }
