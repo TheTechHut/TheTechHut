@@ -1755,5 +1755,15 @@
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1632800237110-f9c87acc2222?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "cbk-mobile-money-ai-regulations-kenya",
+  "date": "2027-02-07",
+  "card": {
+   "title": "How CBK Rules on Automated Decision-Making Affect Kenyan Fintechs",
+   "excerpt": "The Central Bank of Kenya has barred payment providers from using automated algorithms alone to approve or reject mobile money accounts and merchant tills.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1720665858579-31418e1d5f6a?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
