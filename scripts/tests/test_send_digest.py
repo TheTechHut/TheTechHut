@@ -13,11 +13,15 @@ DEAD = 'Apollo Agriculture (lever/apolloagriculture): HTTP Error 404: Not Found'
 
 
 class Digest(unittest.TestCase):
-    def snaps(self, days):
+    def snaps(self, days, **added):
+        """Every employer named on any day is read every day, unless it failed or `added` says from when."""
         d = tempfile.mkdtemp()
+        everyone = {r['company'] for _, roles, _ in days for r in roles}
         for date, roles, failures in days:
+            down = sd.failed_companies({'failures': failures})
+            answered = sorted(c for c in everyone if c not in down and date >= added.get(c, ''))
             with open(os.path.join(d, date + '.json'), 'w') as fh:
-                json.dump({'date': date, 'count': len(roles), 'failures': failures, 'roles': roles}, fh)
+                json.dump({'date': date, 'count': len(roles), 'failures': failures, 'answered': answered, 'roles': roles}, fh)
         return d
 
     def test_only_roles_absent_a_week_ago_are_new(self):
@@ -135,6 +139,35 @@ class DailyAlert(unittest.TestCase):
         self.assertEqual(out['baseline'], datetime.date(2026, 10, 12))
         self.assertEqual(out['count'], 1)      # u2 was there on the 11th, so only u3 is new
 
+    def test_a_newly_added_employer_does_not_flood_the_alert(self):
+        big = lambda k: [role('b%d' % i, 'Engineer %d' % i, 'Big') for i in range(k)]
+        d = self.snaps([('2026-10-12', [role('u1', title='Role u1')], []), ('2026-10-13', [role('u1', title='Role u1'), role('u2', title='Role u2')] + big(700), []),
+                        ('2026-10-14', [role('u1', title='Role u1'), role('u2', title='Role u2')] + big(701), [])], Big='2026-10-13')
+        out = sd.build_digest(d, today=datetime.date(2026, 10, 13), daily=True)
+        self.assertEqual((out['count'], out['employers']), (1, 1))
+        out = sd.build_digest(d, today=datetime.date(2026, 10, 14), daily=True)
+        self.assertEqual(out['count'], 1)
+        self.assertIn('href="b700"', out['html'])
+
+    def test_an_employer_we_already_read_can_post_its_first_role(self):
+        d = self.snaps([('2026-10-12', [], []), ('2026-10-13', [role('p1', 'First Role', 'PawaPay')], [])])
+        self.assertEqual(sd.build_digest(d, today=datetime.date(2026, 10, 13), daily=True)['count'], 1)
+
+    def test_weekly_counts_only_what_a_new_employer_posted_after_we_added_it(self):
+        n = lambda u: role(u, 'Role ' + u, 'New Co')
+        d = self.snaps([('2026-10-06', [role('u1')], []), ('2026-10-09', [role('u1'), n('n1'), n('n2')], []), ('2026-10-13', [role('u1'), n('n1'), n('n2'), n('n3')], [])], **{'New Co': '2026-10-09'})
+        out = sd.build_digest(d)
+        self.assertEqual(out['count'], 1)
+        self.assertIn('href="n3"', out['html'])
+
+    def test_older_snapshots_without_the_answered_list_still_work(self):
+        roles = [role('u1', title='Role u1')]
+        d = self.snaps([('2026-10-12', roles, []), ('2026-10-13', roles + [role('u2', title='Role u2'), role('z1', 'Role z1', 'Zed')], [])])
+        for f in os.listdir(d):
+            j = json.load(open(os.path.join(d, f))); del j['answered']
+            json.dump(j, open(os.path.join(d, f), 'w'))
+        self.assertEqual(sd.build_digest(d, today=datetime.date(2026, 10, 13), daily=True)['count'], 1)
+
     def test_an_employer_silent_all_week_is_held_for_a_day_when_it_returns(self):
         ap = lambda u: role(u, 'Role ' + u, 'Apollo Agriculture')
         d = self.snaps([('2026-10-12', [role('u1', title='Role u1')], [DEAD]), ('2026-10-13', [role('u1', title='Role u1'), role('u2', title='Role u2'), ap('a1')], []),
@@ -225,7 +258,7 @@ class WhatsAppPost(unittest.TestCase):
         roles = [role('https://e.co/%d' % i, 'Engineer %d' % i, 'Co%d' % i) for i in range(n)] + [role('https://abroad.co/1', 'Engineer X', 'AbroadCo', reach='', location='Berlin')]
         for date, rs in (('2026-10-13', []), ('2026-10-14', roles)):
             with open(os.path.join(d, date + '.json'), 'w') as fh:
-                json.dump({'date': date, 'count': len(rs), 'failures': [], 'roles': rs}, fh)
+                json.dump({'date': date, 'count': len(rs), 'failures': [], 'answered': [r['company'] for r in roles], 'roles': rs}, fh)
         return sd.build_digest(d, today=today, daily=True)
 
     def test_post_is_whatsapp_text_with_links_and_a_cap(self):

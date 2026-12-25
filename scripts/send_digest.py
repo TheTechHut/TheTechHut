@@ -24,7 +24,8 @@ Environment (GitHub secrets):
 Daily mode (--daily) sends the same kind of email every morning to the
 daily jobs list (thetechhut.co/jobs/daily): roles that are new since the most
 recent earlier snapshot, at most 3 days back. An employer whose feed did not
-answer is left out that day; the others still go out. It uses
+answer is left out that day; the others still go out. A newly added employer's
+existing roles are not news: only what it posts after we first read it. It uses
 BREVO_LIST_ID_JOBS instead of BREVO_LIST_ID, includes roles in any country
 (except those open to remote hires anywhere, which are the paid list), sends nothing on a day with no
 new roles, and never sends the same date twice. Runs from
@@ -140,6 +141,17 @@ def failed_companies(snap):
     return {re.sub(r' \([\w-]+/[^()]*\): .*$', '', str(f), flags=re.S).strip() for f in snap.get('failures') or []}
 
 
+NOT_FEEDS = ('himalayas', 'jobicy', 'remoteok', 'careers-page')
+
+
+def answered_companies(snap):
+    """The employers we read that day, including those with nothing open. Older
+    snapshots do not say, so there it is the employers that had a role."""
+    if 'answered' in snap:
+        return set(snap['answered'])
+    return {r.get('company') for r in snap.get('roles', []) if r.get('platform') not in NOT_FEEDS}
+
+
 def find_new_roles(snaps_dir, today=None, daily=False):
     """-> (latest_date, baseline_date, [role, ...]) or raises ValueError with a plain reason."""
     snaps = load_snapshots(snaps_dir)
@@ -163,10 +175,10 @@ def find_new_roles(snaps_dir, today=None, daily=False):
     now, before = _load(snaps[latest]), _load(snaps[baseline])
     if len(failed_companies(now)) > MAX_FAILED_FEEDS:
         raise ValueError('%d employer feeds did not answer on %s; refusing to guess what is new' % (len(failed_companies(now)), latest))
-    # An employer that did not answer on the baseline day would have every role
-    # look new today. Hold its roles back, unless another day this week shows
-    # what it already had (below). One that failed today simply has no roles.
-    unknown = failed_companies(before)
+    # An employer we did not read on the baseline day, because its feed was down
+    # or it was added since, would have every role look new. Until a day shows
+    # what it already had, hold its roles. One that failed today has no roles.
+    unknown = answered_companies(now) - answered_companies(before)
     extra_seen = set()
     if daily:
         # Some feeds drop a role for a day and bring it back; without this it
@@ -176,7 +188,13 @@ def find_new_roles(snaps_dir, today=None, daily=False):
                 past = _load(snaps[d])
                 extra_seen.update(r.get('url') for r in past.get('roles', []))
                 extra_seen.update(_job_key(r) for r in past.get('roles', []))
-                unknown &= failed_companies(past)
+                unknown -= answered_companies(past)
+    # Weekly: what it had on the first day we read it is old, the rest is new.
+    for d in sorted(x for x in snaps if baseline < x < latest) if unknown else ():
+        past = _load(snaps[d])
+        first = unknown & answered_companies(past)
+        extra_seen.update(r.get('url') for r in past.get('roles', []) if r.get('company') in first)
+        unknown -= first
     seen = {r.get('url') for r in before.get('roles', [])} | extra_seen
     if daily:
         # The same opening re-posted under a new link is not news either.
@@ -185,7 +203,7 @@ def find_new_roles(snaps_dir, today=None, daily=False):
     for r in now.get('roles', []):
         # Himalayas rows link to Himalayas, not the employer, and the digest promises
         # employer links; they are also not feeds whose failure should matter here.
-        if r.get('platform') in ('himalayas', 'jobicy', 'remoteok'):
+        if r.get('platform') in NOT_FEEDS[:3]:
             continue
         # Careers-page rows are skipped for now: a site that failed on the baseline
         # day would make every one of its roles look new. Revisit once a few
