@@ -255,7 +255,7 @@
         </div>
         <div class="box" data-tab="announcements" data-name="Announcements">
         <h3>Announcements</h3>
-        <p class="db-sub">One-off emails to every marketplace member. Send yourself a test first; the button to send to members unlocks after it. Each member gets each email once, and anyone who has unsubscribed is skipped.</p>
+        <p class="db-sub">One-off emails. Each says who it goes to. Send yourself a test first; the button to send it to people unlocks after that. Everyone gets each email once, and anyone who has unsubscribed is skipped.</p>
         <div class="db-tw"><table class="db-t" id="mkAnn"><thead><tr><th>Email</th><th class="n">Sent</th><th class="n">Still to send</th><th class="n">Unsubscribed</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
         </div>
     </section>
@@ -584,12 +584,13 @@
         c.appendChild(btn('Send test to me', function () {
           return authed('announce', { aid: a.id, test: true }).then(function (x) {
             if (x.error) { toast(x.error); return; }
-            tested[a.id] = true; toast('Test sent to your inbox. Check it, then send to members.'); return loadAnnouncements();
+            tested[a.id] = true; toast('Test sent to your inbox. Check it, then send it.'); return loadAnnouncements();
           });
         }));
-        if (a.remaining > 0) {
-          var send = btn('Send to ' + a.remaining + ' member' + (a.remaining === 1 ? '' : 's'), function () {
-            if (!confirm('Email "' + a.label + '" to ' + a.remaining + ' marketplace members now? This cannot be undone.')) return;
+        if (a.error) c.appendChild(el('span', 'db-err', a.error));
+        else if (a.remaining > 0) {
+          var send = btn('Send to ' + a.remaining + (a.everyone ? (a.remaining === 1 ? ' person' : ' people') : ' member' + (a.remaining === 1 ? '' : 's')), function () {
+            if (!confirm('Email "' + a.label + '" to ' + a.remaining + (a.everyone ? ' people' : ' marketplace members') + ' now? This cannot be undone.')) return;
             var total = 0;
             function batch() {
               return authed('announce', { aid: a.id }).then(function (x) {
