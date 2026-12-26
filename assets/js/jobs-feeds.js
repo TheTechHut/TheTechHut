@@ -5,14 +5,13 @@
  * Actions and writes /data/jobs-board.json, the one small file the page loads
  * first. Plain ES5 with no DOM, so it runs in the browser and in Node 18+.
  *
- * Browser: <script src="/assets/js/jobs-feeds.js"></script> -> window.TTHFeeds
+ * Browser: <script src="/assets/js/places.js"></script>, then jobs-feeds.js -> window.TTHFeeds
  * Node:    var F = require('../assets/js/jobs-feeds.js')
  */
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.TTHFeeds = api;
-})(this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./places.js'));
+  else root.TTHFeeds = factory(root.TTHPlaces);
+})(this, function (PLACES) {
   // --- helpers -------------------------------------------------------------
   // External text is untrusted: strip markup entirely, decode the common entities.
   // No DOM here, so the same code runs in the browser and in Node.
@@ -64,14 +63,11 @@
   }
   // Where is the role? Kenya first, then the rest of Africa, then anywhere-remote.
   var KE = /(kenya|nairobi|mombasa|kisumu|eldoret|nakuru|nyeri|kakamega|thika|machakos|kilifi|rukanga|sagana|naivasha|malindi)/i;
-  var AF = /(africa|casablanca|rabat|marrakech|tunis|algiers|oran|lom[eé]|cotonou|douala|yaound|libreville|gabon|gaborone|harare|lusaka|lilongwe|bamako|ouagadougou|niamey|conakry|freetown|monrovia|banjul|giza|alexandria|kano|ibadan|port harcourt|durban|pretoria|stellenbosch|centurion|sandton|bloemfontein|ebene|port louis|angola|luanda|namibia|windhoek|mozambique|maputo|mauritius|lesotho|eswatini|madagascar|south sudan|somalia|burundi|congo|kinshasa|cameroon|tunisia|algeria|nigeria|lagos|abuja|oyo|ilorin|ghana|accra|uganda|kampala|tanzania|dar es|rwanda|kigali|ethiopia|addis|egypt|cairo|johannesburg|cape town|senegal|dakar|ivory coast|c[oô]te d.?ivoire|western cape|gauteng|abidjan|zambia|malawi|morocco|benin|togo|zimbabwe|botswana)/i;
   var RM = /(remote|anywhere|worldwide|distributed|global)/i;
   // Remote roles anyone can take, wherever they live (EMEA includes Africa).
   var RM_OPEN = /(anywhere|worldwide|world|global|distributed|emea|international)/i;
   // Words that go with "remote" without naming a place; whatever is left names one.
   var RM_WORDS = /\b(remote|remotely|fully|home|based|office|work|from|wfh|first|friendly|ok|only|in|the|your|any|hybrid|location|locations|role|position)\b/gi;
-  // African ISO country codes, for boards that give only the code ("ZA", "NG").
-  var AF_CC = /^(DZ|AO|BJ|BW|BF|BI|CV|CM|CF|TD|KM|CD|CG|CI|DJ|EG|GQ|ER|SZ|ET|GA|GM|GH|GN|GW|LS|LR|LY|MG|MW|ML|MR|MU|MA|MZ|NA|NE|NG|RW|ST|SN|SC|SL|SO|ZA|SS|SD|TZ|TG|TN|UG|ZM|ZW)$/;
   var REGION_RANK = { 'Kenya': 0, 'Rest of Africa': 1, 'Remote': 2, 'Elsewhere': 3 };
   // A role posted in several places: show the main one, but say so when Kenya is among the
   // others, and sort it by every place it is open in (j.where).
@@ -108,11 +104,10 @@
   function isAcademicTech(title) { return ACADEMIC.test(title) && ACADEMIC_TOPIC.test(title); }
   var PROGRAMME = /(graduate|trainee|internship|apprenticeship|attachment)\s+(programme|program|scheme)|management trainee|graduate trainee/i;
   function regionOf(loc) {
-    var l = loc || '';
-    if (KE.test(l)) return 'Kenya';
-    if (AF.test(l)) return 'Rest of Africa';
-    var cc = l.trim().toUpperCase();
-    if (/^[A-Z]{2}$/.test(cc)) return cc === 'KE' ? 'Kenya' : AF_CC.test(cc) ? 'Rest of Africa' : 'Elsewhere';
+    var l = loc || '', at = PLACES.of(l);        // the countries it names (places.js)
+    if (at.indexOf('KE') >= 0) return 'Kenya';
+    if (at.length) return 'Rest of Africa';
+    if (/^[A-Z]{2}$/i.test(l.trim())) return 'Elsewhere';
     if (!RM.test(l)) return 'Elsewhere';
     if (RM_OPEN.test(l)) return 'Remote';
     // "Remote" beside a named place ("Seattle, San Francisco, Remote", "Remote - US",

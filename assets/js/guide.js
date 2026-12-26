@@ -334,6 +334,8 @@
     if (Date.now() - touched < 3e4) active++;
     if (arc && arc.dataset.state !== 'open') { since = 0; return; }
     since++;
+    // On the home page the card would cover the search box, so it waits until they have gone past it.
+    if (path === '/' && scrollY < innerHeight * .8) return;
     if (since >= waits && !offered && mayOffer() && !busy()) { offer(); return; }
     if (active < 15 || !engaged() || busy()) return;
     // Whichever has been shown less goes first; on the jobs board, that is the account when they are level.

@@ -201,6 +201,9 @@
       margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
     .pgroup:first-child { margin-top: 14px; }
     .pgroup .n { color: var(--dim); margin-left: 4px; }
+    #fcountry { width: 100%; margin: 0 0 8px; }
+    .placenote { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 14px 0 4px; padding: 11px 15px; border-radius: 12px; background: #e2f6ed; color: #102c4f; font-size: 15px; line-height: 1.5; }
+    .placenote button { font: inherit; font-weight: 700; color: #0a6b53; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
     .pintro { font-size: 15px; color: var(--muted); line-height: 1.5; margin: 14px 0 0; max-width: 70ch; }
     .pnotes p { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 14px 0 0; max-width: 70ch; }
     .pstrip { margin: 0; padding: 16px 18px 14px; background: var(--paper-2); border-left: 3px solid var(--mint); border-bottom: 1px solid var(--rule); }
@@ -261,7 +264,7 @@
     <div class="wrap">
       <span class="eyebrow">Jobs board &middot; read live from the employers</span>
       <h1>Tech <em>jobs</em></h1>
-      <p class="lede">Remote roles open worldwide &mdash; the ones you can actually take from Nairobi. Read from the employers&rsquo; own job boards every few hours.</p>
+      <p class="lede">Jobs in your country, and remote roles you can take from <span data-from>Africa</span>. Read from the employers&rsquo; own job boards every few hours.</p>
       <div role="note" aria-label="Recommended CV support" style="margin:20px 0 18px;padding:18px 20px;background:#f5f3ed;border:2px solid #39a875;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
         <div style="flex:1;min-width:220px"><span style="display:block;font:700 11px/1.4 sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#397b62;margin-bottom:5px">CV SUPPORT · RECOMMENDED</span><strong style="display:block;color:#142b50;font-size:19px;line-height:1.3">Found a role worth applying for? Make your CV count.</strong><span style="display:block;color:#45515d;font-size:14px;line-height:1.5;margin-top:4px">Get extra help preparing or polishing your CV with this independent service. Prefer DIY? Our free CV Pack is still available.</span><a href="/cv-pack/" style="display:inline-block;margin-top:7px;color:#27664e;font-weight:700;font-size:13px">Use the free CV Pack →</a></div><a href="https://www.mnimoniko.com/cv?via=thetechhut" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;background:#142b50;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:8px;white-space:nowrap">Get CV help ↗</a>
       </div>
@@ -296,12 +299,14 @@
         <select id="fcat"><option value="">All categories</option></select>
       </div>
       <div class="fgroup wide">
-        <label>Region</label>
+        <label for="fcountry">Your country</label>
+        <select id="fcountry" data-country="Outside Africa"></select>
         <div class="pills" id="fregion">
-          <button type="button" data-region="" aria-pressed="true">Everywhere</button>
-          <button type="button" data-region="Kenya" aria-pressed="false">Kenya</button>
+          <button type="button" data-region="home" aria-pressed="false" hidden><span data-named=" and remote">Africa</span></button>
+          <button type="button" data-region="country" aria-pressed="false" hidden><span data-named=" only">Africa</span></button>
           <button type="button" data-region="Rest of Africa" aria-pressed="false">Rest of Africa</button>
-          <button type="button" data-region="Remote" aria-pressed="false">Remote</button>
+          <button type="button" data-region="Remote" aria-pressed="false">Remote only</button>
+          <button type="button" data-region="" aria-pressed="true">Everything</button>
         </div>
       </div>
       <div class="fgroup wide">
@@ -645,18 +650,37 @@
         </div>
     </footer>
 
-<script src="/assets/js/jobs-feeds.js?v=20261103e"></script>
-<script src="/assets/js/match.js?v=1"></script>
+<script src="/assets/js/places.js?v=1"></script>
+<script src="/assets/js/jobs-feeds.js?v=20261226"></script>
+<script src="/assets/js/match.js?v=2"></script>
 <script src="/assets/js/jobs-stats.js?v=20261211" data-page="board"></script>
 <script>
 (function () {
-  var PAGE = 20, page = 1, all = [], view = [];
+  var PAGE = 20, page = 1, all = [], view = [], wide = 0;
   var state = { q: '', type: '', cat: '', region: '', stage: '', days: 0, sort: 'date' };
   var $ = function (id) { return document.getElementById(id); };
 
   // Feeds, parsers and the role classifiers live in /assets/js/jobs-feeds.js,
   // shared with scripts/build_jobs_board.js.
   var F = window.TTHFeeds;
+  // Where the visitor is (places.js). The board opens on the work they can do from there.
+  var P = window.TTHPlaces, touched = false;
+  function home() { return P.here(); }
+  function pressRegion() {
+    [].forEach.call($('fregion').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.region === state.region ? 'true' : 'false');
+      if (b.dataset.region === 'home' || b.dataset.region === 'country') b.hidden = !home();
+    });
+  }
+  function inRegion(j, r) {
+    if (!r) return true;
+    if (r === 'home') return P.canDo(j, home());
+    if (r === 'country') return P.inside(j, home());
+    if (r === 'Remote') return j.region === 'Remote';
+    return P.ofJob(j).some(function (c) { return c !== home(); }) && !(home() && P.isIn(j, home()));
+  }
+  function regionName(r) { return r === 'country' ? P.name(home()) : r === 'home' ? P.name(home()).slice(0, 9) + '+remote' : r; }
+  P.show(); state.region = home() ? 'home' : ''; pressRegion();
   var esc = F.esc, ago = F.ago, regionOf = F.regionOf, stageOf = F.stageOf, stageLabel = F.stageLabel;
 
   // --- employers hiring directly -------------------------------------------
@@ -682,7 +706,8 @@
         var name = a.cloneNode(true);
         if (name.querySelector('span')) name.removeChild(name.querySelector('span'));
         portals.push({ name: name.textContent.trim(), desc: desc, url: a.getAttribute('href'),
-          external: a.getAttribute('target') === '_blank', group: group, region: region, early: early });
+          external: a.getAttribute('target') === '_blank', group: group, region: region, early: early,
+          cc: region === 'Kenya' && !a.getAttribute('href').indexOf('/') ? ['*'] : region === 'Kenya' ? ['KE'] : region === 'Rest of Africa' ? (P.of(desc).length ? P.of(desc) : ['*']) : P.of(desc) });
       });
     });
     portalNotes = [].map.call(box.querySelectorAll('p.also'), function (p) { return p.outerHTML; }).join('');
@@ -697,7 +722,7 @@
     var q = state.q.toLowerCase();
     pview = portals.filter(function (p) {
       if (q && (p.name + ' ' + p.desc + ' ' + p.group).toLowerCase().indexOf(q) === -1) return false;
-      if (state.region && p.region !== state.region) return false;
+      if (!inRegion(p, state.region)) return false;
       // Every employer hires at entry level; the schemes are where interns and graduates start.
       if (state.stage && state.stage !== 'entry' && !p.early) return false;
       return true;
@@ -773,7 +798,7 @@
   }
   function syncFilters() { setFiltersOpen(!narrow.matches); }
   function updateFilterCount() {
-    var n = (state.type ? 1 : 0) + (state.cat ? 1 : 0) + (state.region ? 1 : 0) + (state.stage ? 1 : 0) + (state.days ? 1 : 0);
+    var n = (state.type ? 1 : 0) + (state.cat ? 1 : 0) + (touched && state.region ? 1 : 0) + (state.stage ? 1 : 0) + (state.days ? 1 : 0);
     $('fcount').textContent = n ? '(' + n + ' on)' : '';
   }
 
@@ -781,9 +806,9 @@
   function apply(keepPage) {
     updateFilterCount();
     // what people search and filter for, for the admin dashboard (jobs-stats.js; no cookies)
-    if (!keepPage && window.TTHJobStats) TTHJobStats.search(state.q, { region: state.region, level: state.stage, cat: state.cat, type: state.type, days: state.days });
+    if (!keepPage && window.TTHJobStats) TTHJobStats.search(state.q, { region: touched ? regionName(state.region) : '', level: state.stage, cat: state.cat, type: state.type, days: state.days });
     var q = state.q.toLowerCase();
-    view = all.filter(function (j) {
+    function fitsRest(j) {
       if (q) {
         var hay = (j.title + ' ' + j.company + ' ' + j.cats.join(' ') + ' ' +
                    (j._tags || []).join(' ') + ' ' + j.excerpt).toLowerCase();
@@ -792,17 +817,20 @@
       if (state.type && j.types.indexOf(state.type) === -1) return false;
       if (state.cat && j.cats.indexOf(state.cat) === -1) return false;
       if (j.stage === undefined) j.stage = stageOf(j.title, j.level);
-      if (state.region && j.region !== state.region) return false;
       if (state.stage && j.stage !== state.stage) return false;
       if (state.days) {
         var t = Date.parse(j.date);
         if (isNaN(t) || t < Date.now() - state.days * 864e5) return false;
       }
       return true;
-    });
+    }
+    var rest = all.filter(fitsRest); wide = rest.length;          // wide: how many fit everything but the place
+    view = rest.filter(function (j) { return inRegion(j, state.region); });
     if (state.sort === 'title') view.sort(function (a, b) { return a.title.localeCompare(b.title); });
     else if (state.sort === 'company') view.sort(function (a, b) { return a.company.localeCompare(b.company); });
     else view.sort(function (a, b) { return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); });
+    // Their own country's roles come before the remote ones, each part in the chosen order.
+    if (state.region === 'home') view = view.filter(function (j) { return P.inside(j, home()); }).concat(view.filter(function (j) { return !P.inside(j, home()); }));
     filterPortals();
     setPage(keepPage ? page : 1, false);
   }
@@ -871,7 +899,7 @@
       '<div>' +
         '<h3>' + jobLink(j, esc(j.title)) + '</h3>' +
         '<div class="co">' + esc(j.company || 'Company not listed') + '</div>' +
-        '<div class="meta"><span>' + esc(j.location) + '</span>' +
+        '<div class="meta"><span>' + esc(j.location) + (home() && j.region !== 'Remote' && P.inside(j, home()) && P.of(j.location).indexOf(home()) < 0 ? ' \u00b7 also ' + esc(P.name(home())) : '') + '</span>' +
           (j.date ? '<span>' + esc(ago(j.date)) + '</span>' : '') + '</div>' +
         (j.excerpt ? '<p class="excerpt">' + esc(j.excerpt) + '</p>' : '') +
         '<div class="tags">' +
@@ -929,6 +957,7 @@
     render();
   }
   $('list').addEventListener('click', function (e) {
+    if (e.target.closest('button[data-wide]')) { touched = true; state.region = ''; pressRegion(); apply(); document.querySelector('.listhead').scrollIntoView({ block: 'start' }); return; }
     var more = e.target.closest('button[data-tab]');
     if (more) { setTab(more.getAttribute('data-tab'), true); return; }
     var link = e.target.closest('a[data-job-id]');
@@ -951,8 +980,8 @@
     if (tab === 'portals') { renderPortals(); return; }
     if (tab === 'you') { renderYou(); return; }
     if (!view.length) {
-      list.innerHTML = '<div class="state"><h3>No roles match those filters</h3>' +
-        '<p>Try clearing a filter or searching a broader term.' +
+      list.innerHTML = '<div class="state"><h3>No roles match those filters' + (state.region === 'home' || state.region === 'country' ? ' in ' + esc(P.from(home())) : '') + '</h3>' +
+        '<p>' + (wide ? '<button type="button" class="more" data-wide>See the ' + wide + ' elsewhere in Africa and remote</button>, or try' : 'Try') + ' clearing a filter or searching a broader term.' +
         (pview.length ? ' Or <button type="button" class="more" data-tab="portals">check the ' + pview.length +
           ' employer' + (pview.length === 1 ? '' : 's') + ' hiring directly</button>.' : '') + '</p></div>';
       $('pager').hidden = true;
@@ -964,8 +993,17 @@
     var cards = view.slice(from, from + PAGE).map(function (j) { return card(j); });
     if (page === 1) cards.splice(Math.min(3, cards.length), 0, portalStrip());
     if (page === 1 && view.length > 8) cards.splice(6, 0, FITME.replace('{n}', all.length));
-    list.innerHTML = cards.join('');
+    list.innerHTML = placeNote() + cards.join('');
     renderPager(pages, from);
+  }
+
+  // Says that the list is the visitor's country, and how to see the rest.
+  function placeNote() {
+    if (state.region !== 'home' || wide <= view.length) return '';
+    var n = view.length, there = view.filter(function (j) { return P.inside(j, home()); }).length, c = esc(P.from(home()));
+    return '<p class="placenote"><span>' + (there ? 'Showing the ' + n + ' role' + (n === 1 ? '' : 's') + ' you can do from ' + c + (there < n ? ': the ' + (there === 1 ? 'one' : there) + ' there first, then remote ones and those open across Africa.' : '.')
+      : 'Nothing is open in ' + c + ' itself today, so here ' + (n === 1 ? 'is 1 role' : 'are ' + n + ' roles') + ', remote or open across Africa, that you can take from there.') +
+      '</span><button type="button" data-wide>See all ' + wide + '</button></p>';
   }
 
   // Page links: first, last, and two either side of the current page, with gaps between.
@@ -1042,9 +1080,14 @@
   $('sort').addEventListener('change', function () { state.sort = this.value; apply(); });
   $('fregion').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-region]'); if (!b) return;
-    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', 'false'); });
-    b.setAttribute('aria-pressed', 'true');
-    state.region = b.dataset.region; apply();
+    touched = true; state.region = b.dataset.region; pressRegion(); apply();
+  });
+  // They picked another country, or we learned a better one than the device's time zone.
+  document.addEventListener('tth:place', function (e) {
+    if (e.detail.picked && state.region !== 'country') state.region = 'home';
+    else if (!touched) state.region = 'home';
+    if (!home() && (state.region === 'home' || state.region === 'country')) state.region = '';
+    pressRegion(); if (all.length) apply(); else filterPortals();
   });
   $('fdate').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-days]'); if (!b) return;
@@ -1080,10 +1123,7 @@
     [].forEach.call($('fdate').querySelectorAll('button'), function (x, i) {
       x.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
     });
-    [].forEach.call($('fregion').querySelectorAll('button'), function (x, i) {
-      x.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    });
-    apply();
+    touched = true; pressRegion(); apply();
   });
   $('ftoggle').addEventListener('click', function () {
     if (!narrow.matches) return;

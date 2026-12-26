@@ -32,7 +32,7 @@ class Digest(unittest.TestCase):
         self.assertNotIn('href="u1"', out['html'])
 
     def test_remote_roles_are_never_included(self):
-        d = self.snaps([('2026-10-06', [], []), ('2026-10-13', [role('g1', reach='global'), role('x1', reach=''), role('l1')], [])])
+        d = self.snaps([('2026-10-06', [], []), ('2026-10-13', [role('g1', reach='global'), role('x1', reach='', location='Berlin'), role('l1')], [])])
         out = sd.build_digest(d)
         self.assertEqual(out['count'], 1)
         self.assertNotIn('g1', out['html'])
@@ -196,11 +196,39 @@ class DailyAlert(unittest.TestCase):
         self.assertIn('Accra, Ghana', out['html'])
         self.assertNotIn('href="rm"', out['html'])
         self.assertNotIn('Kenya', out['subject'])
-        self.assertLess(out['html'].index('href="ke"'), out['html'].index('href="gh"'), 'Kenya roles first')
+        ke, gh, tg = out['for']('KE'), out['for']('GH'), out['for']('TG')
+        self.assertLess(ke.index('href="ke"'), ke.index('href="gh"'), 'Kenya first in Kenya')
+        self.assertLess(gh.index('href="gh"'), gh.index('href="ke"'), 'Ghana first in Ghana')
+        self.assertIn('1 new opening in Ghana today', gh)
+        self.assertIn('Nothing new in your country today', tg)
+        self.assertIn('href="gh"', tg)
 
-    def test_weekly_stays_kenya_only(self):
-        d = self.snaps([('2026-10-06', [], []), ('2026-10-13', [role('ke', title='Role ke'), role('gh', title='Role gh', reach='')], [])])
-        self.assertEqual(sd.build_digest(d)['count'], 1)
+    def test_one_send_carries_every_version_and_picks_by_the_contact(self):
+        d = self.snaps([('2026-10-12', [], []), ('2026-10-13', [
+            role('ke', title='Role ke'), role('ng', title='{{ contact.EMAIL }} {% if %}', reach='', location='Lagos, Nigeria'),
+            role('sf', title='Role sf', reach='', location='San Francisco')], [])])
+        h = sd.build_digest(d, today=datetime.date(2026, 10, 13), daily=True)['html']
+        order = [h.index(x) for x in ('{% if contact.COUNTRY == "KE" %}', '{% elif contact.COUNTRY == "NG" %}', '{% elif contact.COUNTRY %}', '{% else %}', '{% endif %}')]
+        self.assertEqual(order, sorted(order))
+        self.assertEqual(h.count('{%'), 5, 'an employer cannot add template code')
+        self.assertEqual(h.count('{{'), 1, 'only the unsubscribe link')
+        self.assertNotIn('San Francisco', h)
+        self.assertIn('in Kenya today', h.split('{% else %}')[1], 'no country saved: Kenya')
+
+    def test_monday_leads_with_the_readers_country(self):
+        many = [role('k%d' % i, title='Role k%d' % i) for i in range(6)]
+        d = self.snaps([('2026-10-06', [], []), ('2026-10-13', many + [role('gh', title='Role gh', reach='', location='Accra')], [])])
+        out = sd.build_digest(d)
+        self.assertNotIn('href="gh"', out['for']('KE'), 'enough at home')
+        gh = out['for']('GH')
+        self.assertLess(gh.index('href="gh"'), gh.index('href="k0"'))
+
+    def test_the_place_list_is_shared_with_the_site(self):
+        import places
+        self.assertEqual(len(places.COUNTRIES), 54)
+        for text, want in (('Kigali, Rwanda; Nairobi', ['KE', 'RW']), ('Juba, South Sudan', ['SS']), ('Benin City, Nigeria', ['NG']), ('Africa', ['*']), ('Orange, CA', []),
+                           ('Addison, TX', []), ('na', []), ('Lom\u00e9, Togo', ['TG']), ('Sandton, GP, ZA, 2196', ['ZA']), ('Atlanta, GA', []), ('NG', ['NG'])):
+            self.assertEqual(places.of(text), want, text)
 
     def test_remote_and_failed_today_rules_still_apply(self):
         d = self.snaps([('2026-10-12', [], []), ('2026-10-13', [role('g1', title='Role g1', reach='global'), role('l1', title='Role l1')], [])])
@@ -255,7 +283,7 @@ class WhatsAppPost(unittest.TestCase):
     def build(self, n):
         d = tempfile.mkdtemp()
         today = datetime.date(2026, 10, 14)
-        roles = [role('https://e.co/%d' % i, 'Engineer %d' % i, 'Co%d' % i) for i in range(n)] + [role('https://abroad.co/1', 'Engineer X', 'AbroadCo', reach='', location='Berlin')]
+        roles = [role('https://e.co/%d' % i, 'Engineer %d' % i, 'Co%d' % i) for i in range(n)] + [role('https://abroad.co/1', 'Engineer X', 'AbroadCo', reach='', location='Kampala')]
         for date, rs in (('2026-10-13', []), ('2026-10-14', roles)):
             with open(os.path.join(d, date + '.json'), 'w') as fh:
                 json.dump({'date': date, 'count': len(rs), 'failures': [], 'answered': [r['company'] for r in roles], 'roles': rs}, fh)

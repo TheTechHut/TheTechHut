@@ -122,7 +122,7 @@ await t('other sites, no session, forged and staff sessions get nothing', async 
 console.log('profile and jobs');
 await t('only known choices are kept, and unknown fields are dropped', () => {
   const p = cleanProfile({ cats: ['Design', 'Hacking'], regions: ['Kenya', 'Mars'], level: 'constructor', skills: ' React, react ,<b>x</b>, https://spam.co, Node.js', likes: ['code', 'zz'], payout: 1, sent: [1] });
-  assert.deepEqual(p, { cats: ['Design'], regions: ['Kenya'], level: '', skills: ['React', 'b x /b', 'Node.js'], likes: ['code'] });
+  assert.deepEqual(p, { cats: ['Design'], country: 'KE', regions: ['Home'], level: '', skills: ['React', 'b x /b', 'Node.js'], likes: ['code'] });
 });
 await t('saving one part leaves the rest alone', async () => {
   const e = env(), a = await byEmail(e, 'j@example.com');
@@ -225,6 +225,23 @@ await t('only people who asked are emailed, once a day, never the same role twic
   assert.equal((await runAlerts(e, clock)).due, 0);
   clock += 864e5; jobsNew = NEW(); mails = []; await runAlerts(e, clock); assert.equal(mails.length, 0, 'already sent k1');
   const u = mails.length; assert.equal(u, 0);
+});
+await t('Home means the member\'s own country, and its roles come first', async () => {
+  const j = (id, location, region) => ({ id, title: 'React Developer ' + id, company: 'Acme', location, cats: ['Software Engineering'], region, date: '2026-12-23', page: 'p-' + id });
+  const L = [j('ke', 'Nairobi', 'Kenya'), j('ng', 'Lagos, Nigeria', 'Rest of Africa'), j('af', 'Africa', 'Rest of Africa'), j('rm', 'Anywhere', 'Remote')], ids = (p) => M.jobs({ skills: ['React'], ...p }, L, clock).map((m) => m.job.id);
+  assert.deepEqual(ids({ country: 'NG', regions: ['Home'] }).sort(), ['af', 'ng']); assert.deepEqual(ids({ country: 'NG', regions: ['Home', 'Remote'] }).sort(), ['af', 'ng', 'rm']);
+  assert.deepEqual(ids({ country: 'NG', regions: ['Rest of Africa'] }).sort(), ['af', 'ke']); assert.deepEqual(ids({ regions: ['Kenya'] }).sort(), ['af', 'ke']);
+  assert.ok(['ng', 'af'].includes(ids({ country: 'NG' })[0]), 'no place chosen: their country leads');
+  const e = env(); jobsNew = { updated: new Date(clock).toISOString(), jobs: L.map((x) => ({ ...x })) }; const a = await byEmail(e, 'ada@example.com');
+  await call(e, '/account/save', { session: a.session, profile: { country: 'NG', skills: ['React'], alert: true } });
+  mails = []; await runAlerts(e, clock); const h = mails[0].htmlContent;
+  assert.ok(h.indexOf('p-ng') < h.indexOf('p-ke')); assert.ok(h.includes('1 is in Nigeria, listed first'));
+});
+await t('an account takes the country it is opened from, once, and never overrules a choice', async () => {
+  const e = env(), a = await byEmail(e, 'ama@example.com'), pf = async () => (await call(e, '/account/me', { session: a.session })).body?.profile ?? (await call(e, '/account/me', { session: a.session })).profile;
+  const op = (country) => e.MARKET.get(e.MARKET.idFromName('market')).fetch('https://m/', { method: 'POST', body: JSON.stringify({ op: 'acctPlace', uid: a.user.id, country }) });
+  await op('GH'); assert.equal((await pf()).country, 'GH'); await op('TZ'); assert.equal((await pf()).country, 'GH');
+  await call(e, '/account/save', { session: a.session, profile: { country: '' } }); await op('TZ'); assert.equal((await pf()).country, '');
 });
 await t('the unsubscribe link stops it, and a failed send is tried again', async () => {
   const e = env(); jobsNew = NEW(); const a = await byEmail(e, 'yes@example.com');

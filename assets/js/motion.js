@@ -119,7 +119,7 @@
       const cta = join ? join.cloneNode(true) : Object.assign(document.createElement('a'),
         { href: 'https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', rel: 'noopener' });   // job and hackathon pages have no top bar
       cta.className = 'hut-join';
-      cta.textContent = 'Join the community ↗';
+      cta.textContent = 'Join the community';
       search.after(cta);
     }
     const email = bar.querySelector('a[href^="mailto:"]');
@@ -239,7 +239,7 @@
     const s = document.createElement('script'); s.src = src; s.async = true;
     document.head.appendChild(s);
   }
-  const guide = () => add('/assets/js/guide.js?v=2');
+  const guide = () => add('/assets/js/guide.js?v=3');
   document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
     const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
     if (!a || /[?&]show=/.test(location.search)) return;

@@ -191,8 +191,10 @@ Mondays 04:30 UTC: .github/workflows/weekly-digest.yml
    then add and verify the sender address (for example `hello@thetechhut.co`).
    Skip the DNS step and the confirmation emails will mostly land in spam.
 3. **List.** *Contacts → Lists → Create a list* named `CV Pack`. Note its numeric ID.
-4. **Attributes (optional).** *Contacts → Settings → Contact attributes*: add two text
-   attributes, `ROLE` and `SOURCE`. Without them people are still added, just without
+4. **Attributes (optional).** *Contacts → Settings → Contact attributes*: add three text
+   attributes, `ROLE`, `COUNTRY` (a two-letter code; the job emails lead with that
+   country's roles) and `SOURCE`. The Worker makes them itself the first time one is
+   missing. Without them people are still added, just without
    their target role.
 5. **API key.** *SMTP & API → API keys → Generate*. Do not paste it into a chat or a file.
 6. **Worker secrets**, from `worker/` in your own Terminal:

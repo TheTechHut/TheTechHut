@@ -73,7 +73,7 @@ function files() {
   await t('Written-in employer: jobs-feeds.js still loads and lists it, Africa filter on', async function () {
     var out = S.addToFeedsJs(FEEDS, [{ name: "Bjak's Co", ats: 'workable', slug: 'bjak' }], '2027-01-25');
     var tmp = path.join(os.tmpdir(), 'scout-feeds-' + process.pid + '.js');
-    fs.writeFileSync(tmp, out);
+    fs.writeFileSync(tmp, out.replace("require('./places.js')", 'require(' + JSON.stringify(path.join(ROOT, 'assets/js/places.js')) + ')'));
     var G = require(tmp);
     var co = G.COMPANIES.find(function (x) { return x.name === "Bjak's Co"; });
     assert.ok(co, 'listed'); assert.strictEqual(co.ats, 'workable'); assert.strictEqual(co.africa, true);
