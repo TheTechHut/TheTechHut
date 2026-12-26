@@ -9,7 +9,7 @@ t('one role per employer, newest first, Kenya before the rest', function () {
   assert.deepEqual(p.map(function (j) { return j.company; }), ['B', 'A', 'R']); assert.equal(p[1].title, 'Engineer');
 });
 t('leaves out old, closed, page-less, far-away and non-tech roles', function () {
-  assert.equal(H.pick([job({ date: '2026-10-01' }), job({ deadline: '2026-12-20' }), job({ page: undefined }), job({ page: '../x' }), job({ region: 'Elsewhere' }), job({ title: 'Legal Counsel' }), job({ title: 'Agronomist, Crop Production' }), job({ date: undefined })], now).length, 0);
+  assert.equal(H.pick([job({ date: '2026-10-01' }), job({ deadline: '2026-12-20' }), job({ page: undefined }), job({ page: '../x' }), job({ region: 'Elsewhere' }), job({ title: 'Legal Counsel' }), job({ title: 'Agronomist, Crop Production' }), job({ title: 'KBL Security Manager' }), job({ title: 'Learning and Development Intern' }), job({ date: undefined })], now).length, 0);
 });
 var jobs = []; for (var i = 0; i < 60; i++) jobs.push(job({ company: 'Co ' + i, title: i ? 'Engineer ' + i : 'Engineer <b>"$&"</b>', page: 'r-' + i, date: '2026-12-25T00:00:0' + (9 - Math.min(9, i)) + 'Z' }));
 var news = [1, 2, 3].map(function (d) { return { url: '/blog/daily/2026-12-2' + d + '-x/', title: 'News ' + d, img: 'https://images.unsplash.com/p?q=80&w=1200&h=750', date: '2026-12-2' + d }; });

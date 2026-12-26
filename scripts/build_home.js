@@ -10,7 +10,7 @@
 'use strict';
 var fs = require('fs'), path = require('path');
 var ROOT = path.join(__dirname, '..');
-var SHOW = 6, FRESH_DAYS = 30, TECH = /engineer|developer|data|analyst|software|devops|security|cyber|design|\bproduct\b|cloud|machine learning|\bai\b|\bit\b|qa\b|support|intern/i;
+var SHOW = 6, FRESH_DAYS = 30, TECH = /engineer|developer|data|analyst|software|devops|cyber|security (?:engineer|analyst|architect|specialist)|(?:information|cloud|application) security|design|\bproduct\b|cloud|machine learning|\bai\b|\bit\b|qa\b|(?:technical|it|application) support/i;
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function unesc(s) { return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&rsquo;/g, '\u2019').replace(/&amp;/g, '&'); }
