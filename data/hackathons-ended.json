@@ -1,7 +1,143 @@
 {
- "updated": "2026-12-25T10:42:20.868Z",
- "count": 107,
+ "updated": "2026-12-26T10:10:11.155Z",
+ "count": 114,
  "ended": [
+  {
+   "ended": "2026-12-26",
+   "page": "computational-science-challenge-32369",
+   "title": "Computational Science Challenge",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://computational-science.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "creators-ai-winter-challenge-32133",
+   "title": "Creators AI Winter Challenge ",
+   "host": "Creators AI ",
+   "place": "Online",
+   "starts": "2026-11-19",
+   "ends": "2026-12-25",
+   "deadline": "2026-12-25",
+   "url": "https://creators-ai-winter-challenge.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Enterprise",
+    "Fintech",
+    "Productivity"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "future-materials-32370",
+   "title": "Future Materials",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://future-materials.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Education"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "genomex-decoding-the-blueprint-of-life-32337",
+   "title": "GenomeX: Decoding the Blueprint of Life",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-05",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://genomex.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Health"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "global-perceive-drawing-challenge-32218",
+   "title": "Global Perceive Drawing Challenge  ",
+   "host": "Perceive",
+   "place": "Online",
+   "starts": "2026-11-23",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://perceive-drawing-challenge.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Design",
+    "Music/Art"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "slay-hacks-31972",
+   "title": "SLAY HACKS",
+   "host": "cite & slayy",
+   "place": "Online",
+   "starts": "2026-11-07",
+   "ends": "2026-12-25",
+   "deadline": "2026-12-25",
+   "url": "https://slayy-hacks.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Open Ended",
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "smart-infrastructure-32372",
+   "title": "Smart Infrastructure",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-10",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://smart-infrastructure.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "IoT",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-26",
+   "page": "women-in-data-2026-29914",
+   "title": "Women in Data 2026",
+   "host": "women in data",
+   "place": "Online",
+   "starts": "2027-01-20",
+   "ends": "2027-01-23",
+   "deadline": "2027-01-23",
+   "url": "https://women-in-data-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Fintech",
+    "Machine Learning/AI"
+   ]
+  },
   {
    "ended": "2026-12-25",
    "page": "frontier-26-32093",
@@ -331,23 +467,6 @@
     "Beginner Friendly",
     "Machine Learning/AI",
     "Social Good"
-   ]
-  },
-  {
-   "ended": "2026-12-16",
-   "page": "silicon-valley-buildathon-32060",
-   "title": "Silicon Valley Buildathon",
-   "host": "Silicon Hacks Team",
-   "place": "Online",
-   "starts": "2026-11-08",
-   "ends": "2026-12-15",
-   "deadline": "2026-12-15",
-   "url": "https://silicon-valley-buildathon.devpost.com/",
-   "source": "Devpost",
-   "themes": [
-    "Open Ended",
-    "Beginner Friendly",
-    "Low/No Code"
    ]
   },
   {

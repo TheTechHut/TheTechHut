@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-25",
- "company_count": 64,
- "role_count": 528,
- "local_role_count": 157,
- "roles_scanned": 7667,
+ "updated": "2026-12-26",
+ "company_count": 65,
+ "role_count": 523,
+ "local_role_count": 160,
+ "roles_scanned": 7664,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -37,8 +37,8 @@
   {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 45,
-   "total": 45,
+   "eligible": 46,
+   "total": 46,
    "locations": [
     "Worldwide"
    ]
@@ -46,8 +46,8 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 43,
-   "total": 43,
+   "eligible": 42,
+   "total": 42,
    "locations": [
     "Worldwide"
    ]
@@ -72,15 +72,6 @@
   },
   {
    "company": "Xperteez Technology",
-   "platform": "himalayas",
-   "eligible": 10,
-   "total": 10,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Alignerr",
    "platform": "himalayas",
    "eligible": 9,
    "total": 9,
@@ -111,6 +102,15 @@
    ]
   },
   {
+   "company": "Clera",
+   "platform": "himalayas",
+   "eligible": 6,
+   "total": 6,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Oyster",
    "platform": "ashby",
    "eligible": 5,
@@ -121,6 +121,15 @@
     "EMEA; Romania; Portugal; Spain; Poland; South Africa",
     "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
     "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
+   ]
+  },
+  {
+   "company": "Deccan AI",
+   "platform": "himalayas",
+   "eligible": 5,
+   "total": 5,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -142,16 +151,7 @@
    ]
   },
   {
-   "company": "Clera",
-   "platform": "himalayas",
-   "eligible": 4,
-   "total": 4,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Deccan AI",
+   "company": "Yodo1",
    "platform": "himalayas",
    "eligible": 3,
    "total": 3,
@@ -170,15 +170,6 @@
   },
   {
    "company": "mDoc",
-   "platform": "himalayas",
-   "eligible": 3,
-   "total": 3,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Yodo1",
    "platform": "himalayas",
    "eligible": 3,
    "total": 3,
@@ -242,15 +233,6 @@
    ]
   },
   {
-   "company": "Wansom AI",
-   "platform": "himalayas",
-   "eligible": 2,
-   "total": 2,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Keepgo",
    "platform": "himalayas",
    "eligible": 2,
@@ -296,13 +278,13 @@
    ]
   },
   {
-   "company": "RevenueCat",
+   "company": "TRM Labs",
    "platform": "jobicy",
    "eligible": 2,
    "total": 2,
    "locations": [
-    "APAC,  EMEA,  LATAM,  Canada,  USA",
-    "EMEA,  LATAM,  Canada,  USA"
+    "EMEA",
+    "EMEA,  Argentina,  Brazil,  Canada,  USA"
    ]
   },
   {
@@ -342,6 +324,24 @@
    ]
   },
   {
+   "company": "SEARADAR",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "SafetyWing",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Leads Icon",
    "platform": "himalayas",
    "eligible": 1,
@@ -361,6 +361,24 @@
   },
   {
    "company": "Elvoro",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Enveritas",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Snackathon Foods",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -531,6 +549,15 @@
    ]
   },
   {
+   "company": "saas.group",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA"
+   ]
+  },
+  {
    "company": "Freestar",
    "platform": "jobicy",
    "eligible": 1,
@@ -546,15 +573,6 @@
    "total": 1,
    "locations": [
     "Anywhere"
-   ]
-  },
-  {
-   "company": "TRM Labs",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA,  Argentina,  Brazil,  Canada,  USA"
    ]
   },
   {
@@ -582,15 +600,6 @@
    "total": 1,
    "locations": [
     "Anywhere"
-   ]
-  },
-  {
-   "company": "Testlio",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA,  USA"
    ]
   },
   {
