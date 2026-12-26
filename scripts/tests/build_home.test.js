@@ -19,4 +19,10 @@ t('fills every marker, escapes titles, and running it twice changes nothing', fu
   assert.ok(a.includes('Engineer &lt;b&gt;&quot;$&amp;&quot;&lt;/b&gt;')); assert.equal((a.match(/href="\/jobs\/role\/r-/g) || []).length, 6); assert.ok(a.includes('w=600&amp;h=375')); assert.equal(H.render(a, d), a);
 });
 t('with no board the page keeps its own links', function () { assert.equal(H.render(html, { jobs: null, hackathons: 0, news: [], now: now }), html); assert.ok(html.includes('/jobs/?search=data')); });
+t('each country gets its own roles, then ones anyone in Africa can take, and never another country\u2019s', function () {
+  var b = H.byCountry([job({ company: 'A' }), job({ company: 'B', location: 'Lagos, Nigeria', region: 'Rest of Africa' }), job({ company: 'C', location: 'Accra, Ghana', region: 'Rest of Africa' }), job({ company: 'D', location: 'Anywhere', region: 'Remote' }), job({ company: 'E', location: 'Africa', region: 'Rest of Africa' })], now);
+  var who = function (l) { return l.map(function (j) { return j.c; }).sort().join(''); };
+  assert.equal(H.byCountry([job({ location: 'Nairobi; Lagos; Accra' })], now).by.NG.jobs[0].l, 'Lagos and 2 more');
+  assert.equal(b.anywhere, 2); assert.equal(b.by.NG.n, 1); assert.equal(who(b.by.NG.jobs), 'BDE'); assert.equal(who(b.any), 'DE'); assert.ok(!b.by.ZM && b.by.KE.n === 1);
+});
 console.log(n + ' passed');

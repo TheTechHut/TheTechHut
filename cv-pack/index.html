@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
     <script src="/assets/js/sell.js?v=1" defer></script>
     <script src="/assets/js/water.js?v=1" defer></script>
+    <script src="/assets/js/places.js?v=1" defer></script>
 </head>
 
 <body class="v2p sell ">
@@ -227,7 +228,7 @@ AWS Certified Solutions Architect - Associate, 2025
         </div>
     </section>
 
-    <section class="band white" id="list"><div class="wrap"><div class="capture"><div class="head"><span class="eyebrow">Free, every Monday</span><h2>Get new openings and the keyword checklist.</h2><p>One email a week: new Kenyan tech openings, the hiring system each one uses, and the keywords for engineering, data, product and operations roles. Unsubscribe in one click.</p></div>
+    <section class="band white" id="list"><div class="wrap"><div class="capture"><div class="head"><span class="eyebrow">Free, every Monday</span><h2>Get new openings and the keyword checklist.</h2><p>One email a week: new tech openings with your country's first, the hiring system each one uses, and the keywords for engineering, data, product and operations roles. Unsubscribe in one click.</p></div>
             <!--
                   Posts to the Worker (POST /subscribe), which emails a confirmation link; nothing is added to the
                   Brevo list until the person clicks it. See worker/src/newsletter.js. The "website" field is a
@@ -237,6 +238,7 @@ AWS Certified Solutions Architect - Associate, 2025
                     <input type="text" name="name" placeholder="First name" autocomplete="given-name" required>
                     <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
                     <input type="text" name="role" placeholder="Role you're after (e.g. backend)" autocomplete="off">
+                    <select name="country" aria-label="Your country" data-country="Outside Africa"></select>
                     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
                     <button class="btn" type="submit" id="signupBtn">Send it to me</button>
                 </form>
@@ -378,11 +380,12 @@ AWS Certified Solutions Architect - Associate, 2025
                     email: email,
                     name: (fd.get('name') || '').toString(),
                     role: (fd.get('role') || '').toString(),
+                    country: (fd.get('country') || '').toString(),
                     website: (fd.get('website') || '').toString()
                 })
             }).then(function (r) {
                 if (!r.ok) throw new Error('bad status');
-                form.reset();
+                form.reset(); if (window.TTHPlaces) TTHPlaces.show();
                 msg.className = 'formmsg ok';
                 msg.textContent = 'Almost there — we sent a link to ' + email + '. Click it to confirm, and the checklist arrives straight away. Check spam once if it is not in your inbox.';
                 btn.textContent = 'Check your inbox ✓';

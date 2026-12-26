@@ -1,7 +1,8 @@
-/* /account/: what a member wants, has saved and can take away. Needs account.js, match.js and jobs-feeds.js. */
+/* /account/: what a member wants, has saved and can take away. Needs account.js, places.js, match.js and jobs-feeds.js. */
 (function () {
   var A = null, M = window.TTHMatch, F = window.TTHFeeds, board = null, filled = false;
   var $ = function (id) { return document.getElementById(id); };
+  function nameHome() { var c = $('country').value; $('homeName').textContent = c ? window.TTHPlaces.name(c) : 'In my country'; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function status(id, text, bad) { $(id).textContent = text; $(id).className = 'status' + (bad ? ' bad' : ''); }
   function checked(f, name) { return [].filter.call(f.elements[name], function (x) { return x.checked; }).map(function (x) { return x.value; }); }
@@ -55,6 +56,8 @@
       filled = true;
       var p = me.profile, f = $('jobForm');
       tick(f, 'cats', p.cats); tick(f, 'regions', p.regions); tick(f, 'level', [p.level]); f.skills.value = p.skills.join(', '); f.alert.checked = p.alert;
+      window.TTHPlaces.show(); f.country.value = p.country || window.TTHPlaces.here(); f.country.onchange = nameHome; nameHome();
+      if (!M.wants(p)) tick(f, 'regions', f.country.value ? ['Home', 'Remote'] : ['Remote']);      // a start, saved only when they press the button
       tick($('gameForm'), 'likes', p.likes); $('nick').value = p.nick; $('name').value = me.user.name;
       later(); S.ready(); show();
     }
@@ -150,7 +153,7 @@
   function start() {
     A = window.TTHAccount;
     document.querySelector('[data-signin]').addEventListener('click', function () { A.open({ next: '/account/' }); });
-    form('jobForm', 'jobMsg', function (f) { return { profile: { cats: checked(f, 'cats'), regions: checked(f, 'regions'), level: f.elements.level.value, skills: f.skills.value.split(','), alert: f.alert.checked } }; },
+    form('jobForm', 'jobMsg', function (f) { if (f.country.value) window.TTHPlaces.set(f.country.value); return { profile: { country: f.country.value, cats: checked(f, 'cats'), regions: checked(f, 'regions'), level: f.elements.level.value, skills: f.skills.value.split(','), alert: f.alert.checked } }; },
       function (me) { at.match = 1; draw(); $('skills').value = me.profile.skills.join(', '); return me.profile.alert && !M.wants(me.profile) ? 'Saved. Pick at least one field, place or skill so we know what to email you.' : 'Saved. ' + (board ? M.jobs(me.profile, board).length : 'Your') + ' open roles fit.'; });
     form('gameForm', 'gameMsg', function (f) { return { profile: { nick: f.nick.value.replace(/\s+/g, ' ').trim(), likes: checked(f, 'likes') } }; },
       function (me) { load(); return me.profile.nick ? 'Saved. You are on the leaderboard as ' + me.profile.nick + '.' : 'Saved. You are not on the leaderboard.'; });

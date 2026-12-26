@@ -63,7 +63,8 @@
             <div class="panel"><form id="jobForm" novalidate>
             <fieldset><legend>Field</legend><div class="chips"><label><input type="checkbox" name="cats" value="Software Engineering"><span>Software Engineering</span></label><label><input type="checkbox" name="cats" value="Data &amp; AI"><span>Data &amp; AI</span></label><label><input type="checkbox" name="cats" value="DevOps &amp; Infrastructure"><span>DevOps &amp; Infrastructure</span></label><label><input type="checkbox" name="cats" value="Cybersecurity"><span>Cybersecurity</span></label><label><input type="checkbox" name="cats" value="Design"><span>Design</span></label><label><input type="checkbox" name="cats" value="Product &amp; Operations"><span>Product &amp; Operations</span></label><label><input type="checkbox" name="cats" value="QA &amp; Testing"><span>QA &amp; Testing</span></label><label><input type="checkbox" name="cats" value="Technical Support"><span>Technical Support</span></label></div></fieldset>
             <fieldset><legend>Level</legend><div class="chips"><label><input type="radio" name="level" value="" checked><span>Any level</span></label><label><input type="radio" name="level" value="intern"><span>Internship or attachment</span></label><label><input type="radio" name="level" value="graduate"><span>Graduate scheme</span></label><label><input type="radio" name="level" value="entry"><span>Entry level</span></label><label><input type="radio" name="level" value="experienced"><span>Experienced</span></label></div></fieldset>
-            <fieldset><legend>Where</legend><div class="chips"><label><input type="checkbox" name="regions" value="Kenya"><span>Kenya</span></label><label><input type="checkbox" name="regions" value="Rest of Africa"><span>Rest of Africa</span></label><label><input type="checkbox" name="regions" value="Remote"><span>Remote</span></label></div></fieldset>
+            <div style="margin:0 0 22px"><label class="lab" for="country">Your country</label><select id="country" name="country" class="said" data-country="Outside Africa" data-own></select><p class="hint">Your matches and job emails start with roles there.</p></div>
+            <fieldset><legend>Where</legend><div class="chips"><label><input type="checkbox" name="regions" value="Home"><span id="homeName">In my country</span></label><label><input type="checkbox" name="regions" value="Rest of Africa"><span>Rest of Africa</span></label><label><input type="checkbox" name="regions" value="Remote"><span>Remote</span></label></div></fieldset>
             <div style="margin:0 0 22px"><label class="lab" for="skills">Skills and keywords</label><input type="text" id="skills" name="skills" maxlength="300" placeholder="React, SQL, Kotlin"><p class="hint">Separate them with commas, up to 12.</p></div>
             <label class="switch"><input type="checkbox" id="alert" name="alert"><span>Email me new matches each morning<small>At most one a day, and nothing on days with no match. Stop it in one click.</small></span></label>
             <button class="btn buy" type="submit">Save my choices</button> <p class="status" id="jobMsg" role="status"></p></form></div></section>
@@ -189,9 +190,10 @@
             </div>
         </div>
     </footer>
-<script src="/assets/js/match.js?v=1"></script>
-<script src="/assets/js/jobs-feeds.js?v=20261103e"></script>
+<script src="/assets/js/places.js?v=1"></script>
+<script src="/assets/js/match.js?v=2"></script>
+<script src="/assets/js/jobs-feeds.js?v=20261226"></script>
 <script src="/assets/js/studio.js?v=1"></script>
-<script src="/assets/js/account-page.js?v=3"></script>
+<script src="/assets/js/account-page.js?v=4"></script>
 </body>
 </html>

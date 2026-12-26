@@ -13,8 +13,8 @@
  *     to that address too; after that Google works in one press.
  *
  * Stored in the Market object, beside u:<uid>:
- *   pf:<uid>   { cats, regions, level, skills, likes, nick, alert, alertAt, day, sent }
- *              what they told us they want, their leaderboard name ('' = not on the boards),
+ *   pf:<uid>   { country, cats, regions, level, skills, likes, nick, alert, alertAt, day, sent }
+ *              their country (from the connection at sign-in until they choose), what they told us they want, their leaderboard name ('' = not on the boards),
  *              whether they asked for the daily email, and which roles it already carried
  *   sv:<uid>   [ { id, title, company, location, url, page, at } ]      saved jobs
  *   g:<hash>   uid      a Google account number, scrambled with MARKET_SECRET
@@ -44,6 +44,7 @@ import { cleanName, verifyGoogleToken, hmac, stubOf, googlePid } from './games.j
 import { mailUp, PAUSED } from './mailstate.js';
 import { mailChoices, handleFollowPages, ANSWERS } from './followups.js';
 import M from '../../assets/js/match.js';
+import { african, countryOf, PLACES } from './place.js';
 
 const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co';
 const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -67,6 +68,10 @@ export function cleanProfile(p, before = {}) {
   const out = { ...before };
   if ('cats' in p) out.cats = pick(p.cats, M.CATS);
   if ('regions' in p) out.regions = pick(p.regions, M.REGIONS);
+  if ('country' in p) out.country = african(p.country);
+  if ((out.regions || []).includes('Kenya') && 'regions' in p && (out.country || 'KE') === 'KE') {   // what Home was called before members had a country
+    out.country = 'KE'; out.regions = pick(['Home', ...out.regions], M.REGIONS.filter((r) => r !== 'Kenya'));
+  }
   if ('level' in p) out.level = Object.prototype.hasOwnProperty.call(M.LEVELS, p.level) ? p.level : '';
   if ('likes' in p) out.likes = pick(p.likes, GAME_CATS);
   if ('skills' in p) {
@@ -85,7 +90,7 @@ function cleanJob(j) {
   return { id, title, company: words(j.company, 100), location: words(j.location, 120), url, page };
 }
 /** What the browser may see: not the list of roles already emailed. */
-const view = (pf) => ({ cats: pf.cats || [], regions: pf.regions || [], level: pf.level || '', skills: pf.skills || [], likes: pf.likes || [], nick: pf.nick || '', alert: !!pf.alert });
+const view = (pf) => ({ country: pf.country || ((pf.regions || []).includes('Kenya') ? 'KE' : ''), cats: pf.cats || [], regions: (pf.regions || []).map((r) => (r === 'Kenya' && (pf.country || 'KE') === 'KE' ? 'Home' : r)), level: pf.level || '', skills: pf.skills || [], likes: pf.likes || [], nick: pf.nick || '', alert: !!pf.alert });
 
 /* ------------------------------------------------- inside the Market object */
 
@@ -112,7 +117,7 @@ export async function enter(st, { email, g, news }, now) {
 /** The account's own operations; null if `b.op` is not one of them. */
 export async function accountOp(st, b, now) {
   const u = b.uid ? await st.get('u:' + b.uid) : null;
-  const need = ['acct', 'acctSave', 'acctJob', 'acctClose', 'alertDone'].includes(b.op);
+  const need = ['acct', 'acctPlace', 'acctSave', 'acctJob', 'acctClose', 'alertDone'].includes(b.op);
   if (need && !u) return { error: 'no user' };
   const all = async () => ({ user: meView(u), profile: (await st.get('pf:' + u.id)) || {}, saved: (await st.get('sv:' + u.id)) || [],
     applied: (await st.get('ap:' + u.id)) || [], emails: await mailChoices(st, u) });
@@ -127,6 +132,11 @@ export async function accountOp(st, b, now) {
     }
     case 'acct': {
       if (!b.quiet && now - (u.seen || 0) > DAY / 2) { u.seen = now; await st.put('u:' + u.id, u); }      // for "while you were away"
+      return all();
+    }
+    case 'acctPlace': {                                       // where they signed in from, until they choose for themselves
+      const pf = (await st.get('pf:' + u.id)) || {};
+      if (pf.country === undefined) { pf.country = (pf.regions || []).includes('Kenya') ? 'KE' : african(b.country); if (pf.country) await st.put('pf:' + u.id, pf); }
       return all();
     }
     case 'acctSave': {
@@ -243,16 +253,18 @@ export function accountWelcome(u) {
       + '\n\nStuck? Reply to this email. A person reads it.\nYou get this once, because you opened a Tech Hut account. Download or delete your data any time: ' + SITE + '/account/\n' };
 }
 const jobUrl = (j) => (j.page ? SITE + '/jobs/role/' + encodeURIComponent(j.page) + '/' : j.url);
-export function alertEmail(name, matches, remote, unsub) {
+export function alertEmail(name, matches, remote, unsub, country) {
   const n = matches.length, first = matches[0].job;
   const subject = n === 1 ? first.title + ' at ' + (first.company || 'a new employer') : n + ' new roles for you: ' + first.title + ' and more';
   const rows = matches.map(({ job: j, why }) => '<div style="border:1px solid #dce8e5;border-radius:14px;padding:14px 16px;margin:0 0 10px"><a href="' + esc(jobUrl(j)) + '" style="color:#102c4f;font-weight:700;font-size:16px;text-decoration:none">' + esc(j.title) + '</a>'
     + '<div style="font-size:14px;color:#526579">' + esc([j.company, j.location].filter(Boolean).join(' · ')) + '</div>' + (why.length ? '<div style="font-size:13px;color:#0c7d62">Matches: ' + esc(why.slice(0, 4).join(', ')) + '</div>' : '') + '</div>').join('');
+  const place = PLACES.name(country) ? PLACES.from(country) : '', there = place ? matches.filter(({ job: j }) => PLACES.inside(j, country)).length : 0;
+  const where = there ? (there === n ? (n === 1 ? ' It is in ' : ' They are in ') + place + '.' : ' ' + there + (there === 1 ? ' is in ' : ' are in ') + place + ', listed first.') : '';
   const more = remote ? '<p>There ' + (remote === 1 ? 'is 1 more remote role' : 'are ' + remote + ' more remote roles') + ' that fit you on the site.</p>' : '';
   return { subject: subject.slice(0, 140),
-    html: shell('<p style="font-size:17px">Hi ' + esc(name) + ', here ' + (n === 1 ? 'is a new role that fits' : 'are new roles that fit') + ' what you asked for.</p>' + rows + more + button(SITE + '/jobs/#foryou', 'See all my matches')
+    html: shell('<p style="font-size:17px">Hi ' + esc(name) + ', here ' + (n === 1 ? 'is a new role that fits' : 'are new roles that fit') + ' what you asked for.' + esc(where) + '</p>' + rows + more + button(SITE + '/jobs/#foryou', 'See all my matches')
       + '<p style="font-size:13px;color:#526579">You get this because you turned on daily matches in your Tech Hut account. <a href="' + SITE + '/account/#jobs" style="color:#526579">Change what you see</a> or <a href="' + unsub + '" style="color:#526579">stop these emails</a>.</p>'),
-    text: 'Hi ' + name + ',\n\n' + matches.map(({ job: j }) => '- ' + j.title + ', ' + [j.company, j.location].filter(Boolean).join(', ') + '\n  ' + jobUrl(j)).join('\n') + '\n\nAll your matches: ' + SITE + '/jobs/#foryou\nStop these emails: ' + unsub + '\n' };
+    text: 'Hi ' + name + ',\n\n' + (where ? where.trim() + '\n\n' : '') + matches.map(({ job: j }) => '- ' + j.title + ', ' + [j.company, j.location].filter(Boolean).join(', ') + '\n  ' + jobUrl(j)).join('\n') + '\n\nAll your matches: ' + SITE + '/jobs/#foryou\nStop these emails: ' + unsub + '\n' };
 }
 
 /* ------------------------------------------------------------- daily email */
@@ -276,10 +288,11 @@ export async function runAlerts(env, now) {
   for (const p of due) {
     const seen = new Set(p.profile.sent || []);
     const fits = M.jobs(p.profile, d.jobs.filter((j) => !seen.has(j.id)), now);
-    const list = fits.filter((m) => m.job.region !== 'Remote').slice(0, 10);
+    const near = fits.filter((m) => m.job.region !== 'Remote'), own = (m) => M.local(p.profile, m.job);
+    const list = [...near.filter(own), ...near.filter((m) => !own(m))].slice(0, 10);          // their own country first
     if (!list.length) { none++; await call(env, { op: 'alertDone', uid: p.uid, day, ids: [] }); continue; }
     const unsub = API + '/account/unsubscribe?t=' + (await sign({ k: 'ju', u: p.uid, x: now + 400 * DAY }, env.MARKET_SECRET));
-    const ok = await brevo(env, p.email, alertEmail(p.name, list, fits.length - fits.filter((m) => m.job.region !== 'Remote').length, unsub), 'job-matches',
+    const ok = await brevo(env, p.email, alertEmail(p.name, list, fits.length - near.length, unsub, p.profile.country), 'job-matches',
       { 'List-Unsubscribe': '<' + unsub + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
     if (ok) { sent++; await call(env, { op: 'alertDone', uid: p.uid, day, ids: list.map((m) => m.job.id) }); } else failed++;
   }
@@ -329,7 +342,8 @@ async function mailLink(env, email, next, ip, g, news) {
   const t = await sign({ k: 'l', a: 1, e: email, n: rid(16), x: Date.now() + LINK_TTL, ...(g ? { g } : {}), ...(news ? { w: 1 } : {}) }, env.MARKET_SECRET);
   return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, down: true, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
 }
-async function opened(env, r, now) {
+async function opened(env, r, now, country) {
+  if (country) await call(env, { op: 'acctPlace', uid: r.user.id, country });
   if (r.welcome && (await brevo(env, r.user.email, accountWelcome(r.user), 'account-welcome'))) await call(env, { op: 'welcomed', uid: r.user.id });
   return { session: await sign({ k: 's', u: r.user.id, x: now + SESSION_TTL }, env.MARKET_SECRET), user: r.user };
 }
@@ -389,7 +403,7 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
         if (moved.name && !acct.profile.nick) await call(env, { op: 'acctSave', uid: r.user.id, profile: { nick: moved.name } });
       } catch (e) { /* sign-in matters more; the next one tries again */ }
     }
-    return json(await opened(env, r, now), 200, origin);
+    return json(await opened(env, r, now, countryOf(req)), 200, origin);
   }
 
   if (route === 'session') {
@@ -397,14 +411,17 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     if (!p) return json({ error: 'That sign-in link has expired or is not valid. Ask for a new one.' }, 400, origin);
     const r = await call(env, { op: 'login', email: p.e, nonce: p.n, g: p.g, news: !!p.w });
     if (r.error) return json({ error: 'That sign-in link was already used. Ask for a new one.' }, 400, origin);
-    return json(await opened(env, r, now), 200, origin);
+    return json(await opened(env, r, now, countryOf(req)), 200, origin);
   }
 
   const u = await session(env, b.session, now);
   if (!u) return json({ error: 'signin' }, 401, origin);
 
   if (route === 'me') {
-    const out = await everything(env, await call(env, { op: 'acct', uid: u.id }));
+    let acct = await call(env, { op: 'acct', uid: u.id });
+    const from = acct.profile.country === undefined ? countryOf(req) : '';      // members from before accounts had a country
+    if (from) acct = await call(env, { op: 'acctPlace', uid: u.id, country: from });
+    const out = await everything(env, acct);
     if (b.full === true) {        // the dashboard (/account/) also shows play time and prompts
       const [games, market] = await Promise.all([
         out.arcade && env.GAME_STATS ? arcadeOp(env, { op: 'card', pid: out.arcade.pid }).catch(() => null) : null,

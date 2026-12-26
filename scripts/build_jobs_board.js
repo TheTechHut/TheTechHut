@@ -38,6 +38,7 @@
 var fs = require('fs');
 var path = require('path');
 var F = require('../assets/js/jobs-feeds.js');
+var PLACES = require('../assets/js/places.js');
 
 var ROOT = path.join(__dirname, '..');
 var OUT = path.join(ROOT, 'data', 'jobs-board.json');
@@ -239,7 +240,7 @@ var NEW_OUT = path.join(ROOT, 'data', 'jobs-new.json'), NEW_HOURS = 36;
 function newRoles(jobs, now) {
   var from = now.getTime() - NEW_HOURS * 36e5;
   return jobs.filter(function (j) { return Date.parse(j.added || '') >= from; }).map(function (j) {
-    return { id: j.id, title: j.title, company: j.company, location: j.location, region: j.region, stage: F.stageOf(j.title, j.level) || undefined,
+    return { id: j.id, title: j.title, company: j.company, location: j.location, region: j.region, cc: PLACES.of(j.where || j.location), stage: F.stageOf(j.title, j.level) || undefined,
       cats: j.cats, tags: (j._tags || []).slice(0, 12), excerpt: String(j.excerpt || '').slice(0, 160) || undefined, date: j.date, page: j.page, url: j.url };
   });
 }
@@ -248,7 +249,7 @@ function newRoles(jobs, now) {
 var OPEN_OUT = path.join(ROOT, 'data', 'jobs-open.json');
 function openRoles(jobs) {
   return jobs.map(function (j) {
-    return { id: j.id, title: j.title, company: j.company, location: j.location ? String(j.location).slice(0, 80) : undefined, region: j.region, stage: F.stageOf(j.title, j.level) || undefined,
+    return { id: j.id, title: j.title, company: j.company, location: j.location ? String(j.location).slice(0, 80) : undefined, region: j.region, cc: PLACES.of(j.where || j.location), stage: F.stageOf(j.title, j.level) || undefined,
       cats: j.cats, tags: (j._tags || []).slice(0, 6), date: j.date, page: j.page, url: j.page ? undefined : j.url };
   });
 }

@@ -59,6 +59,7 @@
  *   GOOGLE_CLIENT_ID      optional; the OAuth web client id for the games arcade
  */
 
+import { countryOf } from './place.js';
 import { handleNewsletter, newsletterConfigured } from './newsletter.js';
 import { handleGames } from './games.js';
 import { handleMarket, settle as settleMarket } from './market.js';
@@ -461,6 +462,10 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (url.pathname === '/health') return json({ ok: true, products: Object.keys(PRODUCTS), checkoutGuard: !!env.PAY_GUARD, turnstile: !!env.TURNSTILE_SECRET, newsletter: newsletterConfigured(env), newsletterDaily: newsletterConfigured(env, 'daily'), newsletterJobs: newsletterConfigured(env, 'jobs'), market: !!(env.MARKET && env.MARKET_SECRET), events: !!(env.EVENTS && env.MARKET_SECRET) }, 200, origin);
 
+    // Which country is this connection in? For the site's own words and filters (assets/js/places.js). Nothing is stored.
+    if (req.method === 'GET' && url.pathname === '/where') {
+      const r = json({ country: countryOf(req) }, 200, origin); r.headers.set('Cache-Control', 'private, max-age=86400'); return r;
+    }
     // The CV Pack signup does not touch Paystack, so it must not depend on the
     // Paystack key being set.
     if (req.method === 'POST' && (url.pathname === '/subscribe' || url.pathname === '/confirm')) {

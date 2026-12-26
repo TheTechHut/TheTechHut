@@ -189,7 +189,7 @@ await t('if the custom attributes do not exist in Brevo, the contact is still ad
   calls = stubBrevo((path) => {
     if (path === '/contacts') {
       contactCalls++;
-      if (contactCalls === 1) return new Response('{"code":"invalid_parameter","message":"Invalid attribute ROLE"}', { status: 400 });
+      if (contactCalls < 3) return new Response('{"code":"invalid_parameter","message":"Invalid attribute ROLE"}', { status: 400 });
     }
     return null;
   });
@@ -197,8 +197,31 @@ await t('if the custom attributes do not exist in Brevo, the contact is still ad
   restore();
   assert.strictEqual(r.status, 200);
   const adds = calls.filter((c) => c.path === '/contacts');
-  assert.strictEqual(adds.length, 2);
-  assert.deepStrictEqual(Object.keys(adds[1].body.attributes), ['FIRSTNAME']);
+  assert.strictEqual(adds.length, 3);
+  assert.ok(calls.some((c) => c.path === '/contacts/attributes/normal/COUNTRY'), 'tries to make them first');
+  assert.deepStrictEqual(Object.keys(adds[2].body.attributes), ['FIRSTNAME']);
+});
+
+await t('the country they pick is saved, else the one they connect from, and only an African one', async () => {
+  const saved = async (body, from) => {
+    let calls = stubBrevo();
+    const req = post('/subscribe', { email: 'jane@example.com', product: 'jobs', ...body });
+    if (from) req.headers.set('CF-IPCountry', from);
+    const e = { ...env, BREVO_LIST_ID_JOBS: '9' };
+    await worker.fetch(req, e);
+    const token = calls.find((c) => c.path === '/smtp/email').body.htmlContent.match(/#t=([^"]+)"/)[1];
+    calls = stubBrevo(); await worker.fetch(post('/confirm', { t: token }), e); restore();
+    const mail = calls.find((c) => c.path === '/smtp/email').body.textContent;
+    return [calls.find((c) => c.path === '/contacts').body.attributes.COUNTRY, /those in (.+?) first/.exec(mail)?.[1]];
+  };
+  assert.deepStrictEqual(await saved({ country: 'NG' }, 'KE'), ['NG', 'Nigeria']);
+  assert.deepStrictEqual(await saved({}, 'GH'), ['GH', 'Ghana']);
+  assert.deepStrictEqual(await saved({ country: 'US' }, 'FR'), [undefined, undefined]);
+});
+
+await t('/where answers with the African country of the connection, or nothing', async () => {
+  const at = async (c) => (await (await worker.fetch(new Request('https://api.test/where', { headers: { Origin: 'https://thetechhut.co', 'CF-IPCountry': c } }), {})).json()).country;
+  assert.deepStrictEqual([await at('RW'), await at('US'), await at('XX')], ['RW', '', '']);
 });
 
 await t('if saving to Brevo fails the page is told, and no welcome is sent', async () => {

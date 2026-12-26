@@ -4,8 +4,10 @@
  * One Worker, one Brevo account, one list per product (PRODUCTS below), so
  * people only ever receive the email they asked for.
  *
- *   POST /subscribe { email, name?, role?, product?, website? }
+ *   POST /subscribe { email, name?, role?, country?, product?, website? }
  *        -> emails a confirmation link. Nothing is added to the list yet.
+ *           `country` is a two-letter African code; without one, the country of the
+ *           connection. The job emails lead with that country's roles.
  *           `product` defaults to "cv-pack" so older pages keep working.
  *   POST /confirm   { t }
  *        -> the link's token. Adds the contact to the Brevo list, sends the
@@ -33,6 +35,7 @@
  *   SUBSCRIBE_SECRET     any long random string; signs the confirmation links
  */
 import { CHECKLIST } from './checklist.js';
+import { african, countryOf, PLACES } from './place.js';
 
 const SITE = 'https://thetechhut.co';
 const BREVO = 'https://api.brevo.com/v3';
@@ -148,7 +151,7 @@ export function confirmEmail(link, name) {
   return { subject: 'Confirm your email to get the CV checklist', html, text };
 }
 
-export function welcomeEmail(name) {
+export function welcomeEmail(name, country) {
   const hi = name ? 'Hi ' + esc(name) + ',' : 'Hi,';
   const hiText = name ? 'Hi ' + name + ',' : 'Hi,';
   const rules = CHECKLIST.rules;
@@ -220,10 +223,10 @@ export function jobsConfirmEmail(link, name) {
   return { subject: 'Confirm your email for the daily job alert', html, text };
 }
 
-export function jobsWelcomeEmail(name) {
+export function jobsWelcomeEmail(name, country) {
   const hi = name ? 'Hi ' + esc(name) + ',' : 'Hi,';
   const hiText = name ? 'Hi ' + name + ',' : 'Hi,';
-  const p1 = 'You are confirmed. Every morning, about 7:00 AM Nairobi time, we check the career pages of the employers we track and email you the roles that appeared since the day before, wherever they are based. On a day with nothing new, we send nothing.';
+  const p1 = 'You are confirmed. Every morning, about 7:00 AM Nairobi time, we check the career pages of the employers we track and email you the roles that appeared since the day before' + (country ? ': those in ' + PLACES.from(country) + ' first, then elsewhere in Africa' : ' across Africa') + '. On a day with nothing new, we send nothing.';
   const p2 = 'Every link goes straight to the employer\'s own application page, never to a job board in between.';
   const html = WRAP_OPEN
     + '<p>' + hi + '</p>'
@@ -282,7 +285,8 @@ async function subscribe(req, env, origin, deps, now) {
 
   const name = clean(body.name, 60);
   const role = cfg.role ? clean(body.role, 80) : '';
-  const token = await signToken({ e: email, n: name, r: role, s: product, x: now + TOKEN_TTL_MS }, env.SUBSCRIBE_SECRET);
+  const country = african(body.country) || countryOf(req);
+  const token = await signToken({ e: email, n: name, r: role, ...(country ? { c: country } : {}), s: product, x: now + TOKEN_TTL_MS }, env.SUBSCRIBE_SECRET);
   const link = SITE + cfg.page + '#t=' + token;
 
   const sent = await sendMail(env, email, name, MAILS[product].confirm(link, name), cfg.tag + '-confirm');
@@ -314,14 +318,20 @@ async function confirm(req, env, origin, deps, now) {
   });
   const attrs = {};
   if (name) attrs.FIRSTNAME = name;
-  let r = await make({ ...attrs, ...(role ? { ROLE: role } : {}), SOURCE: product });
-  // ROLE and SOURCE are custom attributes that must exist in Brevo. If they do
-  // not, Brevo answers 400; the person is still worth adding without them.
+  const country = african(v.payload.c), full = { ...attrs, ...(role ? { ROLE: role } : {}), ...(country ? { COUNTRY: country } : {}), SOURCE: product };
+  let r = await make(full);
+  // ROLE, COUNTRY and SOURCE are custom attributes that must exist in Brevo. If one does
+  // not, Brevo answers 400: make them, once, and try again. The person is still worth
+  // adding without them.
+  if (r.status === 400) {
+    for (const a of ['ROLE', 'COUNTRY', 'SOURCE']) await brevo('/contacts/attributes/normal/' + a, env, { method: 'POST', body: JSON.stringify({ type: 'text' }) });
+    r = await make(full);
+  }
   if (r.status === 400) r = await make(attrs);
   if (!r.ok) return json({ error: 'could not save your signup' }, 502, origin);
 
   // Best effort: being on the list matters more than the welcome email.
-  try { await sendMail(env, email, name, MAILS[product].welcome(name), cfg.tag + '-welcome'); } catch (e) { /* ignore */ }
+  try { await sendMail(env, email, name, MAILS[product].welcome(name, country), cfg.tag + '-welcome'); } catch (e) { /* ignore */ }
   return json({ ok: true }, 200, origin);
 }
 
