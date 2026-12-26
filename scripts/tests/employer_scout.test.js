@@ -107,6 +107,12 @@ function files() {
       findBoard: async function () { return { ats: 'workable', slug: 'bjak' }; }, rolesOn: async function () { return 9; } }, fs1));
     assert.strictEqual(Object.keys(res.state.candidates).length, 0);
   });
+  await t('Every African country is searched within seven weeks, Kenya every week', async function () {
+    var seen = {}, start = Date.parse('2027-01-04');
+    for (var w = 0; w < 7; w++) S.countriesThisWeek(new Date(start + w * 6048e5)).forEach(function (c) { seen[c] = 1; });
+    assert.strictEqual(Object.keys(seen).length, 53);
+    assert.ok(!seen.KE);
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);
 })();

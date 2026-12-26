@@ -31,6 +31,8 @@
     t = decode(decode(t)).replace(/<[^>]*>/g, ' ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
     return max && t.length > max ? t.slice(0, max).replace(/\s\S*$/, '') + '…' : t;
   }
+  // For .map(): map also passes the position, which clean() would take as the length to cut at.
+  function plain(s) { return clean(s); }
   function titleCase(s) {
     return String(s || '').replace(/[-_]+/g, ' ')
       .replace(/\b\w/g, function (c) { return c.toUpperCase(); }).trim();
@@ -53,13 +55,27 @@
   // Remote OK's tags are unreliable (a retail role comes tagged "dev"), so roles are
   // classified on the job TITLE only, in three tiers: strong tech wins outright,
   // an explicit non-tech word rules a role out, otherwise a looser tech match decides.
-  var STRONG = /(developer|engineer|engineering|software|programmer|devops|\bsre\b|full.?stack|front.?end|back.?end|data scien|data analyst|data engineer|machine learning|\bml\b|\bai\b|cyber ?security|infosec|\bqa\b|\bux\b|\bui\b|product design|product manager|web design|technical writer|solutions architect|cloud|database|sysadmin|systems? administrator|network admin|it support|help ?desk|scrum|technical support)/i;
+  var STRONG = /(developer|engineer|engineering|software|programmer|devops|\bsre\b|full.?stack|front.?end|back.?end|data scien|data analyst|data engineer|machine learning|\bml\b|\bai\b|cyber ?security|infosec|\bqa\b|\bux\b|\bui\b|product design|product manager|web design|technical writer|solutions architect|cloud|database|sysadmin|systems? administrator|network admin|it support|help ?desk|scrum|technical support|systems analysis|applications? development)/i;
   var NONTECH = /(maintenance|janitor|cleaner|housekeep|store manager|retail|cashier|barista|waiter|waitress|chef|cook|nurse|caregiver|therapist|driver|delivery|warehouse|forklift|teacher|tutor|babysit|nanny|landscap|plumb|electrician|carpent|welder|mechanic|security guard|receptionist|dog |groom|business development|relationship manager)/i;
   var TECH = /(develop|engineer|software|front.?end|back.?end|full.?stack|data|devops|cloud|security|mobile|\bios\b|android|python|javascript|typescript|react|node|\bjava\b|golang|\brust\b|\bruby\b|php|design|\bui\b|\bux\b|product|\bqa\b|machine.?learning|\bai\b|\bml\b|analyst|architect|sre|platform|\bapi\b|database|sql|\bit\b|\bict\b|cyber|scrum|webflow|wordpress)/i;
+  // The same work in French and Portuguese, for Dakar, Abidjan, Kinshasa, Luanda or Maputo.
+  var TECH_FR_PT = /(d[ée]veloppeu(r|se)|informatique|informaticien|logiciel|cyber ?-?s[ée]curit[ée]|num[ée]rique|base(s)? de donn[ée]es|gestion(naire)? de(s)? (donn[ée]es|l.information)|syst[èe]mes? d.information|syst[èe]mes? et r[ée]seaux?|r[ée]seaux? (et |& ?)?(syst|t[ée]l[ée]com|informati|telco|s[ée]curit|ip\b)|s[ée]curit[ée] (des? )?(si\b|cloud|r[ée]seaux?|syst|informati)|ing[ée]nieur (r[ée]seau|syst|logiciel|donn|data|devops|cloud)|inform[áa]tic[ao]|programador|desenvolvedor|(base|banco|analista|engenheiro|gestor|cientista) de dados|sistemas de informa[çc][ãa]o|t[ée]l[ée]comunica|telecomunica)/i;
   function isTechRole(title) {
-    if (STRONG.test(title)) return true;
+    if (STRONG.test(title) || TECH_FR_PT.test(title)) return true;
     if (NONTECH.test(title)) return false;
     return TECH.test(title);
+  }
+  // Aid agencies and other employers whose jobs are mostly not in tech (field: true at COMPANIES).
+  // There "engineer" is often water or roads, "security" is guards, "development" is aid and
+  // "design" is a survey, so a title counts only when it names computing or data work itself.
+  var FIELD_TECH = /(software|programmer|full.?stack|front.?end|back.?end|devops|\bsre\b|(web|apps?|applications?|mobile|java|python|php|\.net|solutions?|systems?|cloud|power ?bi|crm|erp|database|backend|frontend|android) (developer|engineer|architect|analyst|admin\w*)|developer\b(?! relations)|\bdata (analy|scien|engineer|manage|architect|assistant|officer|associate|specialist|quality|governance|visuali|system|base|entry|platform|and analytics|& analytics)|database|machine learning|artificial intelligence|\bai\b|cyber|info(rmation)? ?sec|\bict\b|information (and communications? )?technolog|information (management|systems?)|\bgis\b|geospatial|digital(?! (market|sales|content|media|communicat|fundrais|engage))|cloud|network (engineer|admin|technician|analyst|specialist|security)|telecom|\bux\b|\bui\b|\bm365\b|office 365|\berp\b|business intelligence|power ?bi|help ?desk|service ?desk|technical support|systems? (support|administ|integrat|interoperab|security|analy|develop|and data)|machine.?learning|product (manager|owner|designer)|technology (officer|manager|lead|specialist|associate|intern|assistant)|innovation and technology)/i;
+  // "IT" and "TIC" in capitals only: "it" is also an English word.
+  function isFieldTech(title) {
+    title = String(title || '').replace(/\b(business|land|property|curriculum|content|training|partnerships?) developer/gi, '');
+    return FIELD_TECH.test(title) || TECH_FR_PT.test(title) || /\b(IT|TIC|TI)\b/.test(title);
+  }
+  function fits(title, co) {
+    return co && co.field ? isFieldTech(title) : isTechRole(title) || PROGRAMME.test(title);
   }
   // Where is the role? Kenya first, then the rest of Africa, then anywhere-remote.
   var KE = /(kenya|nairobi|mombasa|kisumu|eldoret|nakuru|nyeri|kakamega|thika|machakos|kilifi|rukanga|sagana|naivasha|malindi)/i;
@@ -72,7 +88,7 @@
   // A role posted in several places: show the main one, but say so when Kenya is among the
   // others, and sort it by every place it is open in (j.where).
   function placeLabel(main, others) {
-    main = clean(main); others = (others || []).map(clean).filter(function (o) { return o && o !== main; });
+    main = clean(main); others = (others || []).map(plain).filter(function (o) { return o && o !== main; });
     if (!main && others.length) main = others.shift();
     if (!others.length) return main;
     if (!KE.test(main)) {
@@ -160,8 +176,8 @@
         company: clean(j.companyName),
         logo: safeUrl(j.companyLogo),
         location: clean(j.jobGeo) || 'Anywhere',
-        types: [].concat(j.jobType || []).map(clean).filter(Boolean),
-        cats: [].concat(j.jobIndustry || []).map(clean).filter(Boolean),
+        types: [].concat(j.jobType || []).map(plain).filter(Boolean),
+        cats: [].concat(j.jobIndustry || []).map(plain).filter(Boolean),
         level: clean(j.jobLevel),
         excerpt: clean(j.jobExcerpt, 190),
         url: safeUrl(j.url),
@@ -276,7 +292,7 @@
           salary: j.salary_min >= 1000 && (j.salary_max || j.salary_min) <= 1e6 ? payOf(j.salary_min, j.salary_max, 'USD', 'year') : '',
           workplace: 'Remote',          // Remote OK lists remote roles only
           source: 'Remote OK',
-          _tags: (j.tags || []).map(clean).filter(Boolean)
+          _tags: (j.tags || []).map(plain).filter(Boolean)
         };
       })
       .filter(function (j) { return isTechRole(j.title); });
@@ -308,7 +324,7 @@
     // Tech companies and insurers across Africa (checked 20 Oct 2026). Breezy publishes a
     // public JSON list of each company's open positions at <company>.breezy.hr/json.
     { name: 'Ajua',              ats: 'smartrecruiters', slug: 'Ajua' },
-    { name: 'Watu',              ats: 'smartrecruiters', slug: 'WatuCreditLtd' },
+    { name: 'Watu',              ats: 'jazzhr', sub: 'watu', server: true },   // moved from SmartRecruiters, whose board still shows adverts from 2023 and 2024
     { name: 'Turaco',            ats: 'breezy',     slug: 'turaco' },
     // Removed 23 Dec 2026: Cellulant (careers page gone), Wasoko (hires by email since the
     // MaxAB merger), Gebeya (LinkedIn only): their boards had stayed empty since 11 Dec.
@@ -345,6 +361,14 @@
     // (no CORS), so only the GitHub Actions build reads them (server: true);
     // the page's live fallback skips them.
     // Workday: `host` is <tenant>.wdN.myworkdayjobs.com, `site` the careers site in its URL.
+    // Aid agencies, added 26 Dec 2026 (see the note above UNDP). First, because Workday is read one
+    // employer at a time and these are short.
+    { name: 'World Food Programme', ats: 'workday', host: 'wfp.wd3.myworkdayjobs.com', site: 'job_openings', field: true, africa: true, server: true },
+    { name: 'UNHCR',             ats: 'workday', host: 'unhcr.wd3.myworkdayjobs.com', site: 'External', field: true, africa: true, server: true },
+    { name: 'World Vision',      ats: 'workday', host: 'worldvision.wd1.myworkdayjobs.com', site: 'WorldVisionInternational', field: true, africa: true, server: true },
+    { name: 'International Rescue Committee', ats: 'workday', host: 'theirc.wd1.myworkdayjobs.com', site: 'External_Careers', field: true, africa: true, server: true },
+    { name: 'PATH',              ats: 'workday', host: 'path.wd1.myworkdayjobs.com', site: 'External', field: true, africa: true, server: true },
+    { name: 'FHI 360',           ats: 'workday', host: 'fhi.wd1.myworkdayjobs.com', site: 'FHI_360_External_Career_Portal', field: true, africa: true, server: true },
     { name: 'Absa',              ats: 'workday',    host: 'absa.wd3.myworkdayjobs.com', site: 'ABSAcareersite', server: true },
     { name: 'Old Mutual',        ats: 'workday',    host: 'oldmutual.wd3.myworkdayjobs.com', site: 'Old_Mutual_Careers', server: true },
     { name: 'FirstRand / FNB',   ats: 'workday',    host: 'firstrand.wd3.myworkdayjobs.com', site: 'FRB', server: true },
@@ -493,7 +517,42 @@
     // Flutterwave's careers page lists its BambooHR board (flutterwavego); BCX is Telkom's IT arm.
     { name: 'Flutterwave',       ats: 'bamboohr',   slug: 'flutterwavego', server: true },
     { name: 'BCX (Telkom)',      ats: 'smartrecruiters', slug: 'BCX' },
-    { name: 'PalmPay',           ats: 'smartrecruiters', slug: 'PalmPay' }
+    { name: 'PalmPay',           ats: 'smartrecruiters', slug: 'PalmPay' },
+    // Added 26 Dec 2026 for the 30 African countries the board had nothing in: employers that hire
+    // where few others do (six more are with the Workday employers above). Each was read in a browser that day. Most are aid agencies with offices
+    // in 10 to 40 African countries, so they are field: true (computing and data titles only) and
+    // africa: true (their worldwide list, African offices only).
+    { name: 'UNDP',              ats: 'oracle', host: 'estm.fa.em2.oraclecloud.com', site: 'CX_1', field: true, africa: true, server: true },
+    { name: 'IOM',               ats: 'oracle', host: 'fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com', site: 'CX_1001', field: true, africa: true, server: true },
+    { name: 'Norwegian Refugee Council', ats: 'oracle', host: 'ekum.fa.em2.oraclecloud.com', site: 'CX_2019', field: true, africa: true, server: true },
+    { name: 'Save the Children', ats: 'oracle', host: 'hcri.fa.em2.oraclecloud.com', site: 'CX_1', field: true, africa: true, server: true },
+    { name: 'UNOPS',             ats: 'html', url: 'https://careers.unops.org/careersmarketplace/SearchJobs/?jobRecordsPerPage=6', paged: { param: 'jobOffset', size: 6, max: 25 },
+      link: '/careersmarketplace/JobDetail/[^/"]+/\\d+$', side: 'after', place: 'Duty Station">([^<]+)<', closes: '>\\s*(\\d{2}-[A-Za-z]{3}-\\d{4})\\s*<', location: 'Not stated', field: true, africa: true, server: true },
+    // UNICEF's own "Information Communication Technology" category, 5 a page; its robots.txt asks for 5 seconds between requests
+    { name: 'UNICEF',            ats: 'html', url: 'https://jobs.unicef.org/jobs/search?category_uids%5B%5D=8d830d54a4897282c3ee5e6e867bb12e', paged: { param: 'page', size: 1, from: 1, max: 12, gap: 5000 },
+      link: '^https://jobs\\.unicef\\.org/jobs/[a-z0-9-]{12,}$', side: 'after', place: 'location_icon_text[^>]*>\\s*([^<]+?)\\s*<', closes: 'Closing at:\\s*(\\d{1,2} [A-Za-z]{3} \\d{4})', location: 'Not stated', field: true, africa: true, server: true },
+    { name: 'ICRC (Red Cross)',  ats: 'successfactors', mode: 'sitemap', host: 'careers.icrc.org', town: '^(.+?)-\\([A-Z0-9 ]+\\)-(.+)$', field: true, africa: true, server: true },
+    { name: 'African Union',     ats: 'successfactors', mode: 'sitemap', host: 'jobs.au.int',
+      town: '^(Addis-Ababa|Accra|Nairobi|Arusha|Banjul|Abuja|Lagos|Lusaka|Cairo|Yaound[eé]|Algiers|Niamey|Bamako|Tunis|Ouagadougou|Midrand|Johannesburg|Kampala|Gaborone|Dar-es-Salaam|Mogadishu|Juba|Khartoum|Tripoli|N.?Djamena|Libreville|Lilongwe|Bujumbura|Kinshasa|Dakar)-(.+)$',
+      skip: '[éèçêô]|\\b(de|des|du|aux|la|le)\\b', field: true, africa: true, server: true },     // every advert is there twice, in English and French
+    { name: 'Last Mile Health',  ats: 'jazzhr', sub: 'lastmilehealth', field: true, africa: true, server: true },
+    { name: 'Educate!',          ats: 'greenhouse', slug: 'educate', field: true, africa: true },
+    { name: 'IDinsight',         ats: 'ashby', slug: 'idinsight', field: true, africa: true },
+    { name: 'Orange',            ats: 'phenom', host: 'orange.jobs', site: 'fr/fr', max: 50, africa: true, server: true },
+    { name: 'IHS Towers',        ats: 'smartrecruiters', slug: 'IHSTowers' },
+    { name: 'KoBold Metals',     ats: 'greenhouse', slug: 'zambold' },
+    { name: 'RAPP',              ats: 'greenhouse', slug: 'rapp', africa: true },
+    { name: 'OnTrac Solutions',  ats: 'breezy', slug: 'ontrac-solutions-llc', africa: true },
+    { name: 'NetOne IT',         ats: 'zoho', host: 'netone.zohorecruit.com', page: 'Careers', maxAge: 90, server: true },
+    { name: 'Lesotho PostBank',  ats: 'zoho', host: 'lpb.zohorecruit.com', page: 'Careers', maxAge: 90, server: true },
+    { name: 'Botswana Harvard Health Partnership', ats: 'zoho', host: 'bhp.zohorecruit.com', page: 'Careers', maxAge: 90, field: true, server: true },
+    { name: 'HRD Angola',        ats: 'zoho', host: 'hrdangola.zohorecruit.com', page: 'Careers', maxAge: 120, field: true, server: true },     // recruits for employers in Luanda
+    { name: 'Jobberman placements', ats: 'zoho', host: 'jobberman.zohorecruit.com', page: 'careers', maxAge: 60, server: true },    // year-long placements in Nigeria, Ghana, Gambia, Sierra Leone and Liberia
+    // Only the openings anyone may apply for: the rest carry a "Government Employees Only" badge.
+    { name: 'Public Service Commission of Zimbabwe', ats: 'html', url: 'https://erecruitment.psc.gov.zw/', link: '^https://erecruitment\\.psc\\.gov\\.zw/jobs/\\d+$', side: 'after',
+      idFrom: '/jobs/(\\d+)', closes: 'Closes\\s+([A-Z][a-z]{2} \\d{1,2})\\b', skip: 'Government Employees Only', location: 'Harare, Zimbabwe', server: true },
+    { name: 'Unicaf University', ats: 'html', url: 'https://careers.unicaf.org/', link: '^/\\d{4,}/[a-z0-9-]+/?$', title: 'card-title[^>]*>([^<]+)</h5>', idFrom: '^/(\\d+)/',
+      place: 'fa-map-marker-alt[^>]*></i>\\s*([^<]+?)\\s*<', closes: 'Expiration Date:\\s*(?:<[^>]*>\\s*)*(\\d{2}/\\d{2}/\\d{4})', location: 'Not stated', africa: true, server: true }
   ];
   var IN_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
   var PER_COMPANY = 25;          // one big global board must not swamp the page
@@ -726,9 +785,9 @@
   }
   function readWorkday(co) {
     var base = 'https://' + co.host + '/wday/cxs/' + co.host.split('.')[0] + '/' + co.site;
-    var rows = [], seen = {}, answered = false;
+    var rows = [], seen = {}, answered = false, facets = {}, total = 0;
     function page(n, text, had, again) {
-      var body = { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: {} }) };
+      var body = { method: 'POST', body: JSON.stringify({ limit: 20, offset: n * 20, searchText: text, appliedFacets: facets }) };
       // Pace the pages (WD_GAP_MS apart) and, when Workday still says "too many requests"
       // after getJSON's own retry, wait a full minute and try once more before giving up.
       return pause(n ? WD_GAP_MS : 0).then(function () { return getJSON(base + '/jobs', body); })
@@ -743,9 +802,17 @@
           if (d === undefined) return;      // the retry above already handled this page
           if (!d) { if (!answered) co._why = WHY[base + '/jobs']; return; }
           answered = true;
+          // A worldwide employer (africa: true): the first answer lists the site's own country
+          // filter, so ask again for its African countries only. None there: no openings here.
+          if (co.africa && !facets._) {
+            var here = africanFacet(d.facets);
+            if (here) { facets = here; if (!Object.keys(here).length) return; Object.defineProperty(facets, '_', { value: 1 }); return page(0, text, had); }
+          }
           var got = d.jobPostings || [];
           got.forEach(function (j) { if (j.externalPath && !seen[j.externalPath]) { seen[j.externalPath] = 1; rows.push(j); } });
-          if (got.length === 20 && n + 1 < WD_PAGES && had + (n + 1) * 20 < (d.total || 0)) return page(n + 1, text, had);
+          // Workday counts the roles on the first page only; every later page says 0.
+          if (!n) total = d.total || 0;
+          if (got.length === 20 && n + 1 < WD_PAGES && had + (n + 1) * 20 < total) return page(n + 1, text, had);
         });
     }
     // co.search: words run one after another through the site's own search (see Diageo)
@@ -753,8 +820,9 @@
     return words.reduce(function (p, w) { return p.then(function () { return page(0, w, 0); }); }, Promise.resolve()).then(function () {
       if (!answered) return null;          // the search never answered: "no answer", not "no openings"
       var keep = rows.filter(function (j) {
-        var t = clean(j.title); return j.externalPath && (isTechRole(t) || PROGRAMME.test(t));
-      }).slice(0, PER_COMPANY * 2);
+        return j.externalPath && fits(clean(j.title), co);
+      });
+      keep = share(keep, PER_COMPANY * 2, function (j) { return PLACES.of(j.locationsText)[0] || ''; });
       var out = [];
       return keep.reduce(function (p, j) {
         return p.then(function () {
@@ -763,14 +831,38 @@
       }, Promise.resolve()).then(function () { return out; });
     });
   }
+  // Workday's filters come nested ("Locations" holding "Country" and "City"). Returns the African
+  // values of the country filter, or of the town filter where there is none, ready for
+  // appliedFacets; {} when the filter has no African place; null when there is no such filter.
+  function africanFacet(list) {
+    var by = {};
+    (function walk(l, param) {
+      (l || []).forEach(function (f) {
+        if (f.values) return walk(f.values, f.facetParameter || param);
+        if (param && f.id) (by[param] = by[param] || []).push(f);
+      });
+    })(list, '');
+    var names = Object.keys(by), key = names.filter(function (k) { return /country/i.test(k); })[0] || names.filter(function (k) { return /location/i.test(k); })[0];
+    if (!key) return null;
+    var ids = by[key].filter(function (v) { return PLACES.of(v.descriptor).length; }).map(function (v) { return v.id; }), out = {};
+    if (ids.length) out[key] = ids;
+    return out;
+  }
   function fromWorkday(j, info, co) {
     info = info || {};
     var title = clean(info.title || j.title);
     var country = info.country && info.country.descriptor;
     var place = clean(info.location || j.locationsText);
     if (country && place.indexOf(country) === -1) place = place ? place + ', ' + country : country;
+    // one role open in several offices: name the first African one, and count it in all of them
+    var all = [place].concat((info.additionalLocations || []).map(plain));
+    if (all.length > 1) {
+      var near = all.filter(function (x) { return PLACES.of(x).length; });
+      place = placeLabel(near[0] || place, all.filter(function (x) { return x !== (near[0] || place); }));
+    }
     if (/remote/i.test(info.remoteType || '')) place = 'Remote, ' + place;
     return {
+      where: all.length > 1 ? all.join('; ') : undefined,
       id: 'wd-' + co.host.split('.')[0] + '-' + (info.jobReqId || (j.bulletFields || [])[0] || j.externalPath),
       title: title, company: co.name, logo: '',
       location: place || 'Not stated',
@@ -784,6 +876,27 @@
       workplace: workplaceOf(info.remoteType),
       source: co.name
     };
+  }
+  // Oracle gives 100 roles at most in one answer; the big sites list more.
+  var ORACLE_PAGES = 5;
+  function oracleURL(co, from) {
+    return 'https://' + co.host + '/hcmRestApi/resources/latest/recruitingCEJobRequisitions' +
+      '?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=' + co.site + ',limit=100' +
+      (from ? ',offset=' + from : '') + ',sortBy=POSTING_DATES_DESC';
+  }
+  function loadOracle(co) {
+    var out = [], answered = false;
+    function page(n) {
+      var url = oracleURL(co, n * 100);
+      return getJSON(url).then(function (d) {
+        if (!d) { if (!answered) co._why = WHY[url]; return; }
+        answered = true;
+        var top = (d.items && d.items[0]) || {}, got = fromOracle(d, co);
+        out = out.concat(got);
+        if (got.length === 100 && (n + 1) * 100 < (top.TotalJobsCount || 0) && n + 1 < ORACLE_PAGES) return page(n + 1);
+      });
+    }
+    return page(0).then(function () { return answered ? out : null; });
   }
   function fromOracle(d, co) {
     var list = (d && d.items && d.items[0] && d.items[0].requisitionList) || [];
@@ -865,6 +978,10 @@
     if ((m = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/.exec(t))) { mo = MON[m[1].toLowerCase()]; d = +m[2]; y = +m[3]; }
     else if ((m = /^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ -](\d{4})/.exec(t))) { d = +m[1]; mo = MON[m[2].toLowerCase()]; y = +m[3]; }
     else if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t))) { d = +m[mdy ? 2 : 1]; mo = +m[mdy ? 1 : 2] - 1; y = +m[3]; }
+    else if ((m = /^([A-Za-z]{3})[a-z]* (\d{1,2})$/.exec(t))) {      // "Jan 04": the next one, unless it has only just gone by
+      mo = MON[m[1].toLowerCase()]; d = +m[2]; y = new Date().getUTCFullYear();
+      if (mo !== undefined && Date.UTC(y, mo, d) < Date.now() - 60 * 864e5) y++;
+    }
     if (mo === undefined || !y) return '';
     return y + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
   }
@@ -953,6 +1070,61 @@
       });
     }, Promise.resolve()).then(function () { return answered ? out : null; });
   }
+  // Phenom careers sites (Orange): the site's own search, asked first for its list of countries,
+  // then for the roles in the African ones. The same title in the same town is listed once.
+  function loadPhenom(co) {
+    var url = 'https://' + co.host + '/widgets', out = [], seen = {};
+    function ask(from, size, countries) {
+      return getJSON(url, { method: 'POST', body: JSON.stringify({
+        lang: co.site.split('/').reverse().join('_'), country: co.site.split('/')[0], deviceType: 'desktop', pageName: 'search-results', ddoKey: 'refineSearch',
+        sortBy: '', subsearch: '', keywords: '', from: from, size: size, jobs: true, counts: true, all_fields: ['category', 'country', 'city'],
+        clearAll: false, jdsource: 'facets', isSliderEnable: false, siteType: 'external', global: true, locationData: {},
+        selected_fields: countries ? { country: countries } : {} }) }).then(function (d) { return d && d.refineSearch && d.refineSearch.data ? d.refineSearch : null; });
+    }
+    function page(n, countries) {
+      return ask(n * 100, 100, countries).then(function (d) {
+        var got = (d && d.data.jobs) || [];
+        got.forEach(function (x) {
+          var title = clean(x.title).replace(/\s+[FHMW]\/[FHMW](\/[A-Z])?$/, ''), place = [capsTitle(x.city), capsTitle(x.country)].filter(Boolean).join(', ');
+          if (!x.jobSeqNo || seen[title + '|' + place]) return;
+          seen[title + '|' + place] = 1;
+          var many = (x.multi_location || []).map(plain);
+          out.push(job('ph', co, x.jobId || x.jobSeqNo, title, place, String(x.dateCreated || x.postedDate || '').slice(0, 10),
+            'https://' + co.host + '/' + co.site + '/job/' + encodeURIComponent(x.jobSeqNo) + '/',
+            { excerpt: clean(x.descriptionTeaser, 190), where: many.length > 1 ? many.join('; ') : undefined }));
+        });
+        if (got.length === 100 && n < 4) return page(n + 1, countries);
+      });
+    }
+    return ask(0, 1).then(function (d) {
+      if (!d) { co._why = WHY[url] || 'the search gave no list'; return null; }
+      var c = (d.data.aggregations || []).filter(function (a) { return a.field === 'country'; })[0];
+      var here = Object.keys((c && c.value) || {}).filter(function (n) { return PLACES.of(n).length; });
+      return here.length ? page(0, here).then(function () { return out; }) : out;
+    });
+  }
+  // A SuccessFactors site whose search page is drawn by scripts: its sitemap still names every
+  // opening, as /job/<Town>-<Title-with-hyphens>/<number>/. co.town: a pattern whose first group
+  // is the town and second the title; co.skip drops the same advert in another language.
+  function loadSFSitemap(co) {
+    var url = 'https://' + co.host + '/sitemap.xml';
+    return getJSON(url, null, true).then(function (xml) {
+      if (xml === null) { co._why = WHY[url]; return null; }
+      var town = new RegExp(co.town, 'i'), skip = co.skip ? new RegExp(co.skip, 'i') : null, seen = {};
+      return String(xml).split('<loc>').slice(1).map(function (x) {
+        var link = decode(x.split('</loc>')[0].trim()), m = /\/job\/([^\/]+)\/(\d+)\/?$/.exec(link);
+        if (!m || seen[m[2]]) return null;
+        seen[m[2]] = 1;
+        var slug = m[1];
+        try { slug = decodeURIComponent(slug); } catch (e) { /* as it is */ }
+        var t = town.exec(slug);
+        if (!t) return null;
+        var title = clean(t[2].replace(/-\d{5,}(?=-|$)/g, '').replace(/-\(?\d{5,}\)?/g, '').replace(/-/g, ' '));
+        if (skip && skip.test(title)) return null;
+        return job('sf', co, m[2], title, t[1].replace(/-/g, ' '), String((/<lastmod>([^<]+)</.exec(x) || [])[1] || '').slice(0, 10), link);
+      }).filter(Boolean);
+    });
+  }
   function job(prefix, co, id, title, place, date, url, extra) {
     var j = { id: prefix + '-' + co.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + id, title: title, company: co.name, logo: '',
       location: clean(place) || 'Not stated', types: [], cats: [catFromTitle(title)], level: '', excerpt: '',
@@ -1001,7 +1173,8 @@
             /<input[^>]*id="jobs"[^>]*value="([^"]*)"/.exec(String(html || ''));
     var list = [];
     try { list = JSON.parse(decode(m ? m[1] : '[]')); } catch (e) { list = []; }
-    return list.filter(function (j) { return j && j.Posting_Title && j.Publish !== false; }).map(function (j) {
+    var oldest = co.maxAge ? new Date(Date.now() - co.maxAge * 864e5).toISOString().slice(0, 10) : '';     // for boards that never take adverts down
+    return list.filter(function (j) { return j && j.Posting_Title && j.Publish !== false && !(oldest && j.Date_Opened && j.Date_Opened < oldest); }).map(function (j) {
       var title = clean(j.Posting_Title);
       var place = [j.City, j.State, j.Country].filter(function (x) { return x && x !== 'null'; }).join(', ');
       if (j.Remote_Job) place = place ? 'Remote, ' + place : 'Remote';
@@ -1078,13 +1251,13 @@
     var out = [], answered = false, ids = {};
     function page(n) {
       var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; });
-      c.url = co.url + (co.url.indexOf('?') < 0 ? '?' : '&') + co.paged.param + '=' + n * co.paged.size;
+      c.url = co.url + (co.url.indexOf('?') < 0 ? '?' : '&') + co.paged.param + '=' + ((co.paged.from || 0) + n * co.paged.size);
       return loadHTML(c).then(function (rows) {
         if (rows === null) { if (!answered) co._why = c._why; return; }
         answered = true;
         var fresh = rows.filter(function (r) { if (ids[r.url]) return false; ids[r.url] = 1; return true; });
         out = out.concat(fresh);
-        if (fresh.length && n + 1 < co.paged.max) return pause(1000).then(function () { return page(n + 1); });
+        if (fresh.length && n + 1 < co.paged.max) return pause(co.paged.gap || 1000).then(function () { return page(n + 1); });
       });
     }
     return page(0).then(function () { return answered ? out : null; });
@@ -1122,6 +1295,8 @@
         if (hrefT) { try { hrefT = clean(decodeURIComponent(hrefT.replace(/\+/g, ' '))); } catch (e) { hrefT = clean(hrefT); } }
         var title = hrefT || find(win, co.title, !after) ||
           g.texts.filter(function (t) { return t && t.length < 260 && !CTA.test(t); })[0] || '';
+        // skip: a notice on the opening itself, such as "Government Employees Only"
+        if (co.skip && new RegExp(co.skip, 'i').test(clean(html.slice(prev ? prev.end : Math.max(0, me.start - 5000), me.start)))) return null;
         if (co.strip) title = title.replace(new RegExp(co.strip, 'i'), '');
         // \uFFFD: a dash the site saved in the wrong encoding
         title = capsTitle(title.replace(/\s*\uFFFD\s*/g, ' – ').replace(/\s+/g, ' ').trim());
@@ -1135,7 +1310,7 @@
         try { url = new URL(g.href, co.url).href; } catch (e) { return null; }
         var qid = (co.idFrom ? new RegExp(co.idFrom).exec(g.href) : /[?&](?:jobId|vacid|id|p_svid)=([^&#]+)/i.exec(g.href) || [])[1];
         var o = job('pg', co, qid ? qid.slice(0, 32) : g.href.replace(/[?#].*$/, '').replace(/\/$/, '').split('/').pop().slice(-60),
-          title, find(win, co.place, !after) || co.location || 'Kenya', posted && posted <= today ? posted : '', url);
+          title, find(win, co.place, !after).replace(/^africa\s*\(([^)]+)\)$/i, '$1').replace(/\s*,\s*/g, ', ') || co.location || 'Kenya', posted && posted <= today ? posted : '', url);
         o.deadline = closes;
         if (closes) o.excerpt = 'Applications close ' + new Date(closes + 'T12:00:00Z')
           .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + '.';
@@ -1227,17 +1402,16 @@
                 : co.ats === 'html' ? (co.paged ? loadPagedHTML : loadHTML)
                 : co.ats === 'amazon' ? loadAmazon : co.ats === 'simplify' ? loadSimplify : co.ats === 'microsoft' ? loadMicrosoft : co.ats === 'jsonfeed' ? loadJSONFeed
                 : co.ats === 'jazzhr' ? function (c) { return loadHTML(jazzhr(c)); }
-                : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch : null;
+                : co.ats === 'oracle' ? loadOracle : co.ats === 'phenom' ? loadPhenom
+                : co.ats === 'successfactors' && co.mode === 'search' ? loadSFSearch
+                : co.ats === 'successfactors' && co.mode === 'sitemap' ? loadSFSitemap : null;
     // A loader returns null when its source did not answer at all, [] when it answered with nothing.
     var settle = function (j) { if (j === null) { note(co, null, co._why); return []; } return finish(note(co, j || []), co); };
     if (special) return special(co).then(settle).catch(function (e) { note(co, null, 'error: ' + String(e && e.message || e).slice(0, 60)); return []; });
     if (!co.slug) co.slug = String(co.site || co.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
     if (co.ats === 'workday') return loadWorkday(co).then(settle).catch(function (e) { note(co, null, 'error: ' + String(e && e.message || e).slice(0, 60)); return []; });
     var asText = co.ats === 'successfactors' || co.ats === 'zoho' || co.ats === 'rss';
-    var url = co.ats === 'oracle' ? 'https://' + co.host + '/hcmRestApi/resources/latest/recruitingCEJobRequisitions' +
-                                    '?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=' +
-                                    co.site + ',limit=100,sortBy=POSTING_DATES_DESC'
-            : co.ats === 'bamboohr'   ? 'https://' + co.slug + '.bamboohr.com/careers/list'
+    var url = co.ats === 'bamboohr'   ? 'https://' + co.slug + '.bamboohr.com/careers/list'
             : co.ats === 'successfactors' ? 'https://' + co.host + '/sitemap.xml'
             : co.ats === 'zoho'       ? 'https://' + co.host + '/jobs/' + co.page
             : co.ats === 'rss'        ? co.url
@@ -1253,8 +1427,7 @@
             :                           'https://api.ashbyhq.com/posting-api/job-board/' + co.slug;
     return getJSON(url, null, asText).then(function (d) {
       if (!d) { note(co, null, WHY[url]); return []; }
-      return note(co, co.ats === 'oracle'     ? fromOracle(d, co)
-           : co.ats === 'bamboohr'   ? fromBamboo(d, co)
+      return note(co, co.ats === 'bamboohr'   ? fromBamboo(d, co)
            : co.ats === 'successfactors' ? fromSuccessFactors(d, co)
            : co.ats === 'zoho'       ? fromZoho(d, co)
            : co.ats === 'rss'        ? fromRSS(d, co)
@@ -1272,8 +1445,10 @@
   function finish(jobs, co) {
       var all = !!(co && co.all), academic = !!(co && co.academic);
       jobs = (jobs || []).filter(function (j) {
-        return j.title && j.url && (all || isTechRole(j.title) || PROGRAMME.test(j.title) || (academic && isAcademicTech(j.title)));
+        return j.title && j.url && (all || fits(j.title, co) || (academic && isAcademicTech(j.title)));
       });
+      // aid agencies leave some adverts up for years
+      if (co && co.field) jobs = jobs.filter(function (j) { return !(Date.parse(j.date) < Date.now() - 365 * 864e5); });
       jobs.forEach(function (j) {
         if (co && co.country && j.location.toLowerCase().indexOf(co.country.toLowerCase()) < 0)
           j.location = (j.location && j.location !== 'Not stated' ? j.location + ', ' : '') + co.country;
@@ -1281,7 +1456,16 @@
       });
       jobs = jobs.filter(function (j) { return co && co.africa ? j.region !== 'Elsewhere' : !abroad(j); });
       jobs.sort(function (a, b) { return REGION_RANK[a.region] - REGION_RANK[b.region]; });
-      return jobs.slice(0, PER_COMPANY);
+      return share(jobs, (co && co.max) || PER_COMPANY, function (j) { return (PLACES.of(j.where || j.location)[0] || j.region); });
+  }
+  // The first `cap` of a long list, taking turns between countries, so an employer's 60 roles in
+  // one country do not push its only role in another off the board. The order is kept.
+  function share(list, cap, countryOf) {
+    if (list.length <= cap) return list;
+    var turn = {};
+    return list.map(function (j, i) { var c = countryOf(j); turn[c] = (turn[c] || 0) + 1; return { j: j, i: i, turn: turn[c] }; })
+      .sort(function (a, b) { return a.turn - b.turn || a.i - b.i; }).slice(0, cap)
+      .sort(function (a, b) { return a.i - b.i; }).map(function (x) { return x.j; });
   }
 
   // One feed that hangs must not hold up the rest: each request gets TIMEOUT_MS.
@@ -1389,7 +1573,7 @@
   return {
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
     regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
-    isTechRole: isTechRole, workplaceOf: workplaceOf,
+    isTechRole: isTechRole, isFieldTech: isFieldTech, _africanFacet: africanFacet, _share: share, workplaceOf: workplaceOf,
     feedStatus: function () { return STATUS; }, _fromSimplify: fromSimplify, _simplifyYears: simplifyYears, AGGREGATORS: ['We Work Remotely', 'Jobicy', 'Remote OK'], _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)
     _loadOne: function (co) { var c = {}; Object.keys(co).forEach(function (k) { c[k] = co[k]; }); c.server = false; return loadCompany(c); }
