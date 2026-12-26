@@ -141,10 +141,10 @@ PROBATION = [
     ('Afreximbank',          'workable',   'afreximbank'),
     # Added 20 Oct 2026: tech companies and insurers across Africa. Each answered
     # from a browser that day; empty boards (Ilara, Irembo) are kept because they
-    # hire in East Africa. Cellulant, Wasoko and Gebeya were dropped on 23 Dec 2026:
+    # hire in East Africa. Watu left on 26 Dec 2026 (its board there still shows adverts
+    # from 2023 and 2024; the jobs board reads its new one on JazzHR). Cellulant, Wasoko and Gebeya were dropped on 23 Dec 2026:
     # their boards stopped being used.
     ('Ajua',                 'smartrecruiters', 'Ajua'),
-    ('Watu',                 'smartrecruiters', 'WatuCreditLtd'),
     ('Turaco',               'breezy',     'turaco'),
     ('Ilara Health',         'workable',   'ilara-health'),
     ('Irembo',               'greenhouse', 'iremboltd'),

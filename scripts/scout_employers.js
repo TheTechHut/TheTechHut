@@ -7,7 +7,8 @@
  *   node scripts/scout_employers.js --dry-run    same, but writes nothing
  *
  * 1. Discover: company names from the job aggregators (Jobicy, Remote OK and
- *    Himalayas' Kenya search, with HIMALAYAS_API_KEY if set), keeping only tech
+ *    Himalayas' search for Kenya and, in turn, every other African country, with
+ *    HIMALAYAS_API_KEY if set), keeping only tech
  *    roles open to Africa or remote. Names already on the board are skipped.
  * 2. Find a board: a few slugs are guessed from each name and tried on Greenhouse,
  *    Lever, Ashby, Workable and SmartRecruiters. A board only counts if its own name
@@ -88,9 +89,16 @@ function namesFrom(source, d, F) {
   var rows = [];
   if (source === 'Jobicy') rows = (d && d.jobs || []).map(function (j) { return { name: j.companyName, title: j.jobTitle, where: j.jobGeo || 'Anywhere' }; });
   if (source === 'Remote OK') rows = (Array.isArray(d) ? d.slice(1) : []).map(function (j) { return { name: j && j.company, title: j && j.position, where: (j && j.location) || 'Worldwide' }; });
-  if (source === 'Himalayas') rows = (d && d.jobs || []).map(function (j) { return { name: j.companyName, title: j.title, where: 'Kenya' }; });  // a Kenya search
+  if (source === 'Himalayas') rows = (d && d.jobs || []).map(function (j) { return { name: j.companyName, title: j.title, where: 'Kenya' }; });  // searched by African country
   return rows.filter(function (r) { return r.name && r.title && F.isTechRole(String(r.title)) && F.regionOf(String(r.where)) !== 'Elsewhere'; })
     .map(function (r) { return { name: F.clean(String(r.name)), source: source }; });
+}
+// Eight other African countries a week, so all 53 are searched about every seven weeks.
+function countriesThisWeek(now) {
+  var all = require('../assets/js/places.js').COUNTRIES.map(function (c) { return c[0]; }).filter(function (c) { return c !== 'KE'; });
+  var from = Math.floor(now.getTime() / 6048e5) * 8, out = [];
+  for (var i = 0; i < 8; i++) out.push(all[(from + i) % all.length]);
+  return out;
 }
 async function discover(F) {
   var found = [];
@@ -98,8 +106,9 @@ async function discover(F) {
   found = found.concat(namesFrom('Jobicy', await getJSON('https://jobicy.com/api/v2/remote-jobs?count=50&geo=emea'), F));
   found = found.concat(namesFrom('Remote OK', await getJSON('https://remoteok.com/api'), F));
   var hk = process.env.HIMALAYAS_API_KEY, hh = hk ? { Authorization: 'Bearer ' + hk } : {};
-  for (var p = 1; p <= 3; p++) {
-    var d = await getJSON('https://himalayas.app/jobs/api/search?country=KE&limit=20&page=' + p, hh);
+  var ask = ['KE'].concat(countriesThisWeek(new Date()));
+  for (var p = 0; p < ask.length; p++) {
+    var d = await getJSON('https://himalayas.app/jobs/api/search?country=' + ask[p] + '&limit=20&page=1', hh);
     if (!d) break;
     found = found.concat(namesFrom('Himalayas', d, F));
     await sleep(1000);
@@ -280,7 +289,7 @@ if (require.main === module) {
   }).catch(function (e) { console.error(e && e.stack || e); process.exit(1); });
 }
 
-module.exports = {
+module.exports = { countriesThisWeek: countriesThisWeek,
   norm: norm, compact: compact, key: key, slugGuesses: slugGuesses, sameCompany: sameCompany,
   boardMatches: boardMatches, findBoard: findBoard, namesFrom: namesFrom, step: step, stale: stale,
   addToFeedsJs: addToFeedsJs, addToSnapshotPy: addToSnapshotPy, knownEmployers: knownEmployers,
