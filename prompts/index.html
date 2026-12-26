@@ -44,7 +44,6 @@
         /* Rounded, unlike the square editorial images elsewhere: the marketplace is the community's space. */
         .pm-acct { margin-top: 18px; font-size: 15.5px; color: var(--text); }
         .pm-acct p { margin: 0; }
-        .pm-link.pm-strong { color: var(--ink); font-weight: 700; font-size: 15.5px; text-decoration-color: var(--mint); text-underline-offset: 3px; }
         .pm-dim { color: var(--dim); font-size: 14.5px; }
 
         .pm-browse { padding-top: 28px; }
@@ -62,12 +61,6 @@
         .pm-card:hover h3, .pm-card:focus-visible h3 { color: var(--green); }
         .pm-card:focus-visible { box-shadow: 0 -2px 0 var(--mint); }
         .pm-card-img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--rule); margin: 0 0 10px; }
-        .pm-media { display: flex; flex-wrap: wrap; gap: 10px; }
-        .pm-thumb { position: relative; margin: 0; width: 110px; height: 80px; background: var(--rule); }
-        .pm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .pm-thumb.busy { display: grid; place-items: center; font: 500 12px var(--mono); color: var(--dim); }
-        .pm-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(7,59,76,.85); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
-        .pm-add { justify-self: start; cursor: pointer; }
         .pm-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .pm-cat { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--green); }
         .pm-card h3 { font-size: 21px; line-height: 1.22; margin: 10px 0 6px; }
@@ -80,43 +73,19 @@
             max-height: calc(100vh - 40px); box-sizing: border-box; color: var(--text); background: var(--paper); }
         .pm-dlg::backdrop { background: rgba(7, 59, 76, .55); }
         .pm-narrow { width: min(460px, calc(100vw - 32px)); }
-        .pm-wide { width: min(820px, calc(100vw - 32px)); }
         .pm-dlg h2 { font-size: clamp(24px, 3.4vw, 32px); margin: 0 0 6px; padding-right: 30px; }
         .pm-x { position: absolute; top: 10px; right: 12px; margin: 0; }
         .pm-x button { background: none; border: 0; font-size: 28px; line-height: 1; color: var(--ink); cursor: pointer; padding: 4px 8px; }
-        .pm-desc { font-size: 17px; margin: 14px 0; }
-        .pm-preview { background: var(--paper-2); border-left: 3px solid var(--mint); padding: 12px 14px; margin: 0 0 16px; }
-        .pm-preview pre, .pm-body { white-space: pre-wrap; word-wrap: break-word; font: 14px/1.55 var(--mono); color: var(--ink); margin: 6px 0 0; }
-        .pm-preview pre { background: none; padding: 0; overflow: visible; }
-        .pm-body { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; max-height: 46vh; overflow: auto; }
-        .pm-body-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-        .pm-small { padding: 6px 12px; font-size: 13.5px; }
-        .pm-fine { margin: 18px 0 0; }
-        .pm-link { background: none; border: 0; padding: 0; color: var(--dim); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; }
-        .pm-link:hover { color: var(--ink); }
-        #dpActions { margin-top: 6px; }
 
         .pm-field { display: grid; gap: 6px; font-weight: 700; font-size: 14.5px; color: var(--ink); margin: 0 0 14px; }
         .pm-field input, .pm-field select, .pm-field textarea { width: 100%; box-sizing: border-box; font: 16px var(--sans); font-weight: 400; }
-        .pm-mono { font-family: var(--mono) !important; font-size: 14px !important; }
-        .pm-opt, .pm-hint { font-weight: 400; color: var(--dim); font-size: 13.5px; }
-        .pm-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
         .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-        .pm-tabs { display: flex; gap: 2px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin: 14px 0 20px; }
-        .pm-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; font: 700 15px var(--sans); color: var(--dim); cursor: pointer; margin-bottom: -1px; }
-        .pm-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mint); }
-        .pm-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-        .pm-list li { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-        .pm-li-main { display: grid; gap: 2px; }
-        .pm-li-main b { color: var(--ink); }
-        .pm-li-act { display: flex; gap: 14px; flex: none; }
 
         .pm-how { border-bottom: 0; }
         .pm-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px;
             border-left: 3px solid var(--mint); font-size: 15px; max-width: calc(100vw - 40px); z-index: 1000; box-sizing: border-box; }
         @media (max-width: 760px) {
             .pm-dlg { padding: 22px 18px 20px; }
-            .pm-list li { flex-direction: column; align-items: flex-start; }
         }
     </style>
     <link rel="stylesheet" href="/assets/css/pages-v2.css?v=7">
@@ -207,70 +176,6 @@
     <button class="btn" type="submit" id="siBtn">Email me a sign-in link</button>
   </form>
   <p class="formmsg" id="siMsg" role="status"></p>
-</dialog>
-
-<!-- Account -->
-<dialog class="pm-dlg pm-wide" id="dlgAccount" aria-labelledby="acTitle">
-  <form method="dialog" class="pm-x"><button aria-label="Close">&times;</button></form>
-  <span class="eyebrow">My account</span>
-  <h2 id="acTitle">Your prompts</h2>
-  <nav class="pm-tabs" role="tablist">
-    <button type="button" role="tab" data-tab="sell" aria-selected="true">Sell or share</button>
-    <button type="button" role="tab" data-tab="mine">My prompts</button>
-    <button type="button" role="tab" data-tab="bought">Bought</button>
-    <button type="button" role="tab" data-tab="payout">Payouts</button>
-    <button type="button" role="tab" data-tab="profile">Profile</button>
-  </nav>
-
-  <div class="pm-tab" data-pane="sell">
-    <form id="sellForm" novalidate>
-      <input type="hidden" name="id">
-      <label class="pm-field">Title<input type="text" name="title" maxlength="90" placeholder="e.g. Cover letter that sounds like you" required></label>
-      <label class="pm-field">What it does<textarea name="desc" maxlength="600" rows="3" placeholder="Who it's for, what it produces, and what the buyer needs to paste in." required></textarea></label>
-      <div class="pm-row">
-        <label class="pm-field">Category<select name="cat" id="sellCat"></select></label>
-        <label class="pm-field">Works with<select name="model" id="sellModel"></select></label>
-        <label class="pm-field">Price (KES)<input name="price" type="number" min="0" max="20000" step="10" value="0" inputmode="numeric"><span class="pm-hint">0 = free. Paid: KES 50 to 20,000.</span></label>
-      </div>
-      <label class="pm-field">Preview <span class="pm-opt">(everyone sees this)</span><textarea name="preview" maxlength="400" rows="3" placeholder="The first lines, or an example of the output."></textarea></label>
-      <div class="pm-field" id="sellMediaField">
-        <span>Example images <span class="pm-opt">(optional, up to 3; everyone sees them)</span></span>
-        <div class="pm-media" id="sellMedia"></div>
-        <label class="btn ghost pm-add" id="sellAdd">Add images<input type="file" id="sellFiles" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
-        <span class="pm-hint">Show what the prompt produces: a screenshot, a still or a before and after. JPG, PNG or WebP. Leave out anyone's personal details.</span>
-      </div>
-      <label class="pm-field">YouTube video <span class="pm-opt">(optional, everyone sees it)</span><input type="url" name="youtube" placeholder="https://youtu.be/..." inputmode="url"><span class="pm-hint">A demo or an example of what it makes. Paste the link from the video's Share button.</span></label>
-      <label class="pm-field">The full prompt <span class="pm-opt">(unlocks for buyers)</span><textarea name="body" maxlength="12000" rows="8" class="pm-mono" placeholder="Paste the prompt. Mark the parts buyers fill in, like {job ad} or {your CV}." required></textarea></label>
-      <div class="cta-row"><button class="btn mint" type="submit" id="sellBtn">Publish prompt</button><button class="btn ghost" type="button" id="sellReset" hidden>Cancel editing</button></div>
-      <p class="formmsg" id="sellMsg" role="status"></p>
-    </form>
-  </div>
-
-  <div class="pm-tab" data-pane="mine" hidden><ul class="pm-list" id="mineList"></ul></div>
-  <div class="pm-tab" data-pane="bought" hidden><ul class="pm-list" id="boughtList"></ul></div>
-
-  <div class="pm-tab" data-pane="payout" hidden>
-    <p>Where your 90% goes. Paystack checks the account name with your bank and pays you directly after each sale, on its normal settlement schedule.</p>
-    <p class="pm-dim" id="payoutNow"></p>
-    <form id="payoutForm" novalidate>
-      <div class="pm-row">
-        <label class="pm-field">Bank<select name="bank" id="bankSel"><option value="">Loading banks…</option></select></label>
-        <label class="pm-field">Account number<input type="text" name="account" inputmode="numeric" autocomplete="off" placeholder="Digits only"></label>
-      </div>
-      <button class="btn" type="submit" id="payoutBtn">Save payout account</button>
-      <p class="formmsg" id="payoutMsg" role="status"></p>
-    </form>
-  </div>
-
-  <div class="pm-tab" data-pane="profile" hidden>
-    <form id="profileForm" novalidate>
-      <label class="pm-field">Name shown on your prompts<input type="text" name="name" maxlength="30"></label>
-      <button class="btn" type="submit">Save</button>
-      <p class="formmsg" id="profileMsg" role="status"></p>
-    </form>
-    <p class="pm-dim" id="profileEmail"></p>
-    <button class="btn ghost" type="button" id="signOut">Sign out on this device</button>
-  </div>
 </dialog>
 
 <div class="pm-toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -498,164 +403,17 @@
     if (!sess()) { state.me = null; drawAcct(); return Promise.resolve(); }
     return authed('me').then(function (j) {
       if (j.user) { state.me = j.user; state.mine = j.mine || []; state.bought = j.bought || []; }
-      drawAcct(); drawMine(); drawBought(); drawPayout();
+      drawAcct();
     });
   }
-  function tab(name) {
-    document.querySelectorAll('#dlgAccount [role=tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === name)); });
-    document.querySelectorAll('#dlgAccount .pm-tab').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== name; });
-    if (name === 'payout') loadBanks();
-  }
-  document.querySelectorAll('#dlgAccount [role=tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
+  // Posting, my prompts, bought and payouts live in the account dashboard.
   function openAccount(which) {
-    if (!sess()) { askSignin(which === 'sell' ? 'Sign in to post a prompt. It takes one email and one click.' : null, { account: which || 'mine' }); return; }
-    $('profileForm').name.value = state.me ? state.me.name : '';
-    $('profileEmail').textContent = state.me ? 'Signed in with ' + state.me.email : '';
-    tab(which || 'mine'); open($('dlgAccount'));
+    if (!sess()) {
+      try { localStorage.setItem('tthGoTo', JSON.stringify({ t: Date.now(), v: which })); } catch (e) {}     // read by account-page.js after they sign in
+      if (window.TTHAccount) { window.TTHAccount.open({ next: '/account/', why: which === 'sell' ? 'Sign in to post your prompt. It takes one email and one click.' : 'Sign in to see your prompts.' }); return; }
+    }
+    location.href = '/account/' + location.search + '#' + which;
   }
-  function drawMine() {
-    var ul = $('mineList'); ul.innerHTML = '';
-    if (!state.mine.length) { ul.appendChild(el('li', 'pm-dim', 'Nothing posted yet. Use "Sell or share" to post your first prompt.')); return; }
-    state.mine.forEach(function (p) {
-      var li = el('li');
-      var h = el('div', 'pm-li-main'); h.appendChild(el('b', null, p.title));
-      h.appendChild(el('span', 'pm-dim', price(p.price) + ' · ' + (p.sales || 0) + ' sold' + (p.hidden ? ' · hidden' : '')));
-      li.appendChild(h);
-      var act = el('div', 'pm-li-act');
-      if (!p.hidden) { var view = el('a', 'pm-link', 'View'); view.href = pagePath(p); act.appendChild(view); }
-      var ed = el('button', 'pm-link', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function () { editPrompt(p); });
-      var del = el('button', 'pm-link', 'Remove'); del.type = 'button';
-      del.addEventListener('click', function () {
-        if (!window.confirm('Remove "' + p.title + '"? People who bought it keep their copy.')) return;
-        authed('delete', { id: p.id }).then(function () { toast('Removed.'); refreshMe(); load(true); });
-      });
-      act.appendChild(ed); act.appendChild(del); li.appendChild(act); ul.appendChild(li);
-    });
-  }
-  function drawBought() {
-    var ul = $('boughtList'); ul.innerHTML = '';
-    if (!state.bought.length) { ul.appendChild(el('li', 'pm-dim', 'Prompts you buy appear here, ready to copy, on any device you sign in on.')); return; }
-    state.bought.forEach(function (p) {
-      var li = el('li');
-      var h = el('div', 'pm-li-main'); h.appendChild(el('b', null, p.title));
-      h.appendChild(el('span', 'pm-dim', (modelName[p.model] || 'Any AI') + (p.amount ? ' · paid KES ' + p.amount : '')));
-      li.appendChild(h);
-      var act = el('div', 'pm-li-act'); var v = el('a', 'pm-link', 'Open'); v.href = pagePath(p);
-      act.appendChild(v); li.appendChild(act); ul.appendChild(li);
-    });
-  }
-  function drawPayout() {
-    var po = state.me && state.me.payout;
-    $('payoutNow').textContent = po ? 'Paid to ' + po.bank + ', account ending ' + po.last4 + (po.holder ? ' (' + po.holder + ')' : '') + '. Save a new one to change it.' : 'No payout account yet. You can post free prompts without one.';
-  }
-  var banksLoaded = false;
-  function loadBanks() {
-    if (banksLoaded) return; banksLoaded = true;
-    api('banks').then(function (j) {
-      var s = $('bankSel'); s.innerHTML = '';
-      var first = el('option', null, 'Choose your bank'); first.value = ''; s.appendChild(first);
-      (j.banks || []).forEach(function (b) { var o = el('option', null, b.name); o.value = b.code; s.appendChild(o); });
-      if (!(j.banks || []).length) { first.textContent = 'Banks could not load. Reload and try again.'; banksLoaded = false; }
-    });
-  }
-  $('payoutForm').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = e.target;
-    $('payoutBtn').disabled = true; msg($('payoutMsg'), 'Checking the account with Paystack…', true);
-    authed('payout', { bank: f.bank.value, account: f.account.value }).then(function (j) {
-      $('payoutBtn').disabled = false;
-      if (j.user) { state.me = j.user; drawPayout(); drawAcct(); f.account.value = ''; msg($('payoutMsg'), 'Saved. You can now sell paid prompts.', true); }
-      else msg($('payoutMsg'), j.error || 'Could not save that account.');
-    });
-  });
-  $('profileForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    authed('profile', { name: e.target.name.value }).then(function (j) {
-      if (j.user) { state.me = j.user; drawAcct(); msg($('profileMsg'), 'Saved.', true); load(true); } else msg($('profileMsg'), j.error || 'Could not save.');
-    });
-  });
-  $('signOut').addEventListener('click', function () {
-    if (window.TTHAccount) window.TTHAccount.signOut(); setSess(null); state.me = null; state.mine = []; state.bought = []; drawAcct(); close($('dlgAccount')); toast('Signed out on this device.');
-  });
-
-  /* ---------- sell ---------- */
-  function fillSelect(sel, items, skipFirst) {
-    sel.innerHTML = '';
-    items.slice(skipFirst ? 1 : 0).forEach(function (c) { var o = el('option', null, c[1]); o.value = c[0]; sel.appendChild(o); });
-  }
-  fillSelect($('sellCat'), CATS, true); fillSelect($('sellModel'), MODELS);
-  var FIELDS = ['id', 'title', 'desc', 'cat', 'model', 'price', 'preview', 'body'];
-  /* Example images: shrunk and re-encoded in the browser (which also strips
-     location data from phone photos), uploaded one by one, saved as keys. */
-  var MEDIA_MAX = 3, media = [], uploading = 0;
-  function drawMedia() {
-    var box = $('sellMedia'); box.innerHTML = '';
-    media.forEach(function (k, i) {
-      var fig = el('figure', 'pm-thumb'), img = el('img');
-      img.src = API + 'media/' + k; img.alt = 'Example image ' + (i + 1); fig.appendChild(img);
-      var x = el('button', 'pm-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove example image ' + (i + 1));
-      x.addEventListener('click', function () { media.splice(i, 1); drawMedia(); });
-      fig.appendChild(x); box.appendChild(fig);
-    });
-    for (var u = 0; u < uploading; u++) box.appendChild(el('figure', 'pm-thumb busy', 'Uploading'));
-    $('sellAdd').hidden = media.length + uploading >= MEDIA_MAX;
-    $('sellBtn').disabled = uploading > 0;
-  }
-  function shrink(file) {
-    return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-        var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) {
-          if (b && b.type === 'image/webp') return resolve(b);
-          c.toBlob(function (j) { j ? resolve(j) : reject(new Error('encode')); }, 'image/jpeg', 0.85);
-        }, 'image/webp', 0.85);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('read')); };
-      img.src = url;
-    });
-  }
-  function uploadOne(file) {
-    uploading++; drawMedia();
-    return shrink(file).then(function (blob) {
-      var fd = new FormData(); fd.append('session', sess() || ''); fd.append('file', blob, 'image');
-      return fetch(API + 'upload', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return {}; }); });
-    }).then(function (j) {
-      if (j.key && media.length < MEDIA_MAX) media.push(j.key);
-      else if (j.error === 'signin') msg($('sellMsg'), 'Your session ended. Sign in again.');
-      else if (!j.key) msg($('sellMsg'), j.error || 'Could not upload that image.');
-    }).catch(function () { msg($('sellMsg'), 'Could not read that image. Try a JPG or PNG.'); })
-      .then(function () { uploading--; drawMedia(); });
-  }
-  $('sellFiles').addEventListener('change', function (e) {
-    msg($('sellMsg'), '');
-    var files = [].slice.call(e.target.files || []).slice(0, Math.max(0, MEDIA_MAX - media.length - uploading));
-    e.target.value = '';
-    files.reduce(function (p, f) { return p.then(function () { return uploadOne(f); }); }, Promise.resolve());
-  });
-  function editPrompt(p) {
-    var f = $('sellForm');
-    FIELDS.forEach(function (k) { f[k].value = p[k] == null ? '' : p[k]; });
-    media = (p.media || []).slice(); f.youtube.value = p.yt ? 'https://youtu.be/' + p.yt : ''; drawMedia();
-    $('sellBtn').textContent = 'Save changes'; $('sellReset').hidden = false; tab('sell');
-  }
-  function resetSell() { var f = $('sellForm'); f.reset(); f.id.value = ''; media = []; drawMedia(); $('sellBtn').textContent = 'Publish prompt'; $('sellReset').hidden = true; }
-  $('sellReset').addEventListener('click', resetSell);
-  $('sellForm').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = e.target, data = {};
-    FIELDS.forEach(function (k) { data[k] = f[k].value; });
-    data.price = Number(data.price) || 0;
-    data.media = media.slice(); data.youtube = f.youtube.value;
-    $('sellBtn').disabled = true; msg($('sellMsg'), '');
-    authed('save', data).then(function (j) {
-      $('sellBtn').disabled = false;
-      if (j.prompt) { msg($('sellMsg'), data.id ? 'Saved.' : 'Published. It is live in the marketplace now, and we have emailed you its link so you can share it.', true); resetSell(); refreshMe(); load(true); return; }
-      if (j.error === 'payout') { msg($('sellMsg'), j.message); setTimeout(function () { tab('payout'); }, 1400); return; }
-      msg($('sellMsg'), j.error === 'signin' ? 'Your session ended. Sign in again.' : (j.error || 'Could not save. Try again.'));
-    });
-  });
 
   /* ---------- a card about real sales ----------
      Only what the public list says: who sold, which prompt, how many copies, at what price.
@@ -710,7 +468,6 @@
     var then = null;
     try { then = JSON.parse(sessionStorage.getItem('tthMarketAfter') || 'null'); sessionStorage.removeItem('tthMarketAfter'); } catch (e) {}
     if (!then) return;
-    if (then.account) openAccount(then.account);
     if (then.buy) location.href = '/prompts/p/' + encodeURIComponent(then.buy) + '/';
   }
   function start() {
@@ -721,6 +478,9 @@
       var pid = q0.get('prompt'); q0.delete('prompt');
       location.replace('/prompts/p/' + (pid && /^[a-z0-9]{6,20}$/.test(pid) ? pid + '/' : '') + (q0.toString() ? '?' + q0 : '') + location.hash);
       return;
+    }
+    if (/^#(account|sell)$/.test(location.hash)) {         // links in our emails, and older ones
+      location.replace('/account/' + location.search + (location.hash === '#sell' ? '#sell' : '#mine')); return;
     }
     drawCats();
     warmStart();
@@ -736,11 +496,6 @@
     first.then(function () { return Promise.all([load(), refreshMe()]); }).then(function () {
       popStart();
       if (m || state.me) resume();
-      else if (/^#(account|sell)$/.test(location.hash)) {   // links from a prompt's page
-        var which = location.hash === '#sell' ? 'sell' : 'mine';
-        history.replaceState(null, '', location.pathname);
-        openAccount(which);
-      }
     });
   }
   // The sign-in link opened in a tab that already had the page: swap it without a reload.
