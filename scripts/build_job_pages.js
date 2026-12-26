@@ -186,6 +186,9 @@ function page(j, slug, body, hasCard) {
     '  <p style="font-size:14px">' + (body ? 'Description as published by ' + esc(j.company) + ' on its own careers page. The application form is there. ' : 'The full description and the application form are on ' + esc(j.company) + '’s own site. ') +
     (j.region === 'Remote' ? 'Remote roles often limit which countries can apply: check the list of eligible countries there. ' : '') +
     'The Tech Hut does not take applications, and no employer pays to be listed here. Check the closing date there before you apply.</p>\n' +
+    // Up to the main lists, so each role page passes readers and search engines on to them.
+    '  <p style="font-size:14px">Not the right fit? See all <a href="/jobs/">tech jobs in Kenya, across Africa and remote</a>, or the <a href="/remote/">remote jobs you can do from Kenya</a>. ' +
+    'Before you apply, check your CV against the <a href="/cv-pack/">free CV Pack</a>.</p>\n' +
     '</div></main>\n' +
     '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
     '</body>\n</html>\n';

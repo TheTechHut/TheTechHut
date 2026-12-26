@@ -99,6 +99,9 @@ function page(h, hasCard) {
     '  <p style="font-size:14px">Dates and prizes are as published on ' + esc(h.source) + ' when this page was last read; the organiser’s page is the one that counts. ' +
     'Read who can enter before you start: some hackathons limit entry by country, age or student status. ' +
     'The Tech Hut does not run this hackathon or take entries, and no organiser pays to be listed here. Never pay to enter.</p>\n' +
+    // On to the pages that help an entrant next, so event pages do not end at the organiser's link.
+    '  <p style="font-size:14px">Not the right one? See <a href="/hackathons/">all open hackathons</a> or our guide to <a href="/blog/hackathons-kenya/">hackathons in Kenya</a>. ' +
+    'Looking for work after it? Browse <a href="/jobs/">tech jobs in Kenya, across Africa and remote</a>.</p>\n' +
     '</div></main>\n' +
     '<script src="/assets/js/jobs-stats.js?v=20261215" data-board="hk" data-page="role"' + tags + ' defer></script>\n' +
     '</body>\n</html>\n';
