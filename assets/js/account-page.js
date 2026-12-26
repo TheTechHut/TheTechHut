@@ -8,16 +8,17 @@
   function tick(f, name, values) { [].forEach.call(f.elements[name], function (x) { x.checked = values.indexOf(x.value) >= 0; }); }
 
   /* ---------- one section at a time, named in the address so Back and links work ---------- */
-  var VIEWS = ['overview', 'matches', 'saved', 'applied', 'jobs', 'games', 'prompts', 'emails', 'details'], PER = 8, at = { match: 1, saved: 1, applied: 1, mine: 1, bought: 1 }, extra = null;
+  var VIEWS = ['overview', 'matches', 'saved', 'applied', 'jobs', 'sell', 'mine', 'bought', 'payouts', 'games', 'emails', 'details'], S = window.TTHStudio, PER = 8, at = { match: 1, saved: 1, applied: 1, mine: 1, bought: 1 }, extra = null;
   function show(move) {
-    var v = location.hash.slice(1); if (VIEWS.indexOf(v) < 0) v = 'overview';
+    var v = location.hash.slice(1); if (v === 'prompts') v = 'mine'; if (VIEWS.indexOf(v) < 0) v = 'overview';      // #prompts: its name before the prompts had pages of their own
     [].forEach.call(document.querySelectorAll('[data-view]'), function (s) { s.hidden = s.getAttribute('data-view') !== v; });
     [].forEach.call(document.querySelectorAll('[data-go]'), function (x) {
       if (x.getAttribute('data-go') !== v) { x.removeAttribute('aria-current'); return; }
       x.setAttribute('aria-current', 'page');
       var strip = x.closest('ul'); if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = x.offsetLeft - (strip.clientWidth - x.offsetWidth) / 2;
     });
-    if (move && (v === 'games' || v === 'prompts' || v === 'overview')) load();      // play time and sales move while the page is open
+    if (move && (v === 'games' || v === 'overview')) load();      // play time and sales move while the page is open
+    S.shown(v);
     if (move) { window.scrollTo(0, 0); $('h-' + v).focus({ preventScroll: true }); }
   }
   // A page of a list, with numbered buttons under it when there is more than one.
@@ -45,7 +46,7 @@
     var me = A.me(), on = A.signedIn();
     document.body.classList.toggle('on', !!me);
     $('intro').hidden = !!me; $('out').hidden = $('outBody').hidden = on; $('in').hidden = !on; $('inBody').hidden = !me;
-    if (!me) { filled = false; extra = null; return; }
+    if (!me) { if (filled || !on) S.gone(); filled = false; extra = null; return; }
     $('face').textContent = me.user.name.charAt(0).toUpperCase(); $('myName').textContent = me.user.name; $('myEmail').textContent = me.user.email;
     $('email').textContent = 'You sign in with ' + me.user.email + '.';
     var old = A.oldArcade(); $('oldArcade').hidden = !old;
@@ -55,11 +56,11 @@
       var p = me.profile, f = $('jobForm');
       tick(f, 'cats', p.cats); tick(f, 'regions', p.regions); tick(f, 'level', [p.level]); f.skills.value = p.skills.join(', '); f.alert.checked = p.alert;
       tick($('gameForm'), 'likes', p.likes); $('nick').value = p.nick; $('name').value = me.user.name;
-      show();
+      later(); S.ready(); show();
     }
     var fits = board && M.wants(me.profile) ? M.jobs(me.profile, board) : null;
     $('mFollow').checked = me.emails ? me.emails.follow : true; $('mNews').checked = !!(me.emails && me.emails.news); $('mDaily').checked = !!me.profile.alert;
-    drawSaved(me); drawApplied(me); drawMatches(me, fits); drawOverview(me, fits); drawGames(me); drawPrompts();
+    drawSaved(me); drawApplied(me); drawMatches(me, fits); drawOverview(me, fits); drawGames(me);
   }
   function drawOverview(me, fits) {
     var hour = new Date().getHours(), g = extra && extra.games, pr = extra && extra.prompts, sold = pr ? pr.mine.reduce(function (n, p) { return n + (p.price > 0 ? p.sales : 0); }, 0) : 0, box = $('tiles');
@@ -69,8 +70,8 @@
     box.appendChild(tile(fits ? fits.length : '\u2013', fits || !M.wants(me.profile) ? 'open roles that fit you' : 'reading the jobs board', M.wants(me.profile) ? '#matches' : '#jobs'));
     box.appendChild(tile(me.saved.length, me.saved.length === 1 ? 'saved job' : 'saved jobs', '#saved'));
     box.appendChild(tile(g && g.rank ? '#' + g.rank : '\u2013', g && g.rank ? 'on this month\u2019s leaderboard' : me.profile.nick ? 'no games played this month' : 'not on the leaderboard yet', '#games'));
-    box.appendChild(tile(pr ? (pr.mine.length ? sold : pr.bought.length) : '\u2013', pr && pr.mine.length ? (sold === 1 ? 'prompt sold' : 'prompts sold') : 'prompts bought', '#prompts'));
-    var todo = [[!M.wants(me.profile), 'jobs', 'Choose the roles you want'], [M.wants(me.profile) && !me.profile.alert, 'jobs', 'Get new matches by email'], [!me.saved.length, 'matches', 'Save a role to come back to'], [!me.profile.nick, 'games', 'Pick a leaderboard name']].filter(function (x) { return x[0]; });
+    box.appendChild(tile(pr ? (pr.mine.length ? sold : pr.bought.length) : '\u2013', pr && pr.mine.length ? (sold === 1 ? 'prompt sold' : 'prompts sold') : 'prompts bought', pr && pr.mine.length ? '#mine' : '#bought'));
+    var todo = [[!M.wants(me.profile), 'jobs', 'Choose the roles you want'], [M.wants(me.profile) && !me.profile.alert, 'jobs', 'Get new matches by email'], [!me.saved.length, 'matches', 'Save a role to come back to'], [!me.profile.nick, 'games', 'Pick a leaderboard name'], [pr && !pr.mine.length, 'sell', 'Share a prompt you rely on']].filter(function (x) { return x[0]; });
     $('setup').hidden = !todo.length; $('todo').innerHTML = '';
     todo.forEach(function (x) { var li = el('li'), a = el('a', null, x[2]); a.href = '#' + x[1]; li.appendChild(a); $('todo').appendChild(li); });
     var ul = $('topList'); ul.innerHTML = '';
@@ -81,19 +82,6 @@
     var g = extra && extra.games, box = $('gameTiles'); box.innerHTML = '';
     if (!g) return;
     [[g.rank ? '#' + g.rank : '\u2013', 'rank this month'], [dur(g.secs), 'played this month'], [g.all.rank ? '#' + g.all.rank : '\u2013', 'rank of all time'], [dur(g.best), 'longest sitting this month']].forEach(function (x) { box.appendChild(tile(x[0], x[1])); });
-  }
-  function drawPrompts() {
-    var p = extra && extra.prompts;
-    function list(key, rows, empty, sub) {
-      $(key + 'Note').textContent = !p ? 'Loading\u2026' : rows.length ? '' : empty;
-      var ul = $(key + 'List'); ul.innerHTML = '';
-      pageOf(key, rows, drawPrompts).forEach(function (x) {
-        var li = el('li'), d = el('div'), a = el('a', null, x.title); a.href = x.path; d.appendChild(a); d.appendChild(el('small', null, sub(x))); li.appendChild(d); ul.appendChild(li);
-      });
-    }
-    var kes = function (n) { return n > 0 ? 'KES ' + Number(n).toLocaleString('en-KE') : 'Free'; };
-    list('mine', p ? p.mine : [], 'Nothing posted yet. Share a prompt you rely on, free or paid.', function (x) { return kes(x.price) + ' \u00b7 ' + (x.sales || 0) + (x.price > 0 ? ' sold' : ' opened') + (x.hidden ? ' \u00b7 hidden' : ''); });
-    list('bought', p ? p.bought : [], 'Prompts you buy appear here, on any device you sign in on.', function (x) { return kes(x.amount) + (x.at ? ' \u00b7 ' + new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''); });
   }
   function row(j, why, remove) {
     var li = el('li'), d = el('div'), a = el('a', null, j.title);
@@ -145,6 +133,19 @@
       A.save(build(f)).then(function (me) { b.disabled = false; status(msg, done(me)); }, function (x) { b.disabled = false; status(msg, x.message, true); });
     });
   }
+  /* Someone who pressed "Sell your prompt" before signing in goes on to it afterwards, also when the emailed link opens in
+     another tab. Set by prompts/index.html and below; good for an hour. */
+  var GOTO = 'tthGoTo';
+  function later() {
+    var g = null; try { g = JSON.parse(localStorage.getItem(GOTO) || 'null'); localStorage.removeItem(GOTO); } catch (e) {}
+    if (g && Date.now() - g.t < 36e5 && VIEWS.indexOf(g.v) >= 0 && !location.hash) history.replaceState(null, '', '#' + g.v);
+  }
+  function askFor() {
+    var v = location.hash.slice(1); if (A.signedIn() || ['sell', 'mine', 'bought', 'payouts'].indexOf(v) < 0) return;
+    try { localStorage.setItem(GOTO, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    A.open({ next: '/account/', why: v === 'sell' ? 'Sign in to post your prompt. It takes one email and one click.' : 'Sign in to see your prompts.' });
+  }
   function load() { if (A.signedIn()) A.dashboard().then(function (x) { extra = x; draw(); }).catch(function () {}); }
   function start() {
     A = window.TTHAccount;
@@ -164,7 +165,7 @@
     mailSwitch('mFollow', function (on) { return A.emails({ follow: on }); }, function (on) { return on ? 'Follow-ups are on.' : 'Follow-ups are off. Tips and news are off too.'; });
     mailSwitch('mNews', function (on) { return A.emails({ news: on }); }, function (on) { return on ? 'Tips and news are on.' : 'Tips and news are off.'; });
     mailSwitch('mDaily', function (on) { return A.save({ profile: { alert: on } }); }, function (on, me) { $('jobForm').alert.checked = on; return !on ? 'The daily email is off.' : M.wants(me.profile) ? 'You will get new matches in the morning.' : 'On. Now choose your roles under Job choices, so we know what to send.'; });
-    function out() { A.signOut(); history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); }
+    function out() { S.wipe(); A.signOut(); history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); }
     $('signOut').onclick = out; document.querySelector('[data-signout]').onclick = out;
     window.addEventListener('hashchange', function () { if (A.me() && !/signin=/.test(location.hash)) show(true); });
     $('download').onclick = function () {
@@ -179,9 +180,10 @@
     $('closeForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if ($('confirm').value.trim() !== 'DELETE') { $('closeMsg').textContent = 'Type DELETE in capital letters.'; return; }
-      A.close().then(function () { $('closeDlg').close(); window.scrollTo(0, 0); history.replaceState(null, '', location.pathname); A.note('Your account and its data are deleted.'); }, function (x) { $('closeMsg').textContent = x.message; });
+      A.close().then(function () { S.wipe(); $('closeDlg').close(); window.scrollTo(0, 0); history.replaceState(null, '', location.pathname); A.note('Your account and its data are deleted.'); }, function (x) { $('closeMsg').textContent = x.message; });
     });
-    document.addEventListener('tth:account', draw); draw(); load();
+    S.init({ A: A, el: el, status: status, tile: tile, count: count, pageOf: pageOf });
+    document.addEventListener('tth:account', draw); draw(); load(); askFor();
     fetch('/data/jobs-board.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       board = ((d && d.jobs) || []).map(function (j) { j.cats = j.cats || []; j.stage = F.stageOf(j.title, j.level); return j; }); draw();
     }).catch(function () { board = []; draw(); $('matchNote').textContent = $('topNote').textContent = 'Could not read the jobs board. Reload to try again.'; });
