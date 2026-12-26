@@ -155,6 +155,8 @@ async function main() {
     rows.map(function (h) { return '  <url><loc>' + SITE + '/hackathons/event/' + h.page + '/</loc><lastmod>' + data.updated.slice(0, 10) + '</lastmod></url>'; }).join('\n') +
     '\n</urlset>\n');
   console.log('hackathon pages: %d written to %s', rows.length, path.relative(ROOT, OUT));
+  // The home page last: it shows what the steps before this one wrote.
+  try { require('./build_home.js').main(); } catch (e) { console.log('home page not refreshed: ' + e.message); }
 }
 
 main().catch(function (e) { console.error(e); process.exit(1); });

@@ -459,27 +459,7 @@ if os.path.exists(blog_index):
         print('NOTE: DAILY:START/END markers missing in blog/index.html - skipped')
 
 
-# ---- latest edition on the home page (/) ------------------------------------
-home_index = os.path.join(ROOT, 'index.html')
-if os.path.exists(home_index):
-    h = open(home_index, encoding='utf-8').read()
-    m = re.search(r'(<!-- HOME-DAILY:START[^>]*-->)(.*?)(<!-- HOME-DAILY:END -->)', h, re.S)
-    if m:
-        cards = []
-        for edition in eds[:4]:
-            url = f'/blog/daily/{edition["path"]}/'
-            cards.append(
-                f'<article class="article"><img src="{edition["img"]}" alt="" loading="lazy" decoding="async">'
-                f'<div class="story-body"><small>{edition["datetext"]}</small>'
-                f'<h3><a href="{url}">{edition["lead_title"]}</a></h3>'
-                f'<a href="{url}">Read edition →</a></div></article>')
-        block = '\n' + '\n'.join(cards) + '\n'
-        h = h[:m.start(2)] + block + h[m.end(2):]
-        open(home_index, 'w', encoding='utf-8').write(h)
-        print('Updated the latest edition on the home page')
-    else:
-        print('NOTE: HOME-DAILY markers missing in index.html - skipped')
-
+# The latest editions on the home page (/) are written at every deploy: scripts/build_home.js.
 
 # ---- regenerate sitemap.xml so every edition is discoverable -------------
 # Static pages are listed explicitly; daily editions are derived from the

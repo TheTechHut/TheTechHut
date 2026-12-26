@@ -239,7 +239,7 @@
     const s = document.createElement('script'); s.src = src; s.async = true;
     document.head.appendChild(s);
   }
-  const guide = () => add('/assets/js/guide.js?v=2');
+  const guide = () => add('/assets/js/guide.js?v=3');
   document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
     const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
     if (!a || /[?&]show=/.test(location.search)) return;
