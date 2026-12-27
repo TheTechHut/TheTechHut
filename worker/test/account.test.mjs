@@ -36,9 +36,18 @@ async function google(claims) {
   const body = b64(JSON.stringify({ alg: 'RS256', kid: 'k1' })) + '.' + b64(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, exp: clock / 1000 + 600, email_verified: true, ...claims }));
   return body + '.' + b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', keys.privateKey, new TextEncoder().encode(body))));
 }
+let contact = null, lists = [];          // the member's contact in Brevo, and what we asked Brevo to change
 let mails = [], jobsNew = null, board = null, brevoDown = false;
 globalThis.fetch = async (u, init = {}) => {
   u = String(u);
+  if (u.startsWith('https://api.brevo.com/v3/contacts')) {
+    if (brevoDown) return new Response('{}', { status: 500 });
+    if (init.method === 'GET') return contact ? Response.json(contact) : new Response('{"code":"document_not_found"}', { status: 404 });
+    const b = JSON.parse(init.body); lists.push({ u: u.slice(24), ...b });
+    if (u.endsWith('/contacts')) contact = { emailBlacklisted: false, listIds: [...new Set([...((contact || {}).listIds || []), ...b.listIds])] };
+    else if (u.endsWith('/remove')) contact.listIds = contact.listIds.filter((x) => String(x) !== u.split('/').at(-3));
+    return new Response(null, { status: 204 });
+  }
   if (u.startsWith('https://api.brevo.com')) { if (brevoDown) return new Response('{}', { status: 500 }); mails.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }
   if (u.startsWith('https://cloudflare-dns.com')) return Response.json({ Status: 0, Answer: [{ type: 15, data: '10 mx.' }] });
   if (u.includes('oauth2/v3/certs')) return Response.json({ keys: [jwk] });
@@ -377,5 +386,39 @@ await t('deleting an account needs the word, removes everything, and ends the se
   const left = [...e.MARKET.store.keys()].filter((k) => !k.startsWith('n:')); assert.deepEqual(left, []);
   assert.equal((await call(e, '/account/me', { session: g.session })).status, 401);
 });
+console.log('newsletters, signed in');
+const letterEnv = () => ({ ...env(), BREVO_LIST_ID: '7', BREVO_LIST_ID_DAILY: '8', BREVO_LIST_ID_JOBS: '9', SUBSCRIBE_SECRET: 'a-long-random-test-secret' });
+await t('one press joins the list with the account address: no typing, no confirmation email, one welcome', async () => {
+  const e = letterEnv(); mails = []; lists = []; contact = null;
+  const { session } = await byEmail(e, 'reader@example.com', '/blog/daily/'); mails = [];
+  const seen = await call(e, '/account/letters', { session });
+  assert.deepEqual(seen.body.letters, { 'cv-pack': false, daily: false, jobs: false });
+  const r = await call(e, '/account/letters', { session, set: 'daily', on: true, email: 'someone@else.com' });
+  assert.equal(r.status, 200); assert.equal(r.body.letters.daily, true); assert.equal(r.body.letters.jobs, false);
+  assert.equal(lists.length, 1); assert.equal(lists[0].email, 'reader@example.com', 'never an address from the request'); assert.deepEqual(lists[0].listIds, [8]);
+  assert.equal(mails.length, 1); assert.ok(/You are on the Daily Savannah/.test(mails[0].subject));
+  const again = await call(e, '/account/letters', { session, set: 'daily', on: true });
+  assert.equal(again.body.already, true); assert.equal(mails.length, 1, 'no second welcome'); assert.equal(lists.length, 1);
+});
+await t('a list can be left again, and the others stay', async () => {
+  const e = letterEnv(); lists = []; contact = null;
+  const { session } = await byEmail(e, 'reader@example.com', '/');
+  await call(e, '/account/letters', { session, set: 'daily' }); await call(e, '/account/letters', { session, set: 'jobs', role: 'backend' });
+  assert.equal(lists[1].attributes.ROLE, 'backend');
+  const r = await call(e, '/account/letters', { session, set: 'daily', on: false });
+  assert.deepEqual(r.body.letters, { 'cv-pack': false, daily: false, jobs: true });
+  assert.deepEqual(contact.listIds, [9]);
+});
+await t('no session, an unknown list, or Brevo down: nobody is told they are on a list', async () => {
+  const e = letterEnv(); contact = null; lists = [];
+  assert.equal((await call(e, '/account/letters', { set: 'daily' })).status, 401);
+  const { session } = await byEmail(e, 'reader@example.com', '/');
+  assert.equal((await call(e, '/account/letters', { session, set: 'toString' })).status, 400);
+  brevoDown = true;
+  assert.equal((await call(e, '/account/letters', { session })).body.letters, null);
+  const r = await call(e, '/account/letters', { session, set: 'daily' }); brevoDown = false;
+  assert.equal(r.status, 502); assert.ok(/not answering/.test(r.body.error)); assert.equal(lists.length, 0);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);

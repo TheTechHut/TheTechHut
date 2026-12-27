@@ -268,6 +268,8 @@
         var go = veil.querySelector('#tthGo');
         var email = veil.querySelector('#tthEmail');
         var name = veil.querySelector('#tthName');
+        var member = window.TTHAccount && window.TTHAccount.me();
+        if (member) email.value = member.user.email;          // signed in: filled in, still theirs to change
         var wa = veil.querySelector('#tthWa');
         var site = veil.querySelector('#tthSite');
         var check = botCheck(veil.querySelector('#tthTs'));

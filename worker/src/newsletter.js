@@ -307,9 +307,22 @@ async function confirm(req, env, origin, deps, now) {
   const cfg = PRODUCTS[product];
   if (!newsletterConfigured(env, product)) return json({ error: 'signup is not switched on yet' }, 503, origin);
 
-  const listId = Number(env[cfg.listEnv]);
-  if (!Number.isInteger(listId) || listId < 1) return json({ error: 'signup is not switched on yet' }, 503, origin);
+  if (!listOf(env, product)) return json({ error: 'signup is not switched on yet' }, 503, origin);
+  const country = african(v.payload.c);
+  if (!(await addToList(env, { email, name, role, country, product }))) return json({ error: 'could not save your signup' }, 502, origin);
 
+  // Best effort: being on the list matters more than the welcome email.
+  try { await sendMail(env, email, name, MAILS[product].welcome(name, country), cfg.tag + '-welcome'); } catch (e) { /* ignore */ }
+  return json({ ok: true }, 200, origin);
+}
+
+function listOf(env, product) {
+  const id = Number(env[PRODUCTS[product].listEnv]);
+  return Number.isInteger(id) && id > 0 ? id : 0;
+}
+/** Puts a confirmed address on a product's list. true when Brevo took it. */
+async function addToList(env, { email, name, role, country, product }) {
+  const listId = listOf(env, product);
   // Confirming is explicit consent, so emailBlacklisted:false also re-enables
   // someone who unsubscribed earlier and has now chosen to come back.
   const make = (attributes) => brevo('/contacts', env, {
@@ -318,7 +331,7 @@ async function confirm(req, env, origin, deps, now) {
   });
   const attrs = {};
   if (name) attrs.FIRSTNAME = name;
-  const country = african(v.payload.c), full = { ...attrs, ...(role ? { ROLE: role } : {}), ...(country ? { COUNTRY: country } : {}), SOURCE: product };
+  const full = { ...attrs, ...(role ? { ROLE: role } : {}), ...(country ? { COUNTRY: country } : {}), SOURCE: product };
   let r = await make(full);
   // ROLE, COUNTRY and SOURCE are custom attributes that must exist in Brevo. If one does
   // not, Brevo answers 400: make them, once, and try again. The person is still worth
@@ -328,11 +341,40 @@ async function confirm(req, env, origin, deps, now) {
     r = await make(full);
   }
   if (r.status === 400) r = await make(attrs);
-  if (!r.ok) return json({ error: 'could not save your signup' }, 502, origin);
+  return r.ok;
+}
 
-  // Best effort: being on the list matters more than the welcome email.
-  try { await sendMail(env, email, name, MAILS[product].welcome(name, country), cfg.tag + '-welcome'); } catch (e) { /* ignore */ }
-  return json({ ok: true }, 200, origin);
+/* ---------------------------------------------------------------- members */
+
+/**
+ * The same lists for someone signed in to their account (POST /account/letters, account.js).
+ * Signing in already proved the address is theirs, so pressing the button is enough: no
+ * typing it again and no confirmation email.
+ */
+export const LETTERS = Object.keys(PRODUCTS);
+/** { 'cv-pack': bool, daily: bool, jobs: bool }, or null when Brevo does not answer. */
+export async function lettersFor(env, email) {
+  if (!present(env, 'BREVO_API_KEY')) return null;
+  const r = await brevo('/contacts/' + encodeURIComponent(email), env, { method: 'GET' }).catch(() => null);
+  if (!r || (!r.ok && r.status !== 404)) return null;
+  const on = r.ok && !r.body.emailBlacklisted ? r.body.listIds || [] : [];
+  return Object.fromEntries(LETTERS.map((p) => [p, on.includes(listOf(env, p))]));
+}
+/** -> { letters, already? } or { error }. Nobody gets the welcome email twice. */
+export async function setLetter(env, { email, name, role, country, product, on }) {
+  const DOWN = { error: 'Our email service is not answering. Try again in a few minutes.' };
+  if (!newsletterConfigured(env, product) || !listOf(env, product)) return { error: 'That email is switching on. Try again soon.' };
+  const letters = await lettersFor(env, email);
+  if (!letters) return DOWN;
+  if (letters[product] === on) return { letters, already: true };
+  if (on) {
+    if (!(await addToList(env, { email, name: clean(name, 60), role: PRODUCTS[product].role ? clean(role, 80) : '', country: african(country), product }).catch(() => false))) return DOWN;
+    try { await sendMail(env, email, clean(name, 60), MAILS[product].welcome(clean(name, 60), african(country)), PRODUCTS[product].tag + '-welcome'); } catch (e) { /* they are on the list */ }
+  } else {
+    const r = await brevo('/contacts/lists/' + listOf(env, product) + '/contacts/remove', env, { method: 'POST', body: JSON.stringify({ emails: [email] }) }).catch(() => null);
+    if (!r || !r.ok) return DOWN;
+  }
+  return { letters: { ...letters, [product]: on } };
 }
 
 /** Returns a Response for /subscribe and /confirm, or null for anything else. */

@@ -94,3 +94,13 @@ html.member [data-guests] { display:none!important }
 .saidbox { display:flex; gap:8px; align-items:center } .said { min-height:38px; max-width:210px; padding:0 10px; border:1px solid #b9c9c5; border-radius:12px; background:#fff; color:#102c4f; font:600 14px Inter,sans-serif }
 #mailSet .status { margin:4px 0 0 }
 @media(max-width:640px) { .saidbox { grid-column:1/-1 } .said { flex:1; max-width:none; font-size:16px } }
+
+/* Newsletter forms for someone signed in: where it goes, instead of a box to type in */
+.acc-off { display: none !important; }
+.acc-to { flex: 1 1 100%; grid-column: 1 / -1; width: 100%; margin: 0 0 4px !important; font: 500 15px/1.55 Inter, sans-serif !important; color: inherit; overflow-wrap: anywhere; }
+.acc-to b { font-weight: 700; }
+.acc-to button[type="button"], .acc-to a { display: inline; width: auto; min-height: 0; padding: 0 !important; margin: 0; font: inherit !important; font-weight: 600 !important; color: inherit !important; background: none !important; border: 0; border-radius: 4px; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acc-to button:hover, .acc-to a:hover { text-decoration-thickness: 2px; }
+.newsbox .acc-to { margin-bottom: 12px !important; }
+.acc-bad { flex: 1 1 100%; grid-column: 1 / -1; margin: 6px 0 0; font: 600 14px/1.5 Inter, sans-serif; color: #9b2020; }
+form.acc-got > :not(.acc-to), form.acc-got .nb-row { display: none !important; }
