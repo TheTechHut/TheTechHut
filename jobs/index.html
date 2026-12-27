@@ -651,7 +651,7 @@
     </footer>
 
 <script src="/assets/js/places.js?v=2"></script>
-<script src="/assets/js/jobs-feeds.js?v=20261228"></script>
+<script src="/assets/js/jobs-feeds.js?v=20261228b"></script>
 <script src="/assets/js/match.js?v=2"></script>
 <script src="/assets/js/jobs-stats.js?v=20261227" data-page="board"></script>
 <script>
@@ -682,6 +682,7 @@
   function regionName(r) { return r === 'country' ? P.name(home()) : r === 'home' ? P.name(home()).slice(0, 9) + '+remote' : r; }
   P.show(); state.region = home() ? 'home' : ''; pressRegion();
   var esc = F.esc, ago = F.ago, regionOf = F.regionOf, stageOf = F.stageOf, stageLabel = F.stageLabel;
+  function named(c) { return c !== F.OTHER; }      // a filter, not something to say on a card
 
   // --- employers hiring directly -------------------------------------------
   // Their portals can't be read automatically, so they're listed in the page
@@ -1017,7 +1018,7 @@
       ? '<img src="' + esc(j.logo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
       : '';
     var stage = stageLabel(j.stage);
-    var chips = (stage ? [stage] : []).concat(j.cats.slice(0, 2)).concat(j.types.slice(0, 1))
+    var chips = (stage ? [stage] : []).concat(j.cats.slice(0, 2).filter(named)).concat(j.types.slice(0, 1))
       .concat(j.level && !stage ? [j.level] : []);
     return '<article class="job">' +
       '<div class="logo">' + initial + logo + '</div>' +
@@ -1047,7 +1048,7 @@
     var cols = document.querySelector('.cols'), results = document.querySelector('.results');
     cols.classList.add('is-detail'); results.classList.add('is-detail');
     var stage = stageLabel(job.stage || stageOf(job.title, job.level));
-    var tags = (stage ? [stage] : []).concat(job.cats || [], job.types || []).filter(Boolean);
+    var tags = (stage ? [stage] : []).concat((job.cats || []).filter(named), job.types || []).filter(Boolean);
     $('shown').textContent = '';
     $('list').innerHTML = '<article class="job-detail">' +
       '<a class="back" href="' + esc(location.pathname + location.search) + '">← Back to all jobs</a>' +
