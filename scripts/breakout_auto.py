@@ -15,16 +15,23 @@ drafts into finished, scheduled articles:
   4. Schedule. The draft is marked written, scripts/breakout_to_post.py builds the
      page, and it is dated on the first day with room (ARTICLES_PER_DAY, default 3).
 
+With --news it first writes the day's news article: the Savannah's biggest story from another
+African country or the wider world (a draft with `kind: news`, left by today's edition). It needs
+at least two outlets that can be read, it goes live the same evening instead of joining the
+queue, and a news draft that was not written on its day is never picked up later.
+
 Photos follow the house rule: Africa. With UNSPLASH_ACCESS_KEY the Unsplash API
 suggests 3 photos (search always names Africa) and the article credits the
 photographer; otherwise data/savannah-images.json is used.
 
     OPENROUTER_API_KEY=... python3 scripts/breakout_auto.py --count 1 --report /tmp/r.json
+    python3 scripts/breakout_auto.py --news --count 1    # today's news article, then one from the queue
     python3 scripts/breakout_auto.py --list            # show the pending drafts, write nothing
 """
 import argparse, datetime, html, json, os, re, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import publish_scheduled
 import savannah_auto as sa
 
 ROOT = sa.ROOT
@@ -32,6 +39,8 @@ DRAFTS = os.path.join(ROOT, 'blog', 'daily', '_src', 'drafts', 'breakout')
 SCHED = os.path.join(ROOT, 'blog', '_src', 'scheduled')
 EDS = sa.EDS
 CATS = {'Fintech': 'Fintech', 'Careers': 'Careers', 'AI': 'AI'}
+NEWS_CATS = dict(CATS, News='News')
+PHOTO_TOPIC = {'Fintech': 'FINTECH', 'AI': 'AI', 'Careers': 'CAREERS', 'News': 'WORLD'}
 SMALL = {str(i) for i in range(0, 11)}
 
 STYLE = """You write evergreen explainers for The Tech Hut (thetechhut.co), read by Kenyan developers, students and
@@ -71,6 +80,54 @@ SCHEMA = """{
 }"""
 
 
+NEWS_STYLE = """You write the longer news article of the day for The Tech Hut (thetechhut.co). Readers are developers,
+students and tech workers across Africa, reading on their phones.
+
+Rules:
+- Use ONLY facts in the source texts you are given. Never add numbers, dates, names or quotes that are not in them.
+- Start with what happened, who did it, where and when. Then the background, then what it means for people in Africa.
+- Compare the outlets: where they give different figures, say so and name them. Do not follow one source's order.
+- Copy numbers exactly as the source gives them. Attribute claims ("the regulator says", "TechCabal reports").
+- A person who is accused or arrested has not been found guilty: say "accused of" or "police allege".
+- Plain words, UK spelling, short sentences, one idea per sentence. No hype, no exclamation marks, no emojis.
+- Never use: game-changer, revolutionise, delve, landscape, seamless, cutting-edge, groundbreaking, in today's.
+- Write in your own words. Never copy more than 8 words in a row from a source except a short attributed quote.
+- Some sources are in French or Portuguese. Write in English, and never put a translated sentence in quotation marks.
+- Markdown only: paragraphs, "- " lists, "1. " lists, | tables |, **bold** for key facts, [text](url) links.
+  No headings inside sections, no HTML, no images. Link only to the source URLs given or to thetechhut.co pages.
+- Photos must reflect Africa: the photo_query names Africa or the African country or city in the story.
+- List in "gaps" every fact a reader would want that no source gives. Do not fill a gap from memory, and never tell
+  the reader what the sources leave out.
+Return only one JSON object, no other text."""
+
+
+def is_news(d):
+    return d['meta'].get('kind') == 'news'
+
+
+def news_draft(today):
+    """Today's news brief, or yesterday's if the edition went out around midnight; None when there is none to write."""
+    days = {today.isoformat(), (today - datetime.timedelta(days=1)).isoformat()}
+    todo = [d for d in pending(news=True) if is_news(d) and d['file'][:10] in days]
+    return todo[-1] if todo else None
+
+
+def news_research(d, log=print):
+    """The outlets that reported the story, then earlier editions on the same topic for background."""
+    srcs = []
+    for u in d['meta'].get('sources') or []:
+        t = fetch_text(u, log, limit=8000)
+        src = next((s for s in sa.SOURCES if s['base'].split('//')[1].replace('www.', '') in u), None)
+        if src and src['lang'] != 'en': t = sa.ns.english_numbers(t)
+        if len(t) >= 300:
+            srcs.append(dict(outlet=src['name'] if src else re.sub(r'^https?://(www\.)?', '', u).split('/')[0], url=u, title=d['meta'].get('title', ''), text=t))
+    outlets = len({s['outlet'] for s in srcs})
+    seen = {s['url'] for s in srcs}
+    srcs += [s for s in archive_sources(d, n=2, log=log) if s['url'] not in seen]
+    for i, s in enumerate(srcs[:8], 1): s['sid'] = 'S%d' % i
+    return {s['sid']: s for s in srcs[:8]}, outlets
+
+
 def front(path):
     s = open(path).read()
     m = re.match(r'---\n(.*?)\n---\n(.*)', s, re.S)
@@ -81,10 +138,11 @@ def front(path):
     return meta, m.group(1), m.group(2)
 
 
-def pending(rewrite='', only=''):
+def pending(rewrite='', only='', news=False):
     """Drafts still to write. With rewrite=<file>, that draft even if written (a /source rewrite),
     as long as its article is not live yet. Drafts that failed their checks (status: failed-checks)
-    are skipped, so one bad draft does not block the queue, unless named with only=<file>."""
+    are skipped, so one bad draft does not block the queue, unless named with only=<file>.
+    News briefs (kind: news) are for their own day, so the queue leaves them out unless news=True or named."""
     sched = {x['slug'] for x in json.load(open(os.path.join(SCHED, 'schedule.json')))}
     out = []
     for f in sorted(os.listdir(DRAFTS)):
@@ -96,6 +154,8 @@ def pending(rewrite='', only=''):
         elif meta.get('status') == 'written' or meta.get('slug') in sched or live:
             continue
         elif meta.get('status') == 'failed-checks' and f != only:
+            continue
+        elif meta.get('kind') == 'news' and not news and f != only:
             continue
         outline = [h for h in re.findall(r'^## (.+)$', body, re.M) if h.strip().lower() != 'quick answers']
         out.append(dict(file=f, meta=meta, outline=outline))
@@ -268,11 +328,15 @@ def research(d, log=print, extra=(), today=None):
 
 def prompt(d, srcs, today):
     m = d['meta']
+    schema = SCHEMA
+    if is_news(d):
+        schema = (SCHEMA.replace('"Fintech | Careers | AI"', '"News | Fintech | Careers | AI"').replace("'Fintech &middot; Payments'", "'News &middot; Nigeria'")
+                  .replace('80-250 words', '80-280 words').replace('Kenyans search for', 'readers in Africa search for'))
     lines = ['### %s | %s | %s\n%s' % (k, s['outlet'], s['url'], s['text'][:3500]) for k, s in srcs.items()]
     return ('Article title: %s\nSearch intent: %s\nTarget keywords: %s\nOutline headings (keep them, in order): %s\n'
             'Today: %s\n\nJSON shape:\n%s\n\nSources (cite by id; link with their URL):\n\n%s'
             % (m.get('title'), m.get('search_intent'), ', '.join(m.get('target_keywords', [])),
-               ' | '.join(d['outline']), today.strftime('%-d %B %Y'), SCHEMA, '\n\n'.join(lines)))
+               ' | '.join(d['outline']), today.strftime('%-d %B %Y'), schema, '\n\n'.join(lines)))
 
 
 # Rounded numbers: shared with the Daily Savannah checker (savannah_auto.py).
@@ -313,12 +377,20 @@ def check(art, d, srcs, today):
     want = [h.strip().lower() for h in d['outline']]
     if heads != want: W('section headings differ from the outline: %s' % ' | '.join(x.get('heading', '') for x in secs))
     words = sum(len(t.split()) for _, t in texts[:len(secs) + 1])
-    if not 500 <= words <= 1900: I('the article is %d words (aim for 700-1500)' % words)
+    news = is_news(d)
+    if news:
+        reports = ' '.join(s['text'] for s in srcs.values() if not s['url'].startswith(sa.SITE))
+        for where, t in texts[:len(secs) + 1]:
+            copied = sa.lifted(re.sub(r'\]\([^)]*\)', ']', t), reports)
+            if copied: I('%s: copies a source word for word ("%s..."); say it in your own words' % (where, copied[:70]))
+    if news and not 400 <= words <= 1400: I('the article is %d words (aim for 500-1000)' % words)
+    if not news and not 500 <= words <= 1900: I('the article is %d words (aim for 700-1500)' % words)
     if len(qa) != 3: I('%d quick answers (need 3)' % len(qa))
     if len(art.get('seo_title', '')) > 62: I('seo_title is %d characters (max 60)' % len(art.get('seo_title', '')))
     if not 120 <= len(art.get('description', '')) <= 170: I('description is %d characters (aim 140-160)' % len(art.get('description', '')))
     if len(art.get('standfirst', '')) > 260: W('standfirst is long')
-    if art.get('category') not in CATS: I('category %r is not Fintech, Careers or AI' % art.get('category'))
+    cats = NEWS_CATS if news else CATS
+    if art.get('category') not in cats: I('category %r is not one of %s' % (art.get('category'), ', '.join(cats)))
     if not [s for s in art.get('sources', []) if s in srcs]: I('no valid sources listed')
     return issues, warns
 
@@ -381,15 +453,16 @@ def related(d, n=3):
     return [s for score, s in cands[:n] if score > 0]
 
 
-def photo(art, ukey):
+def photo(art, ukey, country='KE'):
     """-> (image dict for the article, list of options). Unsplash first, then the pool."""
     options = []
     auto = os.environ.get('BREAKOUT_AUTO_PUBLISH', '') == 'true'
     if auto:                       # no one picks a photo in auto mode: use the curated African pool first
-        p = sa.pick_image({'Fintech': 'FINTECH', 'AI': 'AI', 'Careers': 'CAREERS'}.get(art.get('category'), ''))
+        p = sa.pick_image(PHOTO_TOPIC.get(art.get('category'), ''), country)
         if p: return p, []
     if ukey:
-        for q in (art.get('photo_query') or '', '%s Kenya' % art.get('category', ''), 'Nairobi'):
+        for q in (art.get('photo_query') or '', '%s %s' % (sa.ns.country_name(country), art.get('category', '')),
+                  'Nairobi' if country == 'KE' else 'African city'):
             q = sa.africanise(q)
             if q == 'African': continue
             try:
@@ -399,7 +472,7 @@ def photo(art, ukey):
             if options: break
     if options:
         return options[0], options
-    p = sa.pick_image({'Fintech': 'FINTECH', 'AI': 'AI', 'Careers': 'CAREERS'}.get(art.get('category'), ''))
+    p = sa.pick_image(PHOTO_TOPIC.get(art.get('category'), ''), country)
     return p, []
 
 
@@ -420,12 +493,21 @@ def existing(slug):
 def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
     rep = {'draft': d['file'], 'slug': d['meta'].get('slug'), 'title': d['meta'].get('title'), 'status': 'failed',
            'issues': [], 'warnings': []}
-    srcs = research(d, log, extra=extra, today=today)
+    news, country = is_news(d), 'KE'
+    if news:
+        rep['news'], country = True, d['meta'].get('country', '').strip('-')
+        if extra: d = dict(d, meta=dict(d['meta'], sources=list(d['meta'].get('sources') or []) + list(extra)))
+        srcs, outlets = news_research(d, log)
+        if outlets < 2:             # one outlet is not enough for a longer article of our own
+            rep.update(status='skipped', issues=['only %d of the outlets that reported it could be read, and two are needed' % outlets])
+            return rep
+    else:
+        srcs = research(d, log, extra=extra, today=today)
     rep['sources'] = [{'outlet': s['outlet'], 'url': s['url']} for s in srcs.values()]
     if len(srcs) < 2:
         rep['issues'] = ['only %d readable sources; skipped' % len(srcs)]
         return rep
-    msgs = [{'role': 'system', 'content': STYLE}, {'role': 'user', 'content': prompt(d, srcs, today)}]
+    msgs = [{'role': 'system', 'content': NEWS_STYLE if news else STYLE}, {'role': 'user', 'content': prompt(d, srcs, today)}]
     best, errors = None, []
     for model in sa.pick_models(key):
         convo = list(msgs)
@@ -461,12 +543,12 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
         rep['issues'] = issues + ['could not assemble the article: %s' % e]
         return rep
     keep = existing(d['meta'].get('slug')) if rewrite else None
-    img, options = ({'src': keep['image'], 'alt': keep['alt'], 'id': ''}, []) if keep else photo(art, ukey)
+    img, options = ({'src': keep['image'], 'alt': keep['alt'], 'id': ''}, []) if keep else photo(art, ukey, country)
     if not img:
         rep['issues'] = issues + ['no photo available (set UNSPLASH_ACCESS_KEY or add African photos to data/savannah-images.json)']
         return rep
     mark_written(d, md_body, today)
-    date = datetime.date.fromisoformat(keep['date']) if keep else next_date(today)
+    date = datetime.date.fromisoformat(keep['date']) if keep else today if news else next_date(today)
     spec = {'draft': d['file'], 'date': date.isoformat(), 'title': art.get('seo_title') or d['meta']['title'],
             'description': art['description'], 'standfirst': art['standfirst'], 'category': art['category'],
             'label': art.get('label') or art['category'],
@@ -485,6 +567,9 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
     if r.returncode:
         rep['issues'] = issues + ['breakout_to_post.py failed: %s' % (r.stderr or r.stdout)[-300:]]
         return rep
+    if news and not issues:         # live with the deploy this run starts, not tomorrow morning
+        publish_scheduled.publish(ROOT, date.isoformat())
+        rep['whatsapp'] = '📰 %s\n\n%s\n\nRead it on The Tech Hut 👇\n%s/blog/%s/' % (d['meta']['title'], art['standfirst'].strip(), sa.SITE, d['meta']['slug'])
     rep.update(status='ok' if not issues else 'review', issues=issues, warnings=warns, model=model, date=date.isoformat(),
                photos=[{k: o[k] for k in ('id', 'name', 'page', 'thumb')} for o in options],
                gaps=[g for g in art.get('gaps', []) if isinstance(g, str) and g.strip()][:10],
@@ -496,10 +581,13 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
 def summary_md(reports):
     out = []
     for r in reports:
-        st = {'ok': 'checks passed', 'review': 'needs a look', 'failed': 'not written'}[r['status']]
+        st = {'ok': 'checks passed', 'review': 'needs a look', 'failed': 'not written', 'skipped': 'skipped today'}[r['status']]
+        if r.get('news'): st += ' (news article)'
         if r.get('failed_checks'): st = 'failed its checks, not published'
         out += ['## %s: %s' % (r.get('title', r['draft']), st), '']
-        if r.get('date'): out += ['Scheduled for **%s** at `/blog/%s/`. Model: `%s`' % (r['date'], r['slug'], r.get('model', '')), '']
+        if r.get('whatsapp'): out += ['Live this evening at `/blog/%s/`. Model: `%s`' % (r['slug'], r.get('model', '')), '',
+                                      '### WhatsApp post', '', '```', r['whatsapp'], '```', '']
+        elif r.get('date'): out += ['Scheduled for **%s** at `/blog/%s/`. Model: `%s`' % (r['date'], r['slug'], r.get('model', '')), '']
         if r['issues']: out += ['### Problems to fix', ''] + ['- ' + i for i in r['issues']] + ['']
         if r.get('failed_checks'):
             out += ['The draft is marked `status: failed-checks`, so later runs skip it. To try again, run '
@@ -521,6 +609,7 @@ def summary_md(reports):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--count', type=int, default=1)
+    ap.add_argument('--news', action='store_true', help="write today's news article first")
     ap.add_argument('--draft', default='', help='write this draft file instead of the oldest pending ones')
     ap.add_argument('--report', default='')
     ap.add_argument('--summary', default='')
@@ -539,14 +628,20 @@ def main(argv=None):
     if not key and not os.environ.get('GEMINI_API_KEY'):
         print('neither OPENROUTER_API_KEY nor GEMINI_API_KEY is set'); return 1
     today = datetime.datetime.now(sa.EAT).date()
-    reports = []
-    for d in todo[:a.count]:
+    reports, todo = [], todo[:a.count]
+    if a.news and not a.draft:
+        first = news_draft(today)
+        if first: todo.insert(0, first)
+        else: print('No news article today: no story was reported by two outlets, or it is already written.')
+    for d in todo:
         print('Writing %s' % d['file'])
         reports.append(write_one(d, key, os.environ.get('UNSPLASH_ACCESS_KEY', ''), today, extra=a.source, rewrite=rewrite))
-    status = 'none' if not reports else ('ok' if all(r['status'] == 'ok' for r in reports) else
-                                         'review' if any(r['status'] in ('ok', 'review') for r in reports) else 'failed')
+    ran = [r for r in reports if r['status'] != 'skipped']
+    status = 'none' if not ran else ('ok' if all(r['status'] == 'ok' for r in ran) else
+                                         'review' if any(r['status'] in ('ok', 'review') for r in ran) else 'failed')
     if a.report:
-        json.dump({'status': status, 'articles': reports, 'failed': sum(r['status'] == 'failed' for r in reports)},
+        json.dump({'status': status, 'articles': reports, 'failed': sum(r['status'] == 'failed' for r in reports),
+                   'live': [r['slug'] for r in reports if r.get('whatsapp')]},
                   open(a.report, 'w'), indent=1, ensure_ascii=False)
     if a.summary:
         with open(a.summary, 'a') as f: f.write(summary_md(reports) if reports else 'No pending breakout drafts.\n')

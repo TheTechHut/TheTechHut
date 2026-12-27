@@ -16,10 +16,12 @@ SEO (optional, one JSON block at the end of an edition source):
   { "seo_title": "under 65 characters, ends | The Daily Savannah",
     "slug": "lowercase-words-from-the-title" (set once, then never change it),
     "meta_description": "145-155 characters naming the top 3 stories",
-    "faqs": [ { "q": "a question a Kenyan would type", "a": "40-50 words, **bold** key facts" } x3 ],
+    "faqs": [ { "q": "a question a reader in Africa would type", "a": "40-50 words, **bold** key facts" } x3 ],
     "summary": "2 sentences naming The Tech Hut (thetechhut.co), The Daily Savannah, the date and key figures",
     "cta": "/cv-pack" | "/remote" | "/apprenticeship" | "/jobs" | "whatsapp",
-    "breakout": [ 0-3 x { "slug", "search_intent", "proposed_title", "target_keywords": [3], "outline": [4], "recommended_cta_path" } ] }
+    "breakout": [ 0-3 x { "slug", "search_intent", "proposed_title", "target_keywords": [3], "outline": [4], "recommended_cta_path" } ],
+    "countries": ["RW", "NG"],   African countries in the edition (savannah_auto.py reads it to rotate countries)
+    "feature": { "slug", "title", "target_keywords", "outline", "country", "region", "sources": [urls] } }   the day's longer article
   The page then uses seo_title and meta_description, shows "In short" (summary), "Quick answers"
   (faqs, also as FAQPage JSON-LD) and the CTA, and each breakout pitch is written once as a
   draft to blog/_src/drafts/breakout/ (never deployed; an existing draft is left alone).
@@ -115,6 +117,23 @@ def write_breakouts(d):
         open(path, 'w').write('\n'.join(lines))
         print('Breakout draft: ' + os.path.relpath(path, ROOT))
 
+def write_feature(d):
+    """The brief for the day's longer article, written the same evening by breakout_auto.py --news."""
+    f = d['seo'].get('feature') or {}
+    if not f.get('slug') or not f.get('sources'): return
+    path = os.path.join(DRAFTS, d['slug'] + '-' + f['slug'] + '.md')
+    if os.path.exists(path): return
+    os.makedirs(DRAFTS, exist_ok=True)
+    lines = ['---', 'draft: true', 'kind: news', 'title: ' + json.dumps(f['title'], ensure_ascii=False), 'slug: ' + f['slug'],
+             'search_intent: news', 'target_keywords: ' + json.dumps(f.get('target_keywords', []), ensure_ascii=False),
+             'recommended_cta_path: ' + (d['seo'].get('cta') or '/jobs'), 'source_edition: /blog/daily/%s/' % d['path'],
+             'country: ' + (f.get('country') or '-'), 'sources: ' + json.dumps(f['sources']), '---', '', '# ' + f['title'], '',
+             '_Originally reported in [The Daily Savannah, %s](https://thetechhut.co/blog/daily/%s/)._' % (d['datetext'], d['path']), '']
+    for h in f['outline']:
+        lines += ['## ' + h, '', 'TODO', '']
+    open(path, 'w').write('\n'.join(lines))
+    print('News article brief: ' + os.path.relpath(path, ROOT))
+
 def jsonld(d, url, title, desc):
     when = d['date'].isoformat() + 'T21:00:00+03:00'
     org = {'@type': 'Organization', 'name': 'The Tech Hut', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/img/favicon-192.png'}}
@@ -122,7 +141,7 @@ def jsonld(d, url, title, desc):
            'datePublished': when, 'dateModified': when, 'mainEntityOfPage': url, 'url': url,
            'author': org, 'publisher': org, 'inLanguage': 'en-KE',
            'isPartOf': {'@type': 'Periodical', 'name': 'The Daily Savannah', 'url': SITE + '/blog/daily/'},
-           'articleSection': 'Kenya tech news', 'about': [html.unescape(strip_tags(h)) for h in [d['lead_title']] + d['allheads']]}
+           'articleSection': 'Africa tech news', 'about': [html.unescape(strip_tags(h)) for h in [d['lead_title']] + d['allheads']]}
     if d['img']:
         art['image'] = re.sub(r'w=\d+', 'w=1200', d['img'].replace('&amp;', '&'))
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -151,6 +170,14 @@ def extras(d):
         out += '<p class="ed-cta">%s <a href="%s"%s>%s &rarr;</a></p>' % (html.escape(c[2], quote=False), c[0],
                ' target="_blank" rel="noopener"' if ext else '', c[1])
     return out
+
+
+def mixed(body):
+    """The short stories' headlines, one from each section in turn, so a short list shows Africa and the
+    world as well as Kenya. Editions without sections keep their order."""
+    groups = [re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', part, re.S) for part in re.split(r'<h2 class="ed-region"[^>]*>', body)]
+    groups = [g for g in groups if g]
+    return [g[i] for i in range(max(map(len, groups), default=0)) for g in groups if i < len(g)]
 
 def load(slug):
     raw = open(os.path.join(EDS, slug + '.html')).read()
@@ -184,7 +211,7 @@ def load(slug):
                    % (m.group(2), m.group(1))) if m else ''
     d['count'] = d['body'].count('<article class="story">') + (1 if d['body'] else 0)
     d['allheads'] = re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', d['body'], re.S)
-    d['heads'] = d['allheads'][:3]
+    d['heads'] = mixed(d['body'])[:3]
     m = re.search(r'<article class="lead">.*?<span class="kicker">(.*?)</span>', d['body'], re.S)
     d['kicker'] = re.sub(r'^\s*Featured\s*·\s*', '', strip_tags(m.group(1))) if m else ''
     if '<!--' in d['body'] or '<section' in d['body']:
@@ -202,7 +229,7 @@ def head(title, desc, url, img, alt, og_type='article', ld=''):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{t}</title>
   <meta name="description" content="{d}">
-  <meta name="keywords" content="Kenya tech news, Kenyan startups, M-Pesa, fintech Kenya, Nairobi tech, Silicon Savannah, Safaricom, Kenya AI policy, daily tech digest">
+  <meta name="keywords" content="Africa tech news, African startups, Kenya tech news, Nigeria tech news, South Africa tech news, fintech Africa, global tech news, daily tech digest">
   <meta name="author" content="The Tech Hut">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#073B4C">
@@ -285,6 +312,7 @@ for i, d in enumerate(eds):
     seo_desc = d['seo'].get('meta_description') or (f'{lead_t}. Plus: {plus}.' if plus else d['lede'])
     page = head(seo_title, seo_desc, url, d['img'], d['alt'], ld=jsonld(d, url, seo_title, strip_tags(seo_desc)))
     write_breakouts(d)
+    write_feature(d)
     earlier = ''.join(
         f'<li><a href="/blog/daily/{e["path"]}/">{e["lead_title"]}</a><time>{e["datetext"]}</time></li>'
         for e in eds[i+1:i+6])
@@ -320,8 +348,8 @@ for i, d in enumerate(eds):
       <div class="picks"><h2>Earlier editions</h2><ul>{earlier}</ul></div>
       <div class="promo">
         <span class="label">About the Daily</span>
-        <h3>Kenyan tech, every evening</h3>
-        <p>A digest of Kenya's tech ecosystem at 9:00 PM Nairobi time. Every story links to its source.</p>
+        <h3>African tech, every evening</h3>
+        <p>Tech news from Kenya, the rest of Africa and the world at 9:00 PM Nairobi time. Every story links to its source.</p>
         <a class="link-arrow" href="/blog/daily/">All editions &rarr;</a>
       </div>
     </aside>
@@ -362,11 +390,11 @@ def over(d, big=False):
             f'<h3>{d["lead_title"]}</h3><span class="by">{d["datetext"]}</span></span></a>')
 
 index = head('The Daily Savannah | The Tech Hut Blog',
-             "The Tech Hut's automated daily digest of Kenya's tech ecosystem — startups, "
-             "fintech, policy, and infrastructure. A fresh edition every evening at 9:00 PM EAT.",
+             "Daily tech news from Kenya, across Africa and around the world: startups, fintech, "
+             "policy, security and jobs. A fresh edition every evening at 9:00 PM EAT.",
              f'{SITE}/blog/daily/', f'{SITE}/assets/img/social/daily.jpg',
              'The Daily Savannah: African tech in one read', 'website')
-tonight = ''.join(f'<li><a href="/blog/daily/{latest["path"]}/">{h}</a></li>' for h in latest['allheads'])
+tonight = ''.join(f'<li><a href="/blog/daily/{latest["path"]}/">{h}</a></li>' for h in mixed(latest['body'])[:8])
 index += f'''
 {STYLE}
 
@@ -375,7 +403,7 @@ index += f'''
 <main id="main">
   <div class="topband">
     <div class="wrap">
-      <div class="plate"><h1>The Daily <em>Savannah</em></h1><small>Kenya's tech ecosystem, every evening at 9:00 PM EAT</small></div>
+      <div class="plate"><h1>The Daily <em>Savannah</em></h1><small>Tech news from across Africa and the world, every evening at 9:00 PM EAT</small></div>
       <div class="top-grid">
         {over(latest, True)}
         <div class="top-stack">{''.join(over(e) for e in eds[1:3])}</div>

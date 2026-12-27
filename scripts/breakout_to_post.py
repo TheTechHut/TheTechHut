@@ -17,7 +17,7 @@ The draft's markdown is a small subset: ## headings, paragraphs, - and 1. lists,
 spec.json: [{ "draft": "2026-11-25-hustler-fund-bridge-loan.md", "date": "2026-12-12",
               "title": "<= 60 characters for <title>", "description": "~150 characters",
               "standfirst": "one or two sentences under the headline",
-              "category": "Fintech" | "Careers" | "AI", "label": "Fintech &middot; Loans",
+              "category": "Fintech" | "Careers" | "AI" | "News", "label": "Fintech &middot; Loans",
               "image": "https://images.unsplash.com/photo-...", "alt": "...",
               "credit": { "name": "Photographer", "url": "https://unsplash.com/@..." },   (optional; required for Unsplash API photos)
               "related": ["blog-slug", ...],
@@ -41,7 +41,7 @@ CTAS = {
     '/jobs': ('/jobs/', 'See open tech jobs'),
     'whatsapp': ('https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H', 'Follow The Daily Savannah on WhatsApp'),
 }
-CAT_KEY = {'Careers': 'careers', 'Fintech': 'fintech', 'AI': 'ai'}
+CAT_KEY = {'Careers': 'careers', 'Fintech': 'fintech', 'AI': 'ai', 'News': 'news'}
 SPONSORED = {'on': False}      # set while building a paid article: outside links get rel="sponsored"
 
 
@@ -205,8 +205,8 @@ def build(spec, titles):
         </div>
         <div class="promo">
           <span class="label">Free, every evening</span>
-          <h3>Kenyan tech news at 9 PM</h3>
-          <p>The Daily Savannah: the day's tech, money and jobs news from Kenya, every story linked to its source.</p>
+          <h3>African tech news at 9 PM</h3>
+          <p>The Daily Savannah: the day's tech, money and jobs news from Kenya, across Africa and the world, every story linked to its source.</p>
           <a class="btn" href="/blog/daily/">Read The Daily Savannah</a>
         </div>
       </aside>

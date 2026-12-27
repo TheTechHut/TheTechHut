@@ -69,6 +69,15 @@ def esc(s):
     return html.escape(str(s or ''), quote=True)
 
 
+
+def mixed(body):
+    """The short stories' headlines, one from each section in turn, so a short list shows Africa and the
+    world as well as Kenya. Editions without sections keep their order."""
+    groups = [re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', part, re.S) for part in re.split(r'<h2 class="ed-region"[^>]*>', body)]
+    groups = [g for g in groups if g]
+    return [g[i] for i in range(max(map(len, groups), default=0)) for g in groups if i < len(g)]
+
+
 def parse_edition(path):
     slug = os.path.basename(path)[:-5]
     with open(path, encoding='utf-8') as fh:
@@ -90,7 +99,7 @@ def parse_edition(path):
     lede = plain(m.group(1)) if m else ''
     m = re.search(r'<article class="lead">.*?<h3>(.*?)</h3>', body, re.S)
     lead = plain(m.group(1)) if m else ''
-    stories = [plain(h) for h in re.findall(r'<article class="story">.*?<h3>(.*?)</h3>', body, re.S)]
+    stories = [plain(h) for h in mixed(body)]
     return {
         'slug': slug,
         'path': path_slug,
@@ -170,7 +179,7 @@ def build_roundup(directory, today=None):
                 esc(url)))
 
     n = len(eds)
-    subject = 'The week in Kenyan tech: ' + short(eds[0]['lead'], SUBJECT_MAX - len('The week in Kenyan tech: '))
+    subject = 'The week in African tech: ' + short(eds[0]['lead'], SUBJECT_MAX - len('The week in African tech: '))
     body = (
         '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#073B4C;line-height:1.55">'
         '<p style="font-family:Poppins,Arial,sans-serif;font-weight:700;font-size:20px;margin:0 0 6px">The Tech Hut<span style="color:#06D6A0">.</span></p>'

@@ -1,6 +1,10 @@
 # The Daily Savannah, written automatically every afternoon.
 #
-# scripts/savannah_auto.py reads the Kenyan tech outlets the Savannah cites, a free model on
+# Each edition has up to 13 stories in three sections: Kenya, Around Africa (the countries it has not
+# covered lately come first) and Global tech. The outlets are listed in scripts/news_sources.py.
+# The biggest African or global story then gets a longer article the same evening (breakout-articles.yml).
+#
+# scripts/savannah_auto.py reads those outlets, a free model on
 # OpenRouter writes the edition as JSON, and code checks every number, quote and source
 # before anything is saved. Then one of two things happens:
 #
@@ -59,7 +63,7 @@ concurrency:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:

@@ -178,3 +178,56 @@ class WiderResearch(unittest.TestCase):
                              'gaps': ['Bolt Plus cancellation fees']}])
         self.assertIn('Bolt Plus cancellation fees', md)
         self.assertIn('/source', md)
+
+class NewsArticle(unittest.TestCase):
+    """The day's longer article on an African or global story (--news)."""
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.saved = (ba.DRAFTS, ba.SCHED, ba.ROOT, ba.fetch_text, ba.archive_sources)
+        ba.DRAFTS, ba.SCHED, ba.ROOT = (os.path.join(self.tmp, x) for x in ('drafts', 'sched', ''))
+        os.makedirs(ba.DRAFTS); os.makedirs(ba.SCHED)
+        with open(os.path.join(ba.SCHED, 'schedule.json'), 'w') as f: f.write('[]')
+        ba.archive_sources = lambda d, n=4, log=print: []
+
+    def tearDown(self):
+        ba.DRAFTS, ba.SCHED, ba.ROOT, ba.fetch_text, ba.archive_sources = self.saved
+
+    def draft(self, date, slug, kind='news'):
+        name = '%s-%s.md' % (date, slug)
+        with open(os.path.join(ba.DRAFTS, name), 'w') as f:
+            f.write('---\ndraft: true\n%stitle: "T"\nslug: %s\ntarget_keywords: ["a"]\ncountry: SN\n'
+                    'sources: ["https://www.socialnetlink.org/a", "https://www.ecofinagency.com/b"]\n---\n\n# T\n\n## What happened\n\nTODO\n'
+                    % ('kind: news\n' if kind == 'news' else '', slug))
+        return name
+
+    def test_only_the_days_brief_is_taken_and_the_queue_skips_it(self):
+        self.draft('2026-12-10', 'old-news'); self.draft('2026-12-19', 'todays-news'); self.draft('2026-12-01', 'evergreen', kind='')
+        self.assertEqual(ba.news_draft(TODAY)['meta']['slug'], 'todays-news')
+        self.assertEqual([d['meta']['slug'] for d in ba.pending()], ['evergreen'])
+        self.assertIsNone(ba.news_draft(TODAY + datetime.timedelta(days=5)))
+        # written after midnight: yesterday's brief still counts
+        self.assertEqual(ba.news_draft(TODAY + datetime.timedelta(days=1))['meta']['slug'], 'todays-news')
+
+    def test_one_readable_outlet_is_not_enough(self):
+        self.draft('2026-12-19', 'todays-news')
+        ba.fetch_text = lambda u, log=print, limit=5000: 'Une amende de 3,77 milliards de FCFA. ' * 20 if 'socialnetlink' in u else ''
+        d = ba.news_draft(TODAY)
+        srcs, outlets = ba.news_research(d, log=lambda *a: None)
+        self.assertEqual(outlets, 1)
+        self.assertIn('3.77 billion', srcs['S1']['text'])                 # French figures are readable by the checker
+        rep = ba.write_one(d, 'k', '', TODAY, log=lambda *a: None)
+        self.assertEqual(rep['status'], 'skipped')
+        self.assertIn('skipped today (news article)', ba.summary_md([rep]))
+
+    def test_news_category_and_copying(self):
+        d = {'file': 'x.md', 'outline': DRAFT['outline'], 'meta': dict(DRAFT['meta'], kind='news')}
+        a = article(); a['category'] = 'News'
+        self.assertEqual(ba.check(a, d, SRCS, TODAY)[0], [])
+        self.assertTrue(any('category' in i for i in ba.check(a, DRAFT, SRCS, TODAY)[0]))
+        a['sections'][0]['markdown'] += ' ' + SRCS['S1']['text']
+        self.assertTrue(any('word for word' in i for i in ba.check(a, d, SRCS, TODAY)[0]))
+
+
+if __name__ == '__main__':
+    unittest.main()
