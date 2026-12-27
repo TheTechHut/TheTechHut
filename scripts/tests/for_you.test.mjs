@@ -67,7 +67,7 @@ async function open(env, b, hash = '', { old } = {}) {
   const dom = new JSDOM(PAGE, { url: SITE + '/jobs/' + hash, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc }), w = dom.window;
   for (const [k, v] of Object.entries(b.local)) w.localStorage.setItem(k, v);
   for (const [k, v] of Object.entries(b.session)) w.sessionStorage.setItem(k, v);
-  w.matchMedia = () => ({ matches: true, addEventListener() {} }); w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+  w.matchMedia = () => ({ matches: true, addEventListener() {} }); let at = null; w.Element.prototype.scrollIntoView = function () { at = this.className; }; w.scrollTo = () => {};
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
   for (const n of ['email', 'website']) Object.defineProperty(w.HTMLFormElement.prototype, n, { get() { return this.elements.namedItem(n); } });      // jsdom has no form.email
   w.Intl.DateTimeFormat.prototype.resolvedOptions = () => ({ timeZone: 'Africa/Nairobi' });
@@ -83,10 +83,10 @@ async function open(env, b, hash = '', { old } = {}) {
     if (n === 'jobs-stats') Object.defineProperty(w.document, 'currentScript', { value: { dataset: { page: 'board' } }, configurable: true });
     w.eval(src);
   }
-  w.eval(INLINE); await wait(60);
+  w.eval(INLINE); const landed = at; await wait(60);
   const d = w.document, $ = (s) => d.querySelector(s), $$ = (s) => [...d.querySelectorAll(s)];
   const press = async (x) => { const e = typeof x === 'string' ? $(x) : x; assert.ok(e, 'nothing to press: ' + x); e.click(); await wait(); };
-  return { w, d, $, $$, press, errors,
+  return { w, d, $, $$, press, errors, landed,
     text: () => $('#list').textContent.replace(/\s+/g, ' '), titles: () => $$('#list .job h3').map((x) => x.textContent),
     answer: async (cat, place) => { await press($$('[data-cat]').find((x) => x.dataset.cat === cat)); await press(`[data-place="${place}"]`); },
     email: async (address) => { const f = $('.acc-dlg form'); f.email.value = address; f.dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await wait(60); return $('.acc-msg').textContent; },
@@ -110,6 +110,10 @@ await t('two questions, then matches: five to start with, their own country firs
   assert.deepEqual(await steps(env), { question: 1, answered: 1, matched: 1 });
   p.leave(); const again = await open(env, b, '#foryou'); assert.equal(again.titles().length, 5, 'still there next time');
   await again.press('[data-change]'); assert.equal(again.$('[data-cat][aria-pressed=true]').dataset.cat, DATA); again.leave();
+});
+await t('a link to For you opens on it, not above it at the top of the page', async () => {
+  const env = server(), p = await open(env, browser(), '#foryou'); assert.equal(p.landed, 'listhead'); assert.ok(p.d.getElementById('foryou').matches('.listhead')); p.leave();
+  const q = await open(env, browser(), ''); assert.equal(q.landed, null); q.leave();
 });
 await t('level comes after, with a count on each choice, and nothing found shows the nearest roles, named as that', async () => {
   const env = server(), p = await open(env, browser(), '#foryou'); await p.answer(DATA, 'both');

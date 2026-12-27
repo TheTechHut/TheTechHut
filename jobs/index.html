@@ -557,7 +557,7 @@
     </div>
 
     <div class="results">
-      <div class="listhead">
+      <div class="listhead" id="foryou">
         <h2 class="listtabs" role="tablist" aria-label="What to show">
           <button type="button" role="tab" id="tab-jobs" aria-selected="true" aria-controls="list">Available jobs<span id="shown"></span></button>
           <button type="button" role="tab" id="tab-you" aria-selected="false" aria-controls="list">For you<span id="yshown"></span></button>
@@ -1280,6 +1280,7 @@
   $('list').innerHTML = skeleton;
   filterPortals();
   if (tab !== 'jobs') setTab(tab);
+  if (tab === 'you' && !window.pageYOffset) document.querySelector('.listhead').scrollIntoView({ block: 'start' });      // #foryou&signin=… names no element, so the browser would stay at the top
 
   var startPage = pageFromHash();          // read before apply() resets it to 1
   var shownOnce = false;
