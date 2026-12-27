@@ -29,7 +29,7 @@
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && j.error === 'signin') { forget(); throw new Error('Your sign-in has ended. Sign in again.'); }
-        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.field = j.field; e.emailDown = !!j.emailDown; throw e; }
+        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.status = r.status; e.field = j.field; e.emailDown = !!j.emailDown; throw e; }
         return j;
       });
     }, function () { throw new Error('Could not reach the server. Check your connection.'); });
@@ -245,6 +245,8 @@
       btn.innerHTML = was; btn.disabled = false; [].forEach.call(document.querySelectorAll('.acc-to'), function (n) { n.remove(); }); dress(j.already ? '' : name);
     }, function (x) {
       btn.innerHTML = was; btn.disabled = false; if (!me) { note(x.message, true); return; }
+      // An older Worker without /account/letters: the page's own sign-up, which emails a link to confirm.
+      if (x.status === 404) { form.setAttribute('data-letter', 'other'); el.email.value = me.user.email; form.requestSubmit(); return; }
       var bad = form.querySelector('.acc-bad') || form.appendChild(document.createElement('p')); bad.className = 'acc-bad'; bad.setAttribute('role', 'alert'); bad.textContent = x.message;
     });
   }, true);
