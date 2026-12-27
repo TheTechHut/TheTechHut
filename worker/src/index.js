@@ -77,7 +77,7 @@ export { BlogStats } from './blogstats.js';
 import { handleJobStats } from './jobstats.js';
 import { handleBlogStats } from './blogstats.js';
 import { handlePartner, partnerTeams } from './partner.js';
-import { handleSalamu } from './salamu.js';
+import { SALAMU, handleSalamu, salamuPaid } from './salamu.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
 export { Events } from './events.js';
@@ -439,6 +439,8 @@ async function webhook(req, env) {
 
   if (event.event === 'charge.success' && event.data && event.data.metadata && event.data.metadata.kind === 'market') {
     await settleMarket(env, event.data);   // a prompts sale: unlock it for the buyer
+  } else if (event.event === 'charge.success' && event.data && event.data.metadata && event.data.metadata.product === SALAMU) {
+    await salamuPaid(env, event.data);     // a Salamu card: add the credits, no Tech Hut receipt
   } else if (event.event === 'charge.success') {
     const d = event.data || {};
     const product = (d.metadata && d.metadata.product) || null;

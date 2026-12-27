@@ -1,11 +1,12 @@
 /**
  * Tests for Salamu's payments (src/salamu.js): fixed prices, only Salamu's site may call, a payment counts only
- * when Paystack's record agrees, limits hold, and its buyers never get a Tech Hut receipt or reminder.   npm test
+ * when Paystack's record agrees, credits are added once by whoever hears
+ * first (the site or the webhook), limits hold, and its buyers never get a Tech Hut receipt or reminder.   npm test
  */
 import worker, { PayGuard } from '../src/index.js';
 import { Events } from '../src/events.js';
 import { abandonedList, autoRemind } from '../src/abandoned.js';
-import { createHmac } from 'node:crypto';
+import { createHmac, generateKeyPairSync, createVerify } from 'node:crypto';
 import assert from 'node:assert';
 
 let pass = 0, fail = 0;
@@ -27,11 +28,29 @@ function ns(Cls) {
   return { idFromName: (n) => n, get: () => ({ fetch: (u, init) => obj.fetch(new Request(u, init)) }) };
 }
 const SITE = 'https://baruayamapenzi.web.app', KEY = 'sk_test_fake', AGO = (h) => new Date(Date.now() - h * 3600e3).toISOString();
-let tx = {}, mails = [], down = false, listed = { abandoned: [], success: [] };
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
+const FB = JSON.stringify({ client_email: 'w@x.iam', private_key: privateKey }), UID = 'AbCdEfGhIjKlMnOpQrStUvWx1234';
+let users = {}, dbDown = false, tx = {}, mails = [], down = false, listed = { abandoned: [], success: [] };
 globalThis.fetch = async (u, init = {}) => {
   u = String(u);
   const ok = (data) => new Response(JSON.stringify({ status: true, data }));
   if (u === 'https://api.brevo.com/v3/smtp/email') { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }
+  if (u === 'https://oauth2.googleapis.com/token') {
+    const jwt = init.body.get('assertion').split('.'), v = createVerify('RSA-SHA256').update(jwt[0] + '.' + jwt[1]);
+    return v.verify(publicKey, Buffer.from(jwt[2], 'base64url')) ? new Response('{"access_token":"tok"}') : new Response('{}', { status: 400 });
+  }
+  if (u.startsWith('https://baruayamapenzi-default-rtdb.')) {       // the database, with the rule that a purchase is created once
+    const x = new URL(u), [root, uid, , ref] = x.pathname.slice(1, -5).split('/');
+    assert.equal(init.headers.Authorization, 'Bearer tok'); assert.equal(x.searchParams.get('auth_variable_override'), '{"uid":"salamu-worker"}');
+    if (dbDown) return new Response('{}', { status: 503 });
+    if (root === 'admins') return new Response('null');
+    const me = users[uid] ||= { credits: 0, purchases: {} };
+    if (init.method === 'GET') return new Response(JSON.stringify(me.purchases[ref] || null));
+    const b = JSON.parse(init.body), key = Object.keys(b).find((k) => k.startsWith('purchases/')).slice(10);
+    if (me.purchases[key]) return new Response('{"error":"Permission denied"}', { status: 401 });
+    me.purchases[key] = b['purchases/' + key]; me.credits += b.credits['.sv'].increment;
+    return new Response('{}');
+  }
   if (down) return new Response('oops', { status: 500 });
   if (u.endsWith('/transaction/initialize')) {
     const b = JSON.parse(init.body); tx[b.reference] = { ...b, status: 'abandoned' };
@@ -41,7 +60,7 @@ globalThis.fetch = async (u, init = {}) => {
   if (u.includes('/transaction?')) return ok(listed[new URL(u).searchParams.get('status')]);
   throw new Error('unexpected fetch ' + u);
 };
-const mkEnv = () => ({ PAYSTACK_SECRET_KEY: KEY, PAY_GUARD: ns(PayGuard), EVENTS: ns(Events), BREVO_API_KEY: 'k', BREVO_SENDER_EMAIL: 'hi@thetechhut.co' });
+const mkEnv = () => ({ PAYSTACK_SECRET_KEY: KEY, SALAMU_FIREBASE_KEY: FB, PAY_GUARD: ns(PayGuard), EVENTS: ns(Events), BREVO_API_KEY: 'k', BREVO_SENDER_EMAIL: 'hi@thetechhut.co' });
 const call = async (env, path, body, { origin = SITE, method = 'POST', ip = '1.1.1.1' } = {}) => {
   const r = await worker.fetch(new Request('https://api.test/salamu/' + path, { method, headers: { ...(origin && { Origin: origin }), 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
     ...(method === 'POST' && { body: JSON.stringify(body) }) }), env);
@@ -94,6 +113,44 @@ await t('an unfinished Salamu checkout never gets a Tech Hut reminder; a Tech Hu
   assert.deepEqual((await abandonedList(env, products, Date.now())).map((c) => c.email), ['cv@b.co']);
   await autoRemind(env, products, Date.now());
   assert.deepEqual(mails.map((m) => m.to[0].email), ['cv@b.co']);
+});
+const hook = (env, data) => {
+  const raw = JSON.stringify({ event: 'charge.success', data });
+  return worker.fetch(new Request('https://api.test/webhook', { method: 'POST', body: raw, headers: { 'x-paystack-signature': createHmac('sha512', KEY).update(raw).digest('hex') } }), env);
+};
+await t('credits are added once, whether the site or the webhook hears first, or both together', async () => {
+  const env = mkEnv(); users = {};
+  const { reference } = (await call(env, 'start', { credits: 5, email, uid: UID })).body;
+  assert.equal(tx[reference].metadata.uid, UID);
+  assert.equal((await call(env, 'check', { reference, uid: UID })).body.credited, undefined); assert.deepEqual(users, {});
+  tx[reference].status = 'success';
+  const all = await Promise.all([hook(env, tx[reference]), call(env, 'check', { reference }), call(env, 'check', { reference }), hook(env, tx[reference])]);
+  assert.deepEqual(all.map((r) => r.status || r.code), [200, 200, 200, 200]); assert.equal(all[1].body.credited, true); assert.equal(all[2].body.credited, true);
+  assert.equal(users[UID].credits, 5); assert.equal(users[UID].purchases[reference].amountKES, 400);
+  await call(env, 'check', { reference, uid: 'Z'.repeat(28) }); assert.equal(users['Z'.repeat(28)], undefined);   // the buyer named at the start wins
+});
+await t('a checkout opened before this change is credited to the account that asks', async () => {
+  const env = mkEnv(); users = {};
+  const { reference } = (await call(env, 'start', { credits: 1, email })).body; tx[reference].status = 'success';
+  assert.equal((await call(env, 'check', { reference })).body.credited, false);
+  assert.equal((await call(env, 'check', { reference, uid: '../../admins/x' })).body.credited, false); assert.deepEqual(users, {});
+  assert.equal((await call(env, 'check', { reference, uid: UID })).body.credited, true); assert.equal(users[UID].credits, 1);
+});
+await t('underpaid or forged payments add nothing', async () => {
+  const env = mkEnv(); users = {};
+  const { reference } = (await call(env, 'start', { credits: 50, email, uid: UID })).body, x = tx[reference]; x.status = 'success'; x.amount = 9900;
+  await hook(env, x); await call(env, 'check', { reference }); assert.deepEqual(users, {});
+  const r = await worker.fetch(new Request('https://api.test/webhook', { method: 'POST', body: JSON.stringify({ event: 'charge.success', data: { ...x, amount: 300000 } }), headers: { 'x-paystack-signature': 'no' } }), env);
+  assert.equal(r.status, 401); assert.deepEqual(users, {});
+});
+await t('database down: Paystack is asked to send it again; without a key nothing breaks', async () => {
+  const env = mkEnv(); users = {};
+  const { reference } = (await call(env, 'start', { credits: 1, email, uid: UID })).body; tx[reference].status = 'success';
+  dbDown = true; assert.equal((await hook(env, tx[reference])).status, 500); assert.equal((await call(env, 'check', { reference })).code, 502); assert.equal((await call(env, 'ready', {})).code, 502); dbDown = false;
+  assert.equal((await hook(env, tx[reference])).status, 200); assert.equal(users[UID].credits, 1); assert.equal((await call(env, 'ready', {})).body.ready, true);
+  const bare = { ...mkEnv(), SALAMU_FIREBASE_KEY: undefined };
+  assert.equal((await hook(bare, tx[reference])).status, 200); assert.equal((await call(bare, 'ready', {})).body.ready, false);
+  const r = (await call(bare, 'check', { reference })).body; assert.equal(r.status, 'paid'); assert.equal(r.credited, false);
 });
 await t('a paid Salamu card sends no Tech Hut receipt', async () => {
   mails = [];
