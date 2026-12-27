@@ -113,7 +113,7 @@ await t('two questions, then matches: five to start with, their own country firs
 });
 await t('level comes after, with a count on each choice, and nothing found shows the nearest roles, named as that', async () => {
   const env = server(), p = await open(env, browser(), '#foryou'); await p.answer(DATA, 'both');
-  assert.deepEqual(p.$$('[data-level]').map((x) => x.textContent), ['Any level 9', 'Internship or attachment 0', 'Graduate or entry level 0', 'Experienced or not stated 9']);
+  assert.deepEqual(p.$$('[data-level]').map((x) => x.textContent), ['Any level 9', 'Internship 0', 'Graduate or entry 0', 'Other roles 9']);
   await p.press('[data-level=intern]'); const s = p.text();
   assert.match(s, /No open Data & AI internships in Kenya or remote today/); assert.match(s, /Nearest: Data & AI internships in other places/); assert.match(s, /Nearest: internships in other fields, in Kenya or remote/);
   assert.deepEqual(p.titles(), ['Data Science Intern', 'Software Engineering Intern']);

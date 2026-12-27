@@ -874,7 +874,7 @@
   // Two questions, then the matches, then the account: it is asked for when there is something to keep.
   var ask = { cat: '', place: '', open: false, all: false, asked: false }, FEW = 5;
   var PLACES = { both: ['Home', 'Remote'], home: ['Home'], remote: ['Remote'] };
-  var LEVELS = [['', 'Any level'], ['intern', 'Internship or attachment'], ['graduate', 'Graduate or entry level'], ['experienced', 'Experienced or not stated']];
+  var LEVELS = [['', 'Any level'], ['intern', 'Internship'], ['graduate', 'Graduate or entry'], ['experienced', 'Other roles']];
   function step(name) { if (window.TTHJobStats && TTHJobStats.step) TTHJobStats.step(name); }
   function regionsFor(place) { return PLACES[place].map(function (r) { return r === 'Home' && !home() ? 'Rest of Africa' : r; }); }
   function placeOf(p) { var r = p.regions || []; return r.length > 1 ? 'both' : r[0] === 'Remote' ? 'remote' : 'home'; }
