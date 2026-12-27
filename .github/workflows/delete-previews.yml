@@ -1,0 +1,37 @@
+# Deletes a pull request's preview copy of the site when it closes, merged or not.
+# Previews are full copies, and enough of them fill Firebase Hosting's storage, which
+# stops the live site from updating too. See scripts/delete_previews.js.
+name: Delete previews of closed pull requests
+'on':
+  pull_request:
+    types: [closed]
+
+# Shared with the preview deploy, so one still running is stopped and cannot
+# put the copy back after it is deleted.
+concurrency:
+  group: 'preview-${{ github.event.pull_request.number }}'
+  cancel-in-progress: true
+
+jobs:
+  delete_previews:
+    if: '${{ github.event.pull_request.head.repo.full_name == github.repository }}'
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The site's own copy of the script, not the pull request's.
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.event.pull_request.base.ref }}'
+          sparse-checkout: scripts/delete_previews.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Delete the previews of closed pull requests
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_STUDY_PAL }}'
+          GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+        run: node scripts/delete_previews.js
