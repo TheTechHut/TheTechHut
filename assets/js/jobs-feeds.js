@@ -146,13 +146,13 @@
   // In this order: a "Data Product Manager" is product work, a "Cloud Security Engineer" is security.
   var FIELDS = [
     ['Cybersecurity', /cyber|info(rmation)? ?sec(urity)?\b|information systems? security|dev ?sec ?ops|pen(etration)?[- ]?test|\bgrc\b|\bsiem\b|(insider|cyber) threat|threat (intel|hunt|analy|detect)\w*|\bsoc\b|\biam\b|data (& ?|and )?(privacy|protection)|privacy engineer|\b(it|ict|network|cloud|product|app|application|data|platform|offensive)( (&|and))? security|security (software )?(engineer|analyst|architect|specialist|consultant|operations? (cent|engineer|analyst)|risk|research|compliance|technical|standards|& (sdwan|compliance))|s[ée]curit[ée] (cloud|l\d|des? (r[ée]seaux|syst|donn|l?.?info)|informati|si\b)|architecte s[ée]curit/i],
-    ['QA & Testing', /\bqa\b(?!\/qc)|\bsdet\b|quality assurance( (engineer|analyst|tester|automation|specialist|&|and)|$)|software quality|\b(tester|testing|test (engineer|analyst|automation|lead|manager)|(automation|technical|software) test\w*)\b/i],
+    ['QA & Testing', /\bqa\b(?!\/qc)|\bsdet\b|end-to-end test|quality assurance( (engineer|analyst|tester|automation|specialist|&|and)|$)|software quality|\b(tester|testing|test (engineer|analyst|automation|lead|manager)|(automation|technical|software) test\w*)\b/i],
     ['Product & Operations', /\bproduct (manager|owner|lead|management|operations|analyst|director|specialist)\b|\b(head|vp|svp|chief|director) (of )?product( officer)?\b(?! \w)|\bdigital products\b|\bpo\b|scrum master|agile (coach|delivery|lead)|delivery manager|\b(technical|software|digital|it|ict|data) (project|program(me)?) (manager|lead|coordinator)|(business|process|systems?|functional) analyst|business (and|&) systems? analysis/i],
     ['Data & AI', /\bdata\b(?! ?cent(er|re))|database|base de donn|donn[ée]es|\bdados\b|analytics|\b(ai|ia|ml|bi)\b|artificial intelligence|machine.?learning|mlops|\bllm|business intelligence|power ?bi|statistic|information management|\bgis\b|geospatial/i],
     ['Design', /\b(ux|ui)\b|user experience|\b(product|graphic|motion|visual|web|digital|communication|brand|interaction|service|game|3d) design|\bdesigner\b/i],
     ['Technical Support', /\b(technical|tech|it|ict|application|linux|cloud|desktop|product|user|systems?|software) support\b|support (engineer|technician|analyst)|help ?desk|service ?desk|customer success engineer/i],
     ['DevOps & Infrastructure', /devop'?s|finops|\binfra engineer|\bsre\b|site reliability|cloud|kubernetes|\b(platform|network|telecoms?|infrastructure|virtuali[sz]ation|containeri[sz]ation) (\w+ )?(engineer|administrator|architect|technician|specialist)|systems? admin|(it|technology|network|digital) infrastructure|r[ée]seaux|t[ée]l[ée]comunica|data ?cent(er|re)|\bdc (engineer|project|operations)|(atlassian|windows|linux|server) admin/i],
-    ['Software Engineering', /software (engineer|develop|dev\b|architect|project)|programmer|programador|desenvolvedor|\bdevelopers?\b|d[ée]veloppeu(r|se)|full.?stack|front.?end|back.?end|\b(android|ios|java|javascript|typescript|python|php|golang|react|node|ruby|rust|scala|kotlin|flutter|servicenow|embedded|rpa|api|firmware|mobile|web) (\w+ )?(engineer|specialist|lead)|\.net\b|\b(solutions?|systems?|enterprise|applications?|software|technical) architect|architect - system|\b(integration|forward deploy(ed)?|distributed systems|solutions) engineer|\bengineering manager|\btech(nical)? lead\b|\b(kernel|sdk|microservices|product|ubuntu|linux( \w+)?) engineer|ruby on rails|software maintenance|(vp|director|head)( of)?,? engineering\b|engineering director|algorithm|computer science|ing[ée]nieur logiciel/i]
+    ['Software Engineering', /software (engineer|develop|dev\b|architect|project)|programmer|programador|desenvolvedor|\bdevelopers?\b|d[ée]veloppeu(r|se)|full.?stack|front.?end|back.?end|\b(android|ios|java|javascript|typescript|python|php|golang|react|node|ruby|rust|scala|kotlin|flutter|servicenow|embedded|rpa|api|firmware|mobile|web) (\w+ )?(engineer|specialist|lead)|\.net\b|\b(solutions?|systems?|enterprise|applications?|software|technical) architect|architect - system|\b(integration|forward deploy(ed)?|distributed systems|solutions) engineer|\bengineering manager|\btech(nical)? lead\b|\b(kernel|sdk|microservices|product|ubuntu|linux( \w+)?) engineer|ruby on rails|software maintenance|(vp|director|head)( of)?,? engineering\b|engineering director|applications? development|algorithm|computer (science|systems)|ing[ée]nieur logiciel/i]
   ];
   function fieldIn(text) {
     for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i][1].test(text)) return FIELDS[i][0];
@@ -163,12 +163,13 @@
   function catFromTitle(title) {
     var t = String(title || '').replace(NOT_OURS, ' '), first = t.split(/[,(\[:|]| [-\u2013\u2014] ?/)[0];
     if (/\bdata (analyst|scientist|engineer)/i.test(first)) return 'Data & AI';      // "Marketing Data Analyst" too
+    if (/cyber/i.test(t)) return 'Cybersecurity';
     if (BUSINESS.test(first)) return OTHER;
     var field = fieldIn(first);
     if (field) return field;
     if (BUSINESS.test(t)) return OTHER;
     // IT and ICT officers and assistants. "IT" in capitals only: "it" is also an English word.
-    return fieldIn(t) || (/\b(IT|ICT|TIC|TI)\b|information (and|&) communications? technolog|information technology|informatique|inform[áa]tic/.test(t) || /information technology|informatique/i.test(t) ? 'Technical Support' : OTHER);
+    return fieldIn(t) || (/\b(IT|ICT|TIC|TI)\b/.test(t) || /information (and|&) communications? technolog|information technology|informatique|inform[áa]tic/i.test(t) ? 'Technical Support' : OTHER);
   }
 
   // A source's own field names stay only where the title names none of ours, so "Data Science &
