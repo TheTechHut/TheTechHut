@@ -509,7 +509,7 @@ def write_one(d, key, ukey, today, log=print, extra=(), rewrite=False):
         return rep
     msgs = [{'role': 'system', 'content': NEWS_STYLE if news else STYLE}, {'role': 'user', 'content': prompt(d, srcs, today)}]
     best, errors = None, []
-    for model in sa.pick_models(key):
+    for model in sa.rounds(sa.pick_models(key), lambda: best):
         convo = list(msgs)
         for attempt in (1, 2):
             try:
