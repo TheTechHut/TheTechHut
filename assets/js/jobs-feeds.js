@@ -134,15 +134,48 @@
   // the board is for people in Africa. africa: true also drops roles with no place.
   function abroad(j) { return j.region === 'Elsewhere' && !!j.location && !/^not stated$/i.test(j.location) && /[a-z]/i.test(j.location); }
 
-  function catFromTitle(t) {
-    if (/(devops|\bsre\b|infrastructure|platform|cloud|kubernetes)/i.test(t)) return 'DevOps & Infrastructure';
-    if (/(security|cyber|infosec)/i.test(t)) return 'Cybersecurity';
-    if (/(data|analyst|analytics|machine learning|\bml\b|\bai\b)/i.test(t)) return 'Data & AI';
-    if (/(design|\bux\b|\bui\b)/i.test(t)) return 'Design';
-    if (/(product manager|product owner)/i.test(t)) return 'Product & Operations';
-    if (/(\bqa\b|test)/i.test(t)) return 'QA & Testing';
-    if (/(support|help ?desk)/i.test(t)) return 'Technical Support';
-    return 'Software Engineering';
+  // Which field a role belongs to, from its title: one of match.js's CATS, or OTHER. "For you" and
+  // the job emails show roles by field, so a field is given only when the title names that work: a
+  // financial analyst is not Data & AI, and a civil engineer is not Software Engineering. OTHER
+  // roles stay on the board, under a filter of their own.
+  var OTHER = 'Other fields';
+  // Work outside every field, even when the title names a product or a team ("Sales Engineer, Identity Security").
+  var BUSINESS = /\b((pre-?)?sales|marketing|gtm|go-to-market|vice president|account (executive|manager|director|analyst)|(business|market|leadership|talent|people) development|learning (and|&) development|partnerships?|people partner|recruit\w*|talent acquisition|human resources|buyer|procurement|copywriter|legal|counsel|audit|entrepreneurship|customer engineer\w*|(analyst|developer) relations|ai (\w+ )?(train(er|ing)|evaluat\w+))\b/i;
+  // "Developer", "design" and "test" in trades that are not ours.
+  var NOT_OURS = /\b(business|market|trade|publisher|property|land|real estate|curriculum|content|hw|hardware) develop+er\w*|\b(furniture|interior|fashion|floral|proposal|survey|curriculum|instructional|learning|mechanical|automotive|aerospace|eco-?) ?-?design\w*|\bswift ?ui\b|\bcritical infrastructure\b|\bquality assurance (&|and) food safety\b|\blinguistic tester\b/gi;
+  // In this order: a "Data Product Manager" is product work, a "Cloud Security Engineer" is security.
+  var FIELDS = [
+    ['Cybersecurity', /cyber|info(rmation)? ?sec(urity)?\b|information systems? security|dev ?sec ?ops|pen(etration)?[- ]?test|\bgrc\b|\bsiem\b|(insider|cyber) threat|threat (intel|hunt|analy|detect)\w*|\bsoc\b|\biam\b|data (& ?|and )?(privacy|protection)|privacy engineer|\b(it|ict|network|cloud|product|app|application|data|platform|offensive)( (&|and))? security|security (software )?(engineer|analyst|architect|specialist|consultant|operations? (cent|engineer|analyst)|risk|research|compliance|technical|standards|& (sdwan|compliance))|s[ée]curit[ée] (cloud|l\d|des? (r[ée]seaux|syst|donn|l?.?info)|informati|si\b)|architecte s[ée]curit/i],
+    ['QA & Testing', /\bqa\b(?!\/qc)|\bsdet\b|quality assurance( (engineer|analyst|tester|automation|specialist|&|and)|$)|software quality|\b(tester|testing|test (engineer|analyst|automation|lead|manager)|(automation|technical|software) test\w*)\b/i],
+    ['Product & Operations', /\bproduct (manager|owner|lead|management|operations|analyst|director|specialist)\b|\b(head|vp|svp|chief|director) (of )?product( officer)?\b(?! \w)|\bdigital products\b|\bpo\b|scrum master|agile (coach|delivery|lead)|delivery manager|\b(technical|software|digital|it|ict|data) (project|program(me)?) (manager|lead|coordinator)|(business|process|systems?|functional) analyst|business (and|&) systems? analysis/i],
+    ['Data & AI', /\bdata\b(?! ?cent(er|re))|database|base de donn|donn[ée]es|\bdados\b|analytics|\b(ai|ia|ml|bi)\b|artificial intelligence|machine.?learning|mlops|\bllm|business intelligence|power ?bi|statistic|information management|\bgis\b|geospatial/i],
+    ['Design', /\b(ux|ui)\b|user experience|\b(product|graphic|motion|visual|web|digital|communication|brand|interaction|service|game|3d) design|\bdesigner\b/i],
+    ['Technical Support', /\b(technical|tech|it|ict|application|linux|cloud|desktop|product|user|systems?|software) support\b|support (engineer|technician|analyst)|help ?desk|service ?desk|customer success engineer/i],
+    ['DevOps & Infrastructure', /devop'?s|finops|\binfra engineer|\bsre\b|site reliability|cloud|kubernetes|\b(platform|network|telecoms?|infrastructure|virtuali[sz]ation|containeri[sz]ation) (\w+ )?(engineer|administrator|architect|technician|specialist)|systems? admin|(it|technology|network|digital) infrastructure|r[ée]seaux|t[ée]l[ée]comunica|data ?cent(er|re)|\bdc (engineer|project|operations)|(atlassian|windows|linux|server) admin/i],
+    ['Software Engineering', /software (engineer|develop|dev\b|architect|project)|programmer|programador|desenvolvedor|\bdevelopers?\b|d[ée]veloppeu(r|se)|full.?stack|front.?end|back.?end|\b(android|ios|java|javascript|typescript|python|php|golang|react|node|ruby|rust|scala|kotlin|flutter|servicenow|embedded|rpa|api|firmware|mobile|web) (\w+ )?(engineer|specialist|lead)|\.net\b|\b(solutions?|systems?|enterprise|applications?|software|technical) architect|architect - system|\b(integration|forward deploy(ed)?|distributed systems|solutions) engineer|\bengineering manager|\btech(nical)? lead\b|\b(kernel|sdk|microservices|product|ubuntu|linux( \w+)?) engineer|ruby on rails|software maintenance|(vp|director|head)( of)?,? engineering\b|engineering director|algorithm|computer science|ing[ée]nieur logiciel/i]
+  ];
+  function fieldIn(text) {
+    for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i][1].test(text)) return FIELDS[i][0];
+    return '';
+  }
+  // The first part of the title says what the work is, the rest often which team it is in ("Senior
+  // Software Engineer, Security Platform"), so the rest is read only when the first part is silent.
+  function catFromTitle(title) {
+    var t = String(title || '').replace(NOT_OURS, ' '), first = t.split(/[,(\[:|]| [-\u2013\u2014] ?/)[0];
+    if (/\bdata (analyst|scientist|engineer)/i.test(first)) return 'Data & AI';      // "Marketing Data Analyst" too
+    if (BUSINESS.test(first)) return OTHER;
+    var field = fieldIn(first);
+    if (field) return field;
+    if (BUSINESS.test(t)) return OTHER;
+    // IT and ICT officers and assistants. "IT" in capitals only: "it" is also an English word.
+    return fieldIn(t) || (/\b(IT|ICT|TIC|TI)\b|information (and|&) communications? technolog|information technology|informatique|inform[áa]tic/.test(t) || /information technology|informatique/i.test(t) ? 'Technical Support' : OTHER);
+  }
+
+  // A source's own field names stay only where the title names none of ours, so "Data Science &
+  // Analytics" is found under Data & AI like the rest.
+  function catsOf(title, given) {
+    var c = catFromTitle(title);
+    return c === OTHER && given && given.length ? given : [c];
   }
 
   // salary, deadline and workplace are set only from a field the source fills in
@@ -177,7 +210,7 @@
         logo: safeUrl(j.companyLogo),
         location: clean(j.jobGeo) || 'Anywhere',
         types: [].concat(j.jobType || []).map(plain).filter(Boolean),
-        cats: [].concat(j.jobIndustry || []).map(plain).filter(Boolean),
+        cats: catsOf(clean(j.jobTitle), [].concat(j.jobIndustry || []).map(plain).filter(Boolean)),
         level: clean(j.jobLevel),
         excerpt: clean(j.jobExcerpt, 190),
         url: safeUrl(j.url),
@@ -1572,7 +1605,7 @@
 
   return {
     COMPANIES: COMPANIES, load: load, clean: clean, esc: esc, ago: ago, safeUrl: safeUrl,
-    regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle,
+    regionOf: regionOf, stageOf: stageOf, stageLabel: stageLabel, catFromTitle: catFromTitle, catsOf: catsOf, OTHER: OTHER,
     isTechRole: isTechRole, isFieldTech: isFieldTech, _africanFacet: africanFacet, _share: share, workplaceOf: workplaceOf,
     feedStatus: function () { return STATUS; }, _fromSimplify: fromSimplify, _simplifyYears: simplifyYears, AGGREGATORS: ['We Work Remotely', 'Jobicy', 'Remote OK'], _fromWWR: fromWWR, _capWWR: capWWR,
     // for checking one employer's adapter by hand (also in a browser, on that site)

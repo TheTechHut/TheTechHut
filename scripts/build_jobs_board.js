@@ -297,6 +297,8 @@ async function main() {
     held.forEach(function (j) { heldFrom[j.source] = (heldFrom[j.source] || 0) + 1; });
     console.log('  held over from the last build (no answer this time): ' +
       Object.keys(heldFrom).map(function (n) { return n + ' ' + heldFrom[n]; }).join(', '));
+    // sorted again, so a change to the rules reaches roles carried over from the last board too
+    held.forEach(function (j) { j.cats = F.catsOf(j.title, /^jobicy-/.test(j.id) ? j.cats : null); });
     jobs = jobs.concat(held.map(slim));
   }
   if (jobs.length < MIN_ROLES) {
