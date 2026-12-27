@@ -77,6 +77,7 @@ export { BlogStats } from './blogstats.js';
 import { handleJobStats } from './jobstats.js';
 import { handleBlogStats } from './blogstats.js';
 import { handlePartner, partnerTeams } from './partner.js';
+import { handleSalamu } from './salamu.js';
 export { PayGuard } from './payguard.js';
 export { Market } from './market.js';
 export { Events } from './events.js';
@@ -459,6 +460,8 @@ export default {
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
 
+    // Salamu's card payments: another site, so it answers its own CORS checks. See salamu.js.
+    if (url.pathname.startsWith('/salamu/')) return await handleSalamu(req, env, url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (url.pathname === '/health') return json({ ok: true, products: Object.keys(PRODUCTS), checkoutGuard: !!env.PAY_GUARD, turnstile: !!env.TURNSTILE_SECRET, newsletter: newsletterConfigured(env), newsletterDaily: newsletterConfigured(env, 'daily'), newsletterJobs: newsletterConfigured(env, 'jobs'), market: !!(env.MARKET && env.MARKET_SECRET), events: !!(env.EVENTS && env.MARKET_SECRET) }, 200, origin);
 
