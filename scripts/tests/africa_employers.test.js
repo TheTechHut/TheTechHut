@@ -157,6 +157,11 @@ async function t(name, fn) {
     var j = await F._loadOne({ name: 'X', ats: 'lever', slug: 'x' });
     assert.strictEqual(j[0].location, 'Geneva · also Nairobi, Kenya');
   });
+  await t('a summary never starts with the address of a banner picture (M-KOPA)', async function () {
+    answer = function () { return { jobs: [{ id: '1', title: 'Senior Backend Engineer', location: 'Nairobi', jobUrl: 'https://jobs.ashbyhq.com/m-kopa/1', descriptionPlain: '[https://app.ashbyhq.com/api/images/user-content/1d98/B25.png] Join our expanding team.' }] }; };
+    assert.strictEqual((await F._loadOne(co('M-KOPA')))[0].excerpt, 'Join our expanding team.');
+    assert.ok(!F.isTechRole('Senior Associate, Bancassurance Business Developme'), 'a cut-off sales title');
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   if (fail) process.exit(1);
 })();

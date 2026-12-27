@@ -33,6 +33,7 @@
  *   /account/apply    { job }                      -> { applied }        a role they pressed Apply on
  *   /account/applied  { id, status }               -> { applied }        interview | offer | none | skip | '' | gone
  *   /account/emails   { emails: { follow?, news? } } -> the same as me   follow-ups, and tips and news (followups.js)
+ *   /account/letters  { set?, on?, role?, country? } -> { letters, already? }   our newsletters: which they get, or turn one on or off
  *   /account/arcade   { pid, sig? }                -> the same as me; moves this browser's play time in
  *   /account/export                                -> everything we hold on the account
  *   /account/close    { confirm: 'DELETE' }        -> { ok }
@@ -45,6 +46,7 @@ import { sign, unsign, meView, nameFromEmail, call, session, brevo, promptPath, 
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { cleanName, verifyGoogleToken, hmac, stubOf, googlePid } from './games.js';
 import { mailUp, PAUSED } from './mailstate.js';
+import { LETTERS, lettersFor, setLetter } from './newsletter.js';
 import { mailChoices, handleFollowPages, ANSWERS } from './followups.js';
 import M from '../../assets/js/match.js';
 import { african, countryOf, PLACES } from './place.js';
@@ -547,6 +549,18 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     const e = {}; for (const k of ['follow', 'news']) if (typeof (b.emails || {})[k] === 'boolean') e[k] = b.emails[k];
     await call(env, { op: 'acctEmails', uid: u.id, emails: e });
     return json(await everything(env, await call(env, { op: 'acct', uid: u.id })), 200, origin);
+  }
+
+  // The newsletters live in Brevo, so this asks Brevo. The address was proved at sign-in: no confirmation email.
+  if (route === 'letters') {
+    if (b.set === undefined) return json({ letters: await lettersFor(env, u.email) }, 200, origin);
+    if (!LETTERS.includes(b.set)) return json({ error: 'Unknown email.' }, 400, origin);
+    const lim = await guard(env, { op: 'hit', keys: [{ k: 'let:' + u.id, limit: 20, window: DAY }] });
+    if (lim && lim.ok === false) return json({ error: 'You have changed this a few times today. Try again tomorrow.' }, 429, origin);
+    const acct = await call(env, { op: 'acct', uid: u.id });
+    const r = await setLetter(env, { email: u.email, name: u.name === nameFromEmail(u.email) ? '' : String(u.name || '').split(' ')[0], role: b.role,
+      country: african(b.country) || acct.profile.country || countryOf(req), product: b.set, on: b.on !== false });
+    return json(r, r.error ? 502 : 200, origin);
   }
 
   if (route === 'arcade') {

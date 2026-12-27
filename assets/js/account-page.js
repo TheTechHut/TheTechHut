@@ -169,6 +169,10 @@
     mailSwitch('mFollow', function (on) { return A.emails({ follow: on }); }, function (on) { return on ? 'Follow-ups are on.' : 'Follow-ups are off. Tips and news are off too.'; });
     mailSwitch('mNews', function (on) { return A.emails({ news: on }); }, function (on) { return on ? 'Tips and news are on.' : 'Tips and news are off.'; });
     mailSwitch('mDaily', function (on) { return A.save({ profile: { alert: on } }); }, function (on, me) { $('jobForm').alert.checked = on; return !on ? 'The daily email is off.' : M.wants(me.profile) ? 'You will get new matches in the morning.' : 'On. Now choose your roles under Job choices, so we know what to send.'; });
+    // The two newsletters are kept with our email service, so their switches wait for its answer.
+    var LETTER = { mWeek: 'daily', mAll: 'jobs' };
+    Object.keys(LETTER).forEach(function (id) { mailSwitch(id, function (on) { return A.letter(LETTER[id], on); }, function (on) { return on ? 'Done. It comes to the address you sign in with.' : 'Off. You will not get it again.'; }); });
+    if (A.me()) A.letters().then(function (l) { if (l) Object.keys(LETTER).forEach(function (id) { $(id).checked = l[LETTER[id]]; $(id).disabled = false; }); else status('mailMsg', 'We could not check your newsletters just now. Open this page again in a minute.', true); }).catch(function () {});
     function out() { S.wipe(); A.signOut(); history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); }
     $('signOut').onclick = out; document.querySelector('[data-signout]').onclick = out;
     window.addEventListener('hashchange', function () { if (A.me() && !/signin=/.test(location.hash)) show(true); });

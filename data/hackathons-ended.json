@@ -1,7 +1,92 @@
 {
- "updated": "2026-12-26T10:10:11.155Z",
- "count": 114,
+ "updated": "2026-12-27T10:25:24.988Z",
+ "count": 119,
  "ended": [
+  {
+   "ended": "2026-12-27",
+   "page": "ai-for-humanity-32285",
+   "title": "AI for Humanity",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-05",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://ai-for-humanity.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-27",
+   "page": "biodiscovery-exploring-the-science-of-life-32334",
+   "title": "BioDiscovery: Exploring the Science of Life",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-05",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://biodiscovery.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Health"
+   ]
+  },
+  {
+   "ended": "2026-12-27",
+   "page": "civ-advent-mini-ctf-week-32435",
+   "title": "CiV Advent Mini-CTF Week ",
+   "host": "CiV",
+   "place": "Online",
+   "starts": "2026-12-20",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://civ-advent-mini-ctf-week.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity",
+    "Low/No Code"
+   ]
+  },
+  {
+   "ended": "2026-12-27",
+   "page": "genhacks-31787",
+   "title": "GenHacks",
+   "host": "Shail & Sharaf",
+   "place": "Online",
+   "starts": "2026-11-01",
+   "ends": "2026-12-26",
+   "deadline": "2026-12-26",
+   "url": "https://genhacks-open.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "IoT",
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2026-12-27",
+   "page": "global-fintech-innovation-challenge-2026-32284",
+   "title": "Global FinTech Innovation Challenge 2026",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-20",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://global-fintech-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Fintech",
+    "Machine Learning/AI"
+   ]
+  },
   {
    "ended": "2026-12-26",
    "page": "computational-science-challenge-32369",

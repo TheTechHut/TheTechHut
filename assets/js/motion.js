@@ -150,8 +150,8 @@
     bar.classList.add('hut-ready');
     // The member's account: header button, sign-in window (assets/js/account.js).
     if (!document.documentElement.hasAttribute('data-no-account')) {
-      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/css/account.css?v=5' }));
-      document.head.appendChild(Object.assign(document.createElement('script'), { src: '/assets/js/account.js?v=5' }));
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/css/account.css?v=6' }));
+      document.head.appendChild(Object.assign(document.createElement('script'), { src: '/assets/js/account.js?v=6' }));
     }
     desktop.addEventListener('change', layout);
     button.addEventListener('click', () => setOpen(menu.hidden));

@@ -5,7 +5,8 @@
  * M-PESA prompt was never confirmed. The dashboard lists the last WINDOW_DAYS of them,
  * one per person and product, and leaves out:
  *   - checkouts younger than WAIT_MIN minutes (they may still be paying),
- *   - anyone who paid for the same product afterwards.
+ *   - anyone who paid for the same product afterwards,
+ *   - Salamu's checkouts: a different site, whose buyers never asked to hear from the Tech Hut.
  * Reminders go out on their own: the Worker's cron (wrangler.toml [triggers]) calls
  * autoRemind every few hours, which emails each checkout that is between AUTO_MIN_HOURS and
  * AUTO_MAX_HOURS old. Each person gets at most one reminder per product, ever, recorded in
@@ -17,6 +18,8 @@
  *   /admin/abandoned  { session }                         -> { checkouts }   what the dashboard shows
  *   /admin/remind     { session, keys: [..], test: true } -> a sample to the signed-in admin only
  */
+import { SALAMU } from './salamu.js';
+
 const PAYSTACK = 'https://api.paystack.co';
 const BREVO = 'https://api.brevo.com/v3';
 const SITE = 'https://thetechhut.co';
@@ -68,6 +71,7 @@ export async function abandonedList(env, products, now) {
     const email = String((t.customer && t.customer.email) || '').toLowerCase();
     const at = Date.parse(t.created_at || t.createdAt) || 0;
     if (!email || now - at < WAIT_MIN * MIN) continue;
+    if (t.metadata && t.metadata.product === SALAMU) continue;
     const d = describe(t, products);
     const key = email + '|' + d.key;
     if ((paidAt[key] || 0) >= at) continue;                 // paid for it afterwards
