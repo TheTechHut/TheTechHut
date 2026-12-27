@@ -193,8 +193,9 @@ export class Market {
         if (await st.get('n:' + b.nonce)) return ok({ error: 'used' });
         await st.put('n:' + b.nonce, now + LINK_TTL);
         const u = await enter(st, { email: b.email, g: b.g, news: b.news }, now);
+        const k = await st.get('k:' + b.nonce); if (k) await st.delete('k:' + b.nonce);      // what they chose before asking (account.js)
         // Members who joined before welcome emails existed have no flag, so they never get one.
-        return ok({ user: meView(u), welcome: u.welcome === 'pending' });
+        return ok({ user: meView(u), welcome: u.welcome === 'pending', fresh: u.created === now, ...(k ? { keep: k.keep } : {}) });
       }
       case 'welcomed': {
         const u = await user(b.uid); if (!u) return ok({ ok: true });

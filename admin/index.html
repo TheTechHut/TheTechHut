@@ -287,6 +287,11 @@
             <div class="db-tw"><table class="db-t" id="jbHired"><thead><tr><th>When</th><th>Who</th><th>Job</th><th>Country</th><th>Track</th><th>Found here?</th><th>Starts</th><th></th></tr></thead><tbody></tbody></table></div>
         </div>
         </div>
+        <div class="box" data-tab="signups" data-name="Sign-up steps">
+            <h3>From two questions to an account <small class="dim">&ldquo;For you&rdquo; on the jobs board, people without an account; each step once per visitor per day</small></h3>
+            <div class="db-tw"><table class="db-t" id="jbSteps" style="min-width:0"><thead><tr><th>Step</th><th class="n">People</th><th class="n">Of those who saw the questions</th></tr></thead><tbody></tbody></table></div>
+            <p class="dim" id="jbStay"></p>
+        </div>
         <div class="box" data-tab="visitors" data-name="Where they come from">
         <div class="db-cols">
             <div><h3>Where visitors come from</h3><div class="db-tw"><table class="db-t" id="jbSrc" style="min-width:0"><thead><tr><th>Source</th><th class="n">Visits</th></tr></thead><tbody></tbody></table></div></div>
@@ -885,6 +890,10 @@
 
   /* ---------- jobs board ---------- */
   var FILTER_NAMES = { region: 'Region', level: 'Level', cat: 'Category', type: 'Job type', days: 'Posted within (days)', track: 'Track', where: 'Where' };
+  // [step, what it says, always shown and compared with the first]. Names in worker/src/jobstats.js.
+  var STEP_NAMES = [['question', 'Saw the two questions', 1], ['answered', 'Answered both', 1], ['matched', 'Saw at least one match', 1], ['nearest', 'Nothing fitted: saw the nearest roles', 1],
+    ['signin-save', 'Opened sign-in from Save'], ['signin-alert', 'Opened sign-in from \u201cEmail me when\u2026\u201d'], ['signin-keep', 'Opened sign-in to keep their matches'], ['signin-apply', 'Opened sign-in to track an application'], ['signin-other', 'Opened sign-in another way, on a jobs page'],
+    ['link', 'Asked for an emailed link'], ['joined', 'Opened an account', 1], ['back', 'Already had an account'], ['match-apply', 'Pressed Apply on a match, members included']];
   var LEVEL_NAMES = { intern: 'Internships & attachments', apprentice: 'Apprenticeships', graduate: 'Graduate & trainee', entry: 'Entry level', mid: 'Mid-level or not stated', senior: 'Senior & lead' };
   // Role pages send their slug; roles opened inside the board (no page of their own) send none.
   function roleCell(x) { return /^[a-z0-9-]{6,}$/.test(x.slug || '') ? link('/jobs/role/' + x.slug + '/', x.title, true) : x.title; }
@@ -931,6 +940,11 @@
       fill(id, rows.map(function (x) { var r = el('tr'); td(r, roleCell(x)); td(r, x.company, 'dim'); td(r, num(x.n), 'n'); return r; }), empty);
     }
     roles('jbApplied', J.topApplied, 'No apply clicks yet.');
+    var T = J.steps || {}, saw = T.question || 0;
+    fill('jbSteps', STEP_NAMES.filter(function (s) { return T[s[0]] || s[2]; }).map(function (s) {
+      var r = el('tr'), n = T[s[0]] || 0; td(r, s[1]); td(r, num(n), 'n'); td(r, s[2] && saw && s[0] !== 'question' ? Math.round(100 * n / saw) + '%' : '', 'n'); return r;
+    }), 'Nothing counted yet.');
+    var m = J.accounts; $('jbStay').textContent = m && !m.error ? 'New accounts in these ' + d + ' days, from anywhere on the site: ' + num(m.joined) + '. Saved or applied for a role on another day, within two weeks of joining: ' + num(m.returned) + '.' : '';
     roles('jbViewed', J.topViewed, 'No role page views yet.');
     fill('jbEmp', J.employers.map(function (x) { var r = el('tr'); td(r, x.company); td(r, num(x.n), 'n'); return r; }), 'No apply clicks yet.');
     fill('jbSrc', J.sources.map(function (x) { var r = el('tr'); td(r, x.source); td(r, num(x.n), 'n'); return r; }), 'No visits yet.');
@@ -942,7 +956,7 @@
     fill('jbF', frows, 'No filters used yet.');
     fill('jbCamp', J.campaigns.map(function (x) { var r = el('tr'); td(r, x.campaign); td(r, num(x.n), 'n'); return r; }), 'No tagged links used yet.');
   }
-  function loadJobs() { ['jbApplied', 'jbViewed', 'jbEmp', 'jbSrc', 'jbQ', 'jbF', 'jbCamp', 'jbHired'].forEach(first); return authed('jobs', { days: jb.days, board: jb.board }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); }); }
+  function loadJobs() { ['jbApplied', 'jbViewed', 'jbEmp', 'jbSrc', 'jbQ', 'jbF', 'jbCamp', 'jbHired', 'jbSteps'].forEach(first); return authed('jobs', { days: jb.days, board: jb.board }).then(drawJobs).catch(function (e) { errorBox('jobs', e.message); }); }
   function pick(box, attr, set) {
     $(box).addEventListener('click', function (e) {
       var b = e.target.closest('button[' + attr + ']'); if (!b) return;

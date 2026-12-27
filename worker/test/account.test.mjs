@@ -4,7 +4,7 @@
  * downloading and deleting everything.   npm test
  */
 import worker, { Market, GameStats } from '../src/index.js';
-import { safeNext, cleanProfile, runAlerts, runWelcomes, accountWelcome, arcadeId } from '../src/account.js';
+import { safeNext, safeView, cleanKeep, cleanProfile, runAlerts, runWelcomes, accountWelcome, arcadeId } from '../src/account.js';
 import { sign } from '../src/market.js';
 import { _resetJwksCache, hmac, googlePid } from '../src/games.js';
 import M from '../../assets/js/match.js';
@@ -36,13 +36,14 @@ async function google(claims) {
   const body = b64(JSON.stringify({ alg: 'RS256', kid: 'k1' })) + '.' + b64(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, exp: clock / 1000 + 600, email_verified: true, ...claims }));
   return body + '.' + b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', keys.privateKey, new TextEncoder().encode(body))));
 }
-let mails = [], jobsNew = null, brevoDown = false;
+let mails = [], jobsNew = null, board = null, brevoDown = false;
 globalThis.fetch = async (u, init = {}) => {
   u = String(u);
   if (u.startsWith('https://api.brevo.com')) { if (brevoDown) return new Response('{}', { status: 500 }); mails.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }
   if (u.startsWith('https://cloudflare-dns.com')) return Response.json({ Status: 0, Answer: [{ type: 15, data: '10 mx.' }] });
   if (u.includes('oauth2/v3/certs')) return Response.json({ keys: [jwk] });
   if (u.startsWith(SITE + '/data/jobs-new.json')) return jobsNew ? Response.json(jobsNew) : new Response('', { status: 404 });
+  if (u === SITE + '/data/jobs-board.json') return board ? Response.json(board) : new Response('', { status: 500 });
   throw new Error('unexpected fetch ' + u);
 };
 _resetJwksCache();
@@ -51,7 +52,7 @@ async function call(e, path, body, origin = SITE) {
   const r = await worker.fetch(new Request('https://api.test' + path, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.1.1.1' }, body: JSON.stringify(body) }), e);
   return { status: r.status, body: await r.json() };
 }
-const token = () => mails.filter((m) => /#signin=/.test(m.htmlContent)).pop().htmlContent.match(/#signin=([A-Za-z0-9._-]+)/)[1];
+const token = () => mails.filter((m) => /[#&]signin=/.test(m.htmlContent)).pop().htmlContent.match(/[#&]signin=([A-Za-z0-9._-]+)/)[1];
 async function byEmail(e, email, next) {
   const r = await call(e, '/account/login', { email, next }); assert.equal(r.status, 200, JSON.stringify(r.body));
   const s = await call(e, '/account/session', { t: token() }); assert.equal(s.status, 200, JSON.stringify(s.body)); return s.body;
@@ -117,6 +118,75 @@ await t('other sites, no session, forged and staff sessions get nothing', async 
   assert.equal((await call(e, '/account/me', { session: a.session.slice(0, -2) + 'zz' })).status, 401);
   assert.equal((await call(e, '/account/me', { session: await sign({ k: 'as', u: a.user.id, x: clock + 1e6 }, e.MARKET_SECRET) })).status, 401);
   assert.equal((await call({ ...e, EVENTS: ns(Market) }, '/admin/overview', { session: a.session })).status, 401, 'a member is not an admin');
+});
+
+console.log('what a guest chose, through the emailed link');
+const WANT = { cats: ['Data & AI'], regions: ['Home', 'Remote'], country: 'KE', level: '' };
+const BOARD = () => ({ jobs: [{ id: 'a1', title: 'Data Analyst', company: 'Safaricom', location: 'Nairobi', page: 'data-analyst-safaricom', url: 'https://x.co/a1' }, { id: 7, title: 'Data Engineer', company: 'Tala', url: 'https://x.co/7' }] });
+async function linked(e, email, more) {
+  mails = []; assert.equal((await call(e, '/account/login', { email, next: '/jobs/', ...more })).status, 200);
+  const mail = mails[0], s = await call(e, '/account/session', { t: token() }); assert.equal(s.status, 200, JSON.stringify(s.body));
+  return { mail, ...s.body, acct: (await call(e, '/account/me', { session: s.body.session })).body };
+}
+await t('a new member finds their choices, the email they asked for and the saved role, in any browser', async () => {
+  const e = env(); board = BOARD();
+  const r = await linked(e, 'new@example.com', { view: 'foryou', keep: { profile: WANT, alert: true, jobs: ['a1', '7'] } });
+  assert.ok(r.mail.htmlContent.includes(SITE + '/jobs/#foryou&signin=')); assert.ok(!r.mail.htmlContent.includes('Safaricom'));
+  assert.ok(r.mail.htmlContent.includes('turns on an email when a new Data &amp; AI role opens in Kenya') && r.mail.textContent.includes('Data & AI role opens in Kenya'));
+  assert.equal(r.fresh, true); assert.deepEqual(r.kept, { choices: true, alert: true, jobs: 2, title: 'Data Analyst' });
+  assert.deepEqual([r.acct.profile.cats, r.acct.profile.regions, r.acct.profile.country, r.acct.profile.alert], [['Data & AI'], ['Home', 'Remote'], 'KE', true]);
+  assert.deepEqual(r.acct.saved.map((x) => x.id), ['a1', '7']); assert.equal(r.acct.saved[0].page, 'data-analyst-safaricom');
+  assert.ok(![...e.MARKET.store.keys()].some((k) => k.startsWith('k:')), 'deleted once used');
+});
+await t('no email is turned on, or mentioned, unless they pressed that button', async () => {
+  const r = await linked(env(), 'quiet@example.com', { keep: { profile: WANT } });
+  assert.equal(r.acct.profile.alert, false); assert.ok(!r.mail.htmlContent.includes('turns on')); assert.deepEqual(r.kept, { choices: true });
+  assert.equal((await linked(env(), 'plain@example.com', {})).kept, undefined);
+});
+await t('choices an account already has are never replaced, and saved roles are added once', async () => {
+  const e = env(); board = BOARD();
+  const a = await byEmail(e, 'old@example.com'); await call(e, '/account/save', { session: a.session, profile: { cats: ['Design'], level: 'intern' } });
+  await call(e, '/account/job', { session: a.session, job: BOARD().jobs[0] }); clock += 1000;
+  const r = await linked(e, 'old@example.com', { keep: { profile: WANT, alert: true, jobs: ['a1', '7'] } });
+  assert.equal(r.fresh, false); assert.equal(r.kept.had, true); assert.equal(r.kept.noAlert, true);
+  assert.deepEqual(r.acct.profile.cats, ['Design']); assert.equal(r.acct.profile.level, 'intern'); assert.equal(r.acct.profile.alert, false);
+  assert.deepEqual(r.acct.saved.map((x) => x.id), ['7', 'a1']);
+});
+await t('someone typing another person\'s address cannot plant text or links: roles come from our own board', async () => {
+  const e = env(); board = BOARD();
+  assert.equal(cleanKeep({ profile: { cats: ['Buy pills'] }, jobs: [{ id: 'a1', title: 'Pay here', url: 'https://evil.co' }] }), null);
+  assert.deepEqual(cleanKeep({ profile: { ...WANT, skills: ['call 0700'], nick: 'x', alert: true }, alert: 'yes' }), { profile: WANT });
+  const r = await linked(e, 'v@example.com', { keep: { jobs: ['a1', 'https://evil.co', 'gone'] } });
+  assert.deepEqual(r.acct.saved.map((x) => x.id), ['a1']); assert.equal(r.kept.missed, 2);
+  board = null; assert.equal((await linked(env(), 'w@example.com', { keep: { jobs: ['a1'] } })).kept.missed, 1, 'the board is down: they still get in, and are told');
+});
+await t('a link nobody used leaves nothing behind', async () => {
+  const e = env(); mails = [];
+  await call(e, '/account/login', { email: 'n@example.com', keep: { profile: WANT } });
+  const kept = () => [...e.MARKET.store.keys()].filter((k) => k.startsWith('k:')).length; assert.equal(kept(), 1);
+  clock += 10 * 60000; await runWelcomes(e, clock); assert.equal(kept(), 1, 'still good for 20 minutes');
+  clock += 11 * 60000; await runWelcomes(e, clock); assert.equal(kept(), 0);
+});
+await t('only a plain section name can follow the page, and only on the page that was asked for', async () => {
+  for (const bad of ['signin', 'a b', 'x&signin=1', '<b>', 'A', '', null]) assert.equal(safeView(bad), '');
+  assert.equal(safeView('foryou'), 'foryou');
+  mails = []; await call(env(), '/account/login', { email: 'n@example.com', next: 'https://evil.com', view: 'foryou' });
+  assert.ok(mails[0].htmlContent.includes(SITE + '/account/#signin='));
+});
+await t('Google says whether the account is new, and a link sent to confirm the address carries the choices', async () => {
+  const e = env(); board = BOARD(); const cred = await google({ sub: '5', email: 'g@gmail.com' });
+  assert.equal((await call(e, '/account/google', { credential: cred })).body.fresh, true); clock += 1000;
+  assert.equal((await call(e, '/account/google', { credential: cred })).body.fresh, false);
+  mails = []; assert.equal((await call(e, '/account/google', { credential: await google({ sub: '6', email: 'g@acme.co.ke' }), next: '/jobs/', view: 'foryou', keep: { profile: WANT } })).body.check, true);
+  assert.ok(mails[0].htmlContent.includes('/jobs/#foryou&signin=')); assert.equal((await call(e, '/account/session', { t: token() })).body.kept.choices, true);
+});
+await t('the dashboard gets totals only: who joined, and who saved or applied again on another day', async () => {
+  const e = env(); board = BOARD(); const from = clock - 1;
+  const a = await linked(e, 'one@example.com', { keep: { jobs: ['a1'] } }), b = await byEmail(e, 'two@example.com');
+  const stats = async () => (await e.MARKET.get().fetch('https://m/', { method: 'POST', body: JSON.stringify({ op: 'joinStats', from }) })).json();
+  assert.deepEqual(await stats(), { joined: 2, returned: 0 }, 'the role that came with them is not a return');
+  clock += 2 * 864e5; await call(e, '/account/job', { session: b.session, job: BOARD().jobs[1] }); assert.deepEqual(await stats(), { joined: 2, returned: 1 });
+  clock += 20 * 864e5; await call(e, '/account/job', { session: a.session, job: BOARD().jobs[1] }); assert.deepEqual(await stats(), { joined: 2, returned: 1 }, 'past two weeks');
 });
 
 console.log('profile and jobs');

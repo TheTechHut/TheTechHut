@@ -190,7 +190,7 @@ function page(j, slug, body, hasCard) {
     '  <p style="font-size:14px">Not the right fit? See all <a href="/jobs/">tech jobs in Kenya, across Africa and remote</a>, or the <a href="/remote/">remote jobs you can do from Kenya</a>. ' +
     'Before you apply, check your CV against the <a href="/cv-pack/">free CV Pack</a>.</p>\n' +
     '</div></main>\n' +
-    '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261227" data-page="role" data-role="' + esc(slug) + '" data-co="' + esc(j.company) + '" data-title="' + esc(j.title) + '" defer></script>\n' +
     '</body>\n</html>\n';
 }
 
@@ -227,7 +227,7 @@ function gonePage(g, open) {
     '  <p><a class="btn" href="/jobs/">See all open tech jobs</a></p>\n' +
     '  <p style="font-size:14px">Get new roles by email every morning with the <a href="/jobs/daily/">daily job alert</a>, or follow our <a href="https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H" rel="noopener">WhatsApp channel</a>.</p>\n' +
     '</div></main>\n' +
-    '<script src="/assets/js/jobs-stats.js?v=20261211" data-page="hub" defer></script>\n' +
+    '<script src="/assets/js/jobs-stats.js?v=20261227" data-page="hub" defer></script>\n' +
     '</body>\n</html>\n';
 }
 
@@ -276,7 +276,7 @@ function hub(rows, updated) {
     '  <p class="lede">' + esc(desc) + (day ? ' Last updated ' + esc(day) + '.' : '') + '</p>\n' +
     '  <p class="hub-jump">' + jump + '</p>\n' + sections + '\n' +
     '  <p style="font-size:14px">Each role links to the employer’s own posting to apply. The Tech Hut does not take applications, and no employer pays to be listed. Get new roles by email every morning with the <a href="/jobs/daily/">daily job alert</a>.</p>\n' +
-    '</div></main>\n<script src="/assets/js/jobs-stats.js?v=20261211" data-page="hub" defer></script>\n</body>\n</html>\n';
+    '</div></main>\n<script src="/assets/js/jobs-stats.js?v=20261227" data-page="hub" defer></script>\n</body>\n</html>\n';
 }
 
 async function main() {

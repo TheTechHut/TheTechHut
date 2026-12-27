@@ -30,7 +30,7 @@
  * Site freshness (data files, GitHub Actions, scheduled articles) is read by
  * the page itself from public URLs and needs nothing here.
  */
-import { sign, unsign, brevo, nameFromEmail, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
+import { sign, unsign, call, brevo, nameFromEmail, adminMarket, adminPromptAction, resendPurchaseEmail, sendAnnouncement, announcementStatus, COMMISSION_PERCENT } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
@@ -271,6 +271,7 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (route === 'jobs') {
     const board = ['gmc', 'hk'].includes(b.board) ? b.board : 'tth';
     const r = await settled(() => jobStatsSummary(env, now, Number(b.days) || 30, board, board === 'hk'));
+    if (board === 'tth' && !r.error && env.MARKET) r.accounts = await settled(() => call(env, { op: 'joinStats', from: Date.parse(r.since + 'T00:00:00+03:00') }));
     return json(r, 200, origin);
   }
   if (route === 'blog') {

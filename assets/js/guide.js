@@ -52,7 +52,7 @@
   // the WhatsApp card. jobs: problem, agitate, solve. read: before, after, bridge. any: attention, interest, desire, action.
   var JOIN_GAPS = [0, 10], APART = 2;
   var JOIN = {
-    jobs: { t: 'Still searching from scratch every time?', d: 'Same filters, same roles, and the one that fits can close while you look. Tell us what you want once, and your matches will be waiting.', b: 'Show me my matches', next: '/account/#jobs' },
+    jobs: { t: 'Still searching from scratch every time?', d: 'Same filters, same roles, and the one that fits can close while you look. Answer two questions and see the ones that fit, no account needed.', b: 'Show me my matches', next: '/jobs/#foryou' },
     read: { t: 'You read about tech. Now let it find you.', d: 'Today you hunt for the next role between articles. Imagine opening the Hut to the ones that fit you. A free account gets you there in about a minute.', b: 'Set up my account', next: '/account/#jobs' },
     any: { t: 'New: make the Hut yours.', d: 'You can now sign in. See jobs that fit you, keep the ones you like, and hold your place on the arcade leaderboard. It’s free, and there’s no password.', b: 'Create my account', next: '/account/' }
   };
@@ -313,12 +313,13 @@
   }
 
   function join(looking) {
-    var j = read('localStorage', 'tthJoin'), x = JOIN[/^\/jobs\//.test(path) ? 'jobs' : /^\/blog\//.test(path) ? 'read' : 'any'];
+    var j = read('localStorage', 'tthJoin'), x = JOIN[/^\/jobs\//.test(path) ? 'jobs' : /^\/blog\//.test(path) ? 'read' : 'any'], matches = x.next === '/jobs/#foryou';
     if (!looking) { j.n = (j.n || 0) + 1; j.at = Date.now(); if (j.n >= JOIN_GAPS.length) j.off = 1; save('localStorage', 'tthJoin', j); visit.c = 1; save('sessionStorage', 'tthVisit', visit); }
     var c = put('gd-wa gd-join', 'Create an account', '<div class="gd-pic"><img src="/assets/img/favicon-192.png" alt="" width="54" height="54"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.7-4 3.500-6 7.500-6s6.800 2 7.500 6"/></svg></i></div>' +
-      '<p class="gd-t">' + x.t + '</p><div class="gd-in"><p class="gd-d">' + x.d + '</p><div class="gd-acts"><a class="gd-yes" href="/account/">' + x.b + '</a><button type="button" class="gd-no">Not now</button></div><p class="gd-f">Google or email. Delete it any time.</p></div><button type="button" class="gd-x" aria-label="Not now">&times;</button>', 30);
+      '<p class="gd-t">' + x.t + '</p><div class="gd-in"><p class="gd-d">' + x.d + '</p><div class="gd-acts"><a class="gd-yes" href="' + (matches ? x.next : '/account/') + '">' + x.b + '</a><button type="button" class="gd-no">Not now</button></div><p class="gd-f">' + (matches ? 'Join later if you want to keep them.' : 'Google or email. Delete it any time.') + '</p></div><button type="button" class="gd-x" aria-label="Not now">&times;</button>', 30);
     c.querySelector('.gd-x').addEventListener('click', c.shut); c.querySelector('.gd-no').addEventListener('click', c.shut);
     c.querySelector('.gd-yes').addEventListener('click', function (e) {
+      if (matches) { c.shut(); return; }                 // the jobs board shows matches before it asks for an account
       if (!window.TTHAccount || e.metaKey || e.ctrlKey) return;
       e.preventDefault(); c.shut(); window.TTHAccount.open({ why: x.next === '/account/' ? '' : 'Pick the roles you want once, and see only the ones that fit.', next: x.next });
     });
