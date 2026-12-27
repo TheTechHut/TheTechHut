@@ -7,6 +7,8 @@
  *     { t: 'view',   p: 'board'|'role'|'hub', r?: { s: slug, c: company, n: title }, src?: { s, m, c } , ref?: host }
  *     { t: 'apply',  r: { s: slug or id, c: company, n: title } }
  *     { t: 'search', q?: words, f?: { region, level, cat, type, days } }
+ *     { t: 'step',   s: one of STEPS }      the way from the two questions in "For you" to an account;
+ *                                           each step counts once per visitor per day
  *
  * Rough unique visitors are counted the way privacy-first analytics do it: a
  * hash of the IP address and browser string with a random salt that changes
@@ -74,6 +76,8 @@ export function bump(map, key, cap, by = 1) {
 }
 const emptyDay = () => ({ v: { board: 0, role: 0, hub: 0 }, u: 0, n: 0, a: {}, ac: {}, r: {}, q: {}, f: {}, s: {}, m: {}, c: {} });
 
+// From the two questions on the board ("For you") to an account. signin-*: which button opened the sign-in window.
+export const STEPS = ['question', 'answered', 'matched', 'nearest', 'signin-save', 'signin-alert', 'signin-keep', 'signin-apply', 'signin-other', 'link', 'joined', 'back', 'match-apply'];
 const FILTERS = { region: 16, level: 16, cat: 40, type: 40, days: 3, track: 16, where: 30, theme: 60, prize: 3 };
 export const BOARDS = { tth: 'jobs', gmc: 'gomycode', hk: 'hackathons' };
 const boardName = (b) => BOARDS[b] || 'jobs';
@@ -141,6 +145,10 @@ export class JobStats {
         const v = word(String(f[k] == null ? '' : f[k]), FILTERS[k]);
         if (v && v !== '0') bump(rec.f, k + ':' + v, CAP.f);
       }
+    } else if (b.t === 'step') {
+      if (!STEPS.includes(b.s)) return { ok: false };
+      const k = vh + ':' + b.s;                               // goes with the other visitor hashes the next day
+      if (!this.seen[k]) { this.seen[k] = 1; rec.j = rec.j || {}; bump(rec.j, b.s, STEPS.length); }
     } else return { ok: false };
 
     // Write through every hit: a few hundred small writes a day.
@@ -210,6 +218,7 @@ export class JobStats {
       filters,
       sources: top(sum('s'), 15).map(([source, n]) => ({ source, n })),
       campaigns: top(sum('c'), 10).map(([campaign, n]) => ({ campaign, n })),
+      steps: sum('j'),
     };
   }
 

@@ -9,6 +9,8 @@
  *           data-role="<slug>" data-co="<company>" data-title="<title>" defer></script>
  *   Apply links: <a data-apply data-role=".." data-co=".." data-title="..">
  *   From page code: TTHJobStats.search(words, { region, level, cat, type, days })
+ *   TTHJobStats.step(name)  one step from the two questions in "For you" to an account (STEPS in worker/src/jobstats.js).
+ *   A role opened from someone's matches has #match in its address, so Apply there also counts as 'match-apply'.
  *   A partner's board adds data-board="gmc" (GOMYCODE): its numbers are kept apart
  *   from ours, and TTHJobStats.hired(form) sends its "I got the job" form.
  */
@@ -39,6 +41,10 @@
   }
   function apply(r) { send({ t: 'apply', r: r }); }
 
+  var sent = {}, matched = {};
+  function step(name) { if (!sent[name]) { sent[name] = 1; send({ t: 'step', s: name }); } }
+  function match(id) { matched[id] = 1; }      // a match read on the board itself, without a page of its own
+
   // Searches are sent once typing stops, and only when something changed.
   var timer = null, last = '';
   function search(q, f) {
@@ -58,7 +64,9 @@
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-apply]');
-    if (a) apply(role(a.dataset));
+    if (!a) return;
+    apply(role(a.dataset));
+    if (location.hash === '#match' || matched[a.dataset.id]) step('match-apply');
   }, true);
 
   // The "I got the job" form is sent whatever the privacy settings: the person chose to send it.
@@ -69,6 +77,6 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._ok = r.ok; return j; }); });
   }
 
-  window.TTHJobStats = { view: view, apply: apply, search: search, hired: hired };
+  window.TTHJobStats = { view: view, apply: apply, search: search, step: step, match: match, hired: hired };
   if (me && me.dataset.page) view(me.dataset.page, me.dataset.page === 'role' ? role(me.dataset) : undefined);
 })();

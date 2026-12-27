@@ -55,7 +55,8 @@
     if (!filled) {                       // once: never overwrite what someone is typing
       filled = true;
       var p = me.profile, f = $('jobForm');
-      tick(f, 'cats', p.cats); tick(f, 'regions', p.regions); tick(f, 'level', [p.level]); f.skills.value = p.skills.join(', '); f.alert.checked = p.alert;
+      tick(f, 'cats', p.cats); tick(f, 'regions', p.regions); tick(f, 'level', [p.level === 'entry' ? 'graduate' : p.level]);      // the two find the same roles (match.js)
+      f.skills.value = p.skills.join(', '); f.alert.checked = p.alert;
       window.TTHPlaces.show(); f.country.value = p.country || window.TTHPlaces.here(); f.country.onchange = nameHome; nameHome();
       if (!M.wants(p)) tick(f, 'regions', f.country.value ? ['Home', 'Remote'] : ['Remote']);      // a start, saved only when they press the button
       tick($('gameForm'), 'likes', p.likes); $('nick').value = p.nick; $('name').value = me.user.name;

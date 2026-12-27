@@ -1,7 +1,9 @@
 /* One Tech Hut account, in the browser. Loaded on every page with the site header (motion.js).
  *
  *   TTHAccount.me()            { user, profile, saved } or null. Drawn from this browser first, then refreshed.
- *   TTHAccount.open({ why, next })   the sign-in window: Google, or a link by email
+ *   TTHAccount.open({ why, next, title, from, alert })   the sign-in window: Google, or a link by email. from: the button, for the counts
+ *   TTHAccount.guest()  .choose(profile)  .keepJob(job, on)    what someone picks and saves before they sign in. Kept in this
+ *                              browser for 30 days, and moved into the account when they do
  *   TTHAccount.save({ profile, name })  .job(job, on)  .isSaved(id)  .applied(id, status)  .emails({ follow, news })  .bringArcade()  .signOut()
  *   <a data-apply data-id data-title data-co data-loc data-page>   a job's Apply link: remembered for members (not hackathons, which have no data-id)
  *   document 'tth:account'     fires whenever the member or their choices change
@@ -31,6 +33,7 @@
       });
     }, function () { throw new Error('Could not reach the server. Check your connection.'); });
   }
+  function step(name) { try { window.TTHJobStats.step(name); } catch (e) {} }      // counted on the jobs pages only (jobs-stats.js)
   function authed(path, body) { body = body || {}; body.session = get(KEY); return post(path, body); }
   function tell() { drawNav(); document.dispatchEvent(new CustomEvent('tth:account', { detail: me })); }
   function keep(j) {
@@ -48,6 +51,33 @@
     tell();
   }
   function refresh() { return get(KEY) ? authed('me').then(keep) : Promise.resolve(null); }
+
+  /* ---------- before they sign in: the roles they want and the ones they saved ---------- */
+  var GUEST = 'tthGuest', GUEST_FOR = 30 * 864e5, MAX_JOBS = 20;
+  function chose(p) { return !!(p && ((p.cats || []).length || (p.skills || []).length || (p.regions || []).length || p.level)); }
+  function guest() { var g = parse(get(GUEST)); return g && Date.now() - g.t < GUEST_FOR ? g : { jobs: [] }; }
+  function setGuest(g) { g.t = Date.now(); set(GUEST, chose(g.profile) || g.jobs.length ? JSON.stringify(g) : null); }
+  function has(list, id) { return (list || []).some(function (x) { return x.id === String(id); }); }
+  // Sent with a request for an emailed link, which often opens in another browser. Roles go as ids only.
+  function bundle() {
+    var g = guest(), o = {};
+    if (chose(g.profile)) { o.profile = g.profile; if (opts.alert) o.alert = true; }
+    if (g.jobs.length) o.jobs = g.jobs.map(function (j) { return j.id; });
+    return o.profile || o.jobs ? o : undefined;
+  }
+  // Signed in, in the browser they started in: move it all into the account. Never over choices the account already has.
+  function settle() {
+    var g = guest(), did = {}; if (!me || !(chose(g.profile) || g.jobs.length)) return Promise.resolve(did);
+    var p = Promise.resolve(), had = me.profile;
+    if (chose(g.profile) && !chose(had)) p = authed('save', { profile: { cats: g.profile.cats, regions: g.profile.regions, country: g.profile.country, level: g.profile.level || '' } }).then(function (j) { keep(j); did.choices = true; });
+    else if (chose(g.profile) && had.cats.join() + had.regions.join() !== g.profile.cats.join() + g.profile.regions.join()) { did.had = true; did.noAlert = !!g.alert && !had.alert; }
+    if (g.alert && chose(g.profile)) p = p.then(function () { if (did.had || me.profile.alert) return; return authed('save', { profile: { alert: true } }).then(function (j) { keep(j); did.alert = true; }); });
+    g.jobs.slice().reverse().forEach(function (job) {
+      p = p.then(function () { if (has(me.saved, job.id)) return; return authed('job', { job: job, on: true }).then(function (j) { me.saved = j.saved; keep(me); did.jobs = (did.jobs || 0) + 1; did.title = job.title; },
+        function (x) { if (!/^Could not save/.test(x.message)) throw x; }); });
+    });
+    return p.then(function () { set(GUEST, null); return did; });
+  }
 
   /* ---------- the button in the header ---------- */
   function initial() { return ((me && me.user && me.user.name) || 'M').charAt(0).toUpperCase(); }
@@ -95,19 +125,24 @@
     var f = dlg.querySelector('form'), b = f.querySelector('button');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var email = f.email.value.trim();
+      var email = f.email.value.trim(), to = dest(), g = guest();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Enter your email address.'); f.email.focus(); return; }
       b.disabled = true; b.textContent = 'Sending…'; say('');
-      post('login', { email: email, website: f.website.value, news: dlg.querySelector('#accNews').checked, next: opts.next || here() })
-        .then(function () { b.textContent = 'Link sent'; say('Check your inbox. We sent a link to ' + email + '. It works once, for 20 minutes. Check spam if you do not see it.', true); })
+      if (chose(g.profile)) { g.alert = !!opts.alert; setGuest(g); }
+      post('login', { email: email, website: f.website.value, news: dlg.querySelector('#accNews').checked, next: to.next, view: to.view, keep: bundle() })
+        .then(function () { step('link'); b.textContent = 'Link sent'; say('Check your inbox. We sent a link to ' + email + '. It works once, for 20 minutes. Check spam if you do not see it.', true); })
         .catch(function (x) { b.disabled = false; b.textContent = 'Email me a sign-in link'; say(x.message); if (x.emailDown && window.google) { say(''); emailOff(true); } });
     });
   }
   function say(t, ok) { var m = dlg.querySelector('.acc-msg'); m.textContent = t; m.className = 'acc-msg' + (t ? (ok ? ' ok' : ' bad') : ''); }
   function here() { return location.pathname + (location.pathname === '/games/play/' ? location.search : ''); }
+  // Where to go afterwards: a page, and the part of it to open (`view`), which an emailed link carries apart from the page.
+  function dest() { var n = (opts.next || here()).split('#'); return { next: n[0], view: n[1] || '' }; }
   function open(o) {
     opts = o || {};
     if (!dlg) build();
+    if (!get(KEY)) step('signin-' + (/^(save|alert|keep|apply)$/.test(opts.from || '') ? opts.from : 'other'));
+    dlg.querySelector('#accTitle').textContent = opts.title || 'Sign in or join'; dlg.querySelector('.acc-get').hidden = !!opts.title;
     var b = dlg.querySelector('form button'); b.disabled = false; b.textContent = 'Email me a sign-in link';
     dlg.querySelector('.acc-why').textContent = opts.why || WHY; say('');
     if (!dlg.open) dlg.showModal();
@@ -133,9 +168,10 @@
       if (!window.google || !window.google.accounts) return;
       window.google.accounts.id.initialize({ client_id: GOOGLE, callback: function (r) {
         say('Signing you in…', true);
-        post('google', { credential: r.credential, news: dlg.querySelector('#accNews').checked, next: opts.next || here() }).then(function (j) {
+        var to = dest(), g = guest(); if (chose(g.profile)) { g.alert = !!opts.alert; setGuest(g); }
+        post('google', { credential: r.credential, news: dlg.querySelector('#accNews').checked, next: to.next, view: to.view, keep: bundle() }).then(function (j) {
           if (j.check) { say('One quick check: we sent a link to ' + j.email + '. Open it to finish. After that, Google signs you in straight away.', true); return; }
-          set(KEY, j.session); arrive();
+          set(KEY, j.session); arrive(j);
         }).catch(function (x) { say(x.message); });
       } });
       box.innerHTML = '';
@@ -150,7 +186,14 @@
     document.head.appendChild(s);
   }
   // Signed in: every part of the page starts again knowing who this is.
-  function arrive() { set(COPY, null); try { sessionStorage.setItem('tthHello', '1'); } catch (e) {} if (opts.next && opts.next !== here()) location.href = opts.next; else location.reload(); }
+  function arrive(j) {
+    set(COPY, null); try { sessionStorage.setItem('tthHello', JSON.stringify(j.kept || {})); } catch (e) {}
+    if (typeof j.fresh === 'boolean') step(j.fresh ? 'joined' : 'back');
+    var to = dest();
+    if (to.next !== here()) { location.href = opts.next; return; }
+    if (to.view) history.replaceState(null, '', location.pathname + location.search + '#' + to.view);      // a new #part alone would not load the page again
+    location.reload();
+  }
 
   /* ---------- coming back from the email ---------- */
   function note(text, bad, label, press) {
@@ -162,8 +205,9 @@
   function link() {
     var m = /[#&]signin=([A-Za-z0-9._-]+)/.exec(location.hash || '');
     if (!m) return false;
-    history.replaceState(null, '', location.pathname + location.search);      // never leave the link in the address bar
-    post('session', { t: m[1] }).then(function (j) { set(KEY, j.session); opts = {}; arrive(); }).catch(function (x) { note(x.message, true); refresh().catch(function () {}); });
+    var view = /^#([a-z]+)&/.exec(location.hash);
+    history.replaceState(null, '', location.pathname + location.search + (view ? '#' + view[1] : ''));      // never leave the link in the address bar
+    post('session', { t: m[1] }).then(function (j) { set(KEY, j.session); opts = {}; arrive(j); }).catch(function (x) { note(x.message, true); refresh().catch(function () {}); });
     return true;
   }
   window.addEventListener('hashchange', link);
@@ -178,7 +222,7 @@
     if (get(KEY)) { applied(job).then(function () { if (once('tthApplyNote')) note('Added to your applications. We will ask how it went in two weeks.'); }).catch(function () {}); return; }
     set(LATER, JSON.stringify({ t: Date.now(), job: job }));
     if (!document.querySelector('.gd-card') && once('tthApplyNote')) note('Applying? Keep track of it, and we will check in after two weeks.', false, 'Keep it', function () {
-      open({ why: 'We keep this application on your list and ask how it went in two weeks. The employer never sees it.', next: here() });
+      open({ from: 'apply', why: 'We keep this application on your list and ask how it went in two weeks. The employer never sees it.', next: here() });
     });
   });
   function catchUp() {                             // signed in after pressing Apply as a guest
@@ -187,7 +231,7 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-join]'); if (!a || get(KEY) || e.metaKey || e.ctrlKey) return;
-    e.preventDefault(); open({ why: a.getAttribute('data-join') || '', next: a.getAttribute('data-next') || '' });
+    e.preventDefault(); open({ from: 'other', why: a.getAttribute('data-join') || '', next: a.getAttribute('data-next') || '' });
   });
 
   window.TTHAccount = {
@@ -198,7 +242,14 @@
     job: function (job, on) { return authed('job', { job: job, on: on !== false }).then(function (j) { if (me) { me.saved = j.saved; keep(me); } return j.saved; }); },
     applied: function (id, status) { return authed('applied', { id: id, status: status }).then(function (j) { if (me) { me.applied = j.applied; keep(me); } return j.applied; }); },
     emails: function (x) { return authed('emails', { emails: x }).then(keep); },
-    isSaved: function (id) { return !!(me && (me.saved || []).some(function (x) { return x.id === String(id); })); },
+    isSaved: function (id) { return get(KEY) ? !!(me && has(me.saved, id)) : has(guest().jobs, id); },
+    guest: guest,
+    choose: function (p) { var g = guest(); g.profile = p; if (!p) delete g.alert; setGuest(g); },
+    keepJob: function (job, on) {
+      var g = guest(); g.jobs = g.jobs.filter(function (x) { return x.id !== String(job.id); });
+      if (on !== false) g.jobs = [job].concat(g.jobs).slice(0, MAX_JOBS);
+      setGuest(g);
+    },
     // Play time recorded in this browser before they had an account.
     oldArcade: function () { var p = parse(get(ARCADE)); return p && p.pid && p.kind !== 'account' ? p : null; },
     bringArcade: function () {
@@ -215,9 +266,18 @@
     tell();
     if (link()) return;
     catchUp();
-    var hello = false; try { hello = !!sessionStorage.getItem('tthHello'); sessionStorage.removeItem('tthHello'); } catch (e) {}
-    if (get(KEY) && (hello || !me || !copy || Date.now() - copy.t > FRESH || location.pathname === '/account/'))
-      refresh().then(function (x) { if (hello && x) note('Signed in as ' + x.user.name + '.'); }).catch(function () {});
+    if (get(GUEST) && !guest().t) set(GUEST, null);      // more than 30 days old
+    var hello = null; try { hello = parse(sessionStorage.getItem('tthHello')); sessionStorage.removeItem('tthHello'); } catch (e) {}
+    if (get(KEY) && (hello || !me || !copy || get(GUEST) || Date.now() - copy.t > FRESH || location.pathname === '/account/'))
+      refresh().then(settle).then(function (did) { if (hello && me) greet(hello, did); }).catch(function () {});
+  }
+  // What came with them, whether the emailed link carried it (kept, from the server) or this browser did (did).
+  function greet(kept, did) {
+    var n = (kept.jobs || 0) + (did.jobs || 0), title = kept.title || did.title, lost = did.jobs ? 0 : kept.missed || 0;
+    note('Signed in as ' + me.user.name + '.' + (n === 1 ? ' \u201c' + title + '\u201d is saved in your account.' : n ? ' ' + n + ' roles are saved in your account.' : '') +
+      (kept.alert || did.alert ? ' We will email you when a new role fits.' : '') + (kept.had || did.had ? ' We kept the job choices your account already had' + (kept.noAlert || did.noAlert ? ', and its new-role email is still off' : '') + '.' : '') +
+      (lost ? ' We could not bring ' + (lost === 1 ? 'a role' : lost + ' roles') + ' you saved. Open the site in the browser you started in to add ' + (lost === 1 ? 'it' : 'them') + '.' : ''),
+      false, n ? 'See saved roles' : '', function () { location.href = '/account/#saved'; });
   }
   start();
   window.addEventListener('storage', function (e) {     // signed in or out in another tab

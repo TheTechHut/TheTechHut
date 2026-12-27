@@ -150,8 +150,8 @@
     bar.classList.add('hut-ready');
     // The member's account: header button, sign-in window (assets/js/account.js).
     if (!document.documentElement.hasAttribute('data-no-account')) {
-      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/css/account.css?v=4' }));
-      document.head.appendChild(Object.assign(document.createElement('script'), { src: '/assets/js/account.js?v=4' }));
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/css/account.css?v=5' }));
+      document.head.appendChild(Object.assign(document.createElement('script'), { src: '/assets/js/account.js?v=5' }));
     }
     desktop.addEventListener('change', layout);
     button.addEventListener('click', () => setOpen(menu.hidden));
@@ -239,7 +239,7 @@
     const s = document.createElement('script'); s.src = src; s.async = true;
     document.head.appendChild(s);
   }
-  const guide = () => add('/assets/js/guide.js?v=3');
+  const guide = () => add('/assets/js/guide.js?v=4');
   document.addEventListener('click', e => {            // anyone who opens our WhatsApp channel, from any link, is not asked to join it again
     const a = e.target.closest && e.target.closest('a[href*="whatsapp.com/channel/"]');
     if (!a || /[?&]show=/.test(location.search)) return;

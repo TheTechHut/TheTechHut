@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
-    <script src="/assets/js/motion.js?v=11"></script>
+    <script src="/assets/js/motion.js?v=12"></script>
   <style>
     [hidden] { display: none !important; }
 
@@ -247,7 +247,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   </style>
-    <link rel="stylesheet" href="/assets/css/account.css?v=2">
+    <link rel="stylesheet" href="/assets/css/account.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -653,7 +653,7 @@
 <script src="/assets/js/places.js?v=2"></script>
 <script src="/assets/js/jobs-feeds.js?v=20261227"></script>
 <script src="/assets/js/match.js?v=2"></script>
-<script src="/assets/js/jobs-stats.js?v=20261211" data-page="board"></script>
+<script src="/assets/js/jobs-stats.js?v=20261227" data-page="board"></script>
 <script>
 (function () {
   var PAGE = 20, page = 1, all = [], view = [], wide = 0;
@@ -687,7 +687,7 @@
   // Their portals can't be read automatically, so they're listed in the page
   // markup (.direct, the single source). Read it once and fold it into the list:
   // a tab of its own plus a strip among the jobs.
-  var tab = /^#direct$/.test(location.hash) ? 'portals' : /^#foryou$/.test(location.hash) ? 'you' : 'jobs';
+  var tab = /^#direct$/.test(location.hash) ? 'portals' : /^#foryou\b/.test(location.hash) ? 'you' : 'jobs';
   var portals = [], pview = [], portalNotes = '', portalIntro = '';
   (function readPortals() {
     var box = document.querySelector('.direct');
@@ -838,9 +838,9 @@
   // A role with its own page (jobs/role/, written into jobs-board.json as `page`)
   // links there, so each job has a URL search engines can index; the others
   // keep the in-page #job= view.
-  function jobLink(j, label) {
-    if (j.page) return '<a href="/jobs/role/' + encodeURIComponent(j.page) + '/">' + label + '</a>';
-    return '<a href="#job=' + encodeURIComponent(j.id) + '" data-job-id="' + esc(j.id) + '">' + label + '</a>';
+  function jobLink(j, label, match) {      // match: opened from someone's matches, so an Apply there can be counted as one
+    if (j.page) return '<a href="/jobs/role/' + encodeURIComponent(j.page) + '/' + (match ? '#match' : '') + '">' + label + '</a>';
+    return '<a href="#job=' + encodeURIComponent(j.id) + '" data-job-id="' + esc(j.id) + '"' + (match ? ' data-match' : '') + '>' + label + '</a>';
   }
   // --- the member's account (assets/js/account.js): saved jobs and matches --------------------
   function acc() { return window.TTHAccount; }
@@ -848,37 +848,162 @@
     var on = acc() && acc().isSaved(j.id);
     return '<button type="button" class="jsave" data-save="' + esc(j.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Saved: ' : 'Save ') + esc(j.title) + '">' + (on ? 'Saved' : 'Save') + '</button>';
   }
-  function fits() {
-    var me = acc() && acc().signedIn() ? acc().me() : null;
-    if (!me || !TTHMatch.wants(me.profile)) return null;
+  function matching(p) {
     all.forEach(function (j) { if (j.stage === undefined) j.stage = stageOf(j.title, j.level); });
-    return TTHMatch.jobs(me.profile, all);
+    return TTHMatch.jobs(p, all);
   }
-  var FITME = '<aside class="fitme" data-guests aria-label="Your account"><div><h3>Tired of scrolling past jobs that were never for you?</h3><p>There are {n} roles here, and the right one can close while you read the wrong ones. Tell us your field, level and location once, and see only what fits.</p></div>' +
-    '<a class="btn" href="/account/" data-next="/account/#jobs" data-join="Pick the roles you want once, and see only the ones that fit.">Show me my matches</a></aside>';
+  // What they are looking for: a member's choices, or the ones a guest made here, which this browser keeps (account.js).
+  function wanted() {
+    var A = acc(), p = !A ? null : A.signedIn() ? (A.me() || {}).profile : A.guest().profile;
+    return p && TTHMatch.wants(p) ? p : null;
+  }
+  function fits() { var p = wanted(); return p ? matching(p) : null; }
+  var FITME = '<aside class="fitme" data-guests aria-label="Your account"><div><h3>Tired of scrolling past jobs that were never for you?</h3><p>There are {n} roles here, and the right one can close while you read the wrong ones. Pick your field and place, and see only what fits. No account needed.</p></div>' +
+    '<button type="button" class="btn" data-tab="you">Show me my matches</button></aside>';
   function drawFits() { var f = all.length ? fits() : null; $('yshown').textContent = f ? '(' + f.length + ')' : ''; }
   function renderYou() {
     var list = $('list'), A = acc(), me = A && A.signedIn() ? A.me() : null, f = fits();
     $('pager').hidden = true;
     if (!A || (A.signedIn() && !me)) { list.innerHTML = skeleton; return; }
-    if (!A.signedIn()) {
-      list.innerHTML = '<div class="youbox"><h3>See only the roles that fit you</h3><p>Pick your field, level and location once. Your matches wait here on every visit, and a daily email is there if you want it. Free, no password.</p><button type="button" class="btn buy" data-signin>Show me my matches</button></div>';
+    if (!f || ask.open) { questions(me); return; }
+    if (!me) { guestMatches(A.guest(), f); return; }
+    if (!f.length) { list.innerHTML = '<div class="youbox"><h3>No open role fits all of that today</h3><p>Try fewer choices' + (me.profile.alert ? '. Your daily email will tell you when one appears.' : ', or turn on the daily email and we will tell you when one appears.') + '</p><a class="btn buy" href="/account/#jobs">Change my choices</a></div>' + nearest(me.profile); return; }
+    list.innerHTML = '<div class="youhead"><span>Best matches first</span><a href="/account/#jobs">Change my choices</a></div>' + f.slice(0, 40).map(function (m) { return card(m.job, m.why, true); }).join('');
+  }
+
+  // Two questions, then the matches, then the account: it is asked for when there is something to keep.
+  var ask = { cat: '', place: '', open: false, all: false, asked: false }, FEW = 5;
+  var PLACES = { both: ['Home', 'Remote'], home: ['Home'], remote: ['Remote'] };
+  var LEVELS = [['', 'Any level'], ['intern', 'Internship or attachment'], ['graduate', 'Graduate or entry level'], ['experienced', 'Experienced or not stated']];
+  function step(name) { if (window.TTHJobStats && TTHJobStats.step) TTHJobStats.step(name); }
+  function regionsFor(place) { return PLACES[place].map(function (r) { return r === 'Home' && !home() ? 'Rest of Africa' : r; }); }
+  function placeOf(p) { var r = p.regions || []; return r.length > 1 ? 'both' : r[0] === 'Remote' ? 'remote' : 'home'; }
+  function placeName(place, code) { var c = code ? P.name(code) : 'Africa'; return place === 'remote' ? 'Remote' : place === 'home' ? c : c + ' and remote'; }
+  function inPlaces(p) { var place = placeOf(p), c = P.from(p.country); return place === 'remote' ? 'remote' : place === 'home' ? 'in ' + c : 'in ' + c + ' or remote'; }
+  function plus(p, x) { var o = {}; [p, x].forEach(function (s) { Object.keys(s).forEach(function (k) { o[k] = s[k]; }); }); return o; }
+  // "Data & AI internships", "graduate or entry-level Design role"
+  function kind(p, one) {
+    var cat = (p.cats || []).length === 1 ? p.cats[0] + ' ' : '';
+    return p.level === 'intern' ? cat + (one ? 'internship' : 'internships') : (p.level === 'graduate' || p.level === 'entry' ? 'graduate or entry-level ' : '') + cat + (one ? 'role' : 'roles');
+  }
+  function chip(attr, value, label, on) { return '<button type="button" ' + attr + '="' + esc(value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>'; }
+
+  function questions(me) {
+    if (!me) step('question');
+    $('list').innerHTML = '<div class="youbox"><h3>' + (me ? 'What are you looking for, ' + esc(me.user.name) + '?' : 'Two questions, then the roles that fit') + '</h3>' +
+      '<p>' + (me ? 'Your answers are saved in your account.' : 'No account needed.') + '</p>' +
+      '<div class="ymq" role="group" aria-labelledby="ymq1"><p id="ymq1">1. What kind of work?</p><div class="ymchips">' + TTHMatch.CATS.map(function (c) { return chip('data-cat', c, esc(c), ask.cat === c); }).join('') + '</div></div>' +
+      '<div class="ymq" role="group" aria-labelledby="ymq2"><p id="ymq2">2. Where?</p><div class="ymchips">' + ['both', 'home', 'remote'].map(function (k) { return chip('data-place', k, esc(placeName(k, home())), ask.place === k); }).join('') + '</div>' +
+      '<label class="ymco">Another country? <select data-country="Outside Africa"></select></label></div></div>' + savedHere(me);
+    P.show();
+  }
+  function answer(attr, b) {
+    ask[attr] = b.getAttribute('data-' + attr);
+    [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    if (!ask.cat || !ask.place) return;
+    var p = { cats: [ask.cat], regions: regionsFor(ask.place), country: home(), level: '' }, A = acc();
+    if (A.signedIn()) {      // a member who had not chosen anything yet
+      b.disabled = true;
+      A.save({ profile: p }).then(function () { ask.open = false; }).catch(function (x) { b.disabled = false; A.note(x.message, true); });
       return;
     }
-    if (!f) { list.innerHTML = '<div class="youbox"><h3>What are you looking for, ' + esc(me.user.name) + '?</h3><p>Pick your field, level and location, and the roles that fit appear here.</p><a class="btn buy" href="/account/#jobs">Choose my roles</a></div>'; return; }
-    if (!f.length) { list.innerHTML = '<div class="youbox"><h3>No open role fits all of that today</h3><p>Try fewer choices, or turn on the daily email and we will tell you when one appears.</p><a class="btn buy" href="/account/#jobs">Change my choices</a></div>'; return; }
-    list.innerHTML = '<div class="youhead"><span>Best matches first</span><a href="/account/#jobs">Change my choices</a></div>' + f.slice(0, 40).map(function (m) { return card(m.job, m.why); }).join('');
+    step('answered'); A.choose(p); ask.open = ask.all = false; render(); toTop();
+  }
+  function toTop() { var h = $('ymh'); if (!h) return; h.focus({ preventScroll: true }); document.querySelector('.listhead').scrollIntoView({ block: 'start' }); }
+
+  function guestMatches(g, f) {
+    var p = g.profile, near = f.filter(function (m) { return m.job.region !== 'Remote'; }), far = f.filter(function (m) { return m.job.region === 'Remote'; });
+    step(f.length ? 'matched' : 'nearest');
+    var html = '<div class="youhead"><span><b>' + esc(p.cats.join(', ')) + '</b> &middot; ' + esc(placeName(placeOf(p), p.country)) + '</span><button type="button" data-change>Change</button></div>' +
+      '<div class="ymchips ymlevel" role="group" aria-label="Level">' + LEVELS.map(function (l) {
+        return chip('data-level', l[0], l[1] + ' <span>' + matching(plus(p, { level: l[0] })).length + '</span>', (p.level || '') === l[0]);
+      }).join('') + '</div>';
+    if (!f.length) {
+      html += '<h3 class="ymh" id="ymh" tabindex="-1">No open ' + esc(placeOf(p) === 'remote' ? 'remote ' + kind(p) : kind(p) + ' ' + inPlaces(p)) + ' today</h3>' + schemes(p) + keepBox(p, false) + nearest(p);
+    } else {
+      // Five to start with: their own country first, and always a remote one or two when they asked for both.
+      var a = ask.all ? near.length : Math.min(near.length, Math.max(3, FEW - far.length)), b = ask.all ? far.length : FEW - a;
+      var there = near.every(function (m) { return P.inside(m.job, p.country); });
+      html += '<h3 class="ymh" id="ymh" tabindex="-1">' + f.length + ' open ' + esc(kind(p, f.length === 1)) + (f.length === 1 ? ' fits' : ' fit') + '</h3>';
+      if (near.length) html += '<h4 class="pgroup">' + (p.country ? 'In ' + esc(P.from(p.country)) + (there ? '' : ', or open across Africa') : 'In Africa') + '<span class="n">' + near.length + '</span></h4>' + cards(near.slice(0, a));
+      if (far.length) html += '<h4 class="pgroup">Remote<span class="n">' + far.length + '</span></h4><p class="pintro">Many remote roles only hire in some countries. Check the list on the employer\u2019s page before you apply.</p>' + cards(far.slice(0, b));
+      if (Math.min(near.length, a) + Math.min(far.length, b) < f.length) html += '<p class="ymmore"><button type="button" class="more" data-all>See all ' + f.length + ' matches</button></p>';
+      html += schemes(p) + keepBox(p, true);
+    }
+    $('list').innerHTML = html + savedHere();
+  }
+  function cards(list) { return list.map(function (m) { return card(m.job, null, true); }).join(''); }
+  // Interns and graduates: the board has few such roles, and the schemes are on the employers' own sites.
+  function schemes(p) {
+    var n = p.level === 'intern' || p.level === 'graduate' ? pview.filter(function (x) { return x.early; }).length : 0;
+    return n ? '<p class="ymnote">Internship and graduate schemes are mostly on the employers\u2019 own sites. <button type="button" class="more" data-tab="portals">See the ' + n + ' we know of</button></p>' : '';
+  }
+  // The new-role email leaves worldwide remote roles out (worker/src/account.js), so it is offered for a country only, and says so.
+  function alertFor(p) { return placeOf(p) === 'remote' ? '' : 'new ' + kind(p, true) + ' opens in ' + P.from(p.country); }
+  function keepBox(p, some) {
+    var a = alertFor(p);
+    return '<div class="youbox ymkeep">' + (a ? '<button type="button" class="btn buy" data-alert>Email me when a ' + esc(a) + '</button>' +
+      '<p>One email a day at most, only when there is something new.' + (placeOf(p) === 'both' ? ' Remote roles are not listed in it, so look here for those.' : '') + ' It needs a free account.</p>' : '') +
+      '<p>Your choices are kept in this browser for 30 days. <button type="button" class="more" data-keep>Join to see ' + (some ? 'your matches' : 'them') + ' on your other devices</button></p></div>';
+  }
+  // Nothing fits everything they asked for: say so, then show what comes closest, named for what it is.
+  function nearest(p) {
+    var any = { regions: [] }, tries = [], seen = {}, html = '', groups = 0;
+    if (p.level) {
+      tries.push([plus(p, any), kind(p) + ' in other places']);
+      tries.push([plus(p, { cats: [], skills: [] }), kind(plus(p, { cats: [] })) + ' in other fields, ' + inPlaces(p)]);
+      tries.push([plus(p, { level: '' }), kind(plus(p, { level: '' })) + ' at any level, ' + inPlaces(p)]);
+    }
+    tries.push([plus(p, { level: '', regions: [] }), kind(plus(p, { level: '' })) + ' in other places']);
+    if ((p.regions || []).length) tries.push([plus(p, { cats: [], skills: [], level: '' }), 'roles in other fields, ' + inPlaces(p)]);
+    tries.forEach(function (t) {
+      if (groups > 1 || !TTHMatch.wants(t[0])) return;
+      var list = matching(t[0]).filter(function (m) { return !seen[m.job.id]; }).slice(0, 3); if (!list.length) return;
+      list.forEach(function (m) { seen[m.job.id] = 1; }); groups++;
+      html += '<h4 class="pgroup">Nearest: ' + esc(t[1]) + '</h4>' + cards(list);
+    });
+    return html;
+  }
+  function savedHere(me) {
+    var jobs = me ? [] : acc().guest().jobs; if (!jobs.length) return '';
+    return '<h4 class="pgroup">Saved in this browser<span class="n">' + jobs.length + '</span></h4><ul class="ymsaved">' + jobs.map(function (j) {
+      return '<li><span><a href="' + esc(j.page ? '/jobs/role/' + encodeURIComponent(j.page) + '/' : j.url) + '"' + (j.page ? '' : ' target="_blank" rel="noopener"') + '>' + esc(j.title) + '</a><small>' + esc([j.company, j.location].filter(Boolean).join(' \u00b7 ')) + '</small></span>' + saveBtn(j) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function signIn(b) {
+    var p = wanted(), next = '/jobs/#foryou';
+    if (b.hasAttribute('data-alert')) acc().open({ from: 'alert', alert: true, next: next, title: 'Get an email when a ' + alertFor(p), why: 'Join, and we email you on days when one opens. One click stops it.' });
+    else acc().open({ from: 'keep', next: next, title: 'Keep your matches', why: 'Join, and your choices' + (acc().guest().jobs.length ? ' and saved roles' : '') + ' are on every device you sign in on.' });
   }
   $('list').addEventListener('click', function (e) {
-    if (e.target.closest('[data-signin]')) { acc().open({ next: '/account/', why: 'Pick the roles you want once, and see only the ones that fit.' }); return; }
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-cat')) answer('cat', b);
+    else if (b.hasAttribute('data-place')) answer('place', b);
+    else if (b.hasAttribute('data-level')) { acc().choose(plus(wanted(), { level: b.getAttribute('data-level') })); ask.all = false; render(); $('list').querySelector('[data-level="' + b.getAttribute('data-level') + '"]').focus({ preventScroll: true }); }
+    else if (b.hasAttribute('data-change')) { var p = wanted(); ask.cat = p.cats[0] || ''; ask.place = placeOf(p); ask.open = true; render(); }
+    else if (b.hasAttribute('data-all')) { ask.all = true; render(); toTop(); }
+    else if (b.hasAttribute('data-alert') || b.hasAttribute('data-keep')) signIn(b);
+  });
+  $('list').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-save]'); if (!b) return;
     var id = b.getAttribute('data-save'), j = all.filter(function (x) { return String(x.id) === id; })[0], A = acc();
-    if (!j || !A) return;
-    if (!A.signedIn()) { A.open({ why: 'Save roles and find them again on any device.' }); return; }
+    if (!A) return;
+    if (!j) j = A.guest().jobs.filter(function (x) { return x.id === id; })[0]; if (!j) return;      // saved here, and closed since
+    var job = { id: String(j.id), title: j.title, company: j.company, location: j.location, url: j.url, page: j.page };
+    if (!A.signedIn()) { saveHere(A, job); return; }
     b.disabled = true;
-    A.job({ id: String(j.id), title: j.title, company: j.company, location: j.location, url: j.url, page: j.page }, !A.isSaved(id))
+    A.job(job, !A.isSaved(id))
       .catch(function (x) { A.note(x.message, true); }).then(function () { b.disabled = false; mark(); });
   });
+  // A guest's saved roles stay in this browser. The sign-in window opens the first time, and after that they are only told.
+  function saveHere(A, job) {
+    var on = !A.isSaved(job.id); A.keepJob(job, on);
+    if (tab === 'you' && !detailFromHash()) render(); else mark();
+    if (!on) return;
+    var o = { from: 'save', title: 'Save \u201c' + job.title + '\u201d', why: 'It is saved in this browser. Join, and it is on your other devices too, with an email if it closes.', next: tab === 'you' && !detailFromHash() ? '/jobs/#foryou' : '' };
+    if (!ask.asked) { ask.asked = true; A.open(o); }
+    else A.note('Saved in this browser.', false, 'Keep it on every device', function () { A.open(o); });
+  }
   function mark() {
     [].forEach.call(document.querySelectorAll('[data-save]'), function (b) {
       var on = acc() && acc().isSaved(b.getAttribute('data-save')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Saved' : 'Save';
@@ -886,7 +1011,7 @@
   }
   document.addEventListener('tth:account', function () { if (all.length) { if (tab === 'you' && !detailFromHash()) render(); else { drawFits(); mark(); } } });
 
-  function card(j, why) {
+  function card(j, why, match) {
     var initial = esc((j.company || '?').charAt(0).toUpperCase());
     var logo = j.logo
       ? '<img src="' + esc(j.logo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
@@ -897,7 +1022,7 @@
     return '<article class="job">' +
       '<div class="logo">' + initial + logo + '</div>' +
       '<div>' +
-        '<h3>' + jobLink(j, esc(j.title)) + '</h3>' +
+        '<h3>' + jobLink(j, esc(j.title), match) + '</h3>' +
         '<div class="co">' + esc(j.company || 'Company not listed') + '</div>' +
         '<div class="meta"><span>' + esc(j.location) + (home() && j.region !== 'Remote' && P.inside(j, home()) && P.of(j.location).indexOf(home()) < 0 ? ' \u00b7 also ' + esc(P.name(home())) : '') + '</span>' +
           (j.date ? '<span>' + esc(ago(j.date)) + '</span>' : '') + '</div>' +
@@ -908,7 +1033,7 @@
         '</div>' +
         (why && why.length ? '<span class="fitwhy">Matches: ' + esc(why.slice(0, 4).join(', ')) + '</span>' : '') +
       '</div>' +
-      '<div class="apply">' + jobLink(j, 'View details') + saveBtn(j) + '</div>' +
+      '<div class="apply">' + jobLink(j, 'View details', match) + saveBtn(j) + '</div>' +
     '</article>';
   }
 
@@ -963,6 +1088,7 @@
     var link = e.target.closest('a[data-job-id]');
     if (!link) return;
     e.preventDefault();
+    if (link.hasAttribute('data-match') && window.TTHJobStats && TTHJobStats.match) TTHJobStats.match(link.getAttribute('data-job-id'));
     location.hash = 'job=' + encodeURIComponent(link.getAttribute('data-job-id'));
   });
   window.addEventListener('hashchange', renderRoute);
@@ -992,7 +1118,7 @@
     var from = (page - 1) * PAGE;
     var cards = view.slice(from, from + PAGE).map(function (j) { return card(j); });
     if (page === 1) cards.splice(Math.min(3, cards.length), 0, portalStrip());
-    if (page === 1 && view.length > 8) cards.splice(6, 0, FITME.replace('{n}', all.length));
+    if (page === 1 && view.length > 8 && !wanted()) cards.splice(6, 0, FITME.replace('{n}', all.length));
     list.innerHTML = placeNote() + cards.join('');
     renderPager(pages, from);
   }
@@ -1087,6 +1213,8 @@
     if (e.detail.picked && state.region !== 'country') state.region = 'home';
     else if (!touched) state.region = 'home';
     if (!home() && (state.region === 'home' || state.region === 'country')) state.region = '';
+    var A = acc(), g = A && !A.signedIn() && A.guest().profile;      // a guest's matches follow the country they pick
+    if (e.detail.picked && g) A.choose(plus(g, { country: home(), regions: regionsFor(placeOf(g)) }));
     pressRegion(); if (all.length) apply(); else filterPortals();
   });
   $('fdate').addEventListener('click', function (e) {

@@ -96,6 +96,17 @@ await t('sources: utm tags first, then the referring site; moves inside our site
   assert.equal(sourceOf({ s: 'WA' }, ''), 'whatsapp');
   assert.equal(sourceOf({ s: 'Daily Savannah' }, ''), 'dailysavannah');
 });
+await t('steps from the two questions to an account: once per visitor a day, known names only, on our board alone', async () => {
+  const { env, obj, gmc, storage } = setup();
+  for (const s of ['question', 'question', 'answered', 'matched', 'signin-save', 'someone@example.com']) await hit(env, { t: 'step', s });
+  await hit(env, { t: 'step', s: 'question' }, { ip: '102.0.0.9' });
+  assert.deepEqual((await obj.summary(Date.now(), 30)).steps, { question: 2, answered: 1, matched: 1, 'signin-save': 1 });
+  assert.deepEqual((await gmc.summary(Date.now(), 30)).steps, {});
+  assert.ok(!JSON.stringify([...storage.store]).includes('someone@'));
+  await obj.hit({ t: 'view', p: 'board' }, '1.1.1.1', UA, Date.now() + 864e5);
+  assert.ok(!storage.store.has('u:' + dayOf(Date.now())), 'who reached which step is gone the next day');
+  assert.equal((await obj.summary(Date.now() + 864e5, 30)).steps.question, 2, 'the counts stay');
+});
 await t('bots, other sites and junk are ignored, and the page always gets 204', async () => {
   const { env, obj } = setup();
   await hit(env, { t: 'view', p: 'board' }, { ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' });

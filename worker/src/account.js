@@ -18,12 +18,15 @@
  *              whether they asked for the daily email, and which roles it already carried
  *   sv:<uid>   [ { id, title, company, location, url, page, at } ]      saved jobs
  *   g:<hash>   uid      a Google account number, scrambled with MARKET_SECRET
+ *   k:<nonce>  { keep, x }      what a guest chose before asking for a sign-in link, because the link often opens in
+ *              another browser. Deleted when the link is used, or by the next cron run after it expires.
  *
  * Routes (POST, JSON, `session` in the body unless noted):
  *   /account/ways     {}                           -> { email, google }  how people can sign in right now: no email while Brevo is down
- *   /account/login    { email, next, website }     -> { ok }             email a link back to `next`
- *   /account/google   { credential, next }         -> { session, user } | { check: true } (link emailed)
- *   /account/session  { t }                        -> { session, user }  swap a link
+ *   /account/login    { email, next, view?, keep?, website } -> { ok }   email a link back to `next` (and its section, `view`)
+ *                     keep: { profile?: {cats, regions, country, level}, alert?, jobs?: [ids] }   chosen before signing in
+ *   /account/google   { credential, next, view?, keep? } -> { session, user, fresh } | { check: true } (link emailed)
+ *   /account/session  { t }                        -> { session, user, fresh, kept? }  swap a link
  *   /account/me       { full? }                    -> { user, profile, saved, arcade }, and with full: games, prompts
  *   /account/save     { profile: {…}, name? }      -> the same
  *   /account/job      { job, on }                  -> { saved }
@@ -48,7 +51,7 @@ import { african, countryOf, PLACES } from './place.js';
 
 const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co';
 const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-const MAX_SAVED = 100, MAX_SENT = 300;
+const MAX_SAVED = 100, MAX_SENT = 300, MAX_KEEP = 20;
 export const GAME_CATS = ['africa', 'code', 'shooters', 'strategy', 'racing', 'puzzle', 'arcade', 'sandbox', 'io', 'retro', 'idle'];
 const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,6 +67,8 @@ export function safeNext(s) {
   if (!game && !/^\/([A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*([A-Za-z0-9_-][A-Za-z0-9_.-]*)?$/.test(s)) return '/account/';
   return /^\/(admin|partner|gomycode)(\/|$)/i.test(s) ? '/account/' : s;
 }
+/** The part of one of our pages to open after signing in, such as `foryou` on /jobs/. */
+export const safeView = (s) => (typeof s === 'string' && /^[a-z]{2,20}$/.test(s) && s !== 'signin' ? s : '');
 export function cleanProfile(p, before = {}) {
   const out = { ...before };
   if ('cats' in p) out.cats = pick(p.cats, M.CATS);
@@ -88,6 +93,26 @@ function cleanJob(j) {
   const id = words(String(j.id == null ? '' : j.id), 200), title = words(j.title, 160);
   if (!id || !title || (!url && !page)) return null;
   return { id, title, company: words(j.company, 100), location: words(j.location, 120), url, page };
+}
+/**
+ * What a guest chose before asking for a link. Anyone can type anyone's address into that form, so nothing here is
+ * free text: choices come from our own lists, and roles are ids, looked up on our own board when the link is used.
+ */
+export function cleanKeep(k) {
+  if (!k || typeof k !== 'object') return null;
+  const out = {}, p = k.profile && typeof k.profile === 'object' ? k.profile : {};
+  const chosen = cleanProfile({ cats: p.cats, regions: p.regions, country: p.country, level: p.level });
+  if (M.wants(chosen)) { out.profile = chosen; if (k.alert === true) out.alert = true; }
+  const jobs = (Array.isArray(k.jobs) ? k.jobs : []).filter((x) => typeof x === 'string' && x).slice(0, MAX_KEEP).map((x) => words(x, 200));
+  if (jobs.length) out.jobs = jobs;
+  return Object.keys(out).length ? out : null;
+}
+async function fromBoard(ids) {
+  try {
+    const r = await fetch(SITE + '/data/jobs-board.json', { signal: AbortSignal.timeout(8000) });
+    const by = new Map((await r.json()).jobs.map((j) => [String(j.id), j]));
+    return ids.map((id) => cleanJob(by.get(id))).filter(Boolean);
+  } catch (e) { return []; }
 }
 /** What the browser may see: not the list of roles already emailed. */
 const view = (pf) => ({ country: pf.country || ((pf.regions || []).includes('Kenya') ? 'KE' : ''), cats: pf.cats || [], regions: (pf.regions || []).map((r) => (r === 'Kenya' && (pf.country || 'KE') === 'KE' ? 'Home' : r)), level: pf.level || '', skills: pf.skills || [], likes: pf.likes || [], nick: pf.nick || '', alert: !!pf.alert });
@@ -114,10 +139,15 @@ export async function enter(st, { email, g, news }, now) {
   return u;
 }
 
+async function sweepKept(st, now) {
+  const old = [...(await st.list({ prefix: 'k:' }))].filter(([, v]) => v.x < now).map(([k]) => k);
+  if (old.length) await st.delete(old);
+}
+
 /** The account's own operations; null if `b.op` is not one of them. */
 export async function accountOp(st, b, now) {
   const u = b.uid ? await st.get('u:' + b.uid) : null;
-  const need = ['acct', 'acctPlace', 'acctSave', 'acctJob', 'acctClose', 'alertDone'].includes(b.op);
+  const need = ['acct', 'acctPlace', 'acctSave', 'acctJob', 'acctKeep', 'acctClose', 'alertDone'].includes(b.op);
   if (need && !u) return { error: 'no user' };
   const all = async () => ({ user: meView(u), profile: (await st.get('pf:' + u.id)) || {}, saved: (await st.get('sv:' + u.id)) || [],
     applied: (await st.get('ap:' + u.id)) || [], emails: await mailChoices(st, u) });
@@ -128,7 +158,7 @@ export async function accountOp(st, b, now) {
       if (known) { if (b.news) await enter(st, { email: known.email, news: true }, now); return { user: meView(known), welcome: known.welcome === 'pending' }; }
       if (!b.sure) return { check: true };                       // confirm this address by email first
       const made = await enter(st, { email: b.email, g: b.g, news: b.news }, now);
-      return { user: meView(made), welcome: made.welcome === 'pending' };
+      return { user: meView(made), welcome: made.welcome === 'pending', fresh: made.created === now };
     }
     case 'acct': {
       if (!b.quiet && now - (u.seen || 0) > DAY / 2) { u.seen = now; await st.put('u:' + u.id, u); }      // for "while you were away"
@@ -158,6 +188,36 @@ export async function accountOp(st, b, now) {
       await st.put('sv:' + u.id, list);
       return { saved: list };
     }
+    case 'keep': {                                            // stored beside the link, never inside it
+      await sweepKept(st, now);
+      await st.put('k:' + b.nonce, { keep: b.keep, x: b.x }); return { ok: true };
+    }
+    case 'acctKeep': {        // choices and roles from before they signed in. Never over the choices of someone who has some.
+      const kept = {}, k = b.keep;
+      if (k.profile) {
+        const pf = (await st.get('pf:' + u.id)) || {}, same = JSON.stringify(cleanProfile({ cats: pf.cats, regions: pf.regions, country: pf.country, level: pf.level })) === JSON.stringify(k.profile);
+        if (!M.wants(pf) || same) {
+          Object.assign(pf, k.profile);
+          if (k.alert && !pf.alert) { pf.alert = true; pf.alertAt = now; }
+          await st.put('pf:' + u.id, pf); kept.choices = true; if (k.alert) kept.alert = true;
+        } else { kept.had = true; if (k.alert && !pf.alert) kept.noAlert = true; }
+      }
+      const list = (await st.get('sv:' + u.id)) || [], add = (b.jobs || []).filter((j) => !list.some((x) => x.id === j.id));
+      if (add.length) await st.put('sv:' + u.id, [...add.map((j) => ({ ...j, at: now })), ...list].slice(0, MAX_SAVED));
+      if ((b.jobs || []).length) { kept.jobs = b.jobs.length; kept.title = b.jobs[0].title; }
+      return { kept };
+    }
+    case 'joinStats': {       // for the dashboard: totals only, no names
+      const day = (t) => new Date(t + 3 * HOUR).toISOString().slice(0, 10);
+      let joined = 0, returned = 0;
+      for (const w of (await st.list({ prefix: 'u:' })).values()) {
+        if (w.created < b.from) continue;
+        joined++;
+        const did = [...((await st.get('sv:' + w.id)) || []), ...((await st.get('ap:' + w.id)) || [])];
+        if (did.some((x) => x.at > w.created && x.at - w.created <= 14 * DAY && day(x.at) !== day(w.created))) returned++;
+      }
+      return { joined, returned };
+    }
     case 'acctClose': {
       // Buyers keep what they paid for, so a sold prompt is hidden, not erased. Payment records stay for tax rules.
       const dropped = [];
@@ -171,6 +231,7 @@ export async function accountOp(st, b, now) {
       return { ok: true, dropped };
     }
     case 'welcomeDue': {        // opened an account while email was down: see runWelcomes()
+      await sweepKept(st, now);
       const due = [];
       for (const w of (await st.list({ prefix: 'u:' })).values()) {
         if (w.welcome === 'pending' && w.created > now - WELCOME_FOR && w.created < now - WELCOME_AFTER && due.length < b.limit) due.push({ uid: w.id, email: w.email, name: w.name });
@@ -207,11 +268,14 @@ const shell = (inner) => '<div style="font-family:Inter,Arial,sans-serif;max-wid
   + '<p style="font-weight:800;font-size:18px;letter-spacing:.5px;margin:0">THE TECH HUT</p><p style="margin:0 0 20px;font-size:13px;color:#526579">A home for tech people.</p>' + inner + '</div>';
 const button = (href, label) => '<p style="margin:22px 0"><a href="' + href + '" style="background:#0c7d62;color:#fff;padding:13px 24px;border-radius:30px;text-decoration:none;font-weight:700">' + label + '</a></p>';
 
-export function linkEmail(link) {
+/** keep: what they chose before asking. If the link turns an email on, the email says so. */
+export function linkEmail(link, keep) {
+  const p = keep && keep.alert && keep.profile, where = p && (p.regions || []).includes('Home') ? PLACES.from(p.country) : 'Africa';
+  const on = p ? 'It also turns on an email when a new ' + ((p.cats || [])[0] ? p.cats[0] + ' ' : '') + 'role opens in ' + where + ', as you asked: one a day at most, and one click stops it.' : '';
   return { subject: 'Your Tech Hut sign-in link',
-    html: shell('<p style="font-size:17px">Press the button to sign in. There is no password, and if you are new, this creates your account.</p>' + button(link, 'Sign in to The Tech Hut')
+    html: shell('<p style="font-size:17px">Press the button to sign in. There is no password, and if you are new, this creates your account.</p>' + (on ? '<p>' + esc(on) + '</p>' : '') + button(link, 'Sign in to The Tech Hut')
       + '<p style="font-size:13px;color:#526579">The link works once, for 20 minutes. If you did not ask for it, ignore this email: nothing happens.</p>'),
-    text: 'Sign in to The Tech Hut (works once, for 20 minutes):\n\n' + link + '\n\nIf you did not ask for it, ignore this email.\n' };
+    text: 'Sign in to The Tech Hut (works once, for 20 minutes):\n\n' + link + (on ? '\n\n' + on : '') + '\n\nIf you did not ask for it, ignore this email.\n' };
 }
 /**
  * Sent once to every new account: straight after the first sign-in (opened()), or by the cron
@@ -330,7 +394,7 @@ async function everything(env, r) {
   return { user: r.user, profile: view(r.profile || {}), saved: r.saved || [], applied: r.applied || [], emails: r.emails || { follow: true, news: false }, arcade: nick ? { ...(await arcadeId(env, r.user.id)), name: nick } : null };
 }
 
-async function mailLink(env, email, next, ip, g, news) {
+async function mailLink(env, email, { next, view: at, keep }, ip, g, news) {
   if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) return { status: 503, error: 'Sign-in emails are switching on. Try again soon.' };
   if (!(await mailUp(env))) return { status: 503, down: true, error: g   // g: Google signed them in, but this address needs a link first
     ? 'We confirm this address by email the first time, and the service that sends our emails is down. Use a Gmail or Google Workspace account, or try again later.' : PAUSED };
@@ -339,8 +403,10 @@ async function mailLink(env, email, next, ip, g, news) {
     { k: 'mle:' + (await sha256Hex(email)), limit: LIMITS.emailDay.limit, window: LIMITS.emailDay.window }] });
   if (lim && lim.ok === false) return { status: 429, error: 'Too many sign-in emails. Wait a few minutes and try again.' };
   if (!(await emailDomainOk(email))) return { status: 400, error: 'That email address cannot receive mail. Check the part after the @.' };
-  const t = await sign({ k: 'l', a: 1, e: email, n: rid(16), x: Date.now() + LINK_TTL, ...(g ? { g } : {}), ...(news ? { w: 1 } : {}) }, env.MARKET_SECRET);
-  return (await brevo(env, email, linkEmail(SITE + safeNext(next) + '#signin=' + t), 'account-login')) ? { ok: true } : { status: 502, down: true, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
+  const nonce = rid(16), x = Date.now() + LINK_TTL, kept = cleanKeep(keep), to = safeNext(next);
+  if (kept) await call(env, { op: 'keep', nonce, keep: kept, x });
+  const t = await sign({ k: 'l', a: 1, e: email, n: nonce, x, ...(g ? { g } : {}), ...(news ? { w: 1 } : {}) }, env.MARKET_SECRET);
+  return (await brevo(env, email, linkEmail(SITE + to + '#' + (safeView(at) && to === next ? safeView(at) + '&' : '') + 'signin=' + t, kept), 'account-login')) ? { ok: true } : { status: 502, down: true, error: 'We could not send the email just now. Try again in a few minutes, or use Google.' };
 }
 async function opened(env, r, now, country) {
   if (country) await call(env, { op: 'acctPlace', uid: r.user.id, country });
@@ -373,7 +439,7 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     if (typeof b.website === 'string' && b.website.trim()) return json({ ok: true }, 200, origin);   // honeypot
     const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: 'Enter a valid email address.' }, 400, origin);
-    const r = await mailLink(env, email, b.next, ip, null, b.news === true);
+    const r = await mailLink(env, email, b, ip, null, b.news === true);
     return r.ok ? json({ ok: true }, 200, origin) : json({ error: r.error, ...(r.down ? { emailDown: true } : {}) }, r.status, origin);
   }
 
@@ -390,7 +456,7 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     const sure = /@(gmail|googlemail)\.com$/.test(email) || (typeof p.hd === 'string' && email.endsWith('@' + p.hd.toLowerCase()));
     const r = await call(env, { op: 'google', g, email, sure, news: b.news === true });
     if (r.check) {
-      const m = await mailLink(env, email, b.next, ip, g, b.news === true);
+      const m = await mailLink(env, email, b, ip, g, b.news === true);
       return m.ok ? json({ check: true, email }, 200, origin) : json({ error: m.error }, m.status, origin);
     }
     // Play time from the arcade's old Google sign-in is the same person's: bring it along.
@@ -403,7 +469,7 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
         if (moved.name && !acct.profile.nick) await call(env, { op: 'acctSave', uid: r.user.id, profile: { nick: moved.name } });
       } catch (e) { /* sign-in matters more; the next one tries again */ }
     }
-    return json(await opened(env, r, now, countryOf(req)), 200, origin);
+    return json({ ...(await opened(env, r, now, countryOf(req))), fresh: !!r.fresh }, 200, origin);
   }
 
   if (route === 'session') {
@@ -411,7 +477,13 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     if (!p) return json({ error: 'That sign-in link has expired or is not valid. Ask for a new one.' }, 400, origin);
     const r = await call(env, { op: 'login', email: p.e, nonce: p.n, g: p.g, news: !!p.w });
     if (r.error) return json({ error: 'That sign-in link was already used. Ask for a new one.' }, 400, origin);
-    return json(await opened(env, r, now, countryOf(req)), 200, origin);
+    let kept;
+    if (r.keep) {
+      const jobs = r.keep.jobs ? await fromBoard(r.keep.jobs) : [];
+      kept = (await call(env, { op: 'acctKeep', uid: r.user.id, keep: r.keep, jobs })).kept;
+      if (r.keep.jobs && jobs.length < r.keep.jobs.length) kept.missed = r.keep.jobs.length - jobs.length;
+    }
+    return json({ ...(await opened(env, r, now, countryOf(req))), fresh: !!r.fresh, ...(kept ? { kept } : {}) }, 200, origin);
   }
 
   const u = await session(env, b.session, now);
