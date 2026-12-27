@@ -140,7 +140,7 @@
   // roles stay on the board, under a filter of their own.
   var OTHER = 'Other fields';
   // Work outside every field, even when the title names a product or a team ("Sales Engineer, Identity Security").
-  var BUSINESS = /\b((pre-?)?sales|marketing|gtm|go-to-market|vice president|account (executive|manager|director|analyst)|(business|market|leadership|talent|people) development|learning (and|&) development|partnerships?|people partner|recruit\w*|talent acquisition|human resources|buyer|procurement|copywriter|legal|counsel|audit|entrepreneurship|customer engineer\w*|(analyst|developer) relations|ai (\w+ )?(train(er|ing)|evaluat\w+))\b/i;
+  var BUSINESS = /\b((pre-?)?sales|marketing|gtm|go-to-market|vice president|account (executive|manager|director|analyst)|(business|market|leadership|talent|people) development|learning (and|&) development|partnerships?|people partner|recruit\w*|talent acquisition|human resources|hr|buyer|procurement|copywriter|legal|counsel|audit|entrepreneurship|customer engineer\w*|(analyst|developer) relations|ai (\w+ )?(train(er|ing)|evaluat\w+))\b/i;
   // "Developer", "design" and "test" in trades that are not ours.
   var NOT_OURS = /\b(business|market|trade|publisher|property|land|real estate|curriculum|content|hw|hardware) develop+er\w*|\b(furniture|interior|fashion|floral|proposal|survey|curriculum|instructional|learning|mechanical|automotive|aerospace|eco-?) ?-?design\w*|\bswift ?ui\b|\bcritical infrastructure\b|\bquality assurance (&|and) food safety\b|\blinguistic tester\b/gi;
   // In this order: a "Data Product Manager" is product work, a "Cloud Security Engineer" is security.
