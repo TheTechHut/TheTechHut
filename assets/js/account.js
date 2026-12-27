@@ -4,6 +4,7 @@
  *   TTHAccount.open({ why, next, title, from, alert })   the sign-in window: Google, or a link by email. from: the button, for the counts
  *   TTHAccount.guest()  .choose(profile)  .keepJob(job, on)    what someone picks and saves before they sign in. Kept in this
  *                              browser for 30 days, and moved into the account when they do
+ *   TTHAccount.letters()  .letter('daily' | 'jobs' | 'cv-pack', on, { role, country })    our newsletters, without typing an address
  *   TTHAccount.save({ profile, name })  .job(job, on)  .isSaved(id)  .applied(id, status)  .emails({ follow, news })  .bringArcade()  .signOut()
  *   <a data-apply data-id data-title data-co data-loc data-page>   a job's Apply link: remembered for members (not hackathons, which have no data-id)
  *   document 'tth:account'     fires whenever the member or their choices change
@@ -28,7 +29,7 @@
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && j.error === 'signin') { forget(); throw new Error('Your sign-in has ended. Sign in again.'); }
-        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.field = j.field; e.emailDown = !!j.emailDown; throw e; }
+        if (!r.ok) { var e = new Error(j.error && j.error !== 'not found' ? j.error : 'That did not work. Try again in a minute.'); e.status = r.status; e.field = j.field; e.emailDown = !!j.emailDown; throw e; }
         return j;
       });
     }, function () { throw new Error('Could not reach the server. Check your connection.'); });
@@ -37,7 +38,8 @@
   function authed(path, body) { body = body || {}; body.session = get(KEY); return post(path, body); }
   function tell() { drawNav(); document.dispatchEvent(new CustomEvent('tth:account', { detail: me })); }
   function keep(j) {
-    me = { user: j.user, profile: j.profile, saved: j.saved, applied: j.applied || [], emails: j.emails || { follow: true, news: false }, arcade: j.arcade };
+    me = { user: j.user, profile: j.profile, saved: j.saved, applied: j.applied || [], emails: j.emails || { follow: true, news: false }, arcade: j.arcade,
+      letters: j.letters || (me && me.user && j.user && me.user.email === j.user.email ? me.letters : undefined) };
     set(COPY, JSON.stringify({ t: Date.now(), me: me }));
     // On the leaderboard as this member. A nickname this browser had before stays until they choose to bring it along.
     var p = parse(get(ARCADE));
@@ -195,6 +197,62 @@
     location.reload();
   }
 
+  /* ---------- their address, already filled in ---------- */
+  // Someone signed in is never asked for their email again. On the newsletter forms one press is enough: signing in
+  // proved the address, so there is no confirmation email either. On every other form it is typed in for them to check.
+  var FORMS = [['.subscribe form', 'daily'], ['.newsbox form', 'daily'], ['.jd-form', 'jobs'], ['form.signup#signupForm', 'cv-pack']];
+  var YES = { daily: 'You are on the list. The next roundup comes on Sunday morning.', jobs: 'You are on the list. New roles come in the morning, on days there are any.', 'cv-pack': 'Done. The checklist is on its way.' };
+  function letter(name, on, more) {
+    var b = more || {}; b.set = name; b.on = on !== false;
+    return authed('letters', b).then(function (j) { if (me) { me.letters = j.letters; keep(me); } return j; });
+  }
+  function part(el) { var p = el.parentNode; return p.tagName === 'LABEL' ? p : el; }
+  function dress(fresh) {
+    fresh = typeof fresh === 'string' ? fresh : '';
+    var mail = me && get(KEY) ? me.user.email : '';
+    FORMS.forEach(function (f) { [].forEach.call(document.querySelectorAll(f[0]), function (form) { member(form, f[1], mail, fresh === f[1]); }); });
+    [].forEach.call(document.querySelectorAll('form input[type="email"]'), function (i) {
+      if (i.id === 'accEmail' || i.form.hasAttribute('data-letter') || i.form.querySelector('[type="password"]')) return;
+      if (mail && !i.value) { i.value = mail; i.setAttribute('data-ours', mail); }
+      else if (!mail && i.value && i.value === i.getAttribute('data-ours')) i.value = '';
+    });
+  }
+  function member(form, name, mail, fresh) {
+    var top = form.querySelector('.acc-to'), input = form.elements.email, wrap = form.closest('.subscribe, .newsbox, .capture') || form.parentNode;
+    if (form.getAttribute('data-letter') === 'other' && mail) return;                  // they chose to use another address
+    if (top && top.getAttribute('data-for') === mail + (me && me.letters && me.letters[name])) return;
+    if (top) top.remove();
+    var hide = [part(input)].concat(form.elements.name ? [part(form.elements.name)] : [], [].slice.call(form.querySelectorAll('label[for]')),
+      [].filter.call(wrap.querySelectorAll('.sub-note, .nb-f, .lede, .formnote'), function (n) { return /confirm/.test(n.textContent); }));
+    hide.forEach(function (n) { n.classList.toggle('acc-off', !!mail); });
+    if (!mail) { if (form.hasAttribute('data-letter')) { form.removeAttribute('data-letter'); input.value = ''; form.classList.remove('acc-got'); } return; }
+    var got = !!(me.letters && me.letters[name]);
+    form.setAttribute('data-letter', name); form.classList.toggle('acc-got', got); input.value = mail;
+    top = document.createElement('p'); top.className = 'acc-to'; top.setAttribute('data-for', mail + (me.letters && me.letters[name])); top.setAttribute('role', 'status');
+    var b = document.createElement('b'); b.textContent = mail;
+    top.append(fresh ? YES[name] + ' It goes to ' : got ? 'You already get this, at ' : 'We will send it to ', b, '. ');
+    if (got) { var a = document.createElement('a'); a.href = '/account/#emails'; a.textContent = 'Change your emails'; top.append(a); }
+    else { var o = document.createElement('button'); o.type = 'button'; o.textContent = 'Use another address';
+      o.onclick = function () { form.setAttribute('data-letter', 'other'); top.remove(); hide.forEach(function (n) { n.classList.remove('acc-off'); }); input.value = ''; input.focus(); }; top.append(o); }
+    form.insertBefore(top, form.firstChild);
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target, name = form.getAttribute && form.getAttribute('data-letter'); if (!name || name === 'other' || !me || !get(KEY)) return;
+    e.preventDefault(); e.stopImmediatePropagation();                                  // instead of the page's own confirm-by-email sign-up
+    var btn = form.querySelector('[type="submit"]'), was = btn.innerHTML, el = form.elements;
+    btn.disabled = true; btn.textContent = 'Adding you\u2026';
+    letter(name, true, { role: el.role ? el.role.value : '', country: el.country ? el.country.value : '' }).then(function (j) {
+      btn.innerHTML = was; btn.disabled = false; [].forEach.call(document.querySelectorAll('.acc-to'), function (n) { n.remove(); }); dress(j.already ? '' : name);
+    }, function (x) {
+      btn.innerHTML = was; btn.disabled = false; if (!me) { note(x.message, true); return; }
+      // An older Worker without /account/letters: the page's own sign-up, which emails a link to confirm.
+      if (x.status === 404) { form.setAttribute('data-letter', 'other'); el.email.value = me.user.email; form.requestSubmit(); return; }
+      var bad = form.querySelector('.acc-bad') || form.appendChild(document.createElement('p')); bad.className = 'acc-bad'; bad.setAttribute('role', 'alert'); bad.textContent = x.message;
+    });
+  }, true);
+  document.addEventListener('tth:account', dress);
+  document.addEventListener('tth:open', dress);                                        // the blog bar draws its form when it is opened
+
   /* ---------- coming back from the email ---------- */
   function note(text, bad, label, press) {
     var n = document.createElement('p'); n.className = 'acc-note' + (bad ? ' bad' : ''); n.setAttribute('role', 'status'); n.textContent = text;
@@ -241,6 +299,8 @@
     save: function (x) { return authed('save', x).then(keep); },
     job: function (job, on) { return authed('job', { job: job, on: on !== false }).then(function (j) { if (me) { me.saved = j.saved; keep(me); } return j.saved; }); },
     applied: function (id, status) { return authed('applied', { id: id, status: status }).then(function (j) { if (me) { me.applied = j.applied; keep(me); } return j.applied; }); },
+    letters: function () { return authed('letters').then(function (j) { if (me && j.letters) { me.letters = j.letters; keep(me); } return j.letters; }); },
+    letter: letter,
     emails: function (x) { return authed('emails', { emails: x }).then(keep); },
     isSaved: function (id) { return get(KEY) ? !!(me && has(me.saved, id)) : has(guest().jobs, id); },
     guest: guest,
