@@ -3,6 +3,13 @@
 
 name: Deploy to Firebase Hosting on PR
 'on': pull_request
+
+# One preview at a time per pull request: a newer push stops the older one, and closing the
+# pull request stops it too (delete-previews.yml).
+concurrency:
+  group: 'preview-${{ github.event.pull_request.number }}'
+  cancel-in-progress: true
+
 jobs:
   build_and_preview:
     if: '${{ github.event.pull_request.head.repo.full_name == github.repository }}'
