@@ -7,6 +7,11 @@
 # schedules it on the first day with room, 3 articles a day (publish_scheduled.py
 # releases it on that date). Photos come from the Unsplash API with the Africa rule.
 #
+# First it writes the day's news article: the Savannah's biggest story from another African country
+# or the wider world, when at least two outlets reported it. That one goes live the same evening
+# (this run starts the deploy), on top of the queue. Switch it off with the repository variable
+# NEWS_ARTICLE = false.
+#
 # Research goes beyond the edition: earlier Daily Savannah stories on the same topic (and the
 # articles they cited), official pages (KRA, CBK, CMA, ODPC, PSC, HELB...) when the topic matches,
 # and The Tech Hut's own data (jobs board, remote scan, hackathon list). Facts no source covers
@@ -46,6 +51,7 @@ name: Breakout articles
 permissions:
   contents: write
   pull-requests: write
+  actions: write            # to start the deploy when a news article goes live
 
 concurrency:
   group: breakout-articles
@@ -54,7 +60,7 @@ concurrency:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,28 +94,34 @@ jobs:
           BREAKOUT_AUTO_PUBLISH: ${{ vars.BREAKOUT_AUTO_PUBLISH != 'false' && 'true' || 'false' }}
           IN_COUNT: ${{ github.event.inputs.count || vars.BREAKOUT_PER_RUN || '1' }}
           IN_DRAFT: ${{ github.event.inputs.draft }}
+          NEWS: ${{ vars.NEWS_ARTICLE != 'false' && '--news' || '' }}
         run: |
           set +e
           case "$IN_COUNT" in ''|*[!0-9]*) IN_COUNT=1;; esac
-          args="--count $IN_COUNT --report $RUNNER_TEMP/report.json --summary $GITHUB_STEP_SUMMARY"
+          args="$NEWS --count $IN_COUNT --report $RUNNER_TEMP/report.json --summary $GITHUB_STEP_SUMMARY"
           case "$IN_DRAFT" in '') ;; *[!A-Za-z0-9.-]*) echo "Bad draft name"; exit 1;; *) args="$args --draft $IN_DRAFT";; esac
           python3 scripts/breakout_auto.py $args
           code=$?
-          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('status=%s' % r['status']); print('n=%d' % sum(a['status']!='failed' for a in r['articles'])); print('failed=%d' % r.get('failed', 0))" "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT"
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print('status=%s' % r['status']); print('n=%d' % sum(a['status'] in ('ok','review') for a in r['articles'])); print('failed=%d' % r.get('failed', 0)); print('live=%s' % ' '.join(r.get('live', [])))" "$RUNNER_TEMP/report.json" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0       # publish what passed first; the last step fails the run if any article failed
 
       - name: Publish (auto mode on)
         if: steps.ran.outputs.skip != 'yes' && vars.BREAKOUT_AUTO_PUBLISH != 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LIVE: ${{ steps.write.outputs.live }}
         run: |
           # Articles that passed, plus failed drafts marked status: failed-checks so later runs skip them.
-          if [ -z "$(git status --porcelain blog)" ]; then echo "Nothing to publish."; exit 0; fi
+          if [ -z "$(git status --porcelain blog sitemap.xml)" ]; then echo "Nothing to publish."; exit 0; fi
           git config user.name  "The Tech Hut"
           git config user.email "daily@thetechhut.co"
-          git add -A blog
+          git add -A blog sitemap.xml
           git commit -m "Breakout articles scheduled $(date -u +%F) (automatic)"
           git pull --rebase --autostash origin chore/redesign     # another workflow may have pushed meanwhile
           git push origin chore/redesign
+          # The queue goes live with the morning run; a news article cannot wait, so deploy now.
+          if [ -n "$LIVE" ]; then gh workflow run firebase-hosting-merge.yml --ref chore/redesign; fi
 
       - name: Open a pull request for review
         if: (steps.write.outputs.status == 'review' || steps.write.outputs.status == 'ok') && vars.BREAKOUT_AUTO_PUBLISH == 'false'
@@ -133,7 +145,7 @@ jobs:
           print('Each article is in `blog/_src/scheduled/<slug>/index.html` and its text in the breakout draft. '
                 'Edit on this branch if anything is off, then merge to schedule it. Close the pull request to drop it.')
           PY
-          titles=$(python3 -c "import json,sys; print('; '.join(a['title'] for a in json.load(open(sys.argv[1]))['articles'] if a['status']!='failed')[:200])" "$RUNNER_TEMP/report.json")
+          titles=$(python3 -c "import json,sys; print('; '.join(a['title'] for a in json.load(open(sys.argv[1]))['articles'] if a['status'] in ('ok','review'))[:200])" "$RUNNER_TEMP/report.json")
           prefix=""; [ "$STATUS" = "ok" ] || prefix="[needs a look] "
           # Organisation settings may not let Actions open pull requests. Then the branch is still
           # pushed: link to it from the run summary instead of failing the run.

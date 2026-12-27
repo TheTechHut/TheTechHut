@@ -15,7 +15,8 @@ SRCS = {
     'S3': dict(outlet='TechCabal', url='https://techcabal.com/c', title='Kenyan startup raises $4 million',
                text='Nairobi-based Lipa Later raised $4 million in a seed round led by 2 funds.'),
 }
-LEAD_DEK = ('Safaricom says 1,250 merchants in Uganda and Tanzania can now accept M-PESA from Kenyan customers. ' * 4 +
+for _s in SRCS.values(): _s.update(region='kenya', country='KE')
+LEAD_DEK = ('Shops in Uganda and Tanzania can take M-PESA from Kenyan customers, and Safaricom counts 1,250 merchants so far. ' * 4 +
             'Why it matters here: if you build payments for traders, cross-border flows are now a feature you can plan for.')
 
 
@@ -240,8 +241,195 @@ class RoundedNumbers(unittest.TestCase):
         self.assertFalse(sa.rounded_from('3', 'billion', vals))
 
 
-if __name__ == '__main__':
-    unittest.main()
+def post(outlet, title, hours=5, text='', url=''):
+    src = next(x for x in sa.SOURCES if x['name'] == outlet)
+    now = datetime.datetime(2026, 12, 18, 14, 0, tzinfo=datetime.timezone.utc)
+    p = dict(outlet=outlet, src=src, title=title, text=(title + '. ' + text).strip(), url=url or 'https://x.test/' + re.sub(r'\W+', '-', title.lower()),
+             date=now - datetime.timedelta(hours=hours))
+    p['region'], p['country'] = sa.ns.where(p['title'], p['text'], src)
+    p['score'] = sa.score(p, {})
+    return p
+
+
+class Places(unittest.TestCase):
+    def test_every_outlet_line_is_usable(self):
+        names = [x['name'] for x in sa.SOURCES]
+        self.assertEqual(len(names), len(set(names)))
+        for x in sa.SOURCES:
+            self.assertIn(x['region'], sa.REGIONS)
+            self.assertTrue(x['base'].startswith('https://') and not x['base'].endswith('/'))
+            self.assertTrue(not x['home'] or x['home'] in sa.ns.places.COUNTRIES)
+
+    def test_all_54_countries_are_recognised_by_name(self):
+        for code, c in sa.ns.places.COUNTRIES.items():
+            self.assertIn(code, sa.ns.countries('%s launches a digital ID' % c[1]), c[1])
+        self.assertEqual(sa.ns.countries('Nigerian startups raise money'), ['NG'])
+        self.assertEqual(sa.ns.countries('A Niger Delta fibre cut'), ['NG'])
+        self.assertEqual(sa.ns.countries('Meta pays Ivorian creators'), ['CI'])
+        self.assertEqual(sa.ns.countries('Apple opens a shop in Berlin'), [])
+
+    def test_region_follows_the_story_not_the_outlet(self):
+        at = lambda o, t, x='': (post(o, t, text=x)['region'], post(o, t, text=x)['country'])
+        self.assertEqual(at('Technext', 'Police in Nairobi hold a founder'), ('kenya', 'KE'))
+        self.assertEqual(at('Tech-ish', 'OpenAI releases a new model', 'The model is out today.'), ('global', ''))
+        self.assertEqual(at('Techweez', 'Uganda bans imported SIM cards'), ('africa', 'UG'))
+        self.assertEqual(at('Ecofin Agency', 'Rwanda to ease carrier switching'), ('africa', 'RW'))
+        self.assertEqual(at('ITWeb Africa', 'Africans turn to stablecoins'), ('africa', ''))
+        self.assertEqual(at('TechCrunch', 'Crypto hacks rise', 'One victim was in South Africa.'), ('global', ''))
+        self.assertEqual(at('TechCabal', 'Safaricom Ethiopia passes 12 million users'), ('africa', 'ET'))
+
+    def test_general_outlets_keep_only_tech(self):
+        self.assertFalse(sa.ns.is_tech('Mayor invitations face new rules', 'The council said the mayor must reply.'))
+        self.assertTrue(sa.ns.is_tech('Rwanda opens a drone hub', ''))
+
+    def test_french_and_portuguese_figures(self):
+        self.assertEqual(sa.ns.english_numbers('3,77 milliards de FCFA et 24 000 clients'), '3.77 billion de FCFA et 24000 clients')
+        self.assertEqual(sa.ns.english_numbers('1.234.567 utilizadores, 2 mil milhões'), '1234567 utilizadores, 2 billion')
+
+    def test_utm_tags_are_removed(self):
+        self.assertEqual(sa.clean_url('https://thd.tn/a/?utm_source=rss&utm_medium=rss'), 'https://thd.tn/a/')
+        self.assertEqual(sa.clean_url('https://x.test/a?id=5&utm_source=rss'), 'https://x.test/a?id=5')
+
+
+class Picking(unittest.TestCase):
+    def test_one_country_cannot_fill_the_section_and_outlets_are_grouped(self):
+        titles = ['Nigeria opens a cloud region', 'Nigerian telecom fees go up again', 'Lagos startups get new tax rules', 'Abuja court rules on crypto app']
+        posts = [post('TechCabal', t) for t in titles] + [post('Ecofin Agency', 'Togo starts a drone programme'),
+                 post('BleepingComputer', 'Coinbase confirms Christmas exploit after withdrawals'), post('The Record', 'Coinbase confirms exploit after crypto withdrawals')]
+        keep = sa.pick(posts, {})
+        self.assertEqual(sum(p['country'] == 'NG' for p in keep), sa.PER_COUNTRY)
+        self.assertTrue(any(p['country'] == 'TG' for p in keep))
+        g = [p for p in keep if p['region'] == 'global']
+        self.assertEqual((len(g), g[0]['outlets']), (1, 2))
+        self.assertEqual([p['region'] for p in keep], sorted((p['region'] for p in keep), key=sa.REGIONS.index))
+
+    def test_one_event_in_two_languages_is_one_story(self):
+        fr = post('THD', 'Maroc Telecom acquiert 75 % de Dataprotect, cybersécurité', hours=2)
+        en = post('Ecofin Agency', 'Maroc Telecom to Buy Dataprotect in African Cybersecurity Push', hours=9)
+        keep = sa.pick([fr, en, post('Ecofin Agency', 'Morocco opens an AI school')], {})
+        self.assertEqual(len(keep), 2)
+        g = next(k for k in keep if k['outlets'] == 2)
+        self.assertEqual((g['outlet'], g['also'][0]['outlet']), ('Ecofin Agency', 'THD'))
+
+    def test_a_country_not_covered_lately_comes_first(self):
+        a, b = post('Ecofin Agency', 'Ghana digital ID plan'), post('Ecofin Agency', 'Burundi digital ID plan')
+        a['score'], b['score'] = sa.score(a, {'GH': 1}), sa.score(b, {'GH': 1})
+        self.assertGreater(b['score'], a['score'])
+
+    def test_ids_and_article_options(self):
+        long = 'The regulator said the plan covers every operator in the country. ' * 25
+        c = post('Ecofin Agency', 'Togo starts a drone programme', text=long); c['also'] = [post('We Are Tech Africa', 'Togo drone programme starts', text=long)]
+        c['outlets'] = 2
+        k = post('Techweez', 'Kenya opens a data centre', text=long); k['also'] = [post('Tech-ish', 'Kenya data centre opens', text=long)]; k['outlets'] = 2
+        srcs = sa.number_sources([k, c, post('TechCrunch', 'A new chip')])
+        self.assertEqual(sorted(srcs), ['A1', 'A1a', 'G1', 'K1', 'K1a'])
+        self.assertEqual(srcs['A1a']['country'], 'TG')
+        self.assertEqual(sa.feature_options([k, c]), ['A1'])          # never the Kenyan one
+        text = sa.prompt(DATE, 99, [k, c], ['Old headline'])
+        self.assertIn('### A1 | Togo | Ecofin Agency', text)
+        self.assertIn('"source": "one id from: A1"', text)
+
+
+def wide():
+    """An edition with all three sections, and its sources."""
+    srcs = {k: dict(v) for k, v in SRCS.items()}
+    srcs = {{'S1': 'A1', 'S1a': 'A1a', 'S2': 'K1', 'S3': 'K2'}[k]: v for k, v in srcs.items()}
+    srcs['A1'].update(region='africa', country='UG'); srcs['A1a'].update(region='africa', country='UG')
+    more = {'A2': ('RW', 'Rwanda to ease carrier switching', 'Rwanda will let customers keep their number when they change operator from March.'),
+            'A3': ('TG', 'Togo starts a drone programme', 'Togo and Poland signed a $27.8 million deal to build drones in Lome.'),
+            'A4': ('SN', 'Regulator fines Sonatel', 'The Senegalese regulator fined Sonatel CFA 3.77 billion over a data offer.')}
+    for k, (c, t, x) in more.items(): srcs[k] = dict(outlet='Ecofin Agency', url='https://e.test/' + k, title=t, text=x, region='africa', country=c)
+    srcs['G1'] = dict(outlet='TechCrunch', url='https://t.test/1', title='Chipmaker opens its design tools', text='The company said its chip design tools are now free for 50,000 students.', region='global', country='')
+    srcs['G2'] = dict(outlet='The Record', url='https://t.test/2', title='Settlement after a cyberattack', text='MoneyGram will pay $5 million to settle claims over a 2024 cyberattack.', region='global', country='')
+    ed = edition()
+    ed['lead']['sources'] = ['A1', 'A1a']
+    ed['stories'][0]['sources'], ed['stories'][1]['sources'] = ['K1'], ['K2']
+    for x, i in zip(ed['numbers'], ('A1', 'K1', 'K2', 'K2')): x['source'] = i
+    ed['stories'] += [
+        {'topic': 'TELCOS', 'headline': 'Rwanda will let phone users keep their number', 'sources': ['A2'],
+         'text': 'People in Rwanda can move to another mobile operator from March without losing their phone number, a change meant to make switching easier.'},
+        {'topic': 'STARTUPS', 'headline': 'Togo and Poland agree a $27.8 million drone deal', 'sources': ['A3'],
+         'text': 'Togo has signed a $27.8 million agreement with Poland that would bring drone manufacturing to Lome, the capital, according to Ecofin Agency.'},
+        {'topic': 'POLICY', 'headline': 'Senegal fines Sonatel CFA 3.77 billion over a data offer', 'sources': ['A4'],
+         'text': 'Senegal has fined its biggest operator, Sonatel, CFA 3.77 billion because of a data bundle that the telecoms regulator objected to this year.'},
+        {'topic': 'AI', 'headline': 'Chip design tools become free for 50,000 students', 'sources': ['G1'],
+         'text': 'A chipmaker has made its design software free for 50,000 students. Learners in Africa can use tools that were priced for companies until now.'},
+        {'topic': 'SECURITY', 'headline': 'MoneyGram pays $5 million after a 2024 cyberattack', 'sources': ['G2'],
+         'text': 'MoneyGram has agreed to a $5 million settlement over the 2024 cyberattack. Many families in Africa receive money through services like it.'}]
+    return ed, srcs
+
+
+class ThreeSections(unittest.TestCase):
+    WANT = {'kenya': (2, 4), 'africa': (3, 5), 'global': (2, 3)}
+
+    def test_full_edition_passes_and_renders_in_order(self):
+        ed, srcs = wide()
+        issues, warns = sa.check(ed, srcs, DATE, 99, set(), self.WANT)
+        self.assertEqual((issues, [w for w in warns if 'Africa' in w]), ([], []))
+        page = sa.render(ed, srcs, DATE, 99, None)
+        self.assertEqual(re.findall(r'<h2 class="ed-region" id="([a-z-]+)">', page), ['kenya', 'around-africa', 'global-tech'])
+        self.assertIn('<div class="thumb">TELCOS &middot; Rwanda</div>', page)
+        self.assertIn('Featured · Fintech · Uganda', page)
+        seo = json.loads(re.search(r'id="seo">(.*?)</script>', page, re.S).group(1))
+        self.assertEqual(seo['countries'], ['KE', 'RW', 'SN', 'TG', 'UG'])
+        self.assertIn('Rwanda will let phone users', sa.whatsapp(ed, DATE, srcs))
+        self.assertIn('Chip design tools', sa.whatsapp(ed, DATE, srcs))
+
+    def test_figure_from_a_second_outlet_gets_cited(self):
+        ed, srcs = wide()
+        srcs['A2a'] = dict(srcs['A2'], outlet='KT Press', text='MTN holds 65% of the market in Rwanda.')
+        ed['stories'][2]['text'] += ' MTN holds 65% of the market.'
+        self.assertTrue(sa.check(ed, srcs, DATE, 99, set(), self.WANT)[0])
+        sa.cite_siblings(ed, srcs)
+        self.assertEqual(ed['stories'][2]['sources'], ['A2', 'A2a'])
+        self.assertEqual(sa.check(ed, srcs, DATE, 99, set(), self.WANT)[0], [])
+
+    def test_missing_section_and_global_lead_are_caught(self):
+        ed, srcs = wide()
+        ed['stories'] = [s for s in ed['stories'] if s['sources'][0][0] != 'G']
+        ed['lead']['sources'] = ['G1']
+        joined = ' '.join(sa.check(ed, srcs, DATE, 99, set(), self.WANT)[0])
+        self.assertIn('0 Global tech stories', joined)
+        self.assertIn('not a G story', joined)
+
+    def test_one_bad_story_is_left_out(self):
+        ed, srcs = wide()
+        ed['stories'].append({'topic': 'AI', 'headline': 'An extra story about satellites over the Sahel', 'sources': ['A2a'],
+                              'text': 'This extra story carries the invented figure of 987654 satellites, which no outlet in the list has ever reported at all.'})
+        srcs['A2a'] = dict(srcs['A2'])
+        srcs['A5'] = dict(srcs['A2'], country='ML', title='Mali news', text='Mali will test satellites.')
+        ed['stories'][-1]['sources'] = ['A5']
+        out, issues, _, left = sa.prune(ed, srcs, DATE, 99, set(), self.WANT)
+        self.assertEqual((issues, len(out['stories']), len(left)), ([], 7, 1))
+        self.assertEqual(len(ed['stories']), 8)                        # the original is untouched
+
+    def test_a_broken_lead_is_never_hidden(self):
+        ed, srcs = wide()
+        ed['lead']['dek'] = ed['lead']['dek'].replace('1,250', '9,999')
+        self.assertTrue(sa.prune(ed, srcs, DATE, 99, set(), self.WANT)[1])
+
+    def test_copied_sentence_is_caught_but_a_quote_is_not(self):
+        src = 'The minister told reporters that every new phone sold in the country must support the national emergency alert system by June.'
+        self.assertTrue(sa.lifted('Officials confirmed it. ' + src, src))
+        self.assertEqual(sa.lifted('He said: "%s"' % src, src), '')
+
+    def test_feature_brief(self):
+        ed, srcs = wide()
+        text = 'x ' * 1500
+        cand = dict(srcs['A1'], sid='A1', outlets=2, score=9, text=text, also=[srcs['A1a']])
+        ed['feature'] = {'source': 'A1', 'slug': 'mpesa-uganda-tanzania-merchants', 'title': 'M-PESA reaches shops in Uganda and Tanzania',
+                         'target_keywords': ['a', 'b', 'c'], 'outline': ['What happened', 'The background', 'What it means']}
+        f = sa.tidy_feature(ed, srcs, [cand])
+        self.assertEqual((f['country'], len(f['sources'])), ('UG', 2))
+        ed['feature']['source'] = 'K1'
+        self.assertIsNone(sa.tidy_feature(ed, srcs, [cand]))
+        ed['feature'] = None
+        self.assertIsNone(sa.tidy_feature(ed, srcs, [cand]))
+
+    def test_quiet_day_lowers_the_minimum(self):
+        c = [dict(region='kenya')] * 5 + [dict(region='africa')] * 2
+        self.assertEqual(sa.wanted(c)['global'][0], 0)
+        self.assertLessEqual(sa.wanted(c)['africa'][0], 1)
 
 
 class Unsplash(unittest.TestCase):
@@ -319,3 +507,7 @@ class AfricaRule(unittest.TestCase):
         ids = [p['id'] for p in pool]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(p['alt'].endswith('; a stock image') for p in pool))
+
+
+if __name__ == '__main__':
+    unittest.main()

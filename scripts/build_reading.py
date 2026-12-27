@@ -191,7 +191,7 @@ def main():
         title = f'The Reading List, {d["datetext"]}'
         page = head(f'{title} | The Tech Hut Blog', f'This week\'s picks: {titles}.', f'{SITE}/blog/reading/{d["slug"]}/', d['img'], d['alt'])
         earlier = ''.join(f'<li><a href="/blog/reading/{e["slug"]}/">The Reading List</a><time>{e["datetext"]}</time></li>'
-                          for e in issues[i + 1:i + 6]) or '<li><a href="/blog/daily/">The Daily Savannah</a><time>Kenyan tech, every weekday</time></li>'
+                          for e in issues[i + 1:i + 6]) or '<li><a href="/blog/daily/">The Daily Savannah</a><time>African tech, every weekday</time></li>'
         page += f'''
 {STYLE}
 
@@ -223,7 +223,7 @@ def main():
       <div class="promo">
         <span class="label">Also from us</span>
         <h3>The Daily Savannah</h3>
-        <p>Kenyan tech news every weekday evening, with every story linked to its source.</p>
+        <p>African tech news every weekday evening, with every story linked to its source.</p>
         <a class="link-arrow" href="/blog/daily/">Read the latest edition &rarr;</a>
       </div>
     </aside>

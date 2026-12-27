@@ -185,11 +185,11 @@ export function dailyConfirmEmail(link, name) {
   const hi = name ? 'Hi ' + esc(name) + ',' : 'Hi,';
   const html = WRAP_OPEN
     + '<p>' + hi + '</p>'
-    + '<p>Someone (hopefully you) asked for the weekly Daily Savannah roundup from The Tech Hut: one email each Sunday morning with the week\'s Kenyan tech headlines. Confirm your email to start getting it.</p>'
+    + '<p>Someone (hopefully you) asked for the weekly Daily Savannah roundup from The Tech Hut: one email each Sunday morning with the week\'s tech headlines from Kenya, across Africa and the world. Confirm your email to start getting it.</p>'
     + '<p style="margin:24px 0"><a href="' + esc(link) + '" style="background:#073B4C;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">Confirm my email</a></p>'
     + '<p style="font-size:13px;color:#4a5568">The link works for 48 hours. If it was not you, ignore this email and nothing will happen: you will not be added to anything.</p>'
     + WRAP_CLOSE;
-  const text = hi + '\n\nSomeone (hopefully you) asked for the weekly Daily Savannah roundup from The Tech Hut: one email each Sunday morning with the week\'s Kenyan tech headlines. Confirm your email to start getting it:\n\n'
+  const text = hi + '\n\nSomeone (hopefully you) asked for the weekly Daily Savannah roundup from The Tech Hut: one email each Sunday morning with the week\'s tech headlines from Kenya, across Africa and the world. Confirm your email to start getting it:\n\n'
     + link + '\n\nThe link works for 48 hours. If it was not you, ignore this email and nothing will happen: you will not be added to anything.\n';
   return { subject: 'Confirm your email for the Daily Savannah weekly roundup', html, text };
 }

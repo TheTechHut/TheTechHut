@@ -44,7 +44,7 @@ const KINDS = [
     also: 'Thank you too for letting us into your Mondays with new openings.',
     wish: 'May 2027 put your CV in front of the right person.', sample: { lists: ['cv'] } },
   { id: 'news', label: 'Sunday tech news', is: (p) => p.lists.includes('news'), subject: 'The news can wait today',
-    open: () => 'You let us into your Sundays with the week’s Kenyan tech news. Thank you for reading The Daily Savannah. We write it for you.',
+    open: () => 'You let us into your Sundays with the week’s tech news. Thank you for reading The Daily Savannah. We write it for you.',
     also: 'Thank you too for reading The Daily Savannah on Sundays.',
     wish: 'May 2027 be full of good headlines, and may some of them be about you.', sample: { lists: ['news'] } },
   { id: 'member', label: 'other members', is: () => true, subject: 'We made you a card',
