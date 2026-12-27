@@ -1765,5 +1765,15 @@
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1720665858579-31418e1d5f6a?q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "how-etims-integration-affects-kenyan-merchants",
+  "date": "2027-02-07",
+  "card": {
+   "title": "How KRA eTIMS M-Pesa Till Integration Works for Small Businesses",
+   "excerpt": "The taxman plans to automate tax invoices whenever customers pay your till, but what does that mean for small merchants today?",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1696963604975-4fe9a6477a44?q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
