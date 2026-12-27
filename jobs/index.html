@@ -51,7 +51,7 @@
     .cols { display: grid; gap: 0 48px; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr;
       grid-template-areas: "filters list" "notes list"; align-items: start; padding-bottom: 56px; }
     aside.filters { grid-area: filters; }
-    .sidenotes { grid-area: notes; }
+    .sidenotes { grid-area: notes; overflow-anchor: none; }      /* under the list on a phone but before it here: as the anchor, it would drag the page down each time the list grows */
     .results { grid-area: list; min-width: 0; }
 
     /* filters: a plain sidebar with ruled groups */
