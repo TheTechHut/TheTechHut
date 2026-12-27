@@ -29,6 +29,7 @@
     if (!s) return '';
     var t = String(s).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ');
     t = decode(decode(t)).replace(/<[^>]*>/g, ' ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+    if (max) t = t.replace(/\[?https?:\/\/[^\s\]]+\.(?:png|jpe?g|gif|svg|webp)[^\s\]]*\]?/gi, ' ').replace(/\s+/g, ' ').trim();      // a picture's address is not a summary
     return max && t.length > max ? t.slice(0, max).replace(/\s\S*$/, '') + '…' : t;
   }
   // For .map(): map also passes the position, which clean() would take as the length to cut at.
@@ -56,7 +57,7 @@
   // classified on the job TITLE only, in three tiers: strong tech wins outright,
   // an explicit non-tech word rules a role out, otherwise a looser tech match decides.
   var STRONG = /(developer|engineer|engineering|software|programmer|devops|\bsre\b|full.?stack|front.?end|back.?end|data scien|data analyst|data engineer|machine learning|\bml\b|\bai\b|cyber ?security|infosec|\bqa\b|\bux\b|\bui\b|product design|product manager|web design|technical writer|solutions architect|cloud|database|sysadmin|systems? administrator|network admin|it support|help ?desk|scrum|technical support|systems analysis|applications? development)/i;
-  var NONTECH = /(maintenance|janitor|cleaner|housekeep|store manager|retail|cashier|barista|waiter|waitress|chef|cook|nurse|caregiver|therapist|driver|delivery|warehouse|forklift|teacher|tutor|babysit|nanny|landscap|plumb|electrician|carpent|welder|mechanic|security guard|receptionist|dog |groom|business development|relationship manager)/i;
+  var NONTECH = /(maintenance|janitor|cleaner|housekeep|store manager|retail|cashier|barista|waiter|waitress|chef|cook|nurse|caregiver|therapist|driver|delivery|warehouse|forklift|teacher|tutor|babysit|nanny|landscap|plumb|electrician|carpent|welder|mechanic|security guard|receptionist|dog |groom|business develop|relationship manager)/i;
   var TECH = /(develop|engineer|software|front.?end|back.?end|full.?stack|data|devops|cloud|security|mobile|\bios\b|android|python|javascript|typescript|react|node|\bjava\b|golang|\brust\b|\bruby\b|php|design|\bui\b|\bux\b|product|\bqa\b|machine.?learning|\bai\b|\bml\b|analyst|architect|sre|platform|\bapi\b|database|sql|\bit\b|\bict\b|cyber|scrum|webflow|wordpress)/i;
   // The same work in French and Portuguese, for Dakar, Abidjan, Kinshasa, Luanda or Maputo.
   var TECH_FR_PT = /(d[ée]veloppeu(r|se)|informatique|informaticien|logiciel|cyber ?-?s[ée]curit[ée]|num[ée]rique|base(s)? de donn[ée]es|gestion(naire)? de(s)? (donn[ée]es|l.information)|syst[èe]mes? d.information|syst[èe]mes? et r[ée]seaux?|r[ée]seaux? (et |& ?)?(syst|t[ée]l[ée]com|informati|telco|s[ée]curit|ip\b)|s[ée]curit[ée] (des? )?(si\b|cloud|r[ée]seaux?|syst|informati)|ing[ée]nieur (r[ée]seau|syst|logiciel|donn|data|devops|cloud)|inform[áa]tic[ao]|programador|desenvolvedor|(base|banco|analista|engenheiro|gestor|cientista) de dados|sistemas de informa[çc][ãa]o|t[ée]l[ée]comunica|telecomunica)/i;
