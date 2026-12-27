@@ -172,6 +172,62 @@ class Retries(unittest.TestCase):
             sa.fetch = saved
 
 
+class SlowModels(unittest.TestCase):
+    def test_answer_in_pieces_and_whole(self):
+        sse = b': ping\n\ndata: {"choices":[{"delta":{"content":"{\\"a\\""}}]}\n\ndata: {"choices":[{"delta":{"content":": 1}"}}]}\n\ndata: {"choices":[],"usage":{}}\n\ndata: [DONE]\n'
+        self.assertEqual(sa.answer_text(sse), '{"a": 1}')
+        self.assertEqual(sa.answer_text(b'{"choices":[{"message":{"content":"hi"}}]}'), 'hi')
+        with self.assertRaises(RuntimeError): sa.answer_text(b'data: {"error":{"message":"overloaded"}}\n')
+
+    def test_a_real_server_that_writes_slowly(self):
+        import http.server, threading, time
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers['Content-Length']))
+                self.send_response(200); self.end_headers()
+                for w in ('one ', 'two ', 'three'):
+                    self.wfile.write(('data: %s\n\n' % json.dumps({'choices': [{'delta': {'content': w}}]})).encode()); self.wfile.flush(); time.sleep(0.3)
+            def log_message(self, *a): pass
+        srv = http.server.HTTPServer(('127.0.0.1', 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = 'http://127.0.0.1:%d/' % srv.server_port
+        try:                                   # longer in all than the silence allowed, and still read to the end
+            self.assertEqual(sa.answer_text(sa.fetch(url, timeout=0.6, data=b'{}', limit=5)), 'one two three')
+            with self.assertRaises(TimeoutError): sa.fetch(url, timeout=0.6, data=b'{}', limit=0.1)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_unknown_thinking_setting_is_dropped(self):
+        import io, urllib.error
+        seen = []
+        def fake(url, **k):
+            seen.append(json.loads(k['data']))
+            if len(seen) == 1: raise urllib.error.HTTPError(url, 400, 'Bad', {}, io.BytesIO(b'{"error":{"message":"Invalid reasoning_effort"}}'))
+            return b'{"choices":[{"message":{"content":"ok"}}]}'
+        saved = sa.fetch; sa.fetch = fake
+        try:
+            self.assertEqual(sa.chat('k', 'gemini:gemini-9-flash', [], waits=(0,)), 'ok')
+        finally:
+            sa.fetch = saved
+        self.assertEqual((seen[0]['reasoning_effort'], 'reasoning_effort' in seen[1], seen[0]['stream']), ('low', False, True))
+
+    def test_second_round_only_when_nothing_worked(self):
+        saved, slept = sa.time.sleep, []
+        sa.time.sleep = slept.append
+        try:
+            self.assertEqual(list(sa.rounds(list('abcdef'), lambda: None)), list('abcdefabcd'))
+            self.assertEqual(slept, [240])
+            self.assertEqual(list(sa.rounds(list('abc'), lambda: 'an edition')), list('abc'))
+        finally:
+            sa.time.sleep = saved
+
+    def test_a_run_after_midnight_is_still_yesterdays_edition(self):
+        at = lambda *x: sa.edition_date(datetime.datetime(*x, tzinfo=sa.EAT)).isoformat()
+        self.assertEqual(at(2026, 12, 26, 0, 20), '2026-12-25')
+        self.assertEqual(at(2026, 12, 26, 22, 21), '2026-12-26')
+        self.assertEqual(at(2026, 12, 26, 16, 41), '2026-12-26')
+
+
 class Models(unittest.TestCase):
     LIST = {'data': [
         {'id': 'google/gemma-4-31b-it:free', 'context_length': 128000, 'created': 5},
@@ -203,7 +259,7 @@ class Models(unittest.TestCase):
 
     def test_two_gemini_models_and_a_fallback_list(self):
         m = self.run_pick({'GEMINI_API_KEY': 'g'})
-        self.assertEqual(m[:2], ['gemini:gemini-3.0-flash-preview', 'gemini:gemini-2.5-flash'])
+        self.assertEqual(m[:3], ['gemini:gemini-3.0-flash-preview', 'gemini:gemini-2.5-flash', 'gemini:gemini-2.5-flash-lite'])
         saved, old = sa.fetch, dict(os.environ)
         def down(url, **k): raise OSError('The read operation timed out')
         sa.fetch = down; saved_sleep = sa.time.sleep; sa.time.sleep = lambda s: None

@@ -35,11 +35,13 @@ name: Daily Savannah
 
 'on':
   schedule:
-    - cron: '41 13 * * *'      # 16:41 Nairobi time, ready for review before the 9 PM WhatsApp post
+    # GitHub starts these about 4 to 6 hours late, so they are set early to be out by the 9 PM
+    # WhatsApp post. News that breaks after a run is in the next day's edition.
+    - cron: '11 11 * * *'      # 14:11 Nairobi time
     # Retries, in case free models were busy (HTTP 429). Each one stops at once if the day's
     # edition is already on chore/redesign or waiting in a savannah/<date> pull request.
-    - cron: '53 14 * * *'      # 17:53 Nairobi time
-    - cron: '7 16 * * *'       # 19:07 Nairobi time
+    - cron: '23 12 * * *'      # 15:23 Nairobi time
+    - cron: '37 13 * * *'      # 16:37 Nairobi time
   workflow_dispatch:
     inputs:
       date:

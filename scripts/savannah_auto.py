@@ -83,12 +83,20 @@ BANNED = ['game-changer', 'game changer', 'revolutioni', 'delve', 'in conclusion
 
 # ---------------------------------------------------------------- research
 
-def fetch(url, timeout=25, data=None, headers=None):
+def fetch(url, timeout=25, data=None, headers=None, limit=None):
+    """The body of a page. `timeout` is the longest silence allowed; `limit` caps the whole answer, for
+    replies that arrive piece by piece."""
     h = {'User-Agent': UA, 'Accept': '*/*'}
     h.update(headers or {})
     req = urllib.request.Request(url, data=data, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+        if not limit: return r.read()
+        start, out = time.monotonic(), []
+        while True:
+            piece = r.read1(65536)
+            if not piece: return b''.join(out)
+            out.append(piece)
+            if time.monotonic() - start > limit: raise TimeoutError('no complete answer after %d seconds' % limit)
 
 
 class _Text(HTMLParser):
@@ -316,7 +324,8 @@ GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 
 def gemini_models(log=print):
     """Gemini models to try through Google AI Studio's free tier, newest first: [] without GEMINI_API_KEY.
-    Two of them, because Google runs out of capacity one model at a time (HTTP 503 "high demand")."""
+    Two Flash models and the newest Flash-Lite, because Google runs out of capacity one model at a time
+    (HTTP 503 "high demand", or no answer at all)."""
     gkey = os.environ.get('GEMINI_API_KEY', '').strip()
     if not gkey: return []
     if os.environ.get('GEMINI_MODEL', '').strip():
@@ -335,7 +344,8 @@ def gemini_models(log=print):
     out = []
     for m in ok:                            # one model per version: 3.8-flash, then 3.5-flash, not two 3.8s
         if not any(re.findall(r'[\d.]+', m)[:1] == re.findall(r'[\d.]+', x)[:1] for x in out): out.append(m)
-    return out[:2] or ['gemini-2.5-flash']
+    lite = sorted((i for i in ids if re.fullmatch(r'gemini-[\d.]+-flash-lite', i)), key=ver, reverse=True)
+    return (out[:2] or ['gemini-2.5-flash']) + lite[:1]
 
 
 def gemini_model(log=print):
@@ -384,6 +394,35 @@ def pick_models(key, log=print):
     return out
 
 
+def rounds(models, done, pause=240, budget=1320):
+    """The models to try, in order; if none gave a usable answer, the best four once more after a pause.
+    Free models are often all busy at the same moment, and are free again a few minutes later."""
+    start = time.monotonic()
+    yield from models
+    if models and not done() and time.monotonic() - start < budget:
+        print('Every model was busy or failed; trying again in %d minutes' % (pause // 60))
+        time.sleep(pause)
+        yield from models[:4]
+
+
+def answer_text(raw):
+    """The text of a chat reply, sent whole (JSON) or piece by piece (server-sent events)."""
+    raw = raw.decode('utf-8', 'replace').strip()
+    if raw.startswith(('{', '[')):
+        r = json.loads(raw)
+        if isinstance(r, list): r = r[0]
+        if 'error' in r: raise RuntimeError(str(r['error'])[:200])
+        return r['choices'][0]['message']['content'] or ''
+    out = []
+    for line in raw.splitlines():
+        if not line.startswith('data:') or line[5:].strip() in ('', '[DONE]'): continue
+        r = json.loads(line[5:])
+        if 'error' in r: raise RuntimeError(str(r['error'])[:200])
+        for c in r.get('choices') or []:
+            out.append((c.get('delta') or {}).get('content') or '')
+    return ''.join(out)
+
+
 RETRY_WAITS = (20, 45)     # seconds to wait before retrying a busy free model (HTTP 429/502/503)
 
 
@@ -391,15 +430,16 @@ def chat(key, model, messages, waits=None):
     if model.startswith('gemini:'):        # Google AI Studio, through its OpenAI-compatible endpoint
         url, who = GEMINI + 'chat/completions', 'Gemini'
         auth = os.environ.get('GEMINI_API_KEY', '').strip()
-        body = {'model': model[7:], 'messages': messages, 'temperature': 0.3, 'max_tokens': 16000}
+        body = {'model': model[7:], 'messages': messages, 'temperature': 0.3, 'max_tokens': 16000,
+                'reasoning_effort': 'low'}      # its long "thinking" took more than four minutes and timed out
     else:
         url, who, auth = 'https://openrouter.ai/api/v1/chat/completions', 'OpenRouter', key
         body = {'model': model, 'messages': messages, 'temperature': 0.3, 'max_tokens': 10000}
-    body = json.dumps(body).encode()
+    body['stream'] = True          # pieces arrive as they are written, so a slow answer is not cut off
     waits = RETRY_WAITS if waits is None else waits
     for attempt in range(len(waits) + 1):
         try:
-            raw = fetch(url, timeout=240, data=body, headers={
+            raw = fetch(url, timeout=150, limit=360, data=json.dumps(body).encode(), headers={
                 'Authorization': 'Bearer ' + auth, 'Content-Type': 'application/json',
                 'HTTP-Referer': SITE, 'X-Title': 'The Daily Savannah'})
             break
@@ -411,6 +451,8 @@ def chat(key, model, messages, waits=None):
                 detail = detail['error']['message']
             except Exception:
                 pass
+            if e.code == 400 and body.pop('reasoning_effort', None) and attempt < len(waits):
+                continue                               # a model that does not know the setting: ask without it
             if e.code in (429, 502, 503) and attempt < len(waits):
                 wait = waits[attempt]
                 try:
@@ -421,9 +463,7 @@ def chat(key, model, messages, waits=None):
                 time.sleep(wait)
                 continue
             raise RuntimeError('HTTP %s from %s: %s' % (e.code, who, str(detail)[:300]))
-    r = json.loads(raw)
-    if 'error' in r: raise RuntimeError(str(r['error'])[:200])
-    return r['choices'][0]['message']['content'] or ''
+    return answer_text(raw)
 
 
 def parse_json(s):
@@ -891,6 +931,12 @@ def whatsapp(ed, date, srcs={}):
 
 # ---------------------------------------------------------------- main
 
+def edition_date(now):
+    """The day an edition belongs to. GitHub often starts the evening run hours late, after midnight: until
+    05:00 it is still yesterday's edition. Dating it today made the next evening's runs think they were done."""
+    return (now - datetime.timedelta(hours=5)).date()
+
+
 def last_number():
     for p in reversed(past_editions()):
         m = re.search(r'Edition Nº\s*(\d+)', open(p).read())
@@ -916,7 +962,7 @@ def main(argv=None):
     ap.add_argument('--set-photo', type=int, default=0, help='use Unsplash option N for the edition of --date')
     a = ap.parse_args(argv)
     now = datetime.datetime.now(EAT)
-    date = datetime.date.fromisoformat(a.date) if a.date else now.date()
+    date = datetime.date.fromisoformat(a.date) if a.date else edition_date(now)
     end = min(now, datetime.datetime.combine(date, datetime.time(20, 0), EAT)).astimezone(datetime.timezone.utc)
     path = os.path.join(EDS, date.isoformat() + '.html')
     if a.set_photo:
@@ -960,7 +1006,7 @@ def main(argv=None):
     models = pick_models(key)
     if not models:
         errors.append('no model found (set GEMINI_API_KEY or the OPENROUTER_MODEL variable)')
-    for model in models:
+    for model in rounds(models, lambda: best):
         convo = list(msgs)
         for attempt in (1, 2):
             try:
