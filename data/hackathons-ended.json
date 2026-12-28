@@ -1,7 +1,75 @@
 {
- "updated": "2026-12-27T10:25:24.988Z",
- "count": 119,
+ "updated": "2026-12-28T11:41:46.780Z",
+ "count": 123,
  "ended": [
+  {
+   "ended": "2026-12-28",
+   "page": "checkpoint-x-lineage-unfinished-business-32395",
+   "title": "checkpoint x lineage — unfinished business",
+   "host": "Checkpoint",
+   "place": "Online",
+   "starts": "2026-12-21",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://checkpoint-x-lineage.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-28",
+   "page": "forgehacks-december-2026-32319",
+   "title": "ForgeHacks December 2026",
+   "host": "ForgeHacks",
+   "place": "Online",
+   "starts": "2026-12-20",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://forgehacks-december-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
+  },
+  {
+   "ended": "2026-12-28",
+   "page": "global-mathematical-modeling-innovation-challenge-32355",
+   "title": "Global Mathematical Modeling & Innovation Challenge",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-20",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://gil-math-modeling.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Education",
+    "Low/No Code"
+   ]
+  },
+  {
+   "ended": "2026-12-28",
+   "page": "neuroai-hackathon-32274",
+   "title": "NeuroAI Hackathon",
+   "host": "NeuroAI Initiative",
+   "place": "Online",
+   "starts": "2026-12-13",
+   "ends": "2026-12-27",
+   "deadline": "2026-12-27",
+   "url": "https://neuroai-hackathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Mobile",
+    "Web"
+   ]
+  },
   {
    "ended": "2026-12-27",
    "page": "ai-for-humanity-32285",

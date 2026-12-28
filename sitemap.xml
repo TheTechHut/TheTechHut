@@ -1236,4 +1236,28 @@
     <changefreq>never</changefreq>
     <priority>0.60</priority>
   </url>
+  <url>
+    <loc>https://thetechhut.co/blog/tiktok-shop-kenya/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/cybersecurity-jobs-kenya/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/android-18-beta-how-to-install/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://thetechhut.co/blog/start-community-job-board/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
 </urlset>
