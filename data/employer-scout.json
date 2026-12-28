@@ -1,7 +1,160 @@
 {
- "updated": "",
- "candidates": {},
- "noBoard": {},
+ "updated": "2026-12-28",
+ "candidates": {
+  "deccanai": {
+   "name": "Deccan AI",
+   "ats": "workable",
+   "slug": "deccan-ai",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  },
+  "clera": {
+   "name": "Clera",
+   "ats": "ashby",
+   "slug": "clera",
+   "firstSeen": "2026-12-28",
+   "streak": 1,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 10,
+   "misses": 0,
+   "lastRoles": "2026-12-28"
+  },
+  "hercules": {
+   "name": "Hercules",
+   "ats": "ashby",
+   "slug": "hercules",
+   "firstSeen": "2026-12-28",
+   "streak": 1,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 2,
+   "misses": 0,
+   "lastRoles": "2026-12-28"
+  },
+  "mercor": {
+   "name": "Mercor",
+   "ats": "ashby",
+   "slug": "mercor",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  },
+  "foxelli": {
+   "name": "Foxelli Group",
+   "ats": "workable",
+   "slug": "foxelli-group",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  },
+  "lattice": {
+   "name": "Lattice",
+   "ats": "greenhouse",
+   "slug": "lattice",
+   "firstSeen": "2026-12-28",
+   "streak": 1,
+   "sources": [
+    "Remote OK"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 1,
+   "misses": 0,
+   "lastRoles": "2026-12-28"
+  },
+  "lemon": {
+   "name": "lemon.io",
+   "ats": "workable",
+   "slug": "lemon",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Himalayas"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  },
+  "oportun": {
+   "name": "Oportun",
+   "ats": "greenhouse",
+   "slug": "oportun",
+   "firstSeen": "2026-12-28",
+   "streak": 1,
+   "sources": [
+    "Remote OK"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 1,
+   "misses": 0,
+   "lastRoles": "2026-12-28"
+  },
+  "opsmill": {
+   "name": "OpsMill",
+   "ats": "ashby",
+   "slug": "opsmill",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Remote OK"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  },
+  "orioninnovation": {
+   "name": "Orion Innovation",
+   "ats": "greenhouse",
+   "slug": "orioninnovation",
+   "firstSeen": "2026-12-28",
+   "streak": 1,
+   "sources": [
+    "Jobicy"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 2,
+   "misses": 0,
+   "lastRoles": "2026-12-28"
+  },
+  "skycellag": {
+   "name": "SkyCell AG",
+   "ats": "workable",
+   "slug": "skycell-ag",
+   "firstSeen": "2026-12-28",
+   "streak": 0,
+   "sources": [
+    "Remote OK"
+   ],
+   "lastChecked": "2026-12-28",
+   "roles": 0,
+   "misses": 0
+  }
+ },
+ "noBoard": {
+  "rapiddev": "2026-12-28",
+  "corvex": "2026-12-28",
+  "searadar": "2026-12-28"
+ },
  "added": [],
  "blocked": []
 }

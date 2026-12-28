@@ -12,7 +12,8 @@
    "reader": "ai",
    "pay": "US$7,000 stipend",
    "who": "3 months, 30 hours a week, remote; for people under-represented in tech, students or not",
-   "location": "Remote"
+   "location": "Remote",
+   "problem": "google/gemma-4-31b-it:free: HTTP 429 from OpenRouter: Provider returned error"
   },
   {
    "id": "gsoc",
@@ -25,7 +26,14 @@
    "reader": "ai",
    "pay": "Paid stipend set by project size and country",
    "who": "18+, students or anyone new to open source; remote",
-   "location": "Remote"
+   "location": "Remote",
+   "window": {
+    "opens": "2027-03-15",
+    "opens_quote": "March 15 - 18:00 UTC\n GSoC contributor application period begins",
+    "closes": "2027-03-30",
+    "closes_quote": "March 30 - 18:00 UTC\n GSoC contributor application deadline",
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": "lfx",
@@ -41,14 +49,14 @@
    "location": "Remote",
    "calls": [
     {
-     "id": "2027-01-mar-may",
      "title": "LFX Mentorship Term 01 - 2027 March - May remote open-source internship (paid)",
      "opens": "2027-02-03",
      "closes": "2027-02-16",
-     "url": "https://github.com/cncf/mentoring/tree/main/programs/lfx-mentorship/2027/01-Mar-May"
+     "url": "https://github.com/cncf/mentoring/tree/main/programs/lfx-mentorship/2027/01-Mar-May",
+     "id": "2027-01-mar-may"
     }
    ],
-   "checked": "2026-12-23"
+   "checked": "2026-12-28"
   },
   {
    "id": "mlh",
@@ -61,7 +69,8 @@
    "reader": "ai",
    "pay": "Educational stipend on some programmes",
    "who": "12 weeks, 20 hours a week, remote; anyone 18+ who can code, student or not",
-   "location": "Remote"
+   "location": "Remote",
+   "problem": "google/gemma-4-31b-it:free: HTTP 429 from OpenRouter: Provider returned error"
   },
   {
    "id": "igalia",
@@ -74,7 +83,8 @@
    "reader": "ai",
    "pay": "Paid grant",
    "who": "450 hours, remote; for people studying CS or IT at a college or on their own",
-   "location": "Remote"
+   "location": "Remote",
+   "problem": "google/gemma-4-31b-it:free: HTTP 429 from OpenRouter: Provider returned error"
   },
   {
    "id": "summer-of-bitcoin",
@@ -87,7 +97,12 @@
    "reader": "ai",
    "pay": "Stipend in bitcoin, set by where your university is",
    "who": "University students; developer and designer tracks; remote",
-   "location": "Remote"
+   "location": "Remote",
+   "window": {
+    "closes": "2026-02-15",
+    "closes_quote": "Last date to apply is February 15, 2026 .",
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": "ospp",
@@ -100,7 +115,8 @@
    "reader": "ai",
    "pay": "RMB 8,000 or 12,000 before tax, by project difficulty, paid on passing the final review",
    "who": "Students 18+, international students accepted; remote",
-   "location": "Remote"
+   "location": "Remote",
+   "problem": "google/gemma-4-31b-it:free: HTTP 429 from OpenRouter: Provider returned error"
   },
   {
    "id": "season-of-kde",
@@ -116,10 +132,10 @@
    "location": "Remote",
    "window": {
     "opens": "2026-12-15",
-    "opens_quote": "START OF SEASON OF KDE 2027 2026-12-15",
+    "opens_quote": "Start of Season of KDE 2027\n 2026-12-15",
     "closes": "2027-01-14",
-    "closes_quote": "DEADLINE FOR THE CONTRIBUTORS APPLICATIONS 2027-01-14",
-    "checked": "2026-12-23"
+    "closes_quote": "Deadline for the contributors applications\n 2027-01-14",
+    "checked": "2026-12-28"
    }
   },
   {
@@ -133,7 +149,12 @@
    "reader": "ai",
    "pay": "Up to US$125,000 over 12 months (stipend and project budget)",
    "who": "Open worldwide; for builders with shipped work",
-   "location": "Remote"
+   "location": "Remote",
+   "window": {
+    "closes": "2026-12-17",
+    "closes_quote": "Applications close Thursday, December 17, 2026 at 11:59 PM Pacific Standard Time",
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": "isoc-fellowship",
@@ -146,7 +167,14 @@
    "reader": "ai",
    "pay": "Mentorship, up to US$5,000 in project funding and travel support",
    "who": "10 months, online; early-career and experienced people in Internet technology or policy",
-   "location": "Remote"
+   "location": "Remote",
+   "window": {
+    "opens": "2026-09-23",
+    "opens_quote": "Opens 23 September 2026",
+    "closes": "2026-12-18",
+    "closes_quote": "no later than 18 December 2026",
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": "codeforafrica",
@@ -159,8 +187,61 @@
    "reader": "codeforafrica",
    "pay": "Stipend-based",
    "who": "Mostly remote; each call is for specific African countries",
-   "location": "Africa (remote)"
+   "location": "Africa (remote)",
+   "calls": [],
+   "checked": "2026-12-28"
   }
  ],
- "updated": "2026-12-23"
+ "updated": "2026-12-28",
+ "candidates": {},
+ "rejected": {
+  "alibabasummerofcode": {
+   "name": "Alibaba Summer of Code",
+   "url": "https://developer.aliyun.com/special/summerofcode2019en",
+   "date": "2026-12-28",
+   "why": "page did not load: HTTP Error 404: Not Found"
+  },
+  "communitybridgementorship": {
+   "name": "Community Bridge Mentorship (by Linux Foundation)",
+   "url": "https://people.communitybridge.org/",
+   "date": "2026-12-28",
+   "why": "not paid, remote and open to people in Africa"
+  },
+  "dataonesummerinternshipprogramme": {
+   "name": "DataONE Summer Internship Programme",
+   "url": "https://www.dataone.org/internships",
+   "date": "2026-12-28",
+   "why": "page did not load: HTTP Error 401: Unauthorized"
+  },
+  "erpnextsummerofcode": {
+   "name": "ERPNext Summer of Code",
+   "url": "https://erpnext.org/esoc",
+   "date": "2026-12-28",
+   "why": "page did not load: <urlopen error timed out>"
+  },
+  "gnomeinternshipprogram": {
+   "name": "GNOME Internship Program",
+   "url": "https://wiki.gnome.org/Internships",
+   "date": "2026-12-28",
+   "why": "the page says it has ended"
+  },
+  "googlesummerofearthengine": {
+   "name": "Google Summer of Earth Engine",
+   "url": "https://sites.google.com/view/summerofearthengine/home",
+   "date": "2026-12-28",
+   "why": "the page says it has ended"
+  },
+  "hyperledgerinternshipprogram": {
+   "name": "Hyperledger Internship Program",
+   "url": "https://wiki.hyperledger.org/display/INTERN",
+   "date": "2026-12-28",
+   "why": "the page says it has ended"
+  },
+  "hyperledgermentorshipprogram": {
+   "name": "Hyperledger Mentorship Program",
+   "url": "https://wiki.hyperledger.org/display/INTERN/Hyperledger+Mentorship+Program",
+   "date": "2026-12-28",
+   "why": "the page says it has ended"
+  }
+ }
 }
