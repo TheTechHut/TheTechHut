@@ -686,6 +686,11 @@
         "source": "/blog/daily/2026-12-26{,/}",
         "destination": "/blog/daily/2026-12-26-kra-plans-etims-mpesa-till-invoices/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-27{,/}",
+        "destination": "/blog/daily/2026-12-27-airtel-lowest-call-share-kenya/",
+        "type": 301
       }
     ],
     "rewrites": [
