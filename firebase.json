@@ -691,6 +691,11 @@
         "source": "/blog/daily/2026-12-27{,/}",
         "destination": "/blog/daily/2026-12-27-airtel-lowest-call-share-kenya/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-28{,/}",
+        "destination": "/blog/daily/2026-12-28-mtn-nigeria-spectra-kcb-pesapal/",
+        "type": 301
       }
     ],
     "rewrites": [

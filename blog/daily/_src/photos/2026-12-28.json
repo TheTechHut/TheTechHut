@@ -1,0 +1,36 @@
+{
+ "query": "Nigerian telecoms office Abuja",
+ "options": [
+  {
+   "id": "photo-1554457606-ed16c39db884",
+   "src": "https://images.unsplash.com/photo-1554457606-ed16c39db884?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0",
+   "alt": "White arc; a stock image",
+   "name": "David Rotimi",
+   "profile": "https://unsplash.com/@davidrotimi?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/white-arc-LxENUKJXh_k?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/LxENUKJXh_k/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA",
+   "thumb": "https://images.unsplash.com/photo-1554457606-ed16c39db884?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1643643704183-f7a8ede67efa",
+   "src": "https://images.unsplash.com/photo-1643643704183-f7a8ede67efa?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0",
+   "alt": "A row of houses on a city street; a stock image",
+   "name": "Inatimi Nathus",
+   "profile": "https://unsplash.com/@inatiminathus?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-row-of-houses-on-a-city-street-SWD5gE2ZXHw?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/SWD5gE2ZXHw/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA",
+   "thumb": "https://images.unsplash.com/photo-1643643704183-f7a8ede67efa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1645383353618-b0fe61d7ed86",
+   "src": "https://images.unsplash.com/photo-1645383353618-b0fe61d7ed86?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0",
+   "alt": "A group of people sitting around a table wearing masks; a stock image",
+   "name": "Emmanuel Damola",
+   "profile": "https://unsplash.com/@ladidamola?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-group-of-people-sitting-around-a-table-wearing-masks-Gr4sWgB7SIo?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/Gr4sWgB7SIo/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA",
+   "thumb": "https://images.unsplash.com/photo-1645383353618-b0fe61d7ed86?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYW4lMjB0ZWxlY29tcyUyMG9mZmljZSUyMEFidWphfGVufDF8MHx8fDE3OTg0ODgyNzJ8MA&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}
