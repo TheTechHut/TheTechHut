@@ -6,6 +6,8 @@ search_intent: informational
 target_keywords: ["kenya telecoms market share", "airtel safaricom call minutes", "communications authority data"]
 recommended_cta_path: /jobs
 source_edition: /blog/daily/2026-12-27-airtel-lowest-call-share-kenya/
+status: failed-checks
+failed: 2026-12-28
 ---
 
 # Understanding Kenya's Telecoms Market Share and Call Trends
