@@ -16,6 +16,7 @@ const path = require('path');
 
 const CARDS = {
   'cv-blueprint': { page: '/cv.html', shown: 'thetechhut.co/cv', title: 'The CV Blueprint', line: 'How to write a tech CV that gets past the filter, with ready-to-edit templates.', price: 'KSh 250' },
+  'cv-checker': { page: '/cv-checker/', shown: 'thetechhut.co/cv-checker', title: 'Free CV checker', line: 'Paste your CV and the job advert. See the missing keywords in a second.', price: 'Free' },
 };
 const BASE = process.env.SITE_URL || 'http://localhost:8911';
 

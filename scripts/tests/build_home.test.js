@@ -25,4 +25,12 @@ t('each country gets its own roles, then ones anyone in Africa can take, and nev
   assert.equal(H.byCountry([job({ location: 'Nairobi; Lagos; Accra' })], now).by.NG.jobs[0].l, 'Lagos and 2 more');
   assert.equal(b.anywhere, 2); assert.equal(b.by.NG.n, 1); assert.equal(who(b.by.NG.jobs), 'BDE'); assert.equal(who(b.any), 'DE'); assert.ok(!b.by.ZM && b.by.KE.n === 1);
 });
+t('the remote page carries today\u2019s counts and company names, and stays as it is without them', function () {
+  var page = fs.readFileSync(path.join(__dirname, '..', '..', 'remote', 'index.html'), 'utf8');
+  var d = { updated: '2026-12-31', roles_scanned: 8001, role_count: 602, local_role_count: 41, company_count: 2, companies: [{ company: 'Canonical', eligible: 600, locations: ['Home based - EMEA'] }, { company: 'A <b>', eligible: 2, locations: [] }] };
+  var a = H.remote(page, d);
+  assert.ok(a.includes('id="nScanned">8,001<') && a.includes('id="hGlobal">602<') && a.includes('last counted 31 December 2026'));
+  assert.ok(a.includes('A &lt;b&gt;') && !a.includes('Loading today')); assert.equal(a.split('Canonical had 600 of the 602 eligible roles').length, 3, 'in the answer and in its JSON-LD');
+  assert.equal(H.remote(a, d), a); assert.equal(H.remote(page, null), page); assert.equal(H.remote(page, { role_count: 0 }), page);
+});
 console.log(n + ' passed');
