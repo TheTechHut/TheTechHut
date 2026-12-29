@@ -73,6 +73,21 @@ function render(html, d) {
   if (d.news && d.news.length >= 3) html = between(html, 'HOME-DAILY', '\n' + d.news.map(story).join('\n') + '\n');
   return html;
 }
+// The remote page (/remote/): today's counts and the company names in the page itself, because search engines'
+// and AI assistants' readers mostly do not run its script. Names are free to see; the roles and links are what people pay for.
+function remote(html, d) {
+  if (!d || !(d.role_count > 0) || !(d.companies || []).length) return html;
+  var n = function (x) { return Number(x || 0).toLocaleString('en-KE'); }, top = d.companies[0];
+  var when = new Date(d.updated + 'T12:00:00+03:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' });
+  var ids = { nScanned: d.roles_scanned, hScanned: d.roles_scanned, nGlobal: d.role_count, hGlobal: d.role_count, nCos: d.company_count, nLocal: d.local_role_count };
+  Object.keys(ids).forEach(function (k) { html = html.replace(new RegExp('(id="' + k + '">)[^<]*'), function (m, a) { return a + n(ids[k]); }); });
+  html = html.replace(/(id="heroStamp">)[^<]*/, function (m, a) { return a + 'last counted ' + when; });
+  html = between(html, 'REMOTE-LIVE', d.companies.map(function (c) {
+    return '<div class="liverow"><span class="co">' + esc(c.company) + '</span><span class="where">' + esc((c.locations || [])[0] || '') + '</span><span class="n">' + c.eligible + (c.eligible === 1 ? ' role' : ' roles') + '</span></div>';
+  }).join(''));
+  if (top.company === 'Canonical') html = html.replace(/On \d+ \w+ \d{4}, Canonical had [\d,]+ of the [\d,]+ eligible roles/g, 'On ' + when + ', Canonical had ' + n(top.eligible) + ' of the ' + n(d.role_count) + ' eligible roles').replace(/The other \d+ companies/g, 'The other ' + (d.company_count - 1) + ' companies');
+  return html;
+}
 function main() {
   var file = path.join(ROOT, 'index.html'), read = function (f) { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')); } catch (e) { return null; } };
   var board = read('jobs-board.json'), hk = read('hackathons.json'), news = [];
@@ -80,7 +95,9 @@ function main() {
   var before = fs.readFileSync(file, 'utf8'), after = render(before, { jobs: board && board.jobs, hackathons: hk ? (hk.hackathons || []).length : 0, news: news, now: Date.now() });
   if (after !== before) fs.writeFileSync(file, after);
   if (board && board.jobs) fs.writeFileSync(path.join(ROOT, 'data', 'home-roles.json'), JSON.stringify(byCountry(board.jobs, Date.now())));
+  var rf = path.join(ROOT, 'remote', 'index.html'), rb = fs.readFileSync(rf, 'utf8'), ra = remote(rb, read('remote-summary.json'));
+  if (ra !== rb) fs.writeFileSync(rf, ra);
   console.log('home page: %s roles, %s hackathons, news up to %s', board ? board.jobs.length : 'no', hk ? hk.hackathons.length : 'no', news[0] ? news[0].date : 'none');
 }
-module.exports = { render: render, pick: pick, byCountry: byCountry, main: main };
+module.exports = { render: render, pick: pick, byCountry: byCountry, remote: remote, main: main };
 if (require.main === module) main();

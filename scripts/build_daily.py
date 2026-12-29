@@ -502,6 +502,7 @@ STATIC_PAGES = [
     ('/prompts/',         '0.80', 'daily'),
     ('/shop/',                       '0.90', 'weekly'),
     ('/cv-pack/',                    '0.85', 'monthly'),
+    ('/cv-checker/',                 '0.85', 'monthly'),
     ('/remote/',                     '0.85', 'daily'),
     ('/ats-pass/',                   '0.75', 'monthly'),
     ('/tools/',                      '0.70', 'monthly'),

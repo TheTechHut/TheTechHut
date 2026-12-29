@@ -1,5 +1,8 @@
 # robots.txt for thetechhut.co
+
+# Everyone else, search engines and AI assistants' live search included
 User-agent: *
+Content-Signal: search=yes,ai-train=no
 Allow: /
 
 # Internal build sources and scratch pages - no value in search results
@@ -18,6 +21,57 @@ Disallow: /remote/list/
 Disallow: /admin/
 # Demo boards made for prospective clients.
 Disallow: /gomycodecasestudy/
+
+# Gemini, GPT and Claude may read, cite and learn from the public pages.
+# A bot named in its own group ignores the rules above, so the private paths are
+# repeated here: change both lists together (scripts/tests/test_robots.py checks it).
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: ClaudeBot
+Content-Signal: search=yes,ai-input=yes,ai-train=yes
+Allow: /
+Disallow: /blog/daily/_src/
+Disallow: /scripts/
+Disallow: /love1.html
+Disallow: /love_template_two.html
+Disallow: /invoice.html
+Disallow: /guide.html
+Disallow: /remote/list/
+Disallow: /admin/
+Disallow: /gomycodecasestudy/
+
+# The other crawlers Cloudflare lists as collecting pages to train AI models. Cloudflare
+# used to add this list for us; it lives here now so the three above can be let in.
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: Diffbot
+User-agent: omgili
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: cohere-ai
+User-agent: MistralAI-Training
+User-agent: meta-externalagent
+User-agent: GoogleOther
+User-agent: Baiduspider
+User-agent: PetalBot
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+User-agent: Google-CloudVertexBot
+User-agent: QualifiedBot
+User-agent: Cotoyogi
+User-agent: ICC-Crawler
+User-agent: atlassian-bot
+User-agent: FishBot
+User-agent: BorderxBot
+User-agent: NavuBot
+User-agent: SemrushBot-SWA
+User-agent: WARDBot
+User-agent: magpie-crawler
+User-agent: KimiBot
+User-agent: CitibotSiteCrawler
+Disallow: /
 
 Sitemap: https://thetechhut.co/sitemap.xml
 Sitemap: https://thetechhut.co/jobs/role/sitemap.xml

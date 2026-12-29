@@ -1,0 +1,32 @@
+# The Tech Hut
+
+> The Tech Hut (thetechhut.co) is a tech career hub based in Nairobi, Kenya, for people in Kenya and across Africa. It runs a free live jobs board read from employers' own hiring systems, free CV tools, an eight-week tech apprenticeship with mentors, and a daily African tech news digest.
+
+Started in April 2022. Contact: info@thetechhut.co. The Tech Hut is not the employer for the jobs it lists and does not take applications: every listing links to the original posting.
+
+## Find work
+
+- [Jobs board](https://thetechhut.co/jobs/): tech jobs in Kenya, across Africa and remote, including internships and graduate schemes. Read every few hours from more than 130 employers. Free.
+- [Daily job alert](https://thetechhut.co/jobs/daily/): new roles by email each morning, the reader's own country first. Free.
+- [Remote-From-Kenya List](https://thetechhut.co/remote/): companies whose own wording allows someone in Kenya. Company names are free to see; the roles and apply links are a one-time payment of KSh 500.
+- [Early Access](https://thetechhut.co/early-access/): a paid WhatsApp group that gets openings 24 hours before the free channel, from KSh 250 a month.
+- [WhatsApp channel](https://whatsapp.com/channel/0029Va1RgQyFCCoV2JA0PL1H): openings as they come, free.
+
+## CVs
+
+- [CV checker](https://thetechhut.co/cv-checker/): paste a CV and a job advert to see missing keywords and formatting that hiring software cannot read. Free, runs in the browser, nothing is uploaded.
+- [CV Pack](https://thetechhut.co/cv-pack/): free guide to applicant tracking systems in Kenya, the system behind 14 employers' apply buttons, six formatting rules, a checklist for junior developers and a template.
+- [ATS Pass](https://thetechhut.co/ats-pass/): a CV rewritten by hand for one role, KSh 1,000.
+
+## Learn
+
+- [Apprenticeship](https://thetechhut.co/apprenticeship/): eight weeks in software development, digital marketing, UI/UX design or content creation, ending with an individual project and a team project.
+- [Hackathons](https://thetechhut.co/hackathons/): open hackathons with deadlines.
+- [Blog](https://thetechhut.co/blog/): career guides and explainers.
+- [The Daily Savannah](https://thetechhut.co/blog/daily/): African and global tech news every evening, each story linked to its source.
+
+## For employers and communities
+
+- [Recruit apprentices](https://thetechhut.co/recruiters/): junior tech talent trained from an employer's own job descriptions.
+- [White-label job board](https://thetechhut.co/jobs-for-your-community/): the same board on a community's own domain, KSh 5,000 setup and KSh 2,500 a month.
+- [Advertise](https://thetechhut.co/advertise/): promote a role or product.
