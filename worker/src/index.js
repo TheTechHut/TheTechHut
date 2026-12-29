@@ -225,7 +225,8 @@ export function deliveryFor(product, env) {
       kind: 'link',
       label: 'Your Remote-From-Kenya List',
       url: SITE + '/remote/list/#' + listKey,
-      note: 'Bookmark this. It is rebuilt every morning, so it stays current.',
+      cta: 'Open your list',
+      note: 'Bookmark it. It is rebuilt every morning, and this link always opens the latest version.',
     };
     if (p.includesEarlyAccess && invite) d.also = [earlyGroupLink(invite, true)];
     return d;
@@ -245,37 +246,57 @@ export const receiptsOn = (env) => !!(env.RESEND_API_KEY || (env.BREVO_API_KEY &
 const escHtml = (v) => String(v == null ? '' : v)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The receipt, as plain text and as HTML, for one paid product. */
-export function receiptEmail(product, delivery, reference) {
-  const p = PRODUCTS[product];
+/** What to do first, for products where the receipt is all the buyer needs. */
+const FIRST = {
+  'remote-list': {
+    subject: 'Your Remote-From-Kenya List is ready',
+    intro: 'Your list is ready. It shows every company we have found that will employ you from Kenya, with its open roles and a link to apply.',
+    steps: ['Open the list and bookmark it on your phone and your computer.',
+      'Pick two roles that fit you and apply today. New remote roles fill up fast.',
+      'Keep the link to yourself: it opens the paid list for anyone who has it.'],
+    lost: 'Lost the link later? Reply to this email and we will send it again.',
+  },
+};
+
+/** The receipt, as plain text and as HTML, for one paid product. `name` is what the buyer typed, if anything. */
+export function receiptEmail(product, delivery, reference, name) {
+  const p = PRODUCTS[product], f = FIRST[product] || {};
+  const who = String(name || '').trim().split(/\s+/)[0].slice(0, 40);
+  const hi = who ? 'Hi ' + who + ',' : 'Hi,';
+  const chat = (d) => (d.url ? d.url + encodeURIComponent(reference) : '');       // the message already says what they bought
   const blocks = [delivery, ...(delivery.also || [])];
   const text = [
-    'Thanks for buying ' + p.name + '.',
+    hi, '',
+    'Thanks for buying ' + p.name + '.' + (f.intro ? ' ' + f.intro : ''),
     '',
-    ...blocks.flatMap((d) => d.kind === 'link' ? [d.label + ': ' + d.url, d.note || '', ''] : [d.note || '', '']),
-    'Payment reference: ' + reference,
+    ...blocks.flatMap((d) => d.kind === 'link' ? [d.label + ': ' + d.url, d.note || '', ''] : [d.note || '', chat(d), '']),
+    ...(f.steps ? ['What to do first:', ...f.steps.map((s, i) => (i + 1) + '. ' + s), '', f.lost, ''] : []),
+    'You paid KSh ' + p.kes.toLocaleString('en-KE') + '. Payment reference: ' + reference,
     'Questions: info@thetechhut.co or +254 115 017 058',
     '',
     'The Tech Hut',
   ].join('\n');
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#073B4C;line-height:1.55">'
     + '<p style="font-weight:700;font-size:20px;margin:0 0 20px">The Tech Hut<span style="color:#06D6A0">.</span></p>'
-    + '<p>Thanks for buying <b>' + escHtml(p.name) + '</b>.</p>'
+    + '<p>' + escHtml(hi) + '</p>'
+    + '<p>Thanks for buying <b>' + escHtml(p.name) + '</b>.' + (f.intro ? ' ' + escHtml(f.intro) : '') + '</p>'
     + blocks.map((d) => d.kind === 'link'
       ? '<p style="margin:22px 0 8px"><b>' + escHtml(d.label) + '</b></p>'
         + '<p style="margin:0 0 10px"><a href="' + escHtml(d.url) + '" style="display:inline-block;background:#06D6A0;color:#073B4C;font-weight:700;padding:12px 20px;border-radius:3px;text-decoration:none">'
         + escHtml(d.cta || 'Open') + '</a></p>'
         + '<p style="margin:0 0 6px;font-size:14px;word-break:break-all">' + escHtml(d.url) + '</p>'
         + (d.note ? '<p style="margin:0;font-size:14px;color:#4A5568">' + escHtml(d.note) + '</p>' : '')
-      : '<p>' + escHtml(d.note || '') + '</p>').join('')
-    + '<p style="margin-top:28px;font-size:13px;color:#5B6B7B">Payment reference: ' + escHtml(reference)
+      : '<p>' + escHtml(d.note || '') + '</p>' + (d.url ? '<p style="margin:0 0 10px"><a href="' + escHtml(chat(d)) + '" style="display:inline-block;background:#06D6A0;color:#073B4C;font-weight:700;padding:12px 20px;border-radius:3px;text-decoration:none">Message us on WhatsApp</a></p>' : '')).join('')
+    + (f.steps ? '<p style="margin:26px 0 6px"><b>What to do first</b></p><ol style="margin:0 0 16px;padding-left:20px">'
+      + f.steps.map((s) => '<li style="margin:0 0 6px">' + escHtml(s) + '</li>').join('') + '</ol><p>' + escHtml(f.lost) + '</p>' : '')
+    + '<p style="margin-top:28px;font-size:13px;color:#5B6B7B">You paid KSh ' + p.kes.toLocaleString('en-KE') + '. Payment reference: ' + escHtml(reference)
     + '<br>Questions: info@thetechhut.co or +254 115 017 058</p></div>';
-  return { subject: p.name + ' — your access', text, html };
+  return { subject: f.subject || p.name + ' — your access', text, html };
 }
 
-export async function sendReceipt(env, to, product, delivery, reference) {
+export async function sendReceipt(env, to, product, delivery, reference, name) {
   if (!to || !receiptsOn(env)) return false;     // optional: the page still shows the link
-  const mail = receiptEmail(product, delivery, reference);
+  const mail = receiptEmail(product, delivery, reference, name);
   try {
     let r;
     if (env.RESEND_API_KEY) {
@@ -407,7 +428,7 @@ async function verify(req, env, origin) {
   // One receipt per payment: the page, a reload and the webhook all land here.
   const once = await guard(env, { op: 'paid', ref, product, via: 'verify' });
   const emailed = !once || once.first
-    ? await sendReceipt(env, d.customer && d.customer.email, product, delivery, ref)
+    ? await sendReceipt(env, d.customer && d.customer.email, product, delivery, ref, d.metadata && d.metadata.customer_name)
     : receiptsOn(env);
 
   return json({
@@ -449,7 +470,7 @@ async function webhook(req, env) {
       const once = await guard(env, { op: 'paid', ref: String(d.reference || ''), product, via: 'webhook' });
       if (!once || once.first) {
         const delivery = deliveryFor(product, env);
-        await sendReceipt(env, d.customer && d.customer.email, product, delivery, d.reference);
+        await sendReceipt(env, d.customer && d.customer.email, product, delivery, d.reference, d.metadata && d.metadata.customer_name);
       }
     }
   }
