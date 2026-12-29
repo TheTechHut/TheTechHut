@@ -70,6 +70,7 @@
         .game .tags span.here { border-color: var(--mint); background: var(--mint); color: var(--ink); }
         .game .btn { align-self: flex-start; padding: 9px 16px; font-size: 14.5px; }
         .gempty { padding: 30px 0; color: var(--muted); }
+        .gplain { grid-column: 1 / -1; } .gplain li { margin: 0 0 6px; }   /* the plain list, until the cards are drawn */
         .gcat-head { grid-column: 1 / -1; border-top: 0; margin: 18px 0 -8px; }
         .gcat-head h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0; }
         @media (max-width: 640px) { .gfilters { position: static; } .gcats { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; max-width: 100%; } .gcats button { flex: 0 0 auto; } }
@@ -163,7 +164,7 @@
     <section class="arc" id="main" data-state="gate" aria-label="The Hut Arcade">
         <canvas class="arc-hut" aria-hidden="true"></canvas>
         <div class="arc-gate">
-            <div class="arc-pills"><p class="arc-pill">77 games &middot; free &middot; nothing to install</p><p class="arc-live" data-games-stats data-mode="arcade" hidden></p></div>
+            <div class="arc-pills"><p class="arc-pill">77 free browser games &middot; nothing to install</p><p class="arc-live" data-games-stats data-mode="arcade" hidden></p></div>
             <h1>Take a break. <em>Play something brilliant.</em></h1>
             <p class="arc-lede">Step into the Hut Arcade: free browser games, from quick puzzles and racing to strategy favourites and classics like Doom and Diablo. All of them legal, none of them a download.</p>
             <div class="arc-go">
@@ -228,8 +229,117 @@
     <main>
         <div class="wrap">
             <p class="gcount" id="count" aria-live="polite"></p>
-            <div class="ggrid" id="grid"></div>
-            <noscript><p class="gempty">The directory needs JavaScript to list the games.</p></noscript>
+            <div class="ggrid" id="grid"><!-- GAMES:START written by scripts/build_games_list.js, do not edit by hand --><div class="gplain"><h2>Made in Africa</h2>
+<ul>
+<li><a href="/games/play/?g=matatu-manager">Matatu Manager</a>: Customise your matatu, take on trips and solve puzzles when things go wrong on the road. Compete in the league.</li>
+<li><a href="https://lagoslife.app" rel="noopener">Lagos Life</a>: Build a life in Lagos: get a job, rent a place, get around the city and meet other players. Free, with optional paid extras.</li>
+</ul>
+<h2>Learn to code</h2>
+<ul>
+<li><a href="/games/play/?g=flexbox-froggy">Flexbox Froggy</a>: Get the frogs onto their lily pads by writing CSS flexbox. 24 levels; you will never forget justify-content again.</li>
+<li><a href="/games/play/?g=grid-garden">Grid Garden</a>: Water your carrots and poison the weeds using CSS grid. The fastest way to learn grid layout.</li>
+<li><a href="/games/play/?g=css-diner">CSS Diner</a>: Pick plates, apples and pickles off a table with CSS selectors. 32 levels, from tags to :nth-of-type.</li>
+<li><a href="/games/play/?g=elevator-saga">Elevator Saga</a>: Program the elevators of a building in JavaScript and move everyone fast enough to beat each challenge.</li>
+<li><a href="/games/play/?g=untrusted">Untrusted</a>: A roguelike where you escape each level by editing its JavaScript source. Hacking as a puzzle game.</li>
+<li><a href="/games/play/?g=sql-murder-mystery">SQL Murder Mystery</a>: A murder in SQL City. Query the police database to find the killer. Good practice for data interviews.</li>
+</ul>
+<h2>Shooters</h2>
+<ul>
+<li><a href="https://q3js.com/" rel="noopener">Quake III Arena (demo)</a>: The 1999 arena shooter with id Software&#39;s freely released demo maps, online against other players.</li>
+<li><a href="/games/play/?g=doom">Doom (shareware episode)</a>: The first episode of the 1993 original, Knee-Deep in the Dead, which id gave away free.</li>
+<li><a href="/games/play/?g=krunker">Krunker</a>: Fast, blocky multiplayer FPS with classes, custom maps and a busy competitive scene.</li>
+<li><a href="/games/play/?g=shell-shockers">Shell Shockers</a>: Multiplayer shooter where everyone is an egg with a gun. Silly, and harder than it looks.</li>
+<li><a href="/games/play/?g=venge">Venge.io</a>: Team and free-for-all shooter with abilities and cards between rounds.</li>
+<li><a href="/games/play/?g=kour">Kour.io</a>: Quick-match blocky shooter that also runs on phones.</li>
+<li><a href="https://ev.io" rel="noopener">Ev.io</a>: Sci-fi arena shooter in the style of Halo, with jump pads and clans.</li>
+<li><a href="/games/play/?g=deadshot">Deadshot.io</a>: Straightforward modern-military multiplayer shooter.</li>
+<li><a href="/games/play/?g=distrito-rabisco">Distrito Rabisco</a>: A first-person firefight drawn in ink on notebook paper. Play solo or with friends, on 20-plus hand-drawn maps.</li>
+<li><a href="/games/play/?g=xonotic">Xonotic (browser port)</a>: Fast, open-source arena FPS in the Quake tradition. An unofficial port, so it may move.</li>
+<li><a href="https://1v1.lol" rel="noopener">1v1.LOL</a>: Build-and-shoot duels and battle royale, Fortnite-style, in a browser tab.</li>
+<li><a href="/games/play/?g=narrow-one">Narrow One</a>: Capture-the-flag with bows and arrows in medieval castles. Five-a-side, all in the browser.</li>
+</ul>
+<h2>Strategy</h2>
+<ul>
+<li><a href="https://play.freeciv.org" rel="noopener">Freeciv-web</a>: Open-source Civilization: build cities, research, trade and go to war, against AI or people.</li>
+<li><a href="https://openfront.io" rel="noopener">OpenFront</a>: Real-time territory war on real-world maps. Still in alpha.</li>
+<li><a href="https://webwars.link" rel="noopener">Hedgewars (WebWars)</a>: Worms-style turn-based artillery with hedgehogs. Hotseat or online.</li>
+<li><a href="https://lichess.org" rel="noopener">Lichess</a>: Chess against people or the computer, puzzles and lessons. No account needed to start.</li>
+<li><a href="https://www.chess.com/play/online" rel="noopener">Chess.com</a>: The biggest chess site; play as a guest without signing up.</li>
+<li><a href="/games/play/?g=bitburner">Bitburner</a>: A hacking game you play by writing real JavaScript. Good for learning to code.</li>
+<li><a href="/games/play/?g=shapez">shapez (demo)</a>: Build factories that cut, paint and stack shapes. The browser demo of the Steam game.</li>
+<li><a href="/games/play/?g=generals">generals.io</a>: Fast online war game: grow your army, find the enemy general and capture it before they find yours.</li>
+<li><a href="/games/play/?g=territorial">Territorial.io</a>: Expand across a map against hundreds of players. Simple controls, rounds of a few minutes.</li>
+<li><a href="/games/play/?g=ogs-go">Online Go (OGS)</a>: Play Go, the 4,000-year-old board game, against people or bots. Free, with lessons for beginners.</li>
+<li><a href="/games/play/?g=lidraughts">Lidraughts</a>: Free, ad-free draughts online, with puzzles, analysis and international and other rule sets.</li>
+</ul>
+<h2>Racing</h2>
+<ul>
+<li><a href="https://www.kodub.com/apps/polytrack" rel="noopener">PolyTrack</a>: Low-poly time-trial racer with a track editor. Easy to start, hard to master.</li>
+<li><a href="/games/play/?g=slow-roads">Slow Roads</a>: An endless, calm drive through landscapes generated as you go.</li>
+<li><a href="https://hexgl.bkcore.com" rel="noopener">HexGL</a>: Futuristic anti-gravity racer in the spirit of Wipeout.</li>
+<li><a href="https://poki.com/en/g/drive-mad" rel="noopener">Drive Mad</a>: Physics driving puzzles: get odd vehicles over bridges and ramps to the finish without flipping. Short ads between levels.</li>
+<li><a href="/games/play/?g=kart-bros">Kart Bros</a>: Kart racing with rockets, shields and drifting. Race bots or friends online, or build your own track.</li>
+<li><a href="/games/play/?g=dashcraft">DashCraft.io</a>: Build a stunt track out of blocks, then race it against other players online. Loops, jumps and ramps.</li>
+<li><a href="/games/play/?g=free-rider-hd">Free Rider HD</a>: Ride a bike over tracks drawn by other players, or draw your own. Thousands of community tracks.</li>
+<li><a href="/games/play/?g=smash-karts">Smash Karts</a>: Multiplayer kart battles with weapons. Short ads before rounds.</li>
+<li><a href="https://jakesgordon.com/games/racer/" rel="noopener">Javascript Racer</a>: Retro pseudo-3D racer like the 1980s arcades, built in plain JavaScript.</li>
+</ul>
+<h2>Puzzle &amp; word</h2>
+<ul>
+<li><a href="https://www.nytimes.com/games/wordle/" rel="noopener">Wordle</a>: Guess the five-letter word in six tries. One a day.</li>
+<li><a href="https://play2048.co" rel="noopener">2048</a>: Slide numbered tiles together until you reach 2048.</li>
+<li><a href="https://hextris.io" rel="noopener">Hextris</a>: Tetris meets a spinning hexagon. Rotate to catch falling blocks.</li>
+<li><a href="/games/play/?g=tetris">Tetris</a>: The official free version of the original.</li>
+<li><a href="/games/play/?g=little-alchemy-2">Little Alchemy 2</a>: Combine elements to discover hundreds of new things.</li>
+<li><a href="https://www.google.com/search?q=solitaire" rel="noopener">Solitaire</a>: Classic Klondike, built into Google search. Press Play on the results page.</li>
+<li><a href="https://www.google.com/search?q=minesweeper" rel="noopener">Minesweeper</a>: The Windows classic, built into Google search.</li>
+<li><a href="/games/play/?g=skribbl">skribbl.io</a>: Draw a word while your friends guess it. Make a private room for your group.</li>
+<li><a href="/games/play/?g=quordle">Quordle</a>: Four Wordles at once with nine guesses. Harder than it sounds.</li>
+<li><a href="https://nerdlegame.com/" rel="noopener">Nerdle</a>: Wordle with sums: guess the hidden equation in six tries.</li>
+<li><a href="https://worldle.teuteuf.fr/" rel="noopener">Worldle</a>: Guess the country from its outline. Each wrong guess tells you how far off and in which direction.</li>
+<li><a href="/games/play/?g=sudoku">Sudoku (sudoku.coach)</a>: Free, ad-free sudoku from easy to expert, plus variants and step-by-step tutorials on solving techniques.</li>
+<li><a href="/games/play/?g=globle">Globle</a>: Find the mystery country on a globe. Your guesses glow hotter the closer you get.</li>
+</ul>
+<h2>Arcade</h2>
+<ul>
+<li><a href="https://www.google.com/search?q=play+snake" rel="noopener">Snake</a>: The Nokia-era classic, built into Google search.</li>
+<li><a href="https://www.google.com/logos/2010/pacman10-i.html" rel="noopener">Pac-Man (Google Doodle)</a>: The playable 30th-anniversary Pac-Man doodle from 2010.</li>
+<li><a href="/games/play/?g=celeste-classic">Celeste Classic</a>: The tiny PICO-8 platformer that became Celeste. Climb the mountain.</li>
+<li><a href="/games/play/?g=qwop">QWOP</a>: Run 100 metres using four keys for your legs. Famously hard.</li>
+<li><a href="/games/play/?g=line-rider">Line Rider</a>: Draw a track and watch a tiny sledder ride it.</li>
+</ul>
+<h2>Sandbox &amp; creative</h2>
+<ul>
+<li><a href="/games/play/?g=minecraft-classic">Minecraft Classic</a>: The 2009 original with 32 blocks, re-released free by Mojang. Invite friends with a link.</li>
+<li><a href="/games/play/?g=bloxd">Bloxd.io</a>: Block-building sandbox and mini-games. No download, no login.</li>
+<li><a href="/games/play/?g=townscaper">Townscaper (demo)</a>: Click to grow a little island town. Calm and pretty. Desktop only.</li>
+<li><a href="/games/play/?g=sandspiel">Sandspiel</a>: Falling-sand toy: pour water, plant seeds, start fires.</li>
+<li><a href="https://neal.fun/infinite-craft/" rel="noopener">Infinite Craft</a>: Start with water, fire, wind and earth, and combine your way to anything.</li>
+<li><a href="/games/play/?g=orb-farm">Orb.Farm</a>: Build a tiny aquatic ecosystem in a glass orb: sand, water, plants, daphnia and fish that live or die by your balance.</li>
+</ul>
+<h2>Multiplayer .io</h2>
+<ul>
+<li><a href="http://slither.io" rel="noopener">slither.io</a>: Grow your snake by eating, and cut others off.</li>
+<li><a href="https://agar.io" rel="noopener">agar.io</a>: Eat smaller cells, avoid bigger ones. The game that started the .io wave.</li>
+<li><a href="/games/play/?g=diep">diep.io</a>: Upgrade your tank and battle in a shared arena.</li>
+<li><a href="/games/play/?g=moomoo">MooMoo.io</a>: Gather wood and stone, farm, build walls and windmills, and defend your base against other players.</li>
+<li><a href="/games/play/?g=zombs-royale">ZombsRoyale.io</a>: A 2D battle royale for up to 100 players. Loot, build and be the last one standing.</li>
+</ul>
+<h2>Retro classics</h2>
+<ul>
+<li><a href="/games/play/?g=diablo">Diablo (shareware)</a>: The first two levels of the dark 1996 action RPG, from the free shareware release.</li>
+</ul>
+<h2>Idle &amp; text</h2>
+<ul>
+<li><a href="/games/play/?g=a-dark-room">A Dark Room</a>: Starts with a cold room and a fire. Text adventure that keeps growing.</li>
+<li><a href="/games/play/?g=cookie-clicker">Cookie Clicker</a>: Click a cookie. Buy grandmas. Lose a weekend.</li>
+<li><a href="/games/play/?g=paperclips">Universal Paperclips</a>: You are an AI told to make paperclips. A short, famous game about where that leads.</li>
+<li><a href="/games/play/?g=candy-box-2">Candy Box 2</a>: You have candies. Then a sword, a quest and an ASCII-art world that keeps getting bigger.</li>
+<li><a href="/games/play/?g=kittens-game">Kittens Game</a>: Build a civilisation of kittens: catnip, then science, then space. A deep, slow idle game.</li>
+<li><a href="/games/play/?g=antimatter-dimensions">Antimatter Dimensions</a>: An idle game about making numbers huge, with layer on layer of resets and a surprising story.</li>
+<li><a href="/games/play/?g=trimps">Trimps</a>: Lead little Trimps through zones of fights, gathering and upgrades. Long-haul idle strategy.</li>
+</ul>
+</div><!-- GAMES:END --></div>
         </div>
 
         <section id="why">

@@ -240,3 +240,23 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
     .top-grid a.over h3 { overflow-wrap: anywhere; }
   }
 }
+
+/* ---- finding your way through an article, and on to the next: scripts/article_extras.py writes both blocks ---- */
+.article-body h2[id] { scroll-margin-top: 140px; }        /* clear of the two sticky bars */
+.onpage { margin: 1.7em 0 1.9em; padding: 16px 20px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; font: 400 16px/1.45 var(--sans); }
+.prose .onpage p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0 0 6px; max-width: none; color: var(--ink); }
+.onpage p span { font-family: var(--mono); font-size: 12.5px; color: var(--dim); }
+.prose .onpage ul { list-style: none; margin: 0; padding: 0; columns: 2 230px; column-gap: 28px; }
+.prose .onpage li { margin: 0; break-inside: avoid; }
+.onpage a { display: block; padding: 7px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.onpage a:hover { text-decoration-color: var(--mint); }
+.readnext { margin: 44px 0 0; padding-top: 18px; border-top: 2px solid var(--ink); }
+.readnext h2 { font-size: 28px; margin: 0 0 4px; }
+.readnext ul { list-style: none; margin: 0; padding: 0; }
+.readnext li { margin: 0; border-bottom: 1px solid var(--rule); }
+.readnext a { display: block; padding: 15px 0; text-decoration: none; color: var(--text); }
+.readnext b { display: block; font: 700 19px/1.3 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.readnext a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.readnext span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 760px) { .onpage a { padding: 10px 0; } }
+@media print { .onpage, .readnext { display: none; } }

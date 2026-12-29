@@ -14,7 +14,8 @@ On or after an article's date this script:
   - adds its card to the blog index (after the READING:END marker),
   - adds it to sitemap.xml,
   - turns on links to it from articles that are already live,
-  - links it from the HTML of /blog/ (scripts/blog_links.py).
+  - links it from the HTML of /blog/ (scripts/blog_links.py),
+  - writes its contents list and related guides (scripts/article_extras.py).
 
 Links between scheduled articles are written as <a data-sched="slug"> (no href)
 and sidebar items as <li data-sched-li="slug" hidden>, so no live page links to
@@ -33,6 +34,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import article_extras  # noqa: E402
 import blog_links  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -130,6 +132,7 @@ def publish(root=ROOT, today=None):
         if new != html:
             open(f, 'w').write(new)
     blog_links.update(root)
+    article_extras.update(root)
     return done
 
 
