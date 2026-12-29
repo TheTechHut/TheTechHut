@@ -57,6 +57,8 @@ export const EMAILS = [
   { key: 'cvhelp', name: 'Hearing nothing back?', who: 'Job seekers', when: 'After 5 applications or 2 “no reply” answers. Offers ATS Pass', kind: 'news', again: 120 },
   { key: 'comeback', name: 'While you were away', who: 'Job seekers', when: '21 days without a visit, then once more after 45 days', kind: 'news', again: 45 },
   { key: 'renew', name: 'Early Access is ending', who: 'Shop buyers', when: '3 days before their time runs out', kind: 'service', per: true },
+  { key: 'listopen', name: 'Did your list open?', who: 'Remote list buyers', when: 'The morning after they buy the Remote-From-Kenya List', kind: 'follow', per: true },
+  { key: 'listheard', name: 'Did you hear back from anyone?', who: 'Remote list buyers', when: '21 days after they buy the Remote-From-Kenya List', kind: 'follow', per: true },
   { key: 'bought', name: 'Getting the most from it', who: 'Shop buyers', when: '5 days after a payment in the shop', kind: 'follow', per: true },
   { key: 'lead-ack', name: 'We have your enquiry', who: 'Employers and communities', when: 'Straight after they send the form', kind: 'service', per: true },
   { key: 'lead-check', name: 'Any questions?', who: 'Employers and communities', when: '4 days after you reply, if you have not marked it booked or closed', kind: 'follow', per: true },
@@ -283,16 +285,23 @@ export async function orders(env, from, pages = 5) {
   }
   return out;
 }
+const listLink = (env) => { const k = String(env.REMOTE_LIST_KEY || '').trim(); return /^[A-Za-z0-9_-]{43}$/.test(k) ? SITE + '/remote/list/#' + k : ''; };
 const EARLY = { 'early-monthly': 30, 'early-quarter': 91, 'early-annual': 365, bundle: 91 };
 
-/** The shop's two emails: help after five days, and a warning before Early Access ends. */
-export function dueOrders(list, now) {
+/** The shop's emails: help after five days, a warning before Early Access ends, and two more check-ins for the remote list.
+ *  Half a day, not a whole one, for the first: this runs once each morning, so it is the morning after. `link`: the list's own link. */
+export function dueOrders(list, now, link = '') {
   const out = [], ends = {};
   for (const o of [...list].sort((a, b) => a.at - b.at)) {           // paying early adds to what is left
     const days = EARLY[o.product]; if (!days) continue;
     const was = ends[o.email]; ends[o.email] = { ...o, ends: Math.max(o.at, was ? was.ends : 0) + days * DAY, first: !was && o.product === 'early-monthly' };
   }
   for (const o of Object.values(ends)) if (o.ends - now <= 3 * DAY && o.ends > now) out.push({ key: 'renew', sub: o.ref, email: o.email, args: { name: o.name, ends: o.ends, first: o.first } });
+  for (const o of list) if (o.product === 'remote-list') {
+    const age = now - o.at, args = { name: o.name, at: o.at, list: link };
+    if (age >= DAY / 2 && age < 4 * DAY) out.push({ key: 'listopen', sub: o.ref, email: o.email, args });
+    if (age >= 21 * DAY && age < 35 * DAY) out.push({ key: 'listheard', sub: o.ref, email: o.email, args });
+  }
   for (const o of list) if (now - o.at >= 5 * DAY && now - o.at < 14 * DAY) out.push({ key: 'bought', sub: o.ref, email: o.email, args: { name: o.name, at: o.at, product: ALIAS[o.product], copy: AFTERCARE[o.product] } });
   return out;
 }
@@ -320,7 +329,7 @@ export async function runFollowups(env, now, deps = {}) {
 
   // Shop buyers, once a day: it means reading a year of payments from Paystack.
   if (env.PAYSTACK_SECRET_KEY && new Date(now).getUTCHours() < 8) {
-    try { for (const x of dueOrders(await orders(env, now - 370 * DAY), now)) await go(x); } catch (e) { res.orders = String((e && e.message) || e).slice(0, 120); }
+    try { for (const x of dueOrders(await orders(env, now - 370 * DAY), now, listLink(env))) await go(x); } catch (e) { res.orders = String((e && e.message) || e).slice(0, 120); }
   }
 
   const { people, cfg } = await call(env, { op: 'fuPeople', limit: PEOPLE_PER_RUN });

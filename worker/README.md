@@ -559,6 +559,8 @@ The cron `47 6,9,12 * * *` runs them after the daily job matches.
 - **Two kinds.** `follow` is about something the person did here, and is on until they stop it.
   `news` (tips and offers) needs the tick box in the sign-in window or on /account/ → Emails:
   Kenya's data protection rules ask for consent to direct marketing.
+- **Remote list buyers** get three: the morning after (does it open?), day 5 (tips, and have you applied?) and
+  day 21 (did you hear back?). They ask for a reply, which goes to info@thetechhut.co, so somebody has to answer.
 - **Stopping:** one click in any follow-up, no sign-in. It is kept as a scrambled address, so it
   outlives a deleted account. Receipts and sign-in links still come.
 - **Saved roles** are checked against `data/jobs-open.json`, written by `scripts/build_jobs_board.js`

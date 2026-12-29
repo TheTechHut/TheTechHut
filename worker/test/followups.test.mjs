@@ -5,7 +5,7 @@
  */
 import worker, { Market, Events, PayGuard } from '../src/index.js';
 import { decide, dueOrders, runFollowups, EMAILS, DAY_CAP, GAP_DAYS } from '../src/followups.js';
-import { MAILS, sample, promptTips } from '../src/followup-mails.js';
+import { MAILS, AFTERCARE, sample, promptTips } from '../src/followup-mails.js';
 import { sign } from '../src/market.js';
 import { sha256Hex } from '../src/payguard.js';
 import assert from 'node:assert';
@@ -180,6 +180,10 @@ await t('help after 5 days; a warning 3 days before Early Access ends; renewing 
   const o = (ref, product, days, email = 'x@y.co') => ({ ref, product, email, name: '', at: clock - days * DAY });
   const keys = (l) => dueOrders(l, clock).map((x) => x.key + ':' + x.sub);
   assert.deepEqual(keys([o('a', 'remote-list', 4)]), []); assert.deepEqual(keys([o('a', 'remote-list', 5)]), ['bought:a']); assert.deepEqual(keys([o('a', 'remote-list', 20)]), []);
+  for (const [d, want] of [[0.3, []], [0.6, ['listopen:a']], [3.9, ['listopen:a']], [21, ['listheard:a']], [34, ['listheard:a']], [36, []]]) assert.deepEqual(keys([o('a', 'remote-list', d)]), want, String(d));
+  assert.deepEqual(keys([o('a', 'cv-blueprint', 1), o('b', 'bundle', 21)]), [], 'only the remote list');
+  for (const k of ['listopen', 'bought', 'listheard']) { const m = MAILS[k]({ name: 'Ann Lee', at: clock, list: 'https://x/#k', copy: AFTERCARE['remote-list'], product: 'x', unsub: 'https://u/' }); assert(/free to email me any time/.test(m.text) && /info@thetechhut\.co/.test(m.html) && /Robi/.test(m.text) && /Hi Ann,/.test(m.text), k); }
+  assert(/https:\/\/x\/#k/.test(MAILS.listopen({ at: clock, list: 'https://x/#k' }).html)); assert(/in the receipt/.test(MAILS.listopen({ at: clock, list: '' }).text));
   assert.deepEqual(keys([o('a', 'early-monthly', 26)]), []); assert.deepEqual(keys([o('a', 'early-monthly', 27)]), ['renew:a']); assert.deepEqual(keys([o('a', 'early-monthly', 31)]), []);
   assert.deepEqual(keys([o('a', 'early-monthly', 28), o('b', 'early-monthly', 2)]), []);
   assert.equal(dueOrders([o('a', 'early-monthly', 27)], clock)[0].args.first, true);
@@ -190,6 +194,18 @@ await t('payments are read once a day, and each order is written about once', as
     { reference: 'r2', paid_at: new Date(clock - 5 * DAY).toISOString(), customer: { email: 'm@example.com' }, metadata: { kind: 'market', pid: 'p' } }];
   await run(e); assert.equal(mails.length, 1); assert.equal(mails[0].subject, 'Did your new CV go out?'); assert.ok(!mails[0].htmlContent.includes('<b>,'));
   clock += 3 * 36e5; await run(e); clock += 5 * DAY - 3 * 36e5; await run(e); assert.equal(mails.length, 0); paid = [];
+});
+await t('a remote list buyer hears from us three times in five weeks, and a stop is a stop', async () => {
+  const go = async (stopAfter) => {
+    const e = env({ PAYSTACK_SECRET_KEY: 'sk_live_x', REMOTE_LIST_KEY: 'K'.repeat(43) }); fresh(); clock = Date.UTC(2027, 1, 3, 6, 47);
+    paid = [{ reference: 'r9', paid_at: new Date(clock - 16 * 36e5).toISOString(), customer: { email: 'b@example.com' }, metadata: { product: 'remote-list', customer_name: 'Bea' } }];
+    const got = [];
+    for (let d = 0; d < 36; d++) { mails = []; await run(e); for (const m of mails) { got.push([d, m.subject]); assert.equal(m.replyTo.email, 'info@thetechhut.co'); if (!d) assert(m.htmlContent.includes('/remote/list/#' + 'K'.repeat(43)));
+      if (got.length === stopAfter) await worker.fetch(new Request(/https:\/\/api\S+\/account\/stop\?t=[^"\s]+/.exec(m.textContent)[0], { method: 'POST' }), e, {}); } clock += DAY; }
+    paid = []; return got;
+  };
+  assert.deepEqual(await go(0), [[0, 'Did your remote list open?'], [5, 'Three quick wins from your remote list'], [21, 'Did you hear back from anyone?']]);
+  assert.equal((await go(1)).length, 1);
 });
 
 console.log('enquiries');
