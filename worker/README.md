@@ -559,6 +559,10 @@ The cron `47 6,9,12 * * *` runs them after the daily job matches.
 - **Two kinds.** `follow` is about something the person did here, and is on until they stop it.
   `news` (tips and offers) needs the tick box in the sign-in window or on /account/ → Emails:
   Kenya's data protection rules ask for consent to direct marketing.
+- **Shop buyers** get three, with words for each product (`AFTERCARE`, `CHECKIN`): the morning after (did it arrive?),
+  day 5 (tips) and day 21 (how did it go?). They ask for a reply, which goes to info@thetechhut.co, so somebody has to
+  answer. A new product needs an entry in both tables. The CV Blueprint and the SEO kit are sold on Paystack's own
+  payment pages; `productOf()` knows them by the page address Paystack puts in `metadata.referrer`.
 - **Stopping:** one click in any follow-up, no sign-in. It is kept as a scrambled address, so it
   outlives a deleted account. Receipts and sign-in links still come.
 - **Saved roles** are checked against `data/jobs-open.json`, written by `scripts/build_jobs_board.js`
@@ -616,3 +620,11 @@ sessions carry on. Staff sign-ins (/admin/, events, partner dashboards) stay sep
   at most one a day each, 30 people a run. It reads https://thetechhut.co/data/jobs-new.json, which
   scripts/build_jobs_board.js writes. Pause it with the variable `JOB_ALERTS = "off"`. Brevo's free
   plan allows 300 emails a day across everything the site sends.
+
+## Accounts for buyers
+
+Every confirmed shop payment opens a Tech Hut account for the paying email address, if it has none, and saves
+the purchase in it (`src/buyers.js`). Signing in still needs an emailed link or Google. Until the first sign-in the
+account gets no welcome, follow-up or announcement and is not counted as a member, and the receipt has a link that
+deletes it. People who bought before this existed are handled from the dashboard: Accounts, "Accounts for buyers".
+Nothing new to configure.

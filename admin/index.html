@@ -175,6 +175,14 @@
         <p class="db-sub">Every new account gets one, straight after the first sign-in. If Brevo is down at that moment, the Worker tries again every 3 hours for 14 days.</p>
         <button type="button" class="ab" id="acTest">Send the welcome email to me</button>
         </div>
+        <div class="box">
+        <h3>Accounts for buyers</h3>
+        <p class="db-sub">Everyone who pays in the shop gets an account, with the purchase in it. It counts above only once they sign in. People who bought before this started need one press from you.</p>
+        <button type="button" class="ab" id="buLook">Count past buyers</button> <button type="button" class="ab" id="buTest">Send the email to me</button>
+        <p class="db-sub" id="buMsg" role="status"></p>
+        <div id="buBox" hidden><details class="feed-all"><summary>Read the email they get</summary><p><b id="buSub"></b></p><pre id="buText" style="white-space:pre-wrap;font:inherit;font-size:14px"></pre></details>
+            <button type="button" class="ab" id="buGo"></button></div>
+        </div>
     </section>
 
     <section class="db-sec" id="followups" hidden>
@@ -432,7 +440,7 @@
   var KEY = 'tthAdminSession';
   var HOUR = 3600e3, DAY = 24 * HOUR;
   var PRODUCTS = { 'remote-list': 'Remote-From-Kenya List', 'ats-pass': 'ATS Pass', bundle: 'Job Hunt Bundle', 'early-monthly': 'Early Access (1 month)',
-    'early-quarter': 'Early Access (3 months)', 'early-annual': 'Early Access (1 year)', 'cv-blueprint': 'CV Blueprint', communities: 'Community Database' };
+    'early-quarter': 'Early Access (3 months)', 'early-annual': 'Early Access (1 year)', 'cv-blueprint': 'CV Blueprint', communities: 'Community Database', 'seo-kit': 'SEO Kit' };
   var $ = function (id) { return document.getElementById(id); };
   var data = null;
 
@@ -738,6 +746,36 @@
     fill('payR', p.recent.map(function (x) { var r = el('tr'); td(r, when(x.at)); td(r, PRODUCTS[x.product] || x.product); td(r, x.email || ''); td(r, num(x.kes), 'n'); td(r, x.channel || '', 'dim'); return r; }), 'No payments yet.');
   }
 
+  /* Past buyers: count them, read the email, then open their accounts, a dozen at a time until none are left. */
+  (function () {
+    var left = 0, say = function (t) { $('buMsg').textContent = t; }, ppl = function (n) { return num(n) + (n === 1 ? ' person' : ' people'); };
+    function ask(what, btn, then) {
+      btn.disabled = true;
+      return authed('buyers', { do: what }).then(function (j) { btn.disabled = false; if (j.error) say(j.error); else then(j); }, function () { btn.disabled = false; say('Could not reach the server. Try again.'); });
+    }
+    function look() {
+      say('Reading your payments\u2026');
+      ask('look', $('buLook'), function (j) {
+        left = j.waiting; $('buSub').textContent = j.subject; $('buText').textContent = j.text; $('buBox').hidden = !left;
+        $('buGo').textContent = 'Open ' + (left === 1 ? '1 account' : num(left) + ' accounts') + ' and email ' + (left === 1 ? 'that person' : 'them');
+        say(ppl(j.buyers) + ' have bought something. ' + num(j.have) + ' already have an account' + (j.declined ? ', ' + num(j.declined) + ' asked us not to' : '') + '. ' + (left ? num(left) + ' without one.' : 'Nobody is left without one.'));
+      });
+    }
+    $('buLook').onclick = look;
+    $('buTest').onclick = function () { ask('test', this, function () { say('Sent. Check your inbox.'); }); };
+    $('buGo').onclick = function () {
+      if (!confirm('Open ' + num(left) + ' accounts and send each person one email? It cannot be undone.')) return;
+      var done = 0, total = left;
+      (function next() {
+        say('Opened and emailed ' + num(done) + ' of ' + num(total) + '. Keep this page open\u2026');
+        ask('go', $('buGo'), function (j) {
+          done += j.sent;
+          if (j.left && j.sent && !j.failed) next(); else { $('buBox').hidden = !j.left; say('Done: ' + ppl(done) + ' emailed.' + (j.left ? ' ' + num(j.left) + ' still waiting. Press Count past buyers and try again later.' : '')); }
+        });
+      })();
+    };
+  })();
+
   /* Accounts: how many people can sign in, and how many joined each day (Nairobi time). */
   var ac = { days: 30, last: null }, SVG = 'http://www.w3.org/2000/svg';
   function svg(tag, attrs, text) { var e = document.createElementNS(SVG, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
@@ -747,7 +785,7 @@
     var diff = a.prev7 == null ? null : a.last7 - a.prev7;
     kpis('acK', [[num(a.total), 'Accounts in all', ''], [num(a.today), 'New today', 'since midnight in Nairobi'],
       [num(a.last7), 'New in 7 days', diff == null ? '' : diff === 0 ? 'same as the 7 days before' : num(Math.abs(diff)) + (diff > 0 ? ' more' : ' fewer') + ' than the 7 before'],
-      [num(a.last30), 'New in 30 days', '']].concat(a.waiting ? [[num(a.waiting), 'Welcome emails waiting', 'they go when Brevo answers']] : []));
+      [num(a.last30), 'New in 30 days', '']].concat(a.unopened ? [[num(a.unopened), 'Opened for buyers', 'not signed in yet, not counted above']] : []).concat(a.waiting ? [[num(a.waiting), 'Welcome emails waiting', 'they go when Brevo answers']] : []));
     var rows = a.daily.filter(function (d) { return d.n; }).reverse();
     fill('acTb', rows.map(function (d) { var r = el('tr'); td(r, dayOnly(d.day)); td(r, num(d.n), 'n'); td(r, num(d.total), 'n'); return r; }), 'No accounts yet.');
     drawAccountsChart();

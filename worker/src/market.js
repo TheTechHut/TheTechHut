@@ -17,7 +17,8 @@
  * These accounts are now the whole site's (account.js). The routes below still work as before.
  *
  * Data: one Durable Object (Market, named "market") with these keys:
- *   u:<uid>          { id, email, name, created, payout?, welcome? }   welcome: 'pending' until the welcome email is sent
+ *   u:<uid>          { id, email, name, created, payout?, welcome?, auto? }   welcome: 'pending' until the welcome email is sent;
+ *                    auto: opened for a shop buyer who has not signed in yet (buyers.js)
  *   e:<email-hash>   uid
  *   p:<pid>          { id, uid, title, desc, cat, model, preview, body, price, created, updated, sales, reports, hidden }
  *   b:<uid>:<pid>    { ref, at, amount, mailed?, sellerMailed? }   a purchase; the flags are set once the
@@ -56,6 +57,7 @@ import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { accountOp, enter } from './account.js';
 import { followOp } from './followups.js';
 import { greetOp } from './greeting.js';
+import { buyersOp } from './buyers.js';
 import { mailUp, noteMail, PAUSED } from './mailstate.js';
 
 const SITE = 'https://thetechhut.co';
@@ -270,7 +272,7 @@ export class Market {
         return ok({ prompt: p, seller: seller ? { name: seller.name, payout: seller.payout || null } : null, owned });
       }
       case 'audience': {        // members due an announcement: not yet sent it, not unsubscribed
-        const users = [...(await st.list({ prefix: 'u:' })).values()];
+        const users = [...(await st.list({ prefix: 'u:' })).values()].filter((u) => !u.auto);       // opened for a buyer who has never signed in: nobody we may write to
         const due = users.filter((u) => u.email && !u.noNews && !(u.told || []).includes(b.aid));
         const off = users.filter((u) => u.noNews).length;
         return ok({ total: users.length, off, sent: users.filter((u) => (u.told || []).includes(b.aid)).length,
@@ -302,7 +304,8 @@ export class Market {
         const counts = {};
         for (const pu of purchases) counts[pu.uid] = (counts[pu.uid] || 0) + 1;
         return ok({
-          members: users.map((u) => ({ id: u.id, email: u.email, name: u.name, created: u.created, payout: !!u.payout,
+          unopened: users.filter((u) => u.auto).length,       // opened for buyers (buyers.js) and not used yet: not members so far
+          members: users.filter((u) => !u.auto).map((u) => ({ id: u.id, email: u.email, name: u.name, created: u.created, payout: !!u.payout,
             prompts: prompts.filter((x) => x.uid === u.id).length, bought: counts[u.id] || 0, welcomed: typeof u.welcome === 'number', waiting: u.welcome === 'pending' })),
           prompts: prompts.map((x) => ({ id: x.id, title: x.title, cat: x.cat, price: x.price, sales: x.sales || 0, reports: x.reports || 0,
             hidden: !!x.hidden, created: x.created, updated: x.updated, seller: byId[x.uid] ? byId[x.uid].email : null,
@@ -345,7 +348,7 @@ export class Market {
       }
     }
     const r = (await accountOp(st, b, now))    // the site-wide account: profile, saved jobs, Google, daily email
-      || (await followOp(st, b, now)) || (await greetOp(st, b, now));         // follow-up emails, roles applied for, enquiries
+      || (await followOp(st, b, now)) || (await greetOp(st, b, now)) || (await buyersOp(st, b, now));         // follow-up emails, roles applied for, enquiries
     return ok(r || { error: 'unknown op' });
   }
 }

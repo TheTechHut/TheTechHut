@@ -16,6 +16,7 @@
  *   pf:<uid>   { country, cats, regions, level, skills, likes, nick, alert, alertAt, day, sent }
  *              their country (from the connection at sign-in until they choose), what they told us they want, their leaderboard name ('' = not on the boards),
  *              whether they asked for the daily email, and which roles it already carried
+ *   or:<uid>   what they bought from the shop; buyers.js opens accounts for buyers
  *   sv:<uid>   [ { id, title, company, location, url, page, at } ]      saved jobs
  *   g:<hash>   uid      a Google account number, scrambled with MARKET_SECRET
  *   k:<nonce>  { keep, x }      what a guest chose before asking for a sign-in link, because the link often opens in
@@ -27,7 +28,7 @@
  *                     keep: { profile?: {cats, regions, country, level}, alert?, jobs?: [ids] }   chosen before signing in
  *   /account/google   { credential, next, view?, keep? } -> { session, user, fresh } | { check: true } (link emailed)
  *   /account/session  { t }                        -> { session, user, fresh, kept? }  swap a link
- *   /account/me       { full? }                    -> { user, profile, saved, arcade }, and with full: games, prompts
+ *   /account/me       { full? }                    -> { user, profile, saved, arcade }, and with full: games, prompts, orders
  *   /account/save     { profile: {…}, name? }      -> the same
  *   /account/job      { job, on }                  -> { saved }
  *   /account/apply    { job }                      -> { applied }        a role they pressed Apply on
@@ -48,6 +49,7 @@ import { cleanName, verifyGoogleToken, hmac, stubOf, googlePid } from './games.j
 import { mailUp, PAUSED } from './mailstate.js';
 import { LETTERS, lettersFor, setLetter } from './newsletter.js';
 import { mailChoices, handleFollowPages, ANSWERS } from './followups.js';
+import { handleDecline } from './buyers.js';
 import M from '../../assets/js/match.js';
 import { african, countryOf, PLACES } from './place.js';
 
@@ -130,6 +132,9 @@ export async function enter(st, { email, g, news }, now) {
     uid = rid(12);
     u = { id: uid, email, name: nameFromEmail(email), created: now, welcome: 'pending' };
     await st.put({ ['u:' + uid]: u, ['e:' + eh]: uid });
+    await st.delete('nx:' + eh);             // they came back by themselves: purchases may join this account again (buyers.js)
+  } else if (u.auto) {                       // we opened it when they bought something; this is the day they join
+    delete u.auto; delete u.tell; u.created = now; u.welcome = 'pending'; await st.put('u:' + uid, u);
   }
   if (news && !u.news) {                     // they ticked "tips and news": when they said yes
     u.news = now; delete u.noNews; await st.put('u:' + u.id, u);
@@ -213,7 +218,7 @@ export async function accountOp(st, b, now) {
       const day = (t) => new Date(t + 3 * HOUR).toISOString().slice(0, 10);
       let joined = 0, returned = 0;
       for (const w of (await st.list({ prefix: 'u:' })).values()) {
-        if (w.created < b.from) continue;
+        if (w.created < b.from || w.auto) continue;
         joined++;
         const did = [...((await st.get('sv:' + w.id)) || []), ...((await st.get('ap:' + w.id)) || [])];
         if (did.some((x) => x.at > w.created && x.at - w.created <= 14 * DAY && day(x.at) !== day(w.created))) returned++;
@@ -229,7 +234,8 @@ export async function accountOp(st, b, now) {
       }
       const eh = await sha256Hex(u.email), l = await st.get('ml:' + eh);
       if (l && l.off) await st.put('ml:' + eh, { sent: {}, off: l.off }); else await st.delete('ml:' + eh);    // a "stop" outlives the account, as a scrambled address only
-      await st.delete(['u:' + u.id, 'e:' + eh, 'pf:' + u.id, 'sv:' + u.id, 'ap:' + u.id, ...(u.g || []).map((g) => 'g:' + g)]);
+      if (((await st.get('or:' + u.id)) || []).length) await st.put('nx:' + eh, now);         // held purchases: do not open another by ourselves
+      await st.delete(['u:' + u.id, 'e:' + eh, 'or:' + u.id, 'pf:' + u.id, 'sv:' + u.id, 'ap:' + u.id, ...(u.g || []).map((g) => 'g:' + g)]);
       return { ok: true, dropped };
     }
     case 'welcomeDue': {        // opened an account while email was down: see runWelcomes()
@@ -416,11 +422,13 @@ async function opened(env, r, now, country) {
   return { session: await sign({ k: 's', u: r.user.id, x: now + SESSION_TTL }, env.MARKET_SECRET), user: r.user };
 }
 
-export async function handleAccount(req, env, url, origin, { json, allowedOrigins }) {
+export async function handleAccount(req, env, url, origin, { json, allowedOrigins, shopItem }) {
   const route = url.pathname.slice(9), now = Date.now();
   if (!env.MARKET || !env.MARKET_SECRET) return json({ error: 'Accounts are switching on. Try again soon.' }, 503, origin);
   const own = await handleFollowPages(req, env, url, now);       // the buttons and stop link in follow-up emails
   if (own) return own;
+  const gone = await handleDecline(req, env, url, now);           // "delete it" in a buyer's receipt
+  if (gone) return gone;
 
   if (route === 'unsubscribe' && (req.method === 'GET' || req.method === 'POST')) {
     const t = await unsign(url.searchParams.get('t') || '', env.MARKET_SECRET, 'ju', now);
@@ -497,9 +505,10 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
     if (from) acct = await call(env, { op: 'acctPlace', uid: u.id, country: from });
     const out = await everything(env, acct);
     if (b.full === true) {        // the dashboard (/account/) also shows play time and prompts
-      const [games, market] = await Promise.all([
+      const [games, market, shop] = await Promise.all([
         out.arcade && env.GAME_STATS ? arcadeOp(env, { op: 'card', pid: out.arcade.pid }).catch(() => null) : null,
-        call(env, { op: 'me', uid: u.id })]);
+        call(env, { op: 'me', uid: u.id }), call(env, { op: 'buyerOrders', uid: u.id })]);
+      out.orders = shopItem ? shop.orders.map((o) => shopItem(o, env, now)).filter(Boolean) : [];
       out.games = (games && games.me) || null;
       out.prompts = { mine: (market.mine || []).map((p) => ({ title: p.title, price: p.price, sales: p.sales || 0, hidden: !!p.hidden, path: p.path })),
         bought: (market.bought || []).map((p) => ({ title: p.title, amount: p.amount || 0, at: p.at, path: p.path })) };
@@ -578,10 +587,10 @@ export async function handleAccount(req, env, url, origin, { json, allowedOrigin
   }
 
   if (route === 'export') {
-    const [acct, market] = await Promise.all([call(env, { op: 'acct', uid: u.id }), call(env, { op: 'me', uid: u.id })]);
+    const [acct, market, shop] = await Promise.all([call(env, { op: 'acct', uid: u.id }), call(env, { op: 'me', uid: u.id }), call(env, { op: 'buyerOrders', uid: u.id })]);
     const games = env.GAME_STATS ? await arcadeOp(env, { op: 'card', pid: (await arcadeId(env, u.id)).pid }) : null;
     return json({ exported: new Date(now).toISOString(), account: { ...acct.user, joined: new Date(u.created).toISOString() }, preferences: view(acct.profile), dailyEmailSince: acct.profile.alert && acct.profile.alertAt ? new Date(acct.profile.alertAt).toISOString() : null,
-      savedJobs: acct.saved, applications: acct.applied, emails: { followUps: acct.emails.follow, tipsAndNews: acct.emails.news }, prompts: market.mine, boughtPrompts: market.bought, games: (games && games.me) || null }, 200, origin);
+      savedJobs: acct.saved, applications: acct.applied, emails: { followUps: acct.emails.follow, tipsAndNews: acct.emails.news }, prompts: market.mine, boughtPrompts: market.bought, shopPurchases: shop.orders, games: (games && games.me) || null }, 200, origin);
   }
 
   if (route === 'close') {

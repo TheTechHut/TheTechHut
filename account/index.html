@@ -108,8 +108,9 @@
             <div class="tiles three" id="mineTiles"></div><div class="panel" hidden><ul class="jl" id="mineList"></ul><nav class="pages" id="minePages" aria-label="Pages of prompts you posted" hidden></nav></div>
             <div class="panel ps-empty" id="mineEmpty" hidden><h2>Which prompt do you keep going back to?</h2><p>Somebody else needs it too. Share it for free, or set a price and keep 90% of every sale.</p><a class="btn buy" href="#sell">Post my first prompt</a></div></section>
             <section class="view" data-view="bought" aria-labelledby="h-bought" hidden><div class="vhead ps-head"><div><h1 id="h-bought" tabindex="-1">Bought</h1><p id="boughtNote"></p></div><a class="btn ghost" href="/prompts/">Browse prompts</a></div>
-            <div class="panel" hidden><ul class="jl" id="boughtList"></ul><nav class="pages" id="boughtPages" aria-label="Pages of prompts you bought" hidden></nav></div>
-            <div class="panel ps-empty" id="boughtEmpty" hidden><h2>Nothing bought yet.</h2><p>Prompts you buy wait here, ready to copy, on any device you sign in on.</p></div></section>
+            <div class="panel" id="orderPanel" hidden><h2>From the shop</h2><ul class="jl" id="orderList"></ul><nav class="pages" id="orderPages" aria-label="Pages of shop purchases" hidden></nav></div>
+            <div class="panel" hidden><h2>Prompts</h2><ul class="jl" id="boughtList"></ul><nav class="pages" id="boughtPages" aria-label="Pages of prompts you bought" hidden></nav></div>
+            <div class="panel ps-empty" id="boughtEmpty" hidden><h2>Nothing bought yet.</h2><p>Anything you buy from the shop or the prompt marketplace waits here, on any device you sign in on. Bought something already? Sign in with the email address you paid with.</p></div></section>
             <section class="view" data-view="payouts" aria-labelledby="h-payouts" hidden><div class="vhead"><div><h1 id="h-payouts" tabindex="-1">Payouts</h1><p>Paystack sends your 90% straight to your bank after each sale, on its normal schedule.</p></div></div>
             <div class="ps-money"><div class="ps-cardpay" id="payCard"><span>Your earnings go to</span><b id="payBank"></b><strong id="payNo"></strong><small id="payWho"></small></div>
             <div class="panel"><h2 id="payTitle"></h2><p>Paystack checks the name with your bank.</p><form id="payForm" novalidate><div class="ps-f"><label for="paySel">Bank</label><select id="paySel" name="bank"><option value="">Loading banks&hellip;</option></select></div><div class="ps-f"><label for="payAcc">Account number</label><input type="text" id="payAcc" name="account" inputmode="numeric" autocomplete="off" placeholder="Digits only"></div><button class="btn buy" type="submit" id="payBtn"></button> <a class="btn ghost" id="payBackTo" href="#sell" hidden>Back to my prompt</a> <p class="status" id="payMsg" role="status"></p></form></div></div></section>
@@ -128,7 +129,7 @@
         </div></div></div>
     </main>
 
-    <dialog class="acc-dlg" id="closeDlg" aria-labelledby="closeTitle"><h2 id="closeTitle">Delete your account?</h2><p class="acc-why">This removes your details, job choices, saved jobs, play time and any prompts nobody has bought. You also lose access here to prompts you bought, so copy those first. It cannot be undone.</p>
+    <dialog class="acc-dlg" id="closeDlg" aria-labelledby="closeTitle"><h2 id="closeTitle">Delete your account?</h2><p class="acc-why">This removes your details, job choices, saved jobs, play time and any prompts nobody has bought. You also lose access here to what you bought, so save those links and prompts first. It cannot be undone.</p>
         <form id="closeForm" novalidate><label for="confirm">Type DELETE to confirm</label><input type="text" id="confirm" autocomplete="off" style="width:100%;box-sizing:border-box;padding:13px 16px;border:1px solid #b9c9c5;border-radius:12px;font-size:16px"><button class="btn" type="submit" style="background:#9b2020">Delete my account</button><button class="btn" type="button" id="closeNo" style="background:#eef3f1;color:#102c4f">Keep my account</button></form><p class="acc-msg bad" id="closeMsg" role="status"></p></dialog>
 
     <dialog class="acc-dlg" id="rmDlg" aria-labelledby="rmTitle"><h2 id="rmTitle">Remove this prompt?</h2><p class="acc-why" id="rmWhy"></p><form id="rmForm" novalidate><button class="btn" type="submit" id="rmYes" style="background:#9b2020">Remove it</button><button class="btn" type="button" id="rmNo" style="background:#eef3f1;color:#102c4f">Keep it</button></form><p class="acc-msg bad" id="rmMsg" role="status"></p></dialog>
@@ -195,7 +196,7 @@
 <script src="/assets/js/places.js?v=2"></script>
 <script src="/assets/js/match.js?v=2"></script>
 <script src="/assets/js/jobs-feeds.js?v=20261228b"></script>
-<script src="/assets/js/studio.js?v=1"></script>
-<script src="/assets/js/account-page.js?v=6"></script>
+<script src="/assets/js/studio.js?v=2"></script>
+<script src="/assets/js/account-page.js?v=7"></script>
 </body>
 </html>

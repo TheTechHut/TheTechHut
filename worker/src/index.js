@@ -66,6 +66,7 @@ import { handleMarket, settle as settleMarket } from './market.js';
 import { handleAccount, runAlerts, runWelcomes } from './account.js';
 import { autoRemind } from './abandoned.js';
 import { runFollowups, handleLead } from './followups.js';
+import { saveOrder, attachOrders } from './buyers.js';
 import { handleAdmin } from './admin.js';
 import { handleEvents } from './events.js';
 import { LIMITS, guard, turnstileOk, emailDomainOk, sha256Hex } from './payguard.js';
@@ -111,6 +112,9 @@ const PRODUCTS = {
   'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250,  delivers: 'whatsapp'    },
   'communities':   { name: 'African Tech Community Database', kes: 250, delivers: 'communities-db' },
 };
+
+/** Everything we sell, with the kit that only has a Paystack page of its own: for buyers' accounts and check-ins, never for our checkout. */
+const SOLD = { ...PRODUCTS, 'seo-kit': { name: 'SEO Automation Kit', kes: 4500, delivers: 'whatsapp' } };
 
 /* ------------------------------------------------------------------ utils */
 
@@ -205,7 +209,7 @@ const earlyGroupLink = (url, included) => ({
 });
 
 export function deliveryFor(product, env) {
-  const p = PRODUCTS[product];
+  const p = SOLD[product];
   if (!p) return null;
   const invite = earlyInvite(env);
   if (p.delivers === 'early-group' && invite) return earlyGroupLink(invite, false);
@@ -219,6 +223,7 @@ export function deliveryFor(product, env) {
       note: 'Bookmark it. We check and update the links every two weeks, and this link always opens the latest version.',
     };
   }
+  if (product === 'cv-blueprint') return { kind: 'link', label: 'Your CV Blueprint', url: SITE + '/guide.html', cta: 'Open the blueprint', note: 'Bookmark it. The templates are inside, as plain text you can paste into Google Docs or Word.' };
   const listKey = (env.REMOTE_LIST_KEY || '').toString().trim();
   if (p.delivers === 'remote-list' && /^[A-Za-z0-9_-]{43}$/.test(listKey)) {
     const d = {
@@ -240,6 +245,24 @@ export function deliveryFor(product, env) {
   };
 }
 
+const EARLY_DAYS = { 'early-monthly': 30, 'early-quarter': 91, 'early-annual': 365, bundle: 91 };
+/** One purchase, for the buyer's own account page. Links are made now, so they are always the current ones; the group link stops when the time paid for ends. */
+export function shopItem(o, env, now) {
+  const p = SOLD[o.product], d = p && deliveryFor(o.product, env); if (!d) return null;
+  const days = EARLY_DAYS[o.product], ends = days ? o.at + days * 864e5 : 0, over = ends && ends < now, early = p.delivers === 'early-group';
+  const link = (x) => (x.kind === 'link' ? { label: x.cta || 'Open', url: x.url } : { label: 'Message us on WhatsApp', url: x.url + encodeURIComponent(o.ref) });
+  const links = [...(early && over ? [] : [link(d)]), ...(over ? [] : (d.also || []).map(link))];
+  return { name: p.name, ref: o.ref, at: o.at, kes: p.kes, ends: ends || null, links, renew: early && over ? '/early-access/' : null };
+}
+
+/** What someone bought, as links for a check-in email: the main one, and for the bundle the other parts. */
+export function partsFor(product, ref, env) {
+  const d = deliveryFor(product, env), one = (x) => [x.url, x.cta]; if (!d) return null;
+  if (product === 'seo-kit') return { main: null, more: [] };                      // Paystack hands it over; we have no link to repeat
+  const more = product === 'bundle' ? [...(d.also || []), deliveryFor('cv-blueprint', env), deliveryFor('communities', env)].filter((x) => x && x.kind === 'link').map(one) : [];
+  return { main: d.kind === 'link' ? one(d) : product === 'ats-pass' ? [d.url + encodeURIComponent(ref), 'Send them on WhatsApp'] : null, more };
+}
+
 /** Can this Worker email a receipt at all? Resend first, Brevo otherwise. */
 export const receiptsOn = (env) => !!(env.RESEND_API_KEY || (env.BREVO_API_KEY && env.BREVO_SENDER_EMAIL));
 
@@ -258,8 +281,9 @@ const FIRST = {
   },
 };
 
-/** The receipt, as plain text and as HTML, for one paid product. `name` is what the buyer typed, if anything. */
-export function receiptEmail(product, delivery, reference, name) {
+/** The receipt, as plain text and as HTML, for one paid product. `name` is what the buyer typed, if anything.
+ *  acct: { auto, link } when the purchase is in their account; link deletes an account we opened (buyers.js). */
+export function receiptEmail(product, delivery, reference, name, acct) {
   const p = PRODUCTS[product], f = FIRST[product] || {};
   const who = String(name || '').trim().split(/\s+/)[0].slice(0, 40);
   const hi = who ? 'Hi ' + who + ',' : 'Hi,';
@@ -270,6 +294,8 @@ export function receiptEmail(product, delivery, reference, name) {
     'Thanks for buying ' + p.name + '.' + (f.intro ? ' ' + f.intro : ''),
     '',
     ...blocks.flatMap((d) => d.kind === 'link' ? [d.label + ': ' + d.url, d.note || '', ''] : [d.note || '', chat(d), '']),
+    ...(acct ? ['This is saved in your free Tech Hut account too. Sign in with this email address, no password needed: ' + SITE + '/account/#bought',
+      ...(acct.link ? ['We opened the account so you can always find what you bought. Do not want it? Delete it: ' + acct.link] : []), ''] : []),
     ...(f.steps ? ['What to do first:', ...f.steps.map((s, i) => (i + 1) + '. ' + s), '', f.lost, ''] : []),
     'You paid KSh ' + p.kes.toLocaleString('en-KE') + '. Payment reference: ' + reference,
     'Questions: info@thetechhut.co or +254 115 017 058',
@@ -289,14 +315,16 @@ export function receiptEmail(product, delivery, reference, name) {
       : '<p>' + escHtml(d.note || '') + '</p>' + (d.url ? '<p style="margin:0 0 10px"><a href="' + escHtml(chat(d)) + '" style="display:inline-block;background:#06D6A0;color:#073B4C;font-weight:700;padding:12px 20px;border-radius:3px;text-decoration:none">Message us on WhatsApp</a></p>' : '')).join('')
     + (f.steps ? '<p style="margin:26px 0 6px"><b>What to do first</b></p><ol style="margin:0 0 16px;padding-left:20px">'
       + f.steps.map((s) => '<li style="margin:0 0 6px">' + escHtml(s) + '</li>').join('') + '</ol><p>' + escHtml(f.lost) + '</p>' : '')
+    + (acct ? '<p style="margin:26px 0 0;padding:14px 16px;background:#eef6f3;border-radius:10px"><b>Saved in your account.</b> <a href="' + SITE + '/account/#bought" style="color:#046B52;font-weight:700">Sign in with this email address</a> to find it again on any device. No password needed.'
+      + (acct.link ? '<br><span style="font-size:13px;color:#4A5568">We opened this free account so you can always find what you bought. <a href="' + escHtml(acct.link) + '" style="color:#4A5568">Delete it</a> if you do not want it.</span>' : '') + '</p>' : '')
     + '<p style="margin-top:28px;font-size:13px;color:#5B6B7B">You paid KSh ' + p.kes.toLocaleString('en-KE') + '. Payment reference: ' + escHtml(reference)
     + '<br>Questions: info@thetechhut.co or +254 115 017 058</p></div>';
   return { subject: f.subject || p.name + ' — your access', text, html };
 }
 
-export async function sendReceipt(env, to, product, delivery, reference, name) {
+export async function sendReceipt(env, to, product, delivery, reference, name, acct) {
   if (!to || !receiptsOn(env)) return false;     // optional: the page still shows the link
-  const mail = receiptEmail(product, delivery, reference, name);
+  const mail = receiptEmail(product, delivery, reference, name, acct);
   try {
     let r;
     if (env.RESEND_API_KEY) {
@@ -425,10 +453,12 @@ async function verify(req, env, origin) {
   if (Number(d.amount) < p.kes * SUBUNIT) return json({ paid: false, reason: 'underpaid' }, 200, origin);
 
   const delivery = deliveryFor(product, env);
+  const buyer = d.customer && d.customer.email, name = d.metadata && d.metadata.customer_name;
+  const acct = await saveOrder(env, { email: buyer, name, ref, product });
   // One receipt per payment: the page, a reload and the webhook all land here.
   const once = await guard(env, { op: 'paid', ref, product, via: 'verify' });
   const emailed = !once || once.first
-    ? await sendReceipt(env, d.customer && d.customer.email, product, delivery, ref, d.metadata && d.metadata.customer_name)
+    ? await sendReceipt(env, buyer, product, delivery, ref, name, acct)
     : receiptsOn(env);
 
   return json({
@@ -439,6 +469,7 @@ async function verify(req, env, origin) {
     currency: d.currency,
     reference: ref,
     emailed,
+    account: !!acct,
     delivery,
   }, 200, origin);
 }
@@ -467,10 +498,12 @@ async function webhook(req, env) {
     const product = (d.metadata && d.metadata.product) || null;
     const p = PRODUCTS[product];
     if (p && d.currency === CURRENCY && Number(d.amount) >= p.kes * SUBUNIT) {
+      const buyer = d.customer && d.customer.email, name = d.metadata && d.metadata.customer_name;
+      const acct = await saveOrder(env, { email: buyer, name, ref: d.reference, product });
       const once = await guard(env, { op: 'paid', ref: String(d.reference || ''), product, via: 'webhook' });
       if (!once || once.first) {
         const delivery = deliveryFor(product, env);
-        await sendReceipt(env, d.customer && d.customer.email, product, delivery, d.reference, d.metadata && d.metadata.customer_name);
+        await sendReceipt(env, buyer, product, delivery, d.reference, name, acct);
       }
     }
   }
@@ -539,7 +572,7 @@ export default {
     // The private site dashboard, thetechhut.co/admin/. See admin.js.
     if (url.pathname.startsWith('/admin/')) {
       try {
-        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS });
+        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS, sold: SOLD });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }
@@ -552,7 +585,7 @@ export default {
     // One account for the whole site: sign-in, profile, saved jobs. See account.js.
     if (url.pathname.startsWith('/account/')) {
       try {
-        return await handleAccount(req, env, url, origin, { json, allowedOrigins: ALLOWED_ORIGINS });
+        return await handleAccount(req, env, url, origin, { json, allowedOrigins: ALLOWED_ORIGINS, shopItem });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }
@@ -581,11 +614,15 @@ export default {
   async scheduled(event, env, ctx) {
     // On every run: welcome emails that could not go out when the account was opened. See account.js.
     ctx.waitUntil(runWelcomes(env, Date.now()).then((r) => console.log('welcomes', JSON.stringify(r)), (e) => console.log('welcomes failed', String(e && e.message || e))));
+    // Once a day: what members bought before they opened their account joins it. See buyers.js.
+    if (event && event.cron === ALERTS_CRON && new Date().getUTCHours() < 8) {
+      ctx.waitUntil(attachOrders(env, Date.now()).then((r) => console.log('buyer orders', JSON.stringify(r)), (e) => console.log('buyer orders failed', String(e && e.message || e))));
+    }
     // A second cron sends the daily job matches people asked for. See account.js.
     if (event && event.cron === ALERTS_CRON) {
       ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e)))
         // Then the follow-ups: saved roles, "did you hear back?", enquiries and the rest. See followups.js.
-        .then(() => runFollowups(env, Date.now(), { partners: partnerTeams })).then((r) => console.log('follow-ups', JSON.stringify(r)), (e) => console.log('follow-ups failed', String(e && e.message || e))));
+        .then(() => runFollowups(env, Date.now(), { partners: partnerTeams, parts: partsFor })).then((r) => console.log('follow-ups', JSON.stringify(r)), (e) => console.log('follow-ups failed', String(e && e.message || e))));
       return;
     }
     ctx.waitUntil(autoRemind(env, PRODUCTS, Date.now()).then((r) => console.log('checkout reminders', JSON.stringify(r)),

@@ -20,6 +20,7 @@
  *   /admin/follow-switch { session, key, on }        -> { ok }       switch one follow-up on or off
  *   /admin/follow-test   { session, key }            -> { ok }       a sample with made-up details, to the signed-in admin
  *   /admin/lead          { session, id, action }     -> { ok }       new | talking | booked | closed | results | delete
+ *   /admin/buyers        { session, do }             -> past buyers without an account: look (counts), test (a sample to you), go (open and email one batch)
  *   /admin/abandoned     { session }                 -> { checkouts }  unfinished Paystack checkouts (see abandoned.js)
  *   /admin/remind        { session, keys }           -> sample reminder to the signed-in admin (sending is automatic)
  *
@@ -36,8 +37,9 @@ import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
 import { abandonedList, sendReminders } from './abandoned.js';
 import { accountWelcome } from './account.js';
-import { adminFollow } from './followups.js';
+import { adminFollow, productOf } from './followups.js';
 import { sample } from './followup-mails.js';
+import { adminBuyers } from './buyers.js';
 import { GREETINGS, sendGreeting, greetingStatus } from './greeting.js';
 
 const SITE = 'https://thetechhut.co';
@@ -131,7 +133,7 @@ function marketSummary(m, now) {
       commission: Math.round(revenue * COMMISSION_PERCENT) / 100,
       unmailed: sales.filter((s) => !s.mailed || !s.sellerMailed).length,
     },
-    accounts: accountsSummary(m.members, now),
+    accounts: { ...accountsSummary(m.members, now), unopened: m.unopened || 0 },
     members: m.members.sort((a, b) => b.created - a.created).slice(0, 200),
     prompts: m.prompts.sort((a, b) => (b.reports - a.reports) || (b.created - a.created)),
     sales: sales.slice(0, 200),
@@ -149,7 +151,7 @@ async function payments(env, now) {
   };
   const from = new Date(now - 30 * DAY).toISOString();
   const [totals, recent] = await Promise.all([get('/transaction/totals'), get('/transaction?status=success&perPage=100&from=' + encodeURIComponent(from))]);
-  const label = (t) => { const m = t.metadata || {}; return m.kind === 'market' ? 'Prompt marketplace' : (m.product || 'other'); };
+  const label = (t) => { const m = t.metadata || {}; return m.kind === 'market' ? 'Prompt marketplace' : (productOf(t) || 'other'); };
   const byProduct = {};
   for (const t of recent || []) {
     const k = label(t);
@@ -321,6 +323,10 @@ export async function handleAdmin(req, env, url, origin, deps) {
   if (route === 'remind') {
     // Reminders go out automatically (abandoned.js autoRemind); from the dashboard only a sample to yourself.
     const r = await settled(() => sendReminders(env, deps.products || {}, now, b.keys, s.e));
+    return json(r, r.error ? 400 : 200, origin);
+  }
+  if (route === 'buyers') {
+    const r = await settled(() => adminBuyers(env, b, s.e, now, deps.sold || deps.products || {}));
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'event-delete') {
