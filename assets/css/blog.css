@@ -154,7 +154,7 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
 
 /* ---- article pages: split hero, body, sidebar ---- */
 .art-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--ink); min-height: 440px; }
-.art-hero .pic { position: relative; background: var(--ink-2); min-height: 260px; margin: 0; }
+.art-hero .pic { position: relative; overflow: hidden; background: var(--ink-2); min-height: 260px; margin: 0; }
 .art-hero .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .art-hero .pic figcaption { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .05em;
   text-transform: uppercase; color: var(--ink); background: rgba(255, 255, 255, .9); padding: 6px 12px; }
@@ -259,4 +259,9 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
 .readnext a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 .readnext span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 @media (max-width: 760px) { .onpage a { padding: 10px 0; } }
+/* account.css, loaded by the header on every page, turns .side into the account menu on phones: put the blog's box back */
+@media (max-width: 860px) {
+  main .side { position: static; margin: 0; padding: 18px 14px; border-width: 1px; border-radius: 24px; }
+  main .side .picks ul { display: block; overflow: visible; padding: 0; }
+}
 @media print { .onpage, .readnext { display: none; } }
