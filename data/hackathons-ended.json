@@ -1,7 +1,58 @@
 {
- "updated": "2026-12-28T11:41:46.780Z",
- "count": 123,
+ "updated": "2026-12-29T11:11:14.396Z",
+ "count": 126,
  "ended": [
+  {
+   "ended": "2026-12-29",
+   "page": "constructed-2026-32228",
+   "title": "ConstructEd 2026",
+   "host": "LeapOn",
+   "place": "Online",
+   "starts": "2026-12-08",
+   "ends": "2026-12-29",
+   "deadline": "2026-12-29",
+   "url": "https://constructed-2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Education",
+    "Machine Learning/AI",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2026-12-29",
+   "page": "silicon-valley-buildathon-32060",
+   "title": "Silicon Valley Buildathon",
+   "host": "Silicon Hacks Team",
+   "place": "Online",
+   "starts": "2026-11-08",
+   "ends": "2026-12-28",
+   "deadline": "2026-12-28",
+   "url": "https://silicon-valley-buildathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Open Ended",
+    "Beginner Friendly",
+    "Low/No Code"
+   ]
+  },
+  {
+   "ended": "2026-12-29",
+   "page": "urbanforge-engineering-tomorrow-s-cities-32282",
+   "title": "UrbanForge: Engineering Tomorrow's Cities",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-01",
+   "ends": "2026-12-28",
+   "deadline": "2026-12-28",
+   "url": "https://urbanforge.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Machine Learning/AI",
+    "Social Good"
+   ]
+  },
   {
    "ended": "2026-12-28",
    "page": "checkpoint-x-lineage-unfinished-business-32395",
