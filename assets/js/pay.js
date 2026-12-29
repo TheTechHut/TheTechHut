@@ -41,17 +41,23 @@
     var WHATSAPP = '254115017058';
     var INLINE_JS = 'https://js.paystack.co/v2/inline.js';
 
+    /* How each product reaches the buyer, said before they pay. Same as deliveryFor() in the Worker. */
+    var LINK = 'Your link shows here as soon as you pay, and we email it too. We use your WhatsApp number only if something goes wrong.',
+        CHAT = 'We email your receipt and set you up on WhatsApp.',
+        GROUP = 'Your link to join the group shows here and in your email. We approve you by your WhatsApp number.',
+        BOTH = 'Your list shows here as soon as you pay, and we email it too. We send the rest of the bundle on WhatsApp.';
+
     /* Display only. The Worker charges from its own list; if these ever
        disagree, the Worker wins and the page is the thing that is wrong. */
     var LABELS = {
-        'remote-list':   { name: 'The Remote-From-Kenya List',  kes: 500 },
-        'ats-pass':      { name: 'ATS Pass',                    kes: 1000 },
-        'bundle':        { name: 'The Job Hunt Bundle',         kes: 1500 },
-        'early-monthly': { name: 'Early Access — one month',    kes: 250 },
-        'early-quarter': { name: 'Early Access — three months', kes: 600 },
-        'early-annual':  { name: 'Early Access — one year',     kes: 2000 },
-        'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250 },
-        'communities':   { name: 'African Tech Community Database', kes: 250 }
+        'remote-list':   { name: 'The Remote-From-Kenya List',  kes: 500, how: LINK },
+        'ats-pass':      { name: 'ATS Pass',                    kes: 1000, how: CHAT },
+        'bundle':        { name: 'The Job Hunt Bundle',         kes: 1500, how: BOTH },
+        'early-monthly': { name: 'Early Access — one month',    kes: 250, how: GROUP },
+        'early-quarter': { name: 'Early Access — three months', kes: 600, how: GROUP },
+        'early-annual':  { name: 'Early Access — one year',     kes: 2000, how: GROUP },
+        'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250, how: CHAT },
+        'communities':   { name: 'African Tech Community Database', kes: 250, how: LINK }
     };
 
     var configured = function () { return !!(PUBLIC_KEY && API_BASE); };
@@ -233,12 +239,88 @@
 
     /* One delivery block. Link text is the button label when the Worker sends one
        (the group invite), otherwise the URL itself (the list link). */
-    function deliveryHtml(d) {
+    function deliveryHtml(d, ref) {
         if (d.kind === 'link') {
             return '<div class="ok"><strong>' + d.label + '</strong><br><a href="' + d.url +
                 '" target="_blank" rel="noopener">' + (d.cta || d.url) + '</a></div><p>' + (d.note || '') + '</p>';
         }
-        return '<div class="ok"><strong>' + d.label + '</strong></div><p>' + (d.note || '') + '</p>';
+        return '<div class="ok"><strong>' + d.label + '</strong>' + (d.url ? '<br><a href="' + d.url + encodeURIComponent(ref || '') +
+            '" target="_blank" rel="noopener">Message us on WhatsApp</a>' : '') + '</div><p>' + (d.note || '') + '</p>';
+    }
+
+    /* ---------------------------------------------- after the popup closes */
+
+    /* M-Pesa can confirm minutes later, on a tab that was closed or reloaded. The reference is kept in this
+       browser for a day, so coming back to any page with a buy button finishes the job. It is not a secret:
+       only the Worker can say it was paid. */
+    var KEEP = 'tth-pay-pending', DAY = 864e5;
+    function pending() {
+        try { var v = JSON.parse(localStorage.getItem(KEEP)); return v && v.ref && Date.now() - v.at < DAY ? v : null; } catch (e) { return null; }
+    }
+    function remember(ref, key) { try { localStorage.setItem(KEEP, JSON.stringify({ ref: ref, key: key, at: Date.now() })); } catch (e) {} }
+    function forget() { try { localStorage.removeItem(KEEP); } catch (e) {} }
+
+    function thanks(key, res) {
+        var p = LABELS[key] || { name: res.product_name || key }, d = res.delivery || {};
+        var v = pending(); if (v && v.ref === res.reference) forget();
+        var veil = modal([
+            '<h3>Thank you. Your payment went through.</h3>',
+            '<p>' + p.name + ', KSh ' + Number(res.amount).toLocaleString('en-KE') + '.',
+            res.emailed ? ' We have emailed you a copy. Not there in a few minutes? Look in spam or promotions.' : ' Save the link below now.',
+            '</p>',
+            deliveryHtml(d, res.reference),
+            (d.also || []).map(function (x) { return deliveryHtml(x, res.reference); }).join(''),
+            '<p style="font-size:12px;color:#5b6b7b">Reference ' + res.reference + '</p>',
+            '<div class="row"><button class="go" id="tthDone">Done</button></div>'
+        ].join(''));
+        veil.querySelector('#tthDone').addEventListener('click', function () { close(veil); });
+    }
+
+    /* Ask the Worker up to `tries` times, a few seconds apart. Resolves with its last answer, or null if
+       we could not reach it. */
+    function check(ref, tries, gap) {
+        return api('/verify', { reference: ref }).catch(function () { return null; }).then(function (res) {
+            if (res && (res.paid || res.reason === 'underpaid' || res.reason === 'rate')) return res;
+            if (tries <= 1) return res;
+            return new Promise(function (go) { setTimeout(go, gap || 4000); }).then(function () { return check(ref, tries - 1, gap); });
+        });
+    }
+
+    /* Not confirmed yet. Never says "nothing was charged": we do not know that. */
+    function waiting(ref, key, res) {
+        var help = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hi, I paid for ' + (LABELS[key] || { name: key }).name + ' but it has not come through. Reference: ' + ref);
+        var under = res && res.reason === 'underpaid';
+        var veil = modal([
+            '<h3>' + (under ? 'That payment was less than the price' : 'We have not seen your payment yet') + '</h3>',
+            '<p>' + (under ? 'Message us and we will sort it out.'
+                : (!res ? 'We could not reach our server to check. ' : '') +
+                  '<b>If you entered your PIN or card details, please do not pay again.</b> M-Pesa can take a few minutes. We email your access as soon as the payment arrives, even if you close this page.') + '</p>',
+            '<p class="err" id="tthErr"></p>',
+            '<p style="font-size:12px;color:#5b6b7b">Reference ' + ref + '</p>',
+            '<div class="row">' + (under ? '' : '<button class="go" id="tthAgain">Check again</button>') +
+            '<button class="x" id="tthNew">' + (under ? 'Close' : 'I did not pay') + '</button></div>',
+            '<p style="margin:14px 0 0"><a href="' + help + '" target="_blank" rel="noopener">Message us on WhatsApp</a></p>'
+        ].join(''));
+        if (under) forget();
+        var again = veil.querySelector('#tthAgain'), err = veil.querySelector('#tthErr');
+        if (again) again.addEventListener('click', function () {
+            again.disabled = true; again.textContent = 'Checking\u2026'; err.style.display = 'none';
+            check(ref, 3).then(function (r) {
+                if (current !== veil) return;                 // closed meanwhile: the reference is still kept
+                if (r && r.paid) { thanks(key, r); return; }
+                if (r && r.reason === 'underpaid') { waiting(ref, key, r); return; }
+                again.disabled = false; again.textContent = 'Check again';
+                err.textContent = r && r.reason === 'rate' ? r.error : r ? 'Still not confirmed. Try again in a minute.' : 'We could not reach our server. Check your connection and try again.';
+                err.style.display = 'block';
+            });
+        });
+        veil.querySelector('#tthNew').addEventListener('click', function () { forget(); close(veil); });
+    }
+
+    /* A payment left open earlier, in this browser: show it if it has arrived, say nothing if not. */
+    function resume(tries) {
+        var v = pending();
+        if (v && configured()) check(v.ref, tries, 6000).then(function (r) { var now = pending(); if (r && r.paid && now && now.ref === v.ref) thanks(v.key, r); });
     }
 
     function buy(key) {
@@ -248,7 +330,7 @@
         var veil = modal([
             '<h3>' + p.name + '</h3>',
             '<p>KSh <span class="amt">' + p.kes.toLocaleString('en-KE') + '</span> — one payment, by M-Pesa or card.',
-            ' Your email is for the receipt; your WhatsApp number is how we deliver and set you up. We do not share either.</p>',
+            ' ' + (p.how || CHAT) + ' We do not share your email or your number.</p>',
             '<p class="err" id="tthErr"></p>',
             '<label for="tthName">Your name</label>',
             '<input id="tthName" type="text" autocomplete="given-name" placeholder="First name">',
@@ -264,6 +346,8 @@
             '<button class="x" id="tthX">Cancel</button></div>'
         ].join(''));
 
+        resume(1);                                             // paid already, in another try? then show it instead
+
         var err = veil.querySelector('#tthErr');
         var go = veil.querySelector('#tthGo');
         var email = veil.querySelector('#tthEmail');
@@ -272,7 +356,7 @@
         if (member) email.value = member.user.email;          // signed in: filled in, still theirs to change
         var wa = veil.querySelector('#tthWa');
         var site = veil.querySelector('#tthSite');
-        var check = botCheck(veil.querySelector('#tthTs'));
+        var bot = botCheck(veil.querySelector('#tthTs'));
         veil.querySelector('#tthX').addEventListener('click', function () { close(veil); });
         setTimeout(function () { name.focus(); }, 30);
 
@@ -292,13 +376,13 @@
             go.disabled = true;
             go.textContent = 'Opening…';
 
-            check.token()
+            bot.token()
                 .then(function (token) {
                     return api('/initialize', { product: key, email: e, whatsapp: w, name: (name.value || '').trim(),
                         website: site.value || '', turnstile: token });
                 })
                 .then(function (init) {
-                    check.reset();                       // a token is good for one attempt
+                    bot.reset();                         // a token is good for one attempt
                     if (!init.access_code) {
                         var why = init.reason === 'rate' ? (init.error || 'Too many attempts. Wait a few minutes and try again.')
                             : init.reason === 'turnstile' ? 'We could not confirm you are not a bot. Tick the box above if it shows, then try again.'
@@ -308,35 +392,20 @@
                         if (why) { var stop = new Error(why); stop.shown = true; throw stop; }
                         throw new Error(init.error || 'could not start the payment');
                     }
-                    return openPopup(init.access_code).then(function () {
-                        go.textContent = 'Checking…';
-                        return api('/verify', { reference: init.reference });
+                    remember(init.reference, key);
+                    return openPopup(init.access_code).then(function (how) {
+                        go.textContent = 'Checking\u2026';
+                        return check(init.reference, how === 'success' ? 5 : 2).then(function (res) {
+                            if (res && res.paid) thanks(key, res);
+                            else waiting(init.reference, key, res);
+                        });
                     });
                 })
-                .then(function (res) {
-                    if (!res || !res.paid) {
-                        fail(res && res.reason === 'underpaid'
-                            ? 'That payment came through for less than the price. Message us and we will sort it out.'
-                            : 'No completed payment found yet. If you paid by M-Pesa it can take a moment — reload and we will check again.');
-                        return;
-                    }
-                    var d = res.delivery || {};
-                    modal([
-                        '<h3>Thank you — that went through.</h3>',
-                        '<p>' + p.name + ', KSh ' + Number(res.amount).toLocaleString('en-KE') + '.',
-                        res.emailed ? ' A copy is on its way to your email.' : '',
-                        '</p>',
-                        deliveryHtml(d),
-                        (d.also || []).map(deliveryHtml).join(''),
-                        '<p style="font-size:12px;color:#5b6b7b">Reference ' + res.reference + '</p>',
-                        '<div class="row"><button class="go" id="tthDone">Done</button></div>'
-                    ].join(''));
-                    document.getElementById('tthDone').addEventListener('click', function () { close(current); });
-                })
-                .catch(function (x) {
-                    check.reset();
+                .catch(function (x) {                          // only before the popup opened, so no money has moved
+                    bot.reset();
+                    forget();
                     fail(x && x.shown ? x.message
-                        : 'Something went wrong on our side. Nothing has been charged — try again, or message us on WhatsApp.');
+                        : 'Something went wrong on our side before the payment started. Nothing has been charged. Try again, or message us on WhatsApp.');
                 });
         });
 
@@ -358,6 +427,7 @@
             el.removeAttribute('target');
             el.addEventListener('click', function (ev) { ev.preventDefault(); buy(key); });
         });
+        resume(3);
     }
 
     window.TTH_PAY = {

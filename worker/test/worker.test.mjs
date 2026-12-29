@@ -251,6 +251,30 @@ await t('a paid communities order gets the database link on the page and by Brev
   assert.equal(mails[0].subject, 'African Tech Community Database \u2014 your access');
 });
 
+await t('the remote list email greets the buyer, gives the link and says what to do first', async () => {
+  const key = 'k'.repeat(43), mails = [];
+  const paid = verifyPayload({ amount: 50000, reference: 'ref_list_1', metadata: { product: 'remote-list', customer_name: 'Asha <b>Njeri' } });
+  stubPaystack(async (url, init) => {
+    if (String(url).includes('api.brevo.com')) { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }
+    return new Response(JSON.stringify(paid), { status: 200 });
+  });
+  const b = await (await worker.fetch(post('/verify', { reference: 'ref_list_1' }), { ...BREVO_ENV, REMOTE_LIST_KEY: key })).json();
+  restore();
+  assert.equal(b.delivery.url, 'https://thetechhut.co/remote/list/#' + key);
+  const m = mails[0];
+  assert.equal(m.subject, 'Your Remote-From-Kenya List is ready');
+  assert.ok(m.textContent.startsWith('Hi Asha,'));
+  for (const c of [m.textContent, m.htmlContent]) for (const x of [key, 'What to do first', 'KSh 500', 'ref_list_1']) assert.ok(c.includes(x), x);
+  assert.ok(!m.htmlContent.includes('<b>Njeri'));
+});
+
+await t('a product set up on WhatsApp gets a link that already carries the reference', async () => {
+  const { receiptEmail, deliveryFor } = await import('../src/index.js');
+  const m = receiptEmail('ats-pass', deliveryFor('ats-pass', {}), 'ref_ats_1', '');
+  assert.ok(m.text.startsWith('Hi,') && m.text.includes('Reference%3A%20ref_ats_1'));
+  assert.ok(m.html.includes('Message us on WhatsApp'));
+});
+
 await t('the webhook emails the link too (buyer closed the tab before M-Pesa confirmed)', async () => {
   const mails = [];
   stubPaystack(async (url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); });
