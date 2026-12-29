@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -123,10 +123,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>PesaLink API</th><th>M-PESA Daraja</th></tr></thead>
 <tbody>
-<tr><td><strong>Moves money between</strong></td><td>Bank, Sacco and wallet accounts</td><td>M-PESA wallets, Tills and Paybills</td></tr>
-<tr><td><strong>Typical use</strong></td><td>Larger payments, salaries, supplier payouts, loan disbursements to banks</td><td>Everyday consumer payments, STK push checkout</td></tr>
-<tr><td><strong>Per-transfer limit</strong></td><td>Up to KES 999,999</td><td>Lower (M-PESA limits)</td></tr>
-<tr><td><strong>Who gets access</strong></td><td>Partners approved by IPSL (details to come)</td><td>Businesses with a Till or Paybill, via Safaricom's developer portal</td></tr>
+<tr><td><strong>Moves money between</strong></td><td data-label="PesaLink API">Bank, Sacco and wallet accounts</td><td data-label="M-PESA Daraja">M-PESA wallets, Tills and Paybills</td></tr>
+<tr><td><strong>Typical use</strong></td><td data-label="PesaLink API">Larger payments, salaries, supplier payouts, loan disbursements to banks</td><td data-label="M-PESA Daraja">Everyday consumer payments, STK push checkout</td></tr>
+<tr><td><strong>Per-transfer limit</strong></td><td data-label="PesaLink API">Up to KES 999,999</td><td data-label="M-PESA Daraja">Lower (M-PESA limits)</td></tr>
+<tr><td><strong>Who gets access</strong></td><td data-label="PesaLink API">Partners approved by IPSL (details to come)</td><td data-label="M-PESA Daraja">Businesses with a Till or Paybill, via Safaricom's developer portal</td></tr>
 </tbody>
 </table></div>
 <p>Most apps will want <strong>both</strong>: M-PESA for consumers, PesaLink for bank-to-bank and larger amounts.</p>

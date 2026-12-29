@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -118,12 +118,12 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Language</th><th>Tokens</th><th>Versus English</th></tr></thead>
 <tbody>
-<tr><td>English</td><td>25.6</td><td>1x</td></tr>
-<tr><td>Swahili</td><td>38.0</td><td>1.48x</td></tr>
-<tr><td>Luganda</td><td>42.4</td><td>1.65x</td></tr>
-<tr><td>Yoruba</td><td>55.8</td><td>2.18x</td></tr>
-<tr><td>Ewe</td><td>60.6</td><td>2.37x</td></tr>
-<tr><td>Amharic</td><td>150.5</td><td>5.88x</td></tr>
+<tr><td>English</td><td data-label="Tokens">25.6</td><td data-label="Versus English">1x</td></tr>
+<tr><td>Swahili</td><td data-label="Tokens">38.0</td><td data-label="Versus English">1.48x</td></tr>
+<tr><td>Luganda</td><td data-label="Tokens">42.4</td><td data-label="Versus English">1.65x</td></tr>
+<tr><td>Yoruba</td><td data-label="Tokens">55.8</td><td data-label="Versus English">2.18x</td></tr>
+<tr><td>Ewe</td><td data-label="Tokens">60.6</td><td data-label="Versus English">2.37x</td></tr>
+<tr><td>Amharic</td><td data-label="Tokens">150.5</td><td data-label="Versus English">5.88x</td></tr>
 </tbody>
 </table></div>
 <p>It is improving: in the GPT-3 era, Swahili needed <strong>2.13x</strong> and Amharic <strong>7.81x</strong>. Other models differ: on <strong>Gemma 4</strong>, Swahili was <strong>1.63x</strong>; on <strong>GLM-5</strong> and <strong>Qwen3</strong>, <strong>1.93x</strong>.</p>

@@ -8,6 +8,7 @@ For every live guide (blog/<slug>/index.html) this writes, in the page's own HTM
   - "Read next": three related guides at the end of the article, where a reader used to find only "Back to the blog".
   - the "More from the blog" box beside the article, topped up to three guides. Its links to articles that are still
     scheduled stay hidden until those are out, which left the box short or empty on some pages.
+  - table cells carry their column's name (data-label), because on phones a row becomes a stack without the header row.
 
 Related guides are picked by how many telling words two articles share. A pick stays as it is for as long as its
 article is live, so a daily run changes only the pages that need it. Use --refresh to choose all of them again.
@@ -26,7 +27,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSS_VERSION = 8                 # of assets/css/blog.css, where these blocks are styled
+CSS_VERSION = 9                 # of assets/css/blog.css, where these blocks are styled
 WANTED = 3
 WORDS_A_MINUTE = 220
 SKIP_SECTIONS = {'sources'}
@@ -115,6 +116,28 @@ def contents(body):
     return '<nav class="onpage" aria-label="On this page"><p><b>On this page</b> <span>%d min read</span></p><ul>%s</ul></nav>' % (minutes, items)
 
 
+def label_tables(page):
+    """Give each cell after the first its column's name, which the stylesheet shows on phones."""
+    def one(m):
+        table = m.group(0)
+        head = re.search(r'<thead[^>]*>(.*?)</thead>', table, re.S)
+        names = [text_of(h) for h in re.findall(r'<th\b[^>]*>(.*?)</th>', head.group(1), re.S)] if head else []
+        if len(names) < 2 or re.search(r'\b(?:col|row)span=', table):
+            return table
+
+        def row(r):
+            at = iter(range(len(names)))
+
+            def cell(c):
+                i = next(at, None)
+                attrs = re.sub(r'\s+data-label="[^"]*"', '', c.group(2))
+                label = ' data-label="%s"' % html.escape(names[i]) if i and names[i] else ''
+                return '<%s%s%s>' % (c.group(1), attrs, label)
+            return re.sub(r'<(td|th)\b([^>]*)>', cell, r.group(0))
+        return table[:head.end()] + re.sub(r'<tr\b.*?</tr>', row, table[head.end():], flags=re.S)
+    return re.sub(r'<table\b.*?</table>', one, page, flags=re.S)
+
+
 def put(page, key, block, at):
     """Write a block between its markers at position `at`."""
     if not block:
@@ -133,6 +156,7 @@ def build(page, slug, info, ranked, refresh=False):
            for k in ('NEXT', 'PICKS')}
     page = strip_blocks(page)
     page = re.sub(r'(/assets/css/blog\.css\?v=)\d+', r'\g<1>%d' % CSS_VERSION, page)
+    page = label_tables(page)
     own, beside = body_of(page), visible_picks(page)
 
     def choose(key, count, taken):

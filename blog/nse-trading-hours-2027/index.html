@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -117,16 +117,16 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Day</th><th>Holiday</th></tr></thead>
 <tbody>
-<tr><td>Friday, 1 January</td><td>New Year&rsquo;s Day</td></tr>
-<tr><td>9 or 10 March, expected</td><td>Idd-ul-Fitr (the date follows the moon)</td></tr>
-<tr><td>Friday, 26 March</td><td>Good Friday</td></tr>
-<tr><td>Monday, 29 March</td><td>Easter Monday</td></tr>
-<tr><td>Tuesday, 1 June</td><td>Madaraka Day</td></tr>
-<tr><td>Tuesday, 10 August</td><td>General election</td></tr>
-<tr><td>Monday, 11 October</td><td>Mazingira Day, moved from Sunday</td></tr>
-<tr><td>Wednesday, 20 October</td><td>Mashujaa Day</td></tr>
-<tr><td>Monday, 13 December</td><td>Jamhuri Day, moved from Sunday</td></tr>
-<tr><td>Monday, 27 December</td><td>Boxing Day, moved from Sunday</td></tr>
+<tr><td>Friday, 1 January</td><td data-label="Holiday">New Year&rsquo;s Day</td></tr>
+<tr><td>9 or 10 March, expected</td><td data-label="Holiday">Idd-ul-Fitr (the date follows the moon)</td></tr>
+<tr><td>Friday, 26 March</td><td data-label="Holiday">Good Friday</td></tr>
+<tr><td>Monday, 29 March</td><td data-label="Holiday">Easter Monday</td></tr>
+<tr><td>Tuesday, 1 June</td><td data-label="Holiday">Madaraka Day</td></tr>
+<tr><td>Tuesday, 10 August</td><td data-label="Holiday">General election</td></tr>
+<tr><td>Monday, 11 October</td><td data-label="Holiday">Mazingira Day, moved from Sunday</td></tr>
+<tr><td>Wednesday, 20 October</td><td data-label="Holiday">Mashujaa Day</td></tr>
+<tr><td>Monday, 13 December</td><td data-label="Holiday">Jamhuri Day, moved from Sunday</td></tr>
+<tr><td>Monday, 27 December</td><td data-label="Holiday">Boxing Day, moved from Sunday</td></tr>
 </tbody>
 </table></div>
 <p>Labour Day and Christmas Day fall on Saturdays in 2027. The government can add days, such as one for Idd-ul-Azha in mid-May or for the presidential swearing-in after the election. The NSE has the final word on its own calendar, so check <a href="https://www.nse.co.ke" rel="noopener">nse.co.ke</a> close to the day.</p>
@@ -134,10 +134,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Until 31 December 2026</th><th>From 4 January 2027</th></tr></thead>
 <tbody>
-<tr><td>Equities (shares, ETFs)</td><td>9am – 3pm</td><td>9am – <strong>4pm</strong></td></tr>
-<tr><td>Bonds (fixed income)</td><td>9am – 3pm</td><td>9am – <strong>4pm</strong></td></tr>
-<tr><td>Derivatives (NSE NEXT)</td><td>to 3pm</td><td>to <strong>4pm</strong></td></tr>
-<tr><td>Trading day</td><td>6 hours</td><td><strong>7 hours</strong></td></tr>
+<tr><td>Equities (shares, ETFs)</td><td data-label="Until 31 December 2026">9am – 3pm</td><td data-label="From 4 January 2027">9am – <strong>4pm</strong></td></tr>
+<tr><td>Bonds (fixed income)</td><td data-label="Until 31 December 2026">9am – 3pm</td><td data-label="From 4 January 2027">9am – <strong>4pm</strong></td></tr>
+<tr><td>Derivatives (NSE NEXT)</td><td data-label="Until 31 December 2026">to 3pm</td><td data-label="From 4 January 2027">to <strong>4pm</strong></td></tr>
+<tr><td>Trading day</td><td data-label="Until 31 December 2026">6 hours</td><td data-label="From 4 January 2027"><strong>7 hours</strong></td></tr>
 </tbody>
 </table></div>
 <p>The opening time does not change. Weekends and public holidays stay closed, as before.</p>
@@ -149,10 +149,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Market</th><th>Its regular session, in Nairobi time</th><th>Overlap with the NSE from January</th></tr></thead>
 <tbody>
-<tr><td>London (LSE)</td><td>11am – 7.30pm (winter)</td><td><strong>11am – 4pm</strong>, five hours (one hour more)</td></tr>
-<tr><td>Johannesburg (JSE)</td><td>10am – 6pm</td><td><strong>10am – 4pm</strong></td></tr>
-<tr><td>Lagos (NGX)</td><td>closes 6pm (4pm Lagos time)</td><td>most of the NSE afternoon</td></tr>
-<tr><td>New York (NYSE)</td><td>5.30pm – midnight (winter)</td><td>none</td></tr>
+<tr><td>London (LSE)</td><td data-label="Its regular session, in Nairobi time">11am – 7.30pm (winter)</td><td data-label="Overlap with the NSE from January"><strong>11am – 4pm</strong>, five hours (one hour more)</td></tr>
+<tr><td>Johannesburg (JSE)</td><td data-label="Its regular session, in Nairobi time">10am – 6pm</td><td data-label="Overlap with the NSE from January"><strong>10am – 4pm</strong></td></tr>
+<tr><td>Lagos (NGX)</td><td data-label="Its regular session, in Nairobi time">closes 6pm (4pm Lagos time)</td><td data-label="Overlap with the NSE from January">most of the NSE afternoon</td></tr>
+<tr><td>New York (NYSE)</td><td data-label="Its regular session, in Nairobi time">5.30pm – midnight (winter)</td><td data-label="Overlap with the NSE from January">none</td></tr>
 </tbody>
 </table></div>
 <p>So the extra hour mostly helps <strong>European and African</strong> investors. A fund manager in London now has five hours a day when both markets are open. New York still opens after Nairobi closes.</p>

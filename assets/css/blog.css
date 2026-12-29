@@ -264,4 +264,6 @@ a.over:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; te
   main .side { position: static; margin: 0; padding: 18px 14px; border-width: 1px; border-radius: 24px; }
   main .side .picks ul { display: block; overflow: visible; padding: 0; }
 }
+/* on phones a table row becomes a stack: its first cell is the row's name */
+@media (max-width: 760px) { .prose .tablewrap thead + tbody td:first-child { font-weight: 700; color: var(--ink); } }
 @media print { .onpage, .readnext { display: none; } }

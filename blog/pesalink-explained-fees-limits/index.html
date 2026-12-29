@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -123,8 +123,8 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Amount (KES)</th><th>Fee</th></tr></thead>
 <tbody>
-<tr><td>1 – 1,000</td><td>Free</td></tr>
-<tr><td>1,001 – 999,999</td><td>KES 20</td></tr>
+<tr><td>1 – 1,000</td><td data-label="Fee">Free</td></tr>
+<tr><td>1,001 – 999,999</td><td data-label="Fee">KES 20</td></tr>
 </tbody>
 </table></div>
 <p>KCB, Co-operative Bank, NCBA, Absa and DTB were among more than 20 banks charging this by late 2026; some add excise duty on top of the fee (<a href="https://paybillke.com/guides/pesalink-kenya" rel="noopener">paybillke</a>). PesaLink can recommend a price but cannot impose it, so a few banks may still charge more. Your bank's app shows the fee before you confirm.</p>
@@ -145,9 +145,9 @@
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>PesaLink</th><th>RTGS</th><th>EFT</th></tr></thead>
 <tbody>
-<tr><td>Speed</td><td>Seconds, 24/7</td><td>Same day, banking hours</td><td>1–2 working days</td></tr>
-<tr><td>Usual limit</td><td>KES 999,999</td><td>No upper limit</td><td>Varies</td></tr>
-<tr><td>Best for</td><td>Everyday transfers</td><td>Very large payments</td><td>Scheduled bulk payments</td></tr>
+<tr><td>Speed</td><td data-label="PesaLink">Seconds, 24/7</td><td data-label="RTGS">Same day, banking hours</td><td data-label="EFT">1–2 working days</td></tr>
+<tr><td>Usual limit</td><td data-label="PesaLink">KES 999,999</td><td data-label="RTGS">No upper limit</td><td data-label="EFT">Varies</td></tr>
+<tr><td>Best for</td><td data-label="PesaLink">Everyday transfers</td><td data-label="RTGS">Very large payments</td><td data-label="EFT">Scheduled bulk payments</td></tr>
 </tbody>
 </table></div>
 <p>For most people, PesaLink is the cheapest and fastest way to move money between banks.</p>

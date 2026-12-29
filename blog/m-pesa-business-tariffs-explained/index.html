@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -122,10 +122,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Payment (KES)</th><th>Before</th><th>From 7 Aug 2026</th></tr></thead>
 <tbody>
-<tr><td>0 – 200</td><td>Free</td><td>Free</td></tr>
-<tr><td>201 – 500</td><td>0.55%</td><td><strong>Free</strong></td></tr>
-<tr><td>501 – 36,363</td><td>0.55%</td><td>0.55%</td></tr>
-<tr><td>Above 36,363</td><td>KES 200</td><td>KES 200</td></tr>
+<tr><td>0 – 200</td><td data-label="Before">Free</td><td data-label="From 7 Aug 2026">Free</td></tr>
+<tr><td>201 – 500</td><td data-label="Before">0.55%</td><td data-label="From 7 Aug 2026"><strong>Free</strong></td></tr>
+<tr><td>501 – 36,363</td><td data-label="Before">0.55%</td><td data-label="From 7 Aug 2026">0.55%</td></tr>
+<tr><td>Above 36,363</td><td data-label="Before">KES 200</td><td data-label="From 7 Aug 2026">KES 200</td></tr>
 </tbody>
 </table></div>
 <p>A KES 450 sale used to cost the merchant about KES 2.48; it is now free. A KES 1,000 sale still costs KES 5.50. Safaricom gave <strong>no end date</strong> for this change.</p>
@@ -142,12 +142,12 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Payment (KES)</th><th>Customer pays</th></tr></thead>
 <tbody>
-<tr><td>1 – 200</td><td>Free</td></tr>
-<tr><td>201 – 500</td><td>7</td></tr>
-<tr><td>501 – 1,000</td><td>13</td></tr>
-<tr><td>1,001 – 1,500</td><td>23</td></tr>
-<tr><td>1,501 – 2,500</td><td>33</td></tr>
-<tr><td>2,501 – 250,000</td><td>50</td></tr>
+<tr><td>1 – 200</td><td data-label="Customer pays">Free</td></tr>
+<tr><td>201 – 500</td><td data-label="Customer pays">7</td></tr>
+<tr><td>501 – 1,000</td><td data-label="Customer pays">13</td></tr>
+<tr><td>1,001 – 1,500</td><td data-label="Customer pays">23</td></tr>
+<tr><td>1,501 – 2,500</td><td data-label="Customer pays">33</td></tr>
+<tr><td>2,501 – 250,000</td><td data-label="Customer pays">50</td></tr>
 </tbody>
 </table></div>
 <p>Safaricom's notice was explicit that this table ended on <strong>31 October 2026</strong>, and it did not say what would replace it. Before you tell customers a price, check the fee on a test payment or on Safaricom's tariff page.</p>

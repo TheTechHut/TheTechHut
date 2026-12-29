@@ -39,7 +39,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=8">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -144,9 +144,9 @@
 <div class="tablewrap"><table>
 <thead><tr><th>CV type</th><th>Best for</th><th>How it differs</th></tr></thead>
 <tbody>
-<tr><td>Reverse chronological</td><td>Most applicants with some work history</td><td>Experience first, newest to oldest</td></tr>
-<tr><td>Skills-based</td><td>Career changers, people with gaps or little formal work</td><td>A skills section with proof leads, history is brief</td></tr>
-<tr><td>Academic</td><td>Research, teaching, university posts</td><td>Longer, adds publications, grants and presentations</td></tr>
+<tr><td>Reverse chronological</td><td data-label="Best for">Most applicants with some work history</td><td data-label="How it differs">Experience first, newest to oldest</td></tr>
+<tr><td>Skills-based</td><td data-label="Best for">Career changers, people with gaps or little formal work</td><td data-label="How it differs">A skills section with proof leads, history is brief</td></tr>
+<tr><td>Academic</td><td data-label="Best for">Research, teaching, university posts</td><td data-label="How it differs">Longer, adds publications, grants and presentations</td></tr>
 </tbody>
 </table></div>
 <p>If you are a graduate with no job history, still use the chronological layout. Put projects, volunteering and apprenticeships where the jobs would go. That keeps the structure familiar to the reader.</p>
@@ -164,12 +164,12 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Section</th><th>What goes in it</th><th>Space</th></tr></thead>
 <tbody>
-<tr><td>Header</td><td>Name, phone, email, city, profile links</td><td>2 lines</td></tr>
-<tr><td>Profile</td><td>Who you are, one proof, what you want</td><td>3 lines</td></tr>
-<tr><td>Experience or projects</td><td>Role, employer, dates, 3 to 5 bullets each</td><td>Most of the page</td></tr>
-<tr><td>Education</td><td>Qualification, institution, dates</td><td>2 to 4 lines</td></tr>
-<tr><td>Skills</td><td>Skills the job asks for</td><td>1 to 3 lines</td></tr>
-<tr><td>Extras</td><td>Certifications, awards, relevant volunteering</td><td>Optional</td></tr>
+<tr><td>Header</td><td data-label="What goes in it">Name, phone, email, city, profile links</td><td data-label="Space">2 lines</td></tr>
+<tr><td>Profile</td><td data-label="What goes in it">Who you are, one proof, what you want</td><td data-label="Space">3 lines</td></tr>
+<tr><td>Experience or projects</td><td data-label="What goes in it">Role, employer, dates, 3 to 5 bullets each</td><td data-label="Space">Most of the page</td></tr>
+<tr><td>Education</td><td data-label="What goes in it">Qualification, institution, dates</td><td data-label="Space">2 to 4 lines</td></tr>
+<tr><td>Skills</td><td data-label="What goes in it">Skills the job asks for</td><td data-label="Space">1 to 3 lines</td></tr>
+<tr><td>Extras</td><td data-label="What goes in it">Certifications, awards, relevant volunteering</td><td data-label="Space">Optional</td></tr>
 </tbody>
 </table></div>
 <p>If you have more than two years of relevant work, put Experience before Education. If you are a recent graduate, do the reverse.</p>
@@ -249,9 +249,9 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Option</th><th>Price</th><th>What you get</th></tr></thead>
 <tbody>
-<tr><td><a href="/cv.html">The CV Blueprint</a></td><td>KSh 250, one payment</td><td>Full guide and ready-to-edit templates for engineers, data and product people</td></tr>
-<tr><td><a href="/ats-pass/">ATS Pass</a></td><td>KSh 1,000 launch price (regular KSh 2,000)</td><td>One CV rewritten for one role in 24 hours, with a keyword set and the plain-text parse</td></tr>
-<tr><td><a href="/shop/">The Job Hunt Bundle</a></td><td>KSh 1,500, one payment</td><td>CV Blueprint, one ATS Pass, Remote-From-Kenya List, African Tech Community Database and three months of Early Access</td></tr>
+<tr><td><a href="/cv.html">The CV Blueprint</a></td><td data-label="Price">KSh 250, one payment</td><td data-label="What you get">Full guide and ready-to-edit templates for engineers, data and product people</td></tr>
+<tr><td><a href="/ats-pass/">ATS Pass</a></td><td data-label="Price">KSh 1,000 launch price (regular KSh 2,000)</td><td data-label="What you get">One CV rewritten for one role in 24 hours, with a keyword set and the plain-text parse</td></tr>
+<tr><td><a href="/shop/">The Job Hunt Bundle</a></td><td data-label="Price">KSh 1,500, one payment</td><td data-label="What you get">CV Blueprint, one ATS Pass, Remote-From-Kenya List, African Tech Community Database and three months of Early Access</td></tr>
 </tbody>
 </table></div>
 <p>ATS Pass is limited to 10 slots a week, includes one round of changes, and is refunded in full if the team thinks you do not need it.</p>
@@ -277,12 +277,12 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
 <tbody>
-<tr><td>Three or more pages</td><td>Cut to two. Delete old and irrelevant roles</td></tr>
-<tr><td>Lists of duties</td><td>Rewrite each bullet with a result</td></tr>
-<tr><td>One CV sent to every employer</td><td>Tailor the profile and top bullets per role</td></tr>
-<tr><td>Graphics, columns and icons</td><td>Move to a plain single-column layout</td></tr>
-<tr><td>Unprofessional email address</td><td>Create firstname.lastname@</td></tr>
-<tr><td>Exaggerated skills or grades</td><td>Remove them. Employers check</td></tr>
+<tr><td>Three or more pages</td><td data-label="Fix">Cut to two. Delete old and irrelevant roles</td></tr>
+<tr><td>Lists of duties</td><td data-label="Fix">Rewrite each bullet with a result</td></tr>
+<tr><td>One CV sent to every employer</td><td data-label="Fix">Tailor the profile and top bullets per role</td></tr>
+<tr><td>Graphics, columns and icons</td><td data-label="Fix">Move to a plain single-column layout</td></tr>
+<tr><td>Unprofessional email address</td><td data-label="Fix">Create firstname.lastname@</td></tr>
+<tr><td>Exaggerated skills or grades</td><td data-label="Fix">Remove them. Employers check</td></tr>
 </tbody>
 </table></div>
 
