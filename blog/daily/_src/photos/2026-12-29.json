@@ -1,0 +1,36 @@
+{
+ "query": "Nigeria telcos",
+ "options": [
+  {
+   "id": "photo-1633116937591-f312921e99b9",
+   "src": "https://images.unsplash.com/photo-1633116937591-f312921e99b9?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0",
+   "alt": "A group of people walking down a street holding a flag; a stock image",
+   "name": "Emmanuel Ikwuegbu",
+   "profile": "https://unsplash.com/@emmages?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-group-of-people-walking-down-a-street-holding-a-flag-fmPdMlgcaeY?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/fmPdMlgcaeY/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA",
+   "thumb": "https://images.unsplash.com/photo-1633116937591-f312921e99b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1604212561903-5ca7f041c58b",
+   "src": "https://images.unsplash.com/photo-1604212561903-5ca7f041c58b?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0",
+   "alt": "People gathering on green grass field during daytime; a stock image",
+   "name": "Tope. A Asokere",
+   "profile": "https://unsplash.com/@topeasokere?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/people-gathering-on-green-grass-field-during-daytime-sVCGbd2qmS0?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/sVCGbd2qmS0/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA",
+   "thumb": "https://images.unsplash.com/photo-1604212561903-5ca7f041c58b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1604212563354-546134b8004f",
+   "src": "https://images.unsplash.com/photo-1604212563354-546134b8004f?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0",
+   "alt": "Group of people on blue inflatable pool during daytime; a stock image",
+   "name": "Tope. A Asokere",
+   "profile": "https://unsplash.com/@topeasokere?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/group-of-people-on-blue-inflatable-pool-during-daytime-aWc0hP9OoVI?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/aWc0hP9OoVI/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA",
+   "thumb": "https://images.unsplash.com/photo-1604212563354-546134b8004f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TmlnZXJpYSUyMHRlbGNvc3xlbnwxfDB8fHwxNzk4NTcwMTg1fDA&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}
