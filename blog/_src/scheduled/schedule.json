@@ -607,6 +607,16 @@
   }
  },
  {
+  "slug": "nigeria-spectrum-consolidation-mtn-mafab",
+  "date": "2026-12-29",
+  "card": {
+   "title": "Inside Nigeria's ₦754 Billion Spectrum Reallocation to Ease Mobile Data Strain",
+   "excerpt": "The Nigerian Communications Commission has granted final approval for MTN Nigeria to buy Mafab Communications' airwaves, creating a contiguous 200MHz block for 5G.",
+   "category": "News",
+   "image": "https://images.unsplash.com/photo-1604212561903-5ca7f041c58b?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmlnZXJpYSUyME5ld3N8ZW58MXwwfHx8MTc5ODU3MDQxOXww&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "career-switch-into-tech-kenya",
   "date": "2026-12-30",
   "card": {
@@ -634,6 +644,16 @@
    "excerpt": "Proving your age online means handing over some personal data. Here is how the main methods work, what Kenya's data law says, and the jobs this is creating.",
    "category": "AI",
    "image": "https://images.unsplash.com/photo-1567057420215-0afa9aa9253a?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "whatsapp-channels-tech-jobs-kenya",
+  "date": "2026-12-30",
+  "card": {
+   "title": "WhatsApp Channels for Tech Jobs and Internships in Kenya",
+   "excerpt": "Six places that send tech openings and internships to your phone, who each one suits, and how to spot a fake.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1553448056-b6146f67f31c?q=80&w=800&auto=format&fit=crop"
   }
  },
  {
@@ -1817,13 +1837,13 @@
   }
  },
  {
-  "slug": "whatsapp-channels-tech-jobs-kenya",
-  "date": "2026-12-30",
+  "slug": "kenya-cross-border-internet-transit-explained",
+  "date": "2027-02-08",
   "card": {
-   "title": "WhatsApp Channels for Tech Jobs and Internships in Kenya",
-   "excerpt": "Six places that send tech openings and internships to your phone, who each one suits, and how to spot a fake.",
-   "category": "Careers",
-   "image": "https://images.unsplash.com/photo-1553448056-b6146f67f31c?q=80&w=800&auto=format&fit=crop"
+   "title": "How Kenyan Telcos Sell Wholesale Submarine Cable Capacity to East Africa",
+   "excerpt": "Kenyan telecommunications operators are expanding cross-border wholesale internet sales to landlocked neighbours, using Mombasa's submarine cable landing hub to earn foreign currency.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1781504841876-0718e1aeb9de?q=80&w=800&auto=format&fit=crop"
   }
  }
 ]
