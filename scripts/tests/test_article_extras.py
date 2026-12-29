@@ -92,11 +92,11 @@ class Extras(unittest.TestCase):
         self.assertNotIn('/blog/hidden/', self.read('cv-one'))
 
     def test_table_cells_carry_their_column_name(self):
-        table = '<table>\n<thead><tr><th>Shop</th><th>Price &amp; VAT</th></tr></thead>\n<tbody><tr><td>One</td><td class="n">5</td></tr></tbody></table>'
+        table = '<table>\n<thead><tr><th>Shop</th><th>Price &amp; VAT</th><th>Edition</th></tr></thead>\n<tbody><tr><td>One</td><td class="n">5</td><td>Standard</td></tr></tbody></table>'
         self.page('prices', heads=HEADS + table)
         ax.update(self.root)
         p = self.read('prices')
-        self.assertIn('<td>One</td><td class="n" data-label="Price &amp; VAT">5</td>', p)
+        self.assertIn('<td>One</td><td class="n" data-label="Price &amp; VAT">5</td><td data-label="Edition">Standard</td>', p)
         self.assertIn('<th>Shop</th>', p)
         self.assertNotIn('prices', ax.update(self.root))
         for left in ('<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>', table.replace('class="n"', 'colspan="2"')):

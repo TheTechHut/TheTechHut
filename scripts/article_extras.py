@@ -117,12 +117,12 @@ def contents(body):
 
 
 def label_tables(page):
-    """Give each cell after the first its column's name, which the stylesheet shows on phones."""
+    """Give each cell after the first its column's name, which the stylesheet shows on phones. Two columns read well without."""
     def one(m):
         table = m.group(0)
         head = re.search(r'<thead[^>]*>(.*?)</thead>', table, re.S)
         names = [text_of(h) for h in re.findall(r'<th\b[^>]*>(.*?)</th>', head.group(1), re.S)] if head else []
-        if len(names) < 2 or re.search(r'\b(?:col|row)span=', table):
+        if len(names) < 3 or re.search(r'\b(?:col|row)span=', table):
             return table
 
         def row(r):
