@@ -113,6 +113,9 @@ const PRODUCTS = {
   'communities':   { name: 'African Tech Community Database', kes: 250, delivers: 'communities-db' },
 };
 
+/** Everything we sell, with the kit that only has a Paystack page of its own: for buyers' accounts and check-ins, never for our checkout. */
+const SOLD = { ...PRODUCTS, 'seo-kit': { name: 'SEO Automation Kit', kes: 4500, delivers: 'whatsapp' } };
+
 /* ------------------------------------------------------------------ utils */
 
 function cors(origin) {
@@ -206,7 +209,7 @@ const earlyGroupLink = (url, included) => ({
 });
 
 export function deliveryFor(product, env) {
-  const p = PRODUCTS[product];
+  const p = SOLD[product];
   if (!p) return null;
   const invite = earlyInvite(env);
   if (p.delivers === 'early-group' && invite) return earlyGroupLink(invite, false);
@@ -220,6 +223,7 @@ export function deliveryFor(product, env) {
       note: 'Bookmark it. We check and update the links every two weeks, and this link always opens the latest version.',
     };
   }
+  if (product === 'cv-blueprint') return { kind: 'link', label: 'Your CV Blueprint', url: SITE + '/guide.html', cta: 'Open the blueprint', note: 'Bookmark it. The templates are inside, as plain text you can paste into Google Docs or Word.' };
   const listKey = (env.REMOTE_LIST_KEY || '').toString().trim();
   if (p.delivers === 'remote-list' && /^[A-Za-z0-9_-]{43}$/.test(listKey)) {
     const d = {
@@ -244,11 +248,19 @@ export function deliveryFor(product, env) {
 const EARLY_DAYS = { 'early-monthly': 30, 'early-quarter': 91, 'early-annual': 365, bundle: 91 };
 /** One purchase, for the buyer's own account page. Links are made now, so they are always the current ones; the group link stops when the time paid for ends. */
 export function shopItem(o, env, now) {
-  const p = PRODUCTS[o.product], d = p && deliveryFor(o.product, env); if (!d) return null;
+  const p = SOLD[o.product], d = p && deliveryFor(o.product, env); if (!d) return null;
   const days = EARLY_DAYS[o.product], ends = days ? o.at + days * 864e5 : 0, over = ends && ends < now, early = p.delivers === 'early-group';
   const link = (x) => (x.kind === 'link' ? { label: x.cta || 'Open', url: x.url } : { label: 'Message us on WhatsApp', url: x.url + encodeURIComponent(o.ref) });
   const links = [...(early && over ? [] : [link(d)]), ...(over ? [] : (d.also || []).map(link))];
   return { name: p.name, ref: o.ref, at: o.at, kes: p.kes, ends: ends || null, links, renew: early && over ? '/early-access/' : null };
+}
+
+/** What someone bought, as links for a check-in email: the main one, and for the bundle the other parts. */
+export function partsFor(product, ref, env) {
+  const d = deliveryFor(product, env), one = (x) => [x.url, x.cta]; if (!d) return null;
+  if (product === 'seo-kit') return { main: null, more: [] };                      // Paystack hands it over; we have no link to repeat
+  const more = product === 'bundle' ? [...(d.also || []), deliveryFor('cv-blueprint', env), deliveryFor('communities', env)].filter((x) => x && x.kind === 'link').map(one) : [];
+  return { main: d.kind === 'link' ? one(d) : product === 'ats-pass' ? [d.url + encodeURIComponent(ref), 'Send them on WhatsApp'] : null, more };
 }
 
 /** Can this Worker email a receipt at all? Resend first, Brevo otherwise. */
@@ -560,7 +572,7 @@ export default {
     // The private site dashboard, thetechhut.co/admin/. See admin.js.
     if (url.pathname.startsWith('/admin/')) {
       try {
-        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS });
+        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS, sold: SOLD });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }
@@ -610,7 +622,7 @@ export default {
     if (event && event.cron === ALERTS_CRON) {
       ctx.waitUntil(runAlerts(env, Date.now()).then((r) => console.log('job matches', JSON.stringify(r)), (e) => console.log('job matches failed', String(e && e.message || e)))
         // Then the follow-ups: saved roles, "did you hear back?", enquiries and the rest. See followups.js.
-        .then(() => runFollowups(env, Date.now(), { partners: partnerTeams })).then((r) => console.log('follow-ups', JSON.stringify(r)), (e) => console.log('follow-ups failed', String(e && e.message || e))));
+        .then(() => runFollowups(env, Date.now(), { partners: partnerTeams, parts: partsFor })).then((r) => console.log('follow-ups', JSON.stringify(r)), (e) => console.log('follow-ups failed', String(e && e.message || e))));
       return;
     }
     ctx.waitUntil(autoRemind(env, PRODUCTS, Date.now()).then((r) => console.log('checkout reminders', JSON.stringify(r)),

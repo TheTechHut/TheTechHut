@@ -30,7 +30,7 @@ import { sign, unsign, call, brevo } from './market.js';
 import { LIMITS, guard, emailDomainOk, sha256Hex } from './payguard.js';
 import { mailUp } from './mailstate.js';
 import { jobStatsSummary } from './jobstats.js';
-import { MAILS, AFTERCARE, ALIAS, promptTips, esc } from './followup-mails.js';
+import { MAILS, AFTERCARE, promptTips, esc } from './followup-mails.js';
 import M from '../../assets/js/match.js';
 
 const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co', PAYSTACK = 'https://api.paystack.co';
@@ -57,8 +57,8 @@ export const EMAILS = [
   { key: 'cvhelp', name: 'Hearing nothing back?', who: 'Job seekers', when: 'After 5 applications or 2 “no reply” answers. Offers ATS Pass', kind: 'news', again: 120 },
   { key: 'comeback', name: 'While you were away', who: 'Job seekers', when: '21 days without a visit, then once more after 45 days', kind: 'news', again: 45 },
   { key: 'renew', name: 'Early Access is ending', who: 'Shop buyers', when: '3 days before their time runs out', kind: 'service', per: true },
-  { key: 'listopen', name: 'Did your list open?', who: 'Remote list buyers', when: 'The morning after they buy the Remote-From-Kenya List', kind: 'follow', per: true },
-  { key: 'listheard', name: 'Did you hear back from anyone?', who: 'Remote list buyers', when: '21 days after they buy the Remote-From-Kenya List', kind: 'follow', per: true },
+  { key: 'arrived', name: 'Did it arrive?', who: 'Shop buyers', when: 'The morning after a payment in the shop', kind: 'follow', per: true },
+  { key: 'heard', name: 'How did it go?', who: 'Shop buyers', when: '21 days after a payment in the shop', kind: 'follow', per: true },
   { key: 'bought', name: 'Getting the most from it', who: 'Shop buyers', when: '5 days after a payment in the shop', kind: 'follow', per: true },
   { key: 'lead-ack', name: 'We have your enquiry', who: 'Employers and communities', when: 'Straight after they send the form', kind: 'service', per: true },
   { key: 'lead-check', name: 'Any questions?', who: 'Employers and communities', when: '4 days after you reply, if you have not marked it booked or closed', kind: 'follow', per: true },
@@ -270,6 +270,15 @@ async function openBoard(now) {
   return { jobs: d.jobs, ids: new Set(d.jobs.map((j) => j.id)), pages: new Set(d.jobs.map((j) => j.page).filter(Boolean)) };
 }
 
+/** Two products are sold on Paystack's own payment pages, not through our checkout. Such a payment says which page it came from. */
+const PAGES = { tpzhsf8a1w: 'cv-blueprint', '559v-00uot': 'seo-kit' };
+export function productOf(t) {
+  const m = t.metadata && typeof t.metadata === 'object' ? t.metadata : {};
+  if (m.kind === 'market') return '';
+  const at = /^https:\/\/paystack\.(?:shop|com)\/pay\/([\w-]+)/i.exec(String(m.referrer || ''));
+  return m.product || (at && Object.prototype.hasOwnProperty.call(PAGES, at[1].toLowerCase()) ? PAGES[at[1].toLowerCase()] : '');
+}
+
 /** Shop payments, newest first, back to `from`. Prompt sales are left out: the marketplace follows those up itself. */
 export async function orders(env, from, pages = 5) {
   const out = [];
@@ -278,31 +287,34 @@ export async function orders(env, from, pages = 5) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.status === false) throw new Error(j.message || 'Paystack HTTP ' + r.status);
     for (const t of j.data || []) {
-      const m = t.metadata || {}, email = String((t.customer && t.customer.email) || '').toLowerCase();
-      if (m.kind !== 'market' && AFTERCARE[m.product] && email) out.push({ ref: String(t.reference), product: m.product, email, name: words(String(m.customer_name || ''), 60), at: Date.parse(t.paid_at || t.created_at) || 0 });
+      const m = t.metadata || {}, who = t.customer || {}, email = String(who.email || '').toLowerCase(), product = productOf(t);
+      if (AFTERCARE[product] && email) out.push({ ref: String(t.reference), product, email, name: words(String(m.customer_name || who.first_name || ''), 60), at: Date.parse(t.paid_at || t.created_at) || 0 });
     }
     if ((j.data || []).length < 100) break;
   }
   return out;
 }
-const listLink = (env) => { const k = String(env.REMOTE_LIST_KEY || '').trim(); return /^[A-Za-z0-9_-]{43}$/.test(k) ? SITE + '/remote/list/#' + k : ''; };
 const EARLY = { 'early-monthly': 30, 'early-quarter': 91, 'early-annual': 365, bundle: 91 };
 
-/** The shop's emails: help after five days, a warning before Early Access ends, and two more check-ins for the remote list.
- *  Half a day, not a whole one, for the first: this runs once each morning, so it is the morning after. `link`: the list's own link. */
-export function dueOrders(list, now, link = '') {
+/** The shop's emails: did it arrive, help after five days, how did it go, and a warning before Early Access ends.
+ *  Half a day, not a whole one, for the first: this runs once each morning, so it is the morning after.
+ *  `parts(product, ref)`: what they bought, as links (partsFor in index.js). */
+export function dueOrders(list, now, parts) {
   const out = [], ends = {};
   for (const o of [...list].sort((a, b) => a.at - b.at)) {           // paying early adds to what is left
     const days = EARLY[o.product]; if (!days) continue;
     const was = ends[o.email]; ends[o.email] = { ...o, ends: Math.max(o.at, was ? was.ends : 0) + days * DAY, first: !was && o.product === 'early-monthly' };
   }
   for (const o of Object.values(ends)) if (o.ends - now <= 3 * DAY && o.ends > now) out.push({ key: 'renew', sub: o.ref, email: o.email, args: { name: o.name, ends: o.ends, first: o.first } });
-  for (const o of list) if (o.product === 'remote-list') {
-    const age = now - o.at, args = { name: o.name, at: o.at, list: link };
-    if (age >= DAY / 2 && age < 4 * DAY) out.push({ key: 'listopen', sub: o.ref, email: o.email, args });
-    if (age >= 21 * DAY && age < 35 * DAY) out.push({ key: 'listheard', sub: o.ref, email: o.email, args });
+  const members = new Set();                                         // paying again for Early Access is not a new purchase to check on
+  for (const o of [...list].sort((a, b) => a.at - b.at)) {
+    const age = now - o.at, args = { name: o.name, at: o.at, key: o.product }, again = EARLY[o.product] && members.has(o.email);
+    if (EARLY[o.product]) members.add(o.email);
+    if (again && o.product !== 'bundle') continue;
+    if (age >= DAY / 2 && age < 4 * DAY) out.push({ key: 'arrived', sub: o.ref, email: o.email, args: { ...args, parts: parts ? parts(o.product, o.ref) : null } });
+    if (age >= 5 * DAY && age < 14 * DAY) out.push({ key: 'bought', sub: o.ref, email: o.email, args: { ...args, copy: AFTERCARE[o.product] } });
+    if (age >= 21 * DAY && age < 35 * DAY) out.push({ key: 'heard', sub: o.ref, email: o.email, args });
   }
-  for (const o of list) if (now - o.at >= 5 * DAY && now - o.at < 14 * DAY) out.push({ key: 'bought', sub: o.ref, email: o.email, args: { name: o.name, at: o.at, product: ALIAS[o.product], copy: AFTERCARE[o.product] } });
   return out;
 }
 
@@ -329,7 +341,7 @@ export async function runFollowups(env, now, deps = {}) {
 
   // Shop buyers, once a day: it means reading a year of payments from Paystack.
   if (env.PAYSTACK_SECRET_KEY && new Date(now).getUTCHours() < 8) {
-    try { for (const x of dueOrders(await orders(env, now - 370 * DAY), now, listLink(env))) await go(x); } catch (e) { res.orders = String((e && e.message) || e).slice(0, 120); }
+    try { for (const x of dueOrders(await orders(env, now - 370 * DAY), now, deps.parts && ((product, ref) => deps.parts(product, ref, env)))) await go(x); } catch (e) { res.orders = String((e && e.message) || e).slice(0, 120); }
   }
 
   const { people, cfg } = await call(env, { op: 'fuPeople', limit: PEOPLE_PER_RUN });

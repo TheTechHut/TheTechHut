@@ -118,6 +118,12 @@ await t('people who asked us to stop writing are left alone, and only an admin c
   assert.equal((await post(e, '/admin/buyers', { do: 'go' })).status, 401);
 });
 await t('the sample goes only to the admin', async () => { const e = env(); assert((await admin(e, 'test')).ok); assert.equal(mails.length, 1); assert.equal(mails[0].to[0].email, ADMIN); assert(/^\[Sample\]/.test(mails[0].subject)); });
+await t('someone who paid on a Paystack page counts as a buyer too, by the name they gave there', async () => {
+  const e = env(); paid.push({ ...order('pg1', 'cv@example.com'), customer: { email: 'cv@example.com', first_name: 'Njeri' }, metadata: { referrer: 'https://paystack.shop/pay/tpzhsf8a1w' } }, { ...order('pg2', 'seo@example.com'), metadata: { referrer: 'https://paystack.shop/pay/559v-00uot' } }, { ...order('pg3', 'no@example.com'), metadata: { referrer: 'https://paystack.shop/pay/else' } });
+  assert.equal((await admin(e, 'look')).waiting, 2); await admin(e, 'go'); assert(/Hi Njeri,/.test(mails[0].textContent) && /The CV Blueprint/.test(mails[0].textContent)); assert(/SEO Automation Kit/.test(mails[1].textContent));
+  const o = (await full(e, await signIn(e, 'cv@example.com'))).orders[0]; assert.equal(o.links[0].url, SITE + '/guide.html'); assert.equal((await full(e, await signIn(e, 'seo@example.com'))).orders[0].name, 'SEO Automation Kit');
+  assert.equal((await post(e, '/initialize', { product: 'seo-kit', email: 'a@example.com', whatsapp: '0712345678' })).status, 400, 'our own checkout still does not sell it');
+});
 console.log('what the account shows');
 await t('Early Access links stop when the time ends; the rest stay', async () => {
   const e = env(), at = clock - 40 * DAY; const x = shopItem({ ref: 'r', product: 'early-monthly', at }, e, clock); assert.deepEqual([x.links.length, x.renew], [0, '/early-access/']);

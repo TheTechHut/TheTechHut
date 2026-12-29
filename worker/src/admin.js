@@ -37,7 +37,7 @@ import { jobStatsSummary, deleteHired } from './jobstats.js';
 import { blogStatsSummary } from './blogstats.js';
 import { abandonedList, sendReminders } from './abandoned.js';
 import { accountWelcome } from './account.js';
-import { adminFollow } from './followups.js';
+import { adminFollow, productOf } from './followups.js';
 import { sample } from './followup-mails.js';
 import { adminBuyers } from './buyers.js';
 import { GREETINGS, sendGreeting, greetingStatus } from './greeting.js';
@@ -151,7 +151,7 @@ async function payments(env, now) {
   };
   const from = new Date(now - 30 * DAY).toISOString();
   const [totals, recent] = await Promise.all([get('/transaction/totals'), get('/transaction?status=success&perPage=100&from=' + encodeURIComponent(from))]);
-  const label = (t) => { const m = t.metadata || {}; return m.kind === 'market' ? 'Prompt marketplace' : (m.product || 'other'); };
+  const label = (t) => { const m = t.metadata || {}; return m.kind === 'market' ? 'Prompt marketplace' : (productOf(t) || 'other'); };
   const byProduct = {};
   for (const t of recent || []) {
     const k = label(t);
@@ -326,7 +326,7 @@ export async function handleAdmin(req, env, url, origin, deps) {
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'buyers') {
-    const r = await settled(() => adminBuyers(env, b, s.e, now, deps.products || {}));
+    const r = await settled(() => adminBuyers(env, b, s.e, now, deps.sold || deps.products || {}));
     return json(r, r.error ? 400 : 200, origin);
   }
   if (route === 'event-delete') {

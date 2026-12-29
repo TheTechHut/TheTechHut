@@ -53,10 +53,11 @@ function mail({ subject, hi, blocks, why, unsub, manage, preview }) {
 const hiTo = (n) => (n ? 'Hi ' + String(n).split(' ')[0] + ',' : 'Hi,');
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const FOLLOW = SITE + '/account/#emails';
+const onceFor = (d) => 'You get this once, because you bought ' + ALIAS[d.key] + ' on ' + dayName(d.at) + '.';
 export const jobHref = (j, key) => (j.page ? tagged('/jobs/role/' + encodeURIComponent(j.page) + '/', key) : j.url);
 
-/** The end of the emails to people who bought the remote list. Answers go to info@thetechhut.co (Reply-To in brevo()). */
-const ANYTIME = ['You are free to email me any time, about the list, your CV or an interview coming up. Reply to this email or write to **info@thetechhut.co**.', '**Robi**, The Tech Hut'];
+/** The end of every email to a shop buyer. Answers go to info@thetechhut.co (Reply-To in brevo()). */
+const anytime = (about) => ['You are free to email me any time, about ' + about + '. Reply to this email or write to **info@thetechhut.co**.', '**Robi**, The Tech Hut'];
 
 /* ------------------------------------------------------------ job seekers */
 
@@ -150,19 +151,15 @@ export const MAILS = {
   /* ----------------------------------------------------------- shop buyers */
 
   /** Five days after a payment in the shop. */
-  bought: (d) => mail({ subject: d.copy.subject, hi: hiTo(d.name), unsub: d.unsub, blocks: d.copy.blocks('bought'), why: 'You get this once, because you bought ' + d.product + ' on ' + dayName(d.at) + '.' }),
+  bought: (d) => mail({ subject: d.copy.subject, hi: hiTo(d.name), unsub: d.unsub, blocks: [...d.copy.blocks('bought'), ...anytime(CHECKIN[d.key].about)], why: onceFor(d) }),
 
-  /** The morning after buying the remote list: catch a link that never arrived. d.list is the list's own link, or '' if it is not set up. */
-  listopen: (d) => mail({ subject: 'Did your remote list open?', hi: hiTo(d.name), unsub: d.unsub,
-    blocks: ['Thank you for buying the Remote-From-Kenya List. Did it open for you?', ...(d.list ? [{ b: [d.list, 'Open my list'] }, 'Bookmark it on your phone and your computer. If it does not open, reply and I will fix it.'] : ['Your link is in the receipt we emailed you. If you cannot find it, or it does not open, reply and I will send it again.']),
-      'What kind of role are you after? Reply with one line and I will point you to a few on the list to start with.', ...ANYTIME],
-    why: 'You get this once, because you bought ' + ALIAS['remote-list'] + ' on ' + dayName(d.at) + '.' }),
+  /** The morning after a purchase: catch anything that never arrived. d.parts: { main: [url, label] or null, more: [[url, label]] }, made fresh by partsFor() in index.js. */
+  arrived: (d) => { const c = CHECKIN[d.key], x = d.parts || {}; return mail({ subject: c.arrived.subject, hi: hiTo(d.name), unsub: d.unsub,
+    blocks: [c.arrived.first, ...(x.main ? [{ b: x.main }, c.arrived.linked] : [c.arrived.lost]), ...((x.more || []).length ? [{ l: x.more }] : []), ...c.arrived.then, ...anytime(c.about)], why: onceFor(d) }); },
 
-  /** Three weeks after buying the remote list. */
-  listheard: (d) => mail({ subject: 'Did you hear back from anyone?', hi: hiTo(d.name), unsub: d.unsub,
-    blocks: ['It has been three weeks since you bought the Remote-From-Kenya List. How is it going? One line is enough:', { li: ['**An interview or an offer?** Please tell me. If you are happy for me to share your story, say so. You will see it before anyone else does.', '**Applied, but no reply?** Tell me which roles. It also helps to check your CV against each advert before you send it.', '**Not applied yet?** Tell me what is in the way.'] },
-      { b: [tagged('/cv-checker/', 'listheard'), 'Check my CV against an advert, free'] }, ...ANYTIME],
-    why: 'You get this once, because you bought ' + ALIAS['remote-list'] + ' on ' + dayName(d.at) + '.' }),
+  /** Three weeks after a purchase: did it help? */
+  heard: (d) => { const c = CHECKIN[d.key]; return mail({ subject: c.heard.subject, hi: hiTo(d.name), unsub: d.unsub,
+    blocks: [c.heard.first, { li: c.heard.li }, c.heard.b && { b: [tagged(c.heard.b[0], 'heard'), c.heard.b[1]] }, ...anytime(c.about)], why: onceFor(d) }); },
 
   /** Early Access is about to end. */
   renew: (d) => mail({ subject: 'Your Early Access ends on ' + dayName(d.ends), hi: hiTo(d.name), unsub: d.unsub,
@@ -206,16 +203,17 @@ export const MAILS = {
 };
 
 /** What to say to a buyer, for each product in the shop (keys as in PRODUCTS, index.js). */
-const early = { subject: 'Is Early Access working for you?', blocks: (k) => ['You joined Early Access a few days ago. Two ways to get the most from it:', { li: ['**Apply the day a role lands in the group.** It reaches the public channel 24 hours later.', '**Ask in the group** about pay or how a company hires. Someone there may have been through it.'] }, 'Not added to the group yet, or not what you expected? Reply to this email and we will fix it.', { b: [tagged('/account/#jobs', k), 'Get matches by email too'] }] };
+const early = { subject: 'Is Early Access working for you?', blocks: (k) => ['You joined Early Access a few days ago. Two ways to get the most from it:', { li: ['**Apply the day a role lands in the group.** It reaches the public channel 24 hours later.', '**Ask in the group** about pay or how a company hires. Someone there may have been through it.'] }, 'Not added to the group yet, or not what you expected? Reply to this email and I will fix it.', { b: [tagged('/account/#jobs', k), 'Get matches by email too'] }] };
 export const AFTERCARE = {
-  'remote-list': { subject: 'Three quick wins from your remote list', blocks: (k) => ['You bought the Remote-From-Kenya List a few days ago. To get more from it:', { li: ['**Start with the newest roles.** Remote roles get applicants from everywhere, so early matters more than perfect.', '**Say it in the first lines of your CV:** where you live, that your time zone is EAT (UTC+3), and which of their working hours you can cover.', '**Come back often.** The list is rebuilt from live job boards, so filled roles drop off.'] }, '**Have you applied to any yet?** Reply yes or no. If something is stopping you, tell me what it is.', { b: [tagged('/tools/', k), 'How to get paid from abroad'] }, ...ANYTIME] },
-  'ats-pass': { subject: 'Did your new CV go out?', blocks: (k) => ['You bought an ATS Pass a few days ago. By now you should have your CV as .docx and .pdf, and the keywords for the role.', { li: ['**Not received it?** Reply now and we will sort it out today.', '**Something not right?** One round of changes is included. Tell us what to fix.', '**Sent it already?** Save the role in your account, and we will remind you to follow up.'] }, { b: [tagged('/account/#saved', k), 'Open my saved jobs'] }] },
-  bundle: { subject: 'Have you used everything in your bundle?', blocks: (k) => ['Your Job Hunt Bundle has five parts, and it is easy to miss one:', { li: ['**The Remote-From-Kenya List:** the link in your receipt.', '**ATS Pass:** send us your CV and one job advert, and we rewrite it for that role.', '**The CV Blueprint** and **the community database.**', '**Three months of Early Access** on WhatsApp.'] }, 'Missing any of them? Reply with which one and we will send it today.', { b: [tagged('/shop/#bundle', k), 'See what is in the bundle'] }] },
+  'remote-list': { subject: 'Three quick wins from your remote list', blocks: (k) => ['You bought the Remote-From-Kenya List a few days ago. To get more from it:', { li: ['**Start with the newest roles.** Remote roles get applicants from everywhere, so early matters more than perfect.', '**Say it in the first lines of your CV:** where you live, that your time zone is EAT (UTC+3), and which of their working hours you can cover.', '**Come back often.** The list is rebuilt from live job boards, so filled roles drop off.'] }, '**Have you applied to any yet?** Reply yes or no. If something is stopping you, tell me what it is.', { b: [tagged('/tools/', k), 'How to get paid from abroad'] }] },
+  'ats-pass': { subject: 'Did your new CV go out?', blocks: (k) => ['You bought an ATS Pass a few days ago. By now you should have your CV as .docx and .pdf, and the keywords for the role.', { li: ['**Not received it?** Reply now and I will sort it out today.', '**Something not right?** One round of changes is included. Tell me what to fix.', '**Sent it already?** Save the role in your account, and you get a reminder to follow up.'] }, { b: [tagged('/account/#saved', k), 'Open my saved jobs'] }] },
+  bundle: { subject: 'Have you used everything in your bundle?', blocks: (k) => ['Your Job Hunt Bundle has five parts, and it is easy to miss one:', { li: ['**The Remote-From-Kenya List:** the link in your receipt.', '**ATS Pass:** send me your CV and one job advert, and it is rewritten for that role.', '**The CV Blueprint** and **the community database.**', '**Three months of Early Access** on WhatsApp.'] }, 'Missing any of them? Reply with which one and I will send it today.', { b: [tagged('/shop/#bundle', k), 'See what is in the bundle'] }] },
   'early-monthly': early, 'early-quarter': early, 'early-annual': early,
-  'cv-blueprint': { subject: 'How is the new CV coming along?', blocks: (k) => ['You bought the CV Blueprint a few days ago. If you have not started, do only this today: write one line for each job or project, with what you did and a number that shows it worked. The rest is layout.', 'Not received it, or stuck on a section? Reply and tell us where.', { b: [tagged('/cv-pack/', k), 'Check it against the free CV Pack'] }] },
-  communities: { subject: 'Found your people yet?', blocks: (k) => ['You bought the community database a few days ago. A tip: pick two groups, not ten. Introduce yourself in both, then answer one question before you ask one.', 'If a link is dead or a group has gone quiet, reply and tell us which. We check the links every two weeks and fix them.', { b: [tagged('/events/', k), 'See what is on near you'] }] },
+  'cv-blueprint': { subject: 'How is the new CV coming along?', blocks: (k) => ['You bought the CV Blueprint a few days ago. If you have not started, do only this today: write one line for each job or project, with what you did and a number that shows it worked. The rest is layout.', 'Not received it, or stuck on a section? Reply and tell me where.', { b: [tagged('/cv-checker/', k), 'Check it against an advert, free'] }] },
+  communities: { subject: 'Found your people yet?', blocks: (k) => ['You bought the community database a few days ago. A tip: pick two groups, not ten. Introduce yourself in both, then answer one question before you ask one.', 'If a link is dead or a group has gone quiet, reply and tell me which. The links are checked every two weeks.', { b: [tagged('/events/', k), 'See what is on near you'] }] },
+  'seo-kit': { subject: 'Have you shipped the first fix?', blocks: () => ['You bought the SEO Automation Kit a few days ago. If you have not started, this order works well:', { li: ['**Run the Search Console checklist** on one site.', '**Put one JSON-LD template** on one page, and test it before you copy it to the rest.', '**Note today’s numbers,** so you can see what changed later.'] }, 'Not in the private builder group yet, or stuck on a module? Reply and tell me which.'] },
 };
-export const ALIAS = { bundle: 'the Job Hunt Bundle', 'cv-blueprint': 'the CV Blueprint', 'ats-pass': 'an ATS Pass', 'remote-list': 'the Remote-From-Kenya List', communities: 'the community database', 'early-monthly': 'Early Access', 'early-quarter': 'Early Access', 'early-annual': 'Early Access' };
+export const ALIAS = { 'seo-kit': 'the SEO Automation Kit', bundle: 'the Job Hunt Bundle', 'cv-blueprint': 'the CV Blueprint', 'ats-pass': 'an ATS Pass', 'remote-list': 'the Remote-From-Kenya List', communities: 'the community database', 'early-monthly': 'Early Access', 'early-quarter': 'Early Access', 'early-annual': 'Early Access' };
 
 /** Advice that fits one listing: only what is actually missing, two or three points. */
 export function promptTips(p) {
@@ -226,6 +224,61 @@ export function promptTips(p) {
   tips.push('**Share the link where your buyers already are,** with one line on what it did for you. Its page has the share buttons.');
   return tips.slice(0, 3);
 }
+
+/** The morning after, and three weeks later, for each product in the shop. `linked` goes under the button, `lost` in its place when we have no link to give. */
+const RESEND = 'If it does not open, reply and I will fix it.', STORY = '**An interview or an offer?** Please tell me. If you are happy for me to share your story, say so. You will see it before anyone else does.';
+const NOREPLY = '**Applied, but no reply?** Tell me which roles. It also helps to check your CV against each advert before you send it.', CHECKER = ['/cv-checker/', 'Check my CV against an advert, free'];
+const JOBTALK = 'your CV, a role or an interview coming up';
+const earlyIn = {
+  about: JOBTALK,
+  arrived: { subject: 'Are you in the Early Access group?', first: 'Thank you for joining Early Access. Roles go to the group 24 hours before the free channel, so let us make sure you are in.', lost: 'We add you on WhatsApp, on the number you gave when you paid. Not in yet? Reply and I will sort it out.',
+    linked: 'Ask to join from the WhatsApp number you gave when you paid. Requests are usually approved the same day. Already in? Then you are set.',
+      then: ['What kind of role are you after? Reply with one line, so I know what to look out for.'] },
+  heard: { subject: 'Has Early Access helped yet?', first: 'You joined Early Access three weeks ago. How is it going? One line is enough:', li: [STORY, '**Nothing that fits you?** Tell me the role and the level you want.', '**Not what you expected?** Tell me why. That helps me fix it.'], b: ['/jobs/', 'Open the jobs board'] },
+};
+export const CHECKIN = {
+  'remote-list': {
+    about: 'the list, your CV or an interview coming up',
+    arrived: { subject: 'Did your remote list open?', first: 'Thank you for buying the Remote-From-Kenya List. Did it open for you?', lost: 'Your link is in the receipt we emailed you. If you cannot find it, reply and I will send it again.',
+      linked: 'Bookmark it on your phone and your computer. ' + RESEND,
+      then: ['What kind of role are you after? Reply with one line and I will point you to a few on the list to start with.'] },
+    heard: { subject: 'Did you hear back from anyone?', first: 'It has been three weeks since you bought the Remote-From-Kenya List. How is it going? One line is enough:', li: [STORY, NOREPLY, '**Not applied yet?** Tell me what is in the way.'], b: CHECKER },
+  },
+  bundle: {
+    about: 'the list, your CV or an interview coming up',
+    arrived: { subject: 'Has everything in your bundle arrived?', first: 'Thank you for buying the Job Hunt Bundle. It has five parts, so let us make sure you have them all. Start with the remote list:', lost: 'Your links are in the receipt we emailed you. If you cannot find it, reply and I will send them again.',
+      then: ['**Your ATS Pass:** send me your CV and the advert for one role, by replying to this email or on WhatsApp. It comes back within 24 hours on a working day.', 'Anything missing, or not opening? Reply with which part and I will send it.'] },
+    heard: { subject: 'Did you hear back from anyone?', first: 'It has been three weeks since you bought the Job Hunt Bundle. How is it going? One line is enough:', li: [STORY, NOREPLY, '**Not used your ATS Pass yet?** Send me your CV and one advert. It is already paid for.'], b: CHECKER },
+  },
+  'ats-pass': {
+    about: JOBTALK,
+    arrived: { subject: 'Have you sent me your CV?', first: 'Thank you for booking an ATS Pass. To start, I need two things: your CV, in any format, and the link to the role you want.', lost: 'Reply to this email with both.',
+      linked: 'You can also reply to this email with both.',
+      then: ['Your new CV comes back within 24 hours on a working day.', 'Sent them already and still waiting? Reply and I will check.'] },
+    heard: { subject: 'Did the new CV get you a reply?', first: 'It has been three weeks since you booked an ATS Pass. What happened with that application? One line is enough:', li: [STORY, '**No reply yet?** Send the recruiter one short, polite message. Tell me the role and I will help you word it.', '**Did not apply in the end?** Tell me why. The CV still works for similar roles.'], b: ['/jobs/', 'Find another role like it'] },
+  },
+  'cv-blueprint': {
+    about: JOBTALK,
+    arrived: { subject: 'Did your CV Blueprint open?', first: 'Thank you for buying the CV Blueprint. Did it open for you?', lost: 'If it did not, reply and I will send it.',
+      linked: 'The templates are plain text, so you can paste them into Google Docs or Word. ' + RESEND,
+      then: ['What role is this CV for? Reply with one line and I will tell you which part to work on first.'] },
+    heard: { subject: 'Did your new CV get a reply?', first: 'It has been three weeks since you bought the CV Blueprint. How is it going? One line is enough:', li: [STORY, '**Stuck on a part?** Paste it in a reply and I will tell you what I would change.', '**Not started yet?** Tell me what is in the way.'], b: CHECKER },
+  },
+  communities: {
+    about: 'the database, or which group to join first',
+    arrived: { subject: 'Did your community database open?', first: 'Thank you for buying the African Tech Community Database. Did it open for you?', lost: 'Your link is in the receipt we emailed you. If you cannot find it, reply and I will send it again.',
+      linked: 'Bookmark it: the same link always opens the latest version. ' + RESEND,
+      then: ['Where are you, and what do you work on? Reply with one line and I will suggest two groups to start with.'] },
+    heard: { subject: 'Which group has been worth it?', first: 'It has been three weeks since you bought the community database. How is it going? One line is enough:', li: ['**Found a good group?** Tell me which, so I can point other people to it.', '**A dead link, or a group that has gone quiet?** Tell me which and I will fix it.', '**Not joined one yet?** Tell me your city and what you do, and I will suggest two.'], b: ['/events/', 'See what is on near you'] },
+  },
+  'early-monthly': earlyIn, 'early-quarter': earlyIn, 'early-annual': earlyIn,
+  'seo-kit': {
+    about: 'the kit or your site',
+    arrived: { subject: 'Did your SEO kit open?', first: 'Thank you for buying the SEO Automation Kit. It opens straight after you pay. Did it open for you?', lost: 'If it did not, or you closed the page too soon, reply and I will send it.',
+      then: ['Which site are you working on? Reply with its address and I will tell you which module to start with.'] },
+    heard: { subject: 'Is your site moving in search yet?', first: 'It has been three weeks since you bought the SEO Automation Kit. Search is slow, so small signs count. How is it going?', li: ['**More pages indexed, or more impressions?** Tell me what you changed. I would like to hear it.', '**No change yet?** Send me the page and what Search Console says about it.', '**Not started?** Tell me what is in the way.'] },
+  },
+};
 
 /* -------------------------------------------------------------- samples */
 
@@ -239,7 +292,7 @@ export function sample(key, name) {
     saved: { open: [a], closed: [b], similar: [m(J('Graduate BI Analyst', 'Example Bank', 'Nairobi', 'example'), 'Data & AI')] },
     applied: { roles: [{ job: a, link: SITE + '/account/?sample=1' }] }, cvhelp: {}, comeback: { count: 8, jobs: [m(a, 'SQL'), m(b, 'Python')] }, payout: {},
     unsold: { prompts: [{ title: 'Cover letter in ten minutes', tips: promptTips({ media: 0, desc: 90, price: 500 }) }] }, second: { title: 'Cover letter in ten minutes' },
-    promptcheck: { title: 'Cover letter in ten minutes', path: '/prompts/' }, bought: { copy: AFTERCARE['remote-list'], product: ALIAS['remote-list'], at: now - 5 * 864e5 }, listopen: { at: now - 864e5, list: SITE + '/remote/' }, listheard: { at: now - 21 * 864e5 }, renew: { ends: now + 3 * 864e5, first: true },
+    promptcheck: { title: 'Cover letter in ten minutes', path: '/prompts/' }, bought: { copy: AFTERCARE['remote-list'], key: 'remote-list', at: now - 5 * 864e5 }, arrived: { key: 'remote-list', at: now - 864e5, parts: { main: [SITE + '/remote/', 'Open my list'] } }, heard: { key: 'remote-list', at: now - 21 * 864e5 }, renew: { ends: now + 3 * 864e5, first: true },
     'lead-ack': { kind: 'advertise', org: 'Example Ltd' }, 'lead-check': { kind: 'advertise', org: 'Example Ltd', at: now - 5 * 864e5 }, 'lead-results': { pkg: 'Job blast', views: 1200, clicks: 85 },
     'lead-nudge': { leads: [{ org: 'Example Ltd', kind: 'advertise', pkg: 'Job blast', at: now - 2 * 864e5, email: 'someone@example.com' }] },
     'partner-month': { partner: 'Example', month: 'December', visitors: 320, applies: 41, top: ['Junior Data Analyst at Example Ltd'], page: SITE + '/' },

@@ -559,8 +559,10 @@ The cron `47 6,9,12 * * *` runs them after the daily job matches.
 - **Two kinds.** `follow` is about something the person did here, and is on until they stop it.
   `news` (tips and offers) needs the tick box in the sign-in window or on /account/ → Emails:
   Kenya's data protection rules ask for consent to direct marketing.
-- **Remote list buyers** get three: the morning after (does it open?), day 5 (tips, and have you applied?) and
-  day 21 (did you hear back?). They ask for a reply, which goes to info@thetechhut.co, so somebody has to answer.
+- **Shop buyers** get three, with words for each product (`AFTERCARE`, `CHECKIN`): the morning after (did it arrive?),
+  day 5 (tips) and day 21 (how did it go?). They ask for a reply, which goes to info@thetechhut.co, so somebody has to
+  answer. A new product needs an entry in both tables. The CV Blueprint and the SEO kit are sold on Paystack's own
+  payment pages; `productOf()` knows them by the page address Paystack puts in `metadata.referrer`.
 - **Stopping:** one click in any follow-up, no sign-in. It is kept as a scrambled address, so it
   outlives a deleted account. Receipts and sign-in links still come.
 - **Saved roles** are checked against `data/jobs-open.json`, written by `scripts/build_jobs_board.js`
