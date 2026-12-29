@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=7">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -110,6 +110,7 @@
     <div class="wrap">
       <div class="prose article-body">
 <p><strong>PesaLink</strong> is opening an <strong>API</strong> so apps can <strong>send money straight to bank and Sacco accounts</strong>, and collect from them, without going through M-PESA first. It was announced at the <strong>PesaLink Awards on 2 December 2026</strong>. For developers, it is a <strong>second payment rail</strong> to build on, in the way Safaricom's <strong>Daraja API</strong> put "pay with M-PESA" in almost every Kenyan app.</p>
+<!-- CONTENTS:START written by scripts/article_extras.py --><nav class="onpage" aria-label="On this page"><p><b>On this page</b> <span>2 min read</span></p><ul><li><a href="#what-the-api-does">What the API does</a></li><li><a href="#how-it-compares-with-daraja">How it compares with Daraja</a></li><li><a href="#use-cases">Use cases</a></li><li><a href="#getting-access">Getting access</a></li><li><a href="#quick-answers">Quick answers</a></li></ul></nav><!-- CONTENTS:END -->
 <h2 id="what-the-api-does">What the API does</h2>
 <p>PesaLink, run by <strong>Integrated Payment Services Limited (IPSL)</strong> for the <strong>Kenya Bankers Association</strong>, connects more than <strong>190</strong> banks, Saccos, microfinance banks and wallets. The API is meant to let licensed fintechs and businesses:</p>
 <ul>
@@ -122,10 +123,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>PesaLink API</th><th>M-PESA Daraja</th></tr></thead>
 <tbody>
-<tr><td><strong>Moves money between</strong></td><td>Bank, Sacco and wallet accounts</td><td>M-PESA wallets, Tills and Paybills</td></tr>
-<tr><td><strong>Typical use</strong></td><td>Larger payments, salaries, supplier payouts, loan disbursements to banks</td><td>Everyday consumer payments, STK push checkout</td></tr>
-<tr><td><strong>Per-transfer limit</strong></td><td>Up to KES 999,999</td><td>Lower (M-PESA limits)</td></tr>
-<tr><td><strong>Who gets access</strong></td><td>Partners approved by IPSL (details to come)</td><td>Businesses with a Till or Paybill, via Safaricom's developer portal</td></tr>
+<tr><td><strong>Moves money between</strong></td><td data-label="PesaLink API">Bank, Sacco and wallet accounts</td><td data-label="M-PESA Daraja">M-PESA wallets, Tills and Paybills</td></tr>
+<tr><td><strong>Typical use</strong></td><td data-label="PesaLink API">Larger payments, salaries, supplier payouts, loan disbursements to banks</td><td data-label="M-PESA Daraja">Everyday consumer payments, STK push checkout</td></tr>
+<tr><td><strong>Per-transfer limit</strong></td><td data-label="PesaLink API">Up to KES 999,999</td><td data-label="M-PESA Daraja">Lower (M-PESA limits)</td></tr>
+<tr><td><strong>Who gets access</strong></td><td data-label="PesaLink API">Partners approved by IPSL (details to come)</td><td data-label="M-PESA Daraja">Businesses with a Till or Paybill, via Safaricom's developer portal</td></tr>
 </tbody>
 </table></div>
 <p>Most apps will want <strong>both</strong>: M-PESA for consumers, PesaLink for bank-to-bank and larger amounts.</p>
@@ -161,6 +162,7 @@
 </ul>
 <p class="callout note">Figures were checked on 2026-12-15 and can change; the sources below have the latest. First reported in <a href="/blog/daily/2026-12-02-sending-data-foreign-ai-transfer/">The Daily Savannah, Wednesday, 2 December 2026</a>. Photo: Unsplash.</p>
       </div>
+<!-- NEXT:START written by scripts/article_extras.py --><section class="readnext" aria-labelledby="readnext-h"><h2 id="readnext-h">Read next</h2><ul><li><a href="/blog/airtel-money-charges-2026/"><b>Airtel Money Charges 2026: Send Money Tariffs Explained</b><span>Airtel Money's free transfers ended on 26 November. Here is what sending money now costs, and how to keep the fees down.</span></a></li><li><a href="/blog/tiktok-shop-kenya/"><b>Is TikTok Shop Available in Kenya?</b><span>A TikTok Shop link showed up in Kenya before any launch. Here is what it means for sellers.</span></a></li><li><a href="/blog/tech-salaries-kenya/"><b>Tech Salaries in Kenya 2026: What Developers and Analysts Earn</b><span>No official survey covers Kenyan tech pay. Here is what the salary surveys and job adverts show.</span></a></li></ul></section><!-- NEXT:END -->
       <a class="backlink" href="/blog/">&larr; Back to the blog</a>
     </div>
   </article>
@@ -170,6 +172,7 @@
           <ul>
             <li><a href="/blog/pesalink-explained-fees-limits/">PesaLink Explained: Fees, Limits and How to Send Money Between Banks</a></li>
             <li><a href="/blog/it-internships-nairobi/">IT Internships in Nairobi: Where to Find Them and How to Apply</a></li>
+<!-- PICKS:START written by scripts/article_extras.py --><li><a href="/blog/start-community-job-board/">How to Start a Job Board for Your Community in Kenya</a></li><!-- PICKS:END -->
           </ul>
         </div>
         <div class="promo">

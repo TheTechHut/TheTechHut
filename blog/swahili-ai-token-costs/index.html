@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&amp;family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/thh.css?v=5">
     <script src="/assets/js/motion.js?v=11"></script>
-    <link rel="stylesheet" href="/assets/css/blog.css?v=7">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=9">
 <style>
   /* Long-form article. Type, colour, masthead and footer come from the shared stylesheet;
      this block only sets the reading column. */
@@ -110,6 +110,7 @@
     <div class="wrap">
       <div class="prose article-body">
 <p>The same AI message needs about <strong>48% more tokens in Swahili</strong> than in English on OpenAI's tokenizer, according to a December 2026 paper by <strong>Ndimi</strong>, a language project run by Nairobi's <strong>Qhala</strong>. At the same price per token, a chat line costing <strong>KES 100,000</strong> a month in English would cost about <strong>KES 148,000</strong> in Swahili, and about <strong>KES 588,000</strong> in <strong>Amharic</strong>.</p>
+<!-- CONTENTS:START written by scripts/article_extras.py --><nav class="onpage" aria-label="On this page"><p><b>On this page</b> <span>2 min read</span></p><ul><li><a href="#what-a-token-is">What a token is</a></li><li><a href="#what-qhala-measured">What Qhala measured</a></li><li><a href="#how-much-more-a-swahili-product-costs">How much more a Swahili product costs</a></li><li><a href="#ways-to-cut-token-costs">Ways to cut token costs</a></li><li><a href="#quick-answers">Quick answers</a></li></ul></nav><!-- CONTENTS:END -->
 <h2 id="what-a-token-is">What a token is</h2>
 <p>AI models do not read words; they read <strong>tokens</strong>, small chunks of text. Common English words are often one token each. Words in languages the model saw less of during training are split into more pieces. Because AI services charge <strong>per token</strong>, more tokens mean a bigger bill and slower replies.</p>
 <h2 id="what-qhala-measured">What Qhala measured</h2>
@@ -117,12 +118,12 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Language</th><th>Tokens</th><th>Versus English</th></tr></thead>
 <tbody>
-<tr><td>English</td><td>25.6</td><td>1x</td></tr>
-<tr><td>Swahili</td><td>38.0</td><td>1.48x</td></tr>
-<tr><td>Luganda</td><td>42.4</td><td>1.65x</td></tr>
-<tr><td>Yoruba</td><td>55.8</td><td>2.18x</td></tr>
-<tr><td>Ewe</td><td>60.6</td><td>2.37x</td></tr>
-<tr><td>Amharic</td><td>150.5</td><td>5.88x</td></tr>
+<tr><td>English</td><td data-label="Tokens">25.6</td><td data-label="Versus English">1x</td></tr>
+<tr><td>Swahili</td><td data-label="Tokens">38.0</td><td data-label="Versus English">1.48x</td></tr>
+<tr><td>Luganda</td><td data-label="Tokens">42.4</td><td data-label="Versus English">1.65x</td></tr>
+<tr><td>Yoruba</td><td data-label="Tokens">55.8</td><td data-label="Versus English">2.18x</td></tr>
+<tr><td>Ewe</td><td data-label="Tokens">60.6</td><td data-label="Versus English">2.37x</td></tr>
+<tr><td>Amharic</td><td data-label="Tokens">150.5</td><td data-label="Versus English">5.88x</td></tr>
 </tbody>
 </table></div>
 <p>It is improving: in the GPT-3 era, Swahili needed <strong>2.13x</strong> and Amharic <strong>7.81x</strong>. Other models differ: on <strong>Gemma 4</strong>, Swahili was <strong>1.63x</strong>; on <strong>GLM-5</strong> and <strong>Qwen3</strong>, <strong>1.93x</strong>.</p>
@@ -154,6 +155,7 @@
 </ul>
 <p class="callout note">Figures were checked on 2026-12-19 and can change; the sources below have the latest. First reported in <a href="/blog/daily/2026-12-16-kenya-ai-training-data-fines/">The Daily Savannah, Wednesday, 16 December 2026</a>. Photo: Unsplash.</p>
       </div>
+<!-- NEXT:START written by scripts/article_extras.py --><section class="readnext" aria-labelledby="readnext-h"><h2 id="readnext-h">Read next</h2><ul><li><a href="/blog/sell-ai-prompts-kenya/"><b>How to Sell AI Prompts in Kenya and Get Paid in Shillings</b><span>Prompts that save people real time can earn you money. The harder part in Kenya is getting paid; here is how.</span></a></li><li><a href="/blog/ai-regulation-kenya/"><b>AI Regulation in Kenya 2026: The Strategy, the Policy and the Bills</b><span>No AI law yet, but a strategy, a draft policy, a planned Bill and data protection rules already shape how Kenyans build with AI.</span></a></li><li><a href="/blog/odpc-ai-guidance-note/"><b>ODPC AI Guidance Note: What Kenyan Businesses Using AI Must Do</b><span>Pasting customer data into an AI tool abroad now counts as a cross-border transfer. Here is what the ODPC expects.</span></a></li></ul></section><!-- NEXT:END -->
       <a class="backlink" href="/blog/">&larr; Back to the blog</a>
     </div>
   </article>
@@ -164,6 +166,7 @@
             <li><a href="/blog/kenya-power-token-loans/">Kenya Power Token Loans: Borrowing Electricity When Units Run Out</a></li>
             <li data-sched-li="youtube-5-percent-withholding-tax-kenya" hidden><a data-sched="youtube-5-percent-withholding-tax-kenya">YouTube 5% Withholding Tax in Kenya: What Creators Must Do</a></li>
             <li><a href="/blog/vasp-licence-kenya-crypto/">Kenya&#x27;s Crypto Licensing Rules: Is Your Exchange Licensed?</a></li>
+<!-- PICKS:START written by scripts/article_extras.py --><li><a href="/blog/online-safety-bill-kenya-explained/">Kenya's Online Safety Bill 2026 Explained: Age Checks, Parental Consent and Fines</a></li><!-- PICKS:END -->
           </ul>
         </div>
         <div class="promo">
