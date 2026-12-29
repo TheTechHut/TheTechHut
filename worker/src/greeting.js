@@ -115,7 +115,7 @@ export async function greetOp(st, b, now) {
   const prompts = [...(await st.list({ prefix: 'p:' })).values()], title = Object.fromEntries(prompts.map((x) => [x.id, String(x.title || '').slice(0, 80)]));
   const buys = [...(await st.list({ prefix: 'b:' })).keys()].map((k) => k.split(':'));
   for (const u of (await st.list({ prefix: 'u:' })).values()) {
-    const email = String(u.email || '').toLowerCase(); if (!email) continue;
+    const email = String(u.email || '').toLowerCase(); if (!email || u.auto) continue;      // auto: a buyer who has never signed in (buyers.js)
     // A name we guessed from their address is not a name to greet someone with.
     const own = u.name && u.name !== nameFromEmail(email) ? u.name : '';
     const was = all.get(email) || { lists: [] }, lists = [...was.lists], mine = prompts.filter((x) => x.uid === u.id && !x.hidden);

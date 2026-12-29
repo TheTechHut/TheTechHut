@@ -270,6 +270,7 @@
             '</p>',
             deliveryHtml(d, res.reference),
             (d.also || []).map(function (x) { return deliveryHtml(x, res.reference); }).join(''),
+            res.account ? '<p>It is also in <a href="/account/#bought" style="color:#046b52;font-weight:700">your Tech Hut account</a>. Sign in with the email you paid with.</p>' : '',
             '<p style="font-size:12px;color:#5b6b7b">Reference ' + res.reference + '</p>',
             '<div class="row"><button class="go" id="tthDone">Done</button></div>'
         ].join(''));
@@ -331,6 +332,7 @@
             '<h3>' + p.name + '</h3>',
             '<p>KSh <span class="amt">' + p.kes.toLocaleString('en-KE') + '</span> — one payment, by M-Pesa or card.',
             ' ' + (p.how || CHAT) + ' We do not share your email or your number.</p>',
+            window.TTHAccount && window.TTHAccount.me() ? '' : '<p style="font-size:14px;color:#5b6b7b">We save it in a free Tech Hut account for this email, so you can find it again. No password, and you can delete it any time.</p>',
             '<p class="err" id="tthErr"></p>',
             '<label for="tthName">Your name</label>',
             '<input id="tthName" type="text" autocomplete="given-name" placeholder="First name">',

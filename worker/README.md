@@ -616,3 +616,11 @@ sessions carry on. Staff sign-ins (/admin/, events, partner dashboards) stay sep
   at most one a day each, 30 people a run. It reads https://thetechhut.co/data/jobs-new.json, which
   scripts/build_jobs_board.js writes. Pause it with the variable `JOB_ALERTS = "off"`. Brevo's free
   plan allows 300 emails a day across everything the site sends.
+
+## Accounts for buyers
+
+Every confirmed shop payment opens a Tech Hut account for the paying email address, if it has none, and saves
+the purchase in it (`src/buyers.js`). Signing in still needs an emailed link or Google. Until the first sign-in the
+account gets no welcome, follow-up or announcement and is not counted as a member, and the receipt has a link that
+deletes it. People who bought before this existed are handled from the dashboard: Accounts, "Accounts for buyers".
+Nothing new to configure.

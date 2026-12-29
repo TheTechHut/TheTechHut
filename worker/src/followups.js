@@ -114,7 +114,7 @@ export async function followOp(st, b, now) {
     }
     /* ---- who might be due ---- */
     case 'fuPeople': {
-      const all = [...(await st.list({ prefix: 'u:' })).values()].sort((x, y) => (x.id < y.id ? -1 : 1));
+      const all = [...(await st.list({ prefix: 'u:' })).values()].filter((u) => !u.auto).sort((x, y) => (x.id < y.id ? -1 : 1));
       const from = (await st.get('fu:cur')) || '', next = all.filter((u) => u.id > from), batch = (next.length ? next : all).slice(0, b.limit);
       await st.put('fu:cur', batch.length && batch[batch.length - 1].id !== all[all.length - 1].id ? batch[batch.length - 1].id : '');
       const by = {}, titles = {};
@@ -269,9 +269,9 @@ async function openBoard(now) {
 }
 
 /** Shop payments, newest first, back to `from`. Prompt sales are left out: the marketplace follows those up itself. */
-async function orders(env, from) {
+export async function orders(env, from, pages = 5) {
   const out = [];
-  for (let page = 1; page <= 5; page++) {
+  for (let page = 1; page <= pages; page++) {
     const r = await fetch(PAYSTACK + '/transaction?status=success&perPage=100&page=' + page + '&from=' + encodeURIComponent(new Date(from).toISOString()), { headers: { Authorization: 'Bearer ' + env.PAYSTACK_SECRET_KEY }, signal: AbortSignal.timeout(15000) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.status === false) throw new Error(j.message || 'Paystack HTTP ' + r.status);
@@ -349,7 +349,7 @@ export async function runFollowups(env, now, deps = {}) {
 
 /* ------------------------------------------------------- pages and forms */
 
-const page = (title, inner, status = 200) => new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>' + esc(title) + ' | The Tech Hut</title>'
+export const page = (title, inner, status = 200) => new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>' + esc(title) + ' | The Tech Hut</title>'
   + '<style>body{margin:0;background:#eef6f3;font:17px/1.55 "Plus Jakarta Sans",Inter,Arial,sans-serif;color:#102c4f}main{max-width:560px;margin:0 auto;padding:clamp(28px,8vw,72px) 20px}div{background:#fff;border-radius:24px;padding:clamp(24px,6vw,40px)}h1{font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}p{margin:0 0 14px}.b,button{display:inline-block;background:#0c7d62;color:#fff;border:0;border-radius:30px;padding:14px 24px;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;margin:8px 8px 0 0}.g{background:#eef6f3;color:#102c4f}blockquote{margin:0 0 14px;background:#eef6f3;border-radius:14px;padding:14px 16px}a{color:#0c7d62}:focus-visible{outline:3px solid #fbb91e;outline-offset:3px}</style>'
   + '<main><div>' + inner + '</div></main></html>', { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const act = (href, label, soft) => '<a class="b' + (soft ? ' g' : '') + '" href="' + href + '">' + label + '</a>';

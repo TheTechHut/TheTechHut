@@ -61,8 +61,8 @@
     });
   }
   function drawBought() {
-    var list = data ? data.bought : [], ul = $('boughtList'); D.count('bought', list.length); ul.innerHTML = '';
-    $('boughtNote').textContent = !data ? 'Loading\u2026' : ''; $('boughtEmpty').hidden = !data || !!list.length; ul.closest('.panel').hidden = !list.length;
+    var list = data ? data.bought : [], ul = $('boughtList'); shop = D.orders(); D.count('bought', list.length + shop); ul.innerHTML = '';
+    $('boughtNote').textContent = !data ? 'Loading\u2026' : ''; $('boughtEmpty').hidden = !data || !!list.length || !!shop; ul.closest('.panel').hidden = !list.length;
     D.pageOf('bought', list.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }), drawBought).forEach(function (p) {
       var li = D.el('li'), d = D.el('div'), a = D.el('a', null, p.title), acts = D.el('div', 'ps-acts'); a.href = p.path; d.appendChild(a);
       d.appendChild(D.el('small', null, [name(MODELS, p.model) || 'Any AI'].concat(p.amount ? kes(p.amount) : [], p.at ? new Date(p.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : []).join(' \u00b7 ')));
@@ -288,7 +288,7 @@
     });
   }
   window.TTHStudio = {
-    init: init, load: load,
+    init: init, load: load, bought: function () { drawBought(); },
     // Called when a member is on screen, and again whenever a section opens.
     ready: function () { restore(); fill(); drawLists(); load(); },
     shown: function (v) { if (v === 'payouts') { loadBanks(); $('payBackTo').hidden = true; } if (v === 'mine' || v === 'bought') load(); if (v === 'sell') { if (live) live = null; fill(); } },
