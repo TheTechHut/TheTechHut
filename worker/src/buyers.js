@@ -22,6 +22,7 @@ import { orders, page } from './followups.js';
 import { mailUp } from './mailstate.js';
 
 const SITE = 'https://thetechhut.co', API = 'https://api.thetechhut.co', DAY = 864e5;
+const PAST_DAYS = 1095;                          // three years: Paystack refuses to look back more than 1,099 days
 const MAX_ORDERS = 100, BATCH = 12;             // the free plan allows 50 outside requests in one run
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
@@ -141,7 +142,7 @@ export async function adminBuyers(env, b, me, now, products) {
   const sample = readyEmail({ name: nameFromEmail(me), names: [products['remote-list'].name], decline: SITE + '/account/' });
   if (b.do === 'test') return (await brevo(env, me, { ...sample, subject: '[Sample] ' + sample.subject }, 'buyer-account-sample')) ? { ok: true } : { error: 'Could not send it. Brevo may be down.' };
 
-  const by = await buyers(env, now, 3650, 30), scan = await call(env, { op: 'buyerScan', list: [...by.keys()] });
+  const by = await buyers(env, now, PAST_DAYS, 30), scan = await call(env, { op: 'buyerScan', list: [...by.keys()] });
   const waiting = [...scan.tell, ...scan.none];
   if (b.do !== 'go') return { buyers: by.size, have: scan.have - scan.tell.length, declined: scan.left, waiting: waiting.length, subject: sample.subject, text: sample.text };
   if (!waiting.length) return { sent: 0, left: 0 };

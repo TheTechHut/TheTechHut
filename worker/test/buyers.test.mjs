@@ -30,7 +30,9 @@ globalThis.fetch = async (u, init = {}) => {
   if (u.startsWith('https://api.brevo.com')) return brevoDown ? new Response('{}', { status: 500 }) : Response.json({});
   if (u.startsWith('https://cloudflare-dns.com')) return Response.json({ Status: 0, Answer: [{ type: 15, data: '10 mx.' }] });
   if (u.startsWith('https://api.paystack.co/transaction/verify/')) { const x = paid.find((p) => p.reference === u.split('/').pop()); return Response.json({ status: !!x, data: x }); }
-  if (u.startsWith('https://api.paystack.co/transaction?')) { const pg = Number(new URL(u).searchParams.get('page')); return Response.json({ status: true, data: paid.slice((pg - 1) * 100, pg * 100) }); }
+  if (u.startsWith('https://api.paystack.co/transaction?')) { const q = new URL(u).searchParams, pg = Number(q.get('page'));
+    if (clock - Date.parse(q.get('from')) > 1099 * DAY) return Response.json({ status: false, message: 'from must be within the last 1099 days' }, { status: 400 });   /* as the real one does */
+    return Response.json({ status: true, data: paid.slice((pg - 1) * 100, pg * 100) }); }
   return new Response('', { status: 404 });
 };
 const order = (ref, email, product = 'remote-list', kes = 500, ago = 0, name = '') => ({ reference: ref, status: 'success', currency: 'KES', amount: kes * 100, paid_at: new Date(clock - ago * DAY).toISOString(), customer: { email }, metadata: { product, customer_name: name } });
