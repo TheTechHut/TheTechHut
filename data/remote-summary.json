@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-29",
- "company_count": 62,
- "role_count": 514,
+ "updated": "2026-12-30",
+ "company_count": 61,
+ "role_count": 515,
  "local_role_count": 158,
- "roles_scanned": 7586,
+ "roles_scanned": 7564,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -24,15 +24,6 @@
    ]
   },
   {
-   "company": "micro1",
-   "platform": "himalayas",
-   "eligible": 48,
-   "total": 48,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Supabase",
    "platform": "ashby",
    "eligible": 47,
@@ -47,8 +38,17 @@
   {
    "company": "Rise Data Labs",
    "platform": "himalayas",
-   "eligible": 46,
-   "total": 46,
+   "eligible": 44,
+   "total": 44,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "micro1",
+   "platform": "himalayas",
+   "eligible": 43,
+   "total": 43,
    "locations": [
     "Worldwide"
    ]
@@ -56,8 +56,8 @@
   {
    "company": "G2i Inc.",
    "platform": "himalayas",
-   "eligible": 19,
-   "total": 19,
+   "eligible": 26,
+   "total": 26,
    "locations": [
     "Worldwide"
    ]
@@ -85,25 +85,26 @@
    ]
   },
   {
+   "company": "Oyster",
+   "platform": "ashby",
+   "eligible": 6,
+   "total": 16,
+   "locations": [
+    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
+    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
+    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
+    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
+    "EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada",
+    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
+   ]
+  },
+  {
    "company": "Railway",
    "platform": "ashby",
    "eligible": 6,
    "total": 7,
    "locations": [
     "Global"
-   ]
-  },
-  {
-   "company": "Oyster",
-   "platform": "ashby",
-   "eligible": 5,
-   "total": 15,
-   "locations": [
-    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
-    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
-    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
-    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
-    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
    ]
   },
   {
@@ -182,7 +183,7 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 248,
+   "total": 246,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
@@ -261,6 +262,15 @@
    ]
   },
   {
+   "company": "RevenueCat",
+   "platform": "jobicy",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "EMEA,  LATAM,  Canada,  USA"
+   ]
+  },
+  {
    "company": "TRM Labs",
    "platform": "jobicy",
    "eligible": 2,
@@ -283,7 +293,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 194,
+   "total": 195,
    "locations": [
     "Global"
    ]
@@ -304,6 +314,24 @@
    "total": 720,
    "locations": [
     "New York City, Toronto, Chicago, EMEA, or Remote"
+   ]
+  },
+  {
+   "company": "Xeratech Robotics",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
+   "company": "Boosta",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -353,15 +381,6 @@
   },
   {
    "company": "SafetyWing",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Leads Icon",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -469,15 +488,6 @@
    ]
   },
   {
-   "company": "Post To Profit (MANNEKIN)",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "iTutorOnline",
    "platform": "himalayas",
    "eligible": 1,
@@ -550,25 +560,7 @@
    ]
   },
   {
-   "company": "circuscompany",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "HackerOne",
-   "platform": "jobicy",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "EMEA"
-   ]
-  },
-  {
-   "company": "saas.group",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,

@@ -1,7 +1,35 @@
 {
- "updated": "2026-12-29T11:11:14.396Z",
- "count": 126,
+ "updated": "2026-12-30T10:52:21.802Z",
+ "count": 128,
  "ended": [
+  {
+   "ended": "2026-12-30",
+   "page": "hack-mas-a95b6243",
+   "title": "hack-mas",
+   "place": "Online",
+   "starts": "2026-12-30",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-30",
+   "url": "https://hack-mas.devfolio.co/",
+   "source": "Devfolio"
+  },
+  {
+   "ended": "2026-12-30",
+   "page": "neuroquest-exploring-the-science-of-the-mind-32335",
+   "title": "NeuroQuest - Exploring the Science of the Mind",
+   "host": "GlobalInnovationLeague",
+   "place": "Online",
+   "starts": "2026-12-05",
+   "ends": "2026-12-30",
+   "deadline": "2026-12-30",
+   "url": "https://neuro-quest.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Health",
+    "Machine Learning/AI"
+   ]
+  },
   {
    "ended": "2026-12-29",
    "page": "constructed-2026-32228",
