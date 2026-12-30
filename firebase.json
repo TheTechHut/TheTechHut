@@ -701,6 +701,11 @@
         "source": "/blog/daily/2026-12-29{,/}",
         "destination": "/blog/daily/2026-12-29-mtn-nigeria-cleared-mafab-spectrum-takeover/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-30{,/}",
+        "destination": "/blog/daily/2026-12-30-uganda-caps-daily-bank-cash-withdrawals/",
+        "type": 301
       }
     ],
     "rewrites": [

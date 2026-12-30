@@ -1,0 +1,36 @@
+{
+ "query": "Kampala bank counter cash",
+ "options": [
+  {
+   "id": "photo-1551356522-1237fe9fdb26",
+   "src": "https://images.unsplash.com/photo-1551356522-1237fe9fdb26?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0",
+   "alt": "Man standing beside black and gray shed; a stock image",
+   "name": "Random Institute",
+   "profile": "https://unsplash.com/@randominstitute?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/man-standing-beside-black-and-gray-shed-nYNqgHMI9JI?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/nYNqgHMI9JI/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA",
+   "thumb": "https://images.unsplash.com/photo-1551356522-1237fe9fdb26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1675756261486-09bd1e0f6c8a",
+   "src": "https://images.unsplash.com/photo-1675756261486-09bd1e0f6c8a?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0",
+   "alt": "A view of a city from a tall building; a stock image",
+   "name": "Keith Kasaija",
+   "profile": "https://unsplash.com/@keithkasaija?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-view-of-a-city-from-a-tall-building-lii0uaz8Ieo?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/lii0uaz8Ieo/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA",
+   "thumb": "https://images.unsplash.com/photo-1675756261486-09bd1e0f6c8a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1770240366958-9d00bca04e26",
+   "src": "https://images.unsplash.com/photo-1770240366958-9d00bca04e26?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0",
+   "alt": "Children in school uniforms walk down a street; a stock image",
+   "name": "CLINTON MWEBAZE",
+   "profile": "https://unsplash.com/@clintonmwebaze?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/children-in-school-uniforms-walk-down-a-street-mdtPpluokWE?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/mdtPpluokWE/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA",
+   "thumb": "https://images.unsplash.com/photo-1770240366958-9d00bca04e26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8S2FtcGFsYSUyMGJhbmslMjBjb3VudGVyJTIwY2FzaHxlbnwxfDB8fHwxNzk4NjYxNzI0fDA&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}
