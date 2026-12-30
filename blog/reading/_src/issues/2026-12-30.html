@@ -1,0 +1,40 @@
+<!-- date: Wednesday, 30 December 2026 -->
+<!-- number: Nº 11 -->
+<!-- image: https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&amp;w=1200&amp;h=750&amp;auto=format&amp;fit=crop -->
+<!-- alt: Close-up of a dark computer circuit board, with a square processor chip in focus among capacitors and smaller chips and the rest of the board blurred -->
+<p class="lede">This week: why coding agents may let teams strip out layers of abstraction, what it takes to run agents in production at Salesforce, checking an agent&rsquo;s TypeScript before it touches disk, eleven upkeep prompts for coding agents, and why systems engineers are back in demand.</p>
+
+<article class="pick">
+  <span class="kicker">Architecture</span>
+  <h3><a href="https://serce.me/posts/2026-12-29-the-next-wave-of-software-innovation-will-come-from-removing-layers" target="_blank" rel="noopener">The next wave of software innovation will come from removing layers</a></h3>
+  <p class="src">Sergey Tselovalnikov &middot; SerCe&rsquo;s blog &middot; 29 December 2026</p>
+  <p>Sergey Tselovalnikov starts from a small Kotlin and Spring Boot endpoint that adds up a customer&rsquo;s paid orders, then lists what you would need to know to understand it fully: query derivation in Spring Data JPA, how Hibernate turns that into SQL, Spring MVC routing, the JVM, the operating system and the database&rsquo;s query planner. Layers like these save code and let one app run anywhere, but they hide capabilities and cost performance. His point is that building closer to the metal used to be affordable only for exceptional teams, and coding agents are making it cheap. He cites Redis replacing a third-party library with smaller code of its own, and GitHub moving its Copilot runtime from Node to Rust. He doubts most apps will go much lower.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Platforms</span>
+  <h3><a href="https://engineering.salesforce.com/ai-agent-platforms-building-agents-is-easy-running-them-in-production-takes-a-platform/" target="_blank" rel="noopener">AI Agent Platforms: Building Agents Is Easy. Running Them in Production Takes a Platform</a></h3>
+  <p class="src">Bhavesh Doshi &middot; Salesforce Engineering &middot; 21 December 2026</p>
+  <p>Bhavesh Doshi&rsquo;s case is that a working agent now takes an afternoon, but running agents across a whole company does not. He describes the layers Salesforce built after folding five older predictive-AI stacks into one: a gateway for model providers, rate limits and metering, with a trust layer that masks personal data and screens for prompt injection; a router that keeps requests in their home region and reroutes them when capacity runs short; and replays of real traffic to test changes before a gradual rollout. Two details stand out: models hosted in more than 30 regions, and about a year to make one AWS feature production-ready. His closing rules, such as deciding how to roll back before launch, work at any size. This is Salesforce describing its own platform.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">TypeScript</span>
+  <h3><a href="https://www.freecodecamp.org/news/how-typescript-7-1-makes-coding-agents-smarter" target="_blank" rel="noopener">How TypeScript 7.1 Makes Coding Agents Smarter</a></h3>
+  <p class="src">Tapas Adhikary &middot; freeCodeCamp &middot; 22 December 2026</p>
+  <p>Coding agents often write code that looks fine and then fails the type checker, usually after your files have already changed. Tapas Adhikary shows how to catch that earlier with the compiler API added in TypeScript 7.1, the release after the compiler was ported to Go. You load the project into a snapshot, apply the agent&rsquo;s proposed change in memory, and read the diagnostics before anything touches disk. His example is a function that calls toLowerCase on an optional email field: the compiler rejects it with error TS18048, and a version using optional chaining passes cleanly. You need Node 24 or later. The piece ends with the rest of 7.1, such as es2026 as a stable target. The page carries course adverts, and he plugs his own YouTube series.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Agents</span>
+  <h3><a href="https://flaviocopes.com/coding-agent-prompts/" target="_blank" rel="noopener">Useful prompts to run with coding agents</a></h3>
+  <p class="src">Flavio Copes &middot; flaviocopes.com &middot; 25 December 2026</p>
+  <p>A shelf of eleven prompts for the upkeep jobs a coding agent can do in the background. Most come from Theo Browne, with credit, and they share a pattern: keep months of agent session history, then mine it for slow tool calls, compute bottlenecks and mistakes the agent keeps repeating, which become evals. Others hunt flaky tests by running the suite ten times and reading 30 days of CI failures, look for wasted cloud spend, or turn past bugs into types and lint rules. The habit worth copying is restraint: one small pull request per win, a second agent asked to disprove each finding, and billing, auth, migrations and deletions left for a person to approve. The site carries sponsor banners and an advert for the author&rsquo;s own bootcamp.</p>
+</article>
+
+<article class="pick">
+  <span class="kicker">Careers</span>
+  <h3><a href="https://itnext.io/the-return-of-the-systems-engineer-in-the-age-of-ai-f1bab68a616c" target="_blank" rel="noopener">The Return of the Systems Engineer in the Age of AI</a></h3>
+  <p class="src">Artem Lajko &middot; ITNEXT &middot; 16 December 2026</p>
+  <p>Artem Lajko argues that many internal developer platforms struggled because they were built by infrastructure people without product experience, and quotes a platform engineering survey in which 45.3% of teams report trouble getting developers to adopt theirs. Agents that run commands change what those platforms need: sandboxing, isolation, secrets handling, network control and guardrails at runtime, which is the territory of Linux namespaces, cgroups, microVMs and eBPF. He expects systems engineers to matter more in 2027, writing the policies, configuration and AGENTS.md files that keep agents safe. For anyone planning a career, it is a reminder that Linux and networking fundamentals still pay. He names vendor tools such as Docker Sandboxes as examples; nothing in the piece is sponsored.</p>
+</article>
