@@ -657,6 +657,16 @@
   }
  },
  {
+  "slug": "uganda-bank-cash-withdrawal-caps",
+  "date": "2026-12-30",
+  "card": {
+   "title": "Uganda Restricts Bank Cash Withdrawals to Shift Commercial Trade to Digital Rails",
+   "excerpt": "The Bank of Uganda has introduced mandatory daily and weekly caps on over-the-counter cash withdrawals starting 1 January 2027, pushing traders toward electronic transfers.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1675756261486-09bd1e0f6c8a?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8S2FtcGFsYSUyMGJhbmslMjB0ZWxsZXIlMjBVZ2FuZGF8ZW58MXwwfHx8MTc5ODY2MTc2Nnww&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "send-money-south-africa-to-kenya",
   "date": "2026-12-31",
   "card": {
@@ -1844,6 +1854,16 @@
    "excerpt": "Kenyan telecommunications operators are expanding cross-border wholesale internet sales to landlocked neighbours, using Mombasa's submarine cable landing hub to earn foreign currency.",
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1781504841876-0718e1aeb9de?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "uganda-cash-limits-fintech-opportunities",
+  "date": "2027-02-08",
+  "card": {
+   "title": "How Uganda's New Bank Cash Limits Impact East African Trade and Fintech",
+   "excerpt": "Uganda's new cash withdrawal caps aim to push trade into digital channels, creating fresh challenges for cross-border merchants and opportunities for fintechs.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1695252509752-4397f05bc59d?q=80&w=800&auto=format&fit=crop"
   }
  }
 ]
