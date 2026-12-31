@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-30",
- "company_count": 61,
- "role_count": 515,
- "local_role_count": 158,
- "roles_scanned": 7564,
+ "updated": "2026-12-31",
+ "company_count": 62,
+ "role_count": 507,
+ "local_role_count": 162,
+ "roles_scanned": 7533,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -24,6 +24,15 @@
    ]
   },
   {
+   "company": "Rise Data Labs",
+   "platform": "himalayas",
+   "eligible": 48,
+   "total": 48,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "Supabase",
    "platform": "ashby",
    "eligible": 47,
@@ -36,19 +45,10 @@
    ]
   },
   {
-   "company": "Rise Data Labs",
-   "platform": "himalayas",
-   "eligible": 44,
-   "total": 44,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "micro1",
    "platform": "himalayas",
-   "eligible": 43,
-   "total": 43,
+   "eligible": 45,
+   "total": 45,
    "locations": [
     "Worldwide"
    ]
@@ -58,15 +58,6 @@
    "platform": "himalayas",
    "eligible": 26,
    "total": 26,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Deccan AI",
-   "platform": "himalayas",
-   "eligible": 13,
-   "total": 13,
    "locations": [
     "Worldwide"
    ]
@@ -82,20 +73,6 @@
     "EMEA - Remote",
     "UNITED STATES - Remote, EMEA - Remote, LATAM - Remote, CANADA - Remote",
     "United States - Remote, EMEA - Remote"
-   ]
-  },
-  {
-   "company": "Oyster",
-   "platform": "ashby",
-   "eligible": 6,
-   "total": 16,
-   "locations": [
-    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
-    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
-    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
-    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco",
-    "EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada",
-    "Spain; Romania; Hungary; Bulgaria; EMEA; Portugal; Poland"
    ]
   },
   {
@@ -132,6 +109,18 @@
    "total": 5,
    "locations": [
     "Worldwide"
+   ]
+  },
+  {
+   "company": "Oyster",
+   "platform": "ashby",
+   "eligible": 4,
+   "total": 14,
+   "locations": [
+    "EMEA; Toronto; Ireland; Portugal; United Kingdom; Spain",
+    "Global; Ireland; Portugal; United Kingdom; Spain; Brazil; Colombia; Canada; Mexico",
+    "EMEA; Romania; Portugal; Spain; Poland; South Africa",
+    "EMEA; Hungary; Portugal; Slovakia; Poland; Morocco"
    ]
   },
   {
@@ -183,7 +172,7 @@
    "company": "Zipline",
    "platform": "greenhouse",
    "eligible": 2,
-   "total": 246,
+   "total": 245,
    "locations": [
     "Remote, EMEA; United Arab Emirates; United Kingdom",
     "Abidjan, C\u00f4te d\u2019Ivoire; Abuja, Nigeria; Accra, Ghana; Cape Town, South Africa; Kigali, Rwanda; Lagos, Nigeria; Nairobi, Kenya; Remote in Africa; Remote in Asia; Remote in Latin America; Remote, EMEA; South Africa"
@@ -271,16 +260,6 @@
    ]
   },
   {
-   "company": "TRM Labs",
-   "platform": "jobicy",
-   "eligible": 2,
-   "total": 2,
-   "locations": [
-    "EMEA,  USA",
-    "EMEA"
-   ]
-  },
-  {
    "company": "Cockroach Labs",
    "platform": "greenhouse",
    "eligible": 1,
@@ -293,7 +272,7 @@
    "company": "Sun King",
    "platform": "pinpoint",
    "eligible": 1,
-   "total": 195,
+   "total": 193,
    "locations": [
     "Global"
    ]
@@ -311,9 +290,18 @@
    "company": "Stripe (Paystack)",
    "platform": "greenhouse",
    "eligible": 1,
-   "total": 720,
+   "total": 717,
    "locations": [
     "New York City, Toronto, Chicago, EMEA, or Remote"
+   ]
+  },
+  {
+   "company": "Verve Group",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
    ]
   },
   {
@@ -389,6 +377,15 @@
    ]
   },
   {
+   "company": "Deccan AI",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "OWOW",
    "platform": "himalayas",
    "eligible": 1,
@@ -408,15 +405,6 @@
   },
   {
    "company": "Enveritas",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "Snackathon Foods",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
@@ -560,7 +548,7 @@
    ]
   },
   {
-   "company": "HackerOne",
+   "company": "Deepgram",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,
@@ -569,12 +557,30 @@
    ]
   },
   {
-   "company": "Orion Innovation",
+   "company": "Flex",
    "platform": "jobicy",
    "eligible": 1,
    "total": 1,
    "locations": [
     "Anywhere"
+   ]
+  },
+  {
+   "company": "TRM Labs",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA,  USA"
+   ]
+  },
+  {
+   "company": "HackerOne",
+   "platform": "jobicy",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "EMEA"
    ]
   }
  ]
