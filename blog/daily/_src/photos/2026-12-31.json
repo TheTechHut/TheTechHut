@@ -1,0 +1,36 @@
+{
+ "query": "Nairobi street mobile payment",
+ "options": [
+  {
+   "id": "photo-1656068218535-85db26125e13",
+   "src": "https://images.unsplash.com/photo-1656068218535-85db26125e13?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0",
+   "alt": "A group of people walking down a street; a stock image",
+   "name": "Nicholas Gray",
+   "profile": "https://unsplash.com/@fotocre8r?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-group-of-people-walking-down-a-street-cJezwjFlJqc?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/cJezwjFlJqc/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww",
+   "thumb": "https://images.unsplash.com/photo-1656068218535-85db26125e13?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1764683062319-5e13c915d993",
+   "src": "https://images.unsplash.com/photo-1764683062319-5e13c915d993?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0",
+   "alt": "A group of young women dancing outdoors near a street; a stock image",
+   "name": "Dwayne joe",
+   "profile": "https://unsplash.com/@spliff_dj_joe?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-group-of-young-women-dancing-outdoors-near-a-street-EePq4rnR5_E?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/EePq4rnR5_E/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww",
+   "thumb": "https://images.unsplash.com/photo-1764683062319-5e13c915d993?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1764683062336-19645d0b5d71",
+   "src": "https://images.unsplash.com/photo-1764683062336-19645d0b5d71?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0",
+   "alt": "Five friends raise cans in celebration outdoors; a stock image",
+   "name": "Dwayne joe",
+   "profile": "https://unsplash.com/@spliff_dj_joe?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/five-friends-raise-cans-in-celebration-outdoors-oCp1dXPY17Q?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/oCp1dXPY17Q/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww",
+   "thumb": "https://images.unsplash.com/photo-1764683062336-19645d0b5d71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TmFpcm9iaSUyMHN0cmVldCUyMG1vYmlsZSUyMHBheW1lbnR8ZW58MXwwfHx8MTc5ODc0MjY1MXww&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}

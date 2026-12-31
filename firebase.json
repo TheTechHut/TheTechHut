@@ -706,6 +706,11 @@
         "source": "/blog/daily/2026-12-30{,/}",
         "destination": "/blog/daily/2026-12-30-uganda-caps-daily-bank-cash-withdrawals/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2026-12-31{,/}",
+        "destination": "/blog/daily/2026-12-31-kenya-antitrust-probe-mobile-money-rails/",
+        "type": 301
       }
     ],
     "rewrites": [
