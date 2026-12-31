@@ -561,8 +561,10 @@ The cron `47 6,9,12 * * *` runs them after the daily job matches.
   Kenya's data protection rules ask for consent to direct marketing.
 - **Shop buyers** get three, with words for each product (`AFTERCARE`, `CHECKIN`): the morning after (did it arrive?),
   day 5 (tips) and day 21 (how did it go?). They ask for a reply, which goes to info@thetechhut.co, so somebody has to
-  answer. A new product needs an entry in both tables. The CV Blueprint and the SEO kit are sold on Paystack's own
-  payment pages; `productOf()` knows them by the page address Paystack puts in `metadata.referrer`.
+  answer. A new product needs an entry in both tables. Everything sells through our own
+  checkout. The CV Blueprint and the SEO kit used Paystack's payment pages until January 2027, when card testers hit one:
+  `productOf()` still knows those old sales by the page address in `metadata.referrer`. Do not add a payment page again:
+  it has no bot check and no limits. `scripts/tests/test_own_checkout.py` fails if a page links to one.
 - **Stopping:** one click in any follow-up, no sign-in. It is kept as a scrambled address, so it
   outlives a deleted account. Receipts and sign-in links still come.
 - **Saved roles** are checked against `data/jobs-open.json`, written by `scripts/build_jobs_board.js`

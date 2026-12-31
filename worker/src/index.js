@@ -111,10 +111,8 @@ const PRODUCTS = {
   'early-annual':  { name: 'Early Access — one year',     kes: 2000, delivers: 'early-group'    },
   'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250,  delivers: 'whatsapp'    },
   'communities':   { name: 'African Tech Community Database', kes: 250, delivers: 'communities-db' },
+  'seo-kit':       { name: 'SEO Automation Kit',          kes: 4500, delivers: 'whatsapp'    },
 };
-
-/** Everything we sell, with the kit that only has a Paystack page of its own: for buyers' accounts and check-ins, never for our checkout. */
-const SOLD = { ...PRODUCTS, 'seo-kit': { name: 'SEO Automation Kit', kes: 4500, delivers: 'whatsapp' } };
 
 /* ------------------------------------------------------------------ utils */
 
@@ -209,7 +207,7 @@ const earlyGroupLink = (url, included) => ({
 });
 
 export function deliveryFor(product, env) {
-  const p = SOLD[product];
+  const p = PRODUCTS[product];
   if (!p) return null;
   const invite = earlyInvite(env);
   if (p.delivers === 'early-group' && invite) return earlyGroupLink(invite, false);
@@ -224,6 +222,21 @@ export function deliveryFor(product, env) {
     };
   }
   if (product === 'cv-blueprint') return { kind: 'link', label: 'Your CV Blueprint', url: SITE + '/guide.html', cta: 'Open the blueprint', note: 'Bookmark it. The templates are inside, as plain text you can paste into Google Docs or Word.' };
+  if (product === 'seo-kit') {
+    return {
+      kind: 'link',
+      label: 'Your SEO playbook',
+      url: SITE + '/seo-guide.html',
+      cta: 'Open the playbook',
+      note: 'Bookmark it. This link always opens the latest version.',
+      also: [{
+        kind: 'whatsapp',
+        label: 'Templates and builder group',
+        url: 'https://wa.me/254115017058?text=' + encodeURIComponent('I just paid for the SEO Automation Kit. Please send the templates and checklist, and add me to the builder group. Reference: '),
+        note: 'Message us with your reference. We send the JSON-LD templates and the Search Console checklist, and add you to the private builder group.',
+      }],
+    };
+  }
   const listKey = (env.REMOTE_LIST_KEY || '').toString().trim();
   if (p.delivers === 'remote-list' && /^[A-Za-z0-9_-]{43}$/.test(listKey)) {
     const d = {
@@ -248,7 +261,7 @@ export function deliveryFor(product, env) {
 const EARLY_DAYS = { 'early-monthly': 30, 'early-quarter': 91, 'early-annual': 365, bundle: 91 };
 /** One purchase, for the buyer's own account page. Links are made now, so they are always the current ones; the group link stops when the time paid for ends. */
 export function shopItem(o, env, now) {
-  const p = SOLD[o.product], d = p && deliveryFor(o.product, env); if (!d) return null;
+  const p = PRODUCTS[o.product], d = p && deliveryFor(o.product, env); if (!d) return null;
   const days = EARLY_DAYS[o.product], ends = days ? o.at + days * 864e5 : 0, over = ends && ends < now, early = p.delivers === 'early-group';
   const link = (x) => (x.kind === 'link' ? { label: x.cta || 'Open', url: x.url } : { label: 'Message us on WhatsApp', url: x.url + encodeURIComponent(o.ref) });
   const links = [...(early && over ? [] : [link(d)]), ...(over ? [] : (d.also || []).map(link))];
@@ -258,7 +271,6 @@ export function shopItem(o, env, now) {
 /** What someone bought, as links for a check-in email: the main one, and for the bundle the other parts. */
 export function partsFor(product, ref, env) {
   const d = deliveryFor(product, env), one = (x) => [x.url, x.cta]; if (!d) return null;
-  if (product === 'seo-kit') return { main: null, more: [] };                      // Paystack hands it over; we have no link to repeat
   const more = product === 'bundle' ? [...(d.also || []), deliveryFor('cv-blueprint', env), deliveryFor('communities', env)].filter((x) => x && x.kind === 'link').map(one) : [];
   return { main: d.kind === 'link' ? one(d) : product === 'ats-pass' ? [d.url + encodeURIComponent(ref), 'Send them on WhatsApp'] : null, more };
 }
@@ -572,7 +584,7 @@ export default {
     // The private site dashboard, thetechhut.co/admin/. See admin.js.
     if (url.pathname.startsWith('/admin/')) {
       try {
-        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS, sold: SOLD });
+        return await handleAdmin(req, env, url, origin, { json, cors, allowedOrigins: ALLOWED_ORIGINS, products: PRODUCTS, sold: PRODUCTS });
       } catch (e) {
         return json({ error: 'server error' }, 500, origin);
       }

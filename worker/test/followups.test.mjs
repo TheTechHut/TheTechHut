@@ -207,7 +207,7 @@ await t('every product has its own words, signed, with a real link or a way to a
   }
   const at = (prod, env2) => partsFor(prod, 'REF1', env2 || e);
   assert.equal(at('remote-list').main[0], 'https://thetechhut.co/remote/list/#' + 'K'.repeat(43)); assert.equal(at('early-monthly').main[0], e.EARLY_ACCESS_INVITE); assert.equal(at('cv-blueprint').main[0], 'https://thetechhut.co/guide.html');
-  assert(at('ats-pass').main[0].startsWith('https://wa.me/') && at('ats-pass').main[0].endsWith('REF1')); assert.equal(at('bundle').more.length, 3); assert.equal(at('seo-kit').main, null); assert.equal(at('remote-list', {}).main, null);
+  assert(at('ats-pass').main[0].startsWith('https://wa.me/') && at('ats-pass').main[0].endsWith('REF1')); assert.equal(at('bundle').more.length, 3); assert.equal(at('seo-kit').main[0], 'https://thetechhut.co/seo-guide.html'); assert.equal(at('remote-list', {}).main, null);
 });
 await t('paying again for Early Access is not checked on like a new purchase', () => {
   const o = (ref, product, d) => ({ ref, product, email: 'a@example.com', name: 'A', at: clock - d * DAY }), keys = (l) => dueOrders(l, clock).map((x) => x.key + ':' + x.sub).sort();
