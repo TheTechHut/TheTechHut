@@ -697,6 +697,16 @@
   }
  },
  {
+  "slug": "tanzania-mandatory-digital-payments-tourism",
+  "date": "2026-12-31",
+  "card": {
+   "title": "Tanzania Mandates Electronic Payments Across Tourism as Cash Rules Tighten",
+   "excerpt": "Under Government Order No. 158C, Tanzania ends cash transactions for tourism from 1 January 2027, pushing visitors and operators onto digital payment rails.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1498038116800-4159eb9b2a62?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8VGFuemFuaWElMjBzYWZhcmklMjB0b3VyJTIwdmVoaWNsZXxlbnwxfDB8fHwxNzk4NzQyNjg5fDA&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
   "slug": "content-moderation-jobs-kenya-risks",
   "date": "2027-01-01",
   "card": {
@@ -1864,6 +1874,16 @@
    "excerpt": "Uganda's new cash withdrawal caps aim to push trade into digital channels, creating fresh challenges for cross-border merchants and opportunities for fintechs.",
    "category": "Fintech",
    "image": "https://images.unsplash.com/photo-1695252509752-4397f05bc59d?q=80&w=800&auto=format&fit=crop"
+  }
+ },
+ {
+  "slug": "kenya-local-content-bill-tech-impact",
+  "date": "2027-02-09",
+  "card": {
+   "title": "How Kenya's Local Content Bill Affects Software and Cloud Vendors",
+   "excerpt": "Passed by the National Assembly, the Local Content Bill sets domestic procurement rules for foreign companies, creating new obligations for cloud platforms and doors for local tech.",
+   "category": "Careers",
+   "image": "https://images.unsplash.com/photo-1598941101837-e3fdd6d94b24?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8TmFpcm9iaSUyMHNvZnR3YXJlJTIwZGV2ZWxvcGVycyUyMG9mZmljZSUyMEtlbnlhfGVufDF8MHx8fDE3OTg3NDI3MTB8MA&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
   }
  }
 ]
