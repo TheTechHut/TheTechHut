@@ -1,0 +1,36 @@
+{
+ "query": "Somalia mobile money transfer",
+ "options": [
+  {
+   "id": "photo-1721160666769-d07805b69a63",
+   "src": "https://images.unsplash.com/photo-1721160666769-d07805b69a63?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0",
+   "alt": "A woman standing on a beach looking at her cell phone; a stock image",
+   "name": "MOHAMED ABUKAR",
+   "profile": "https://unsplash.com/@koorwayne?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/a-woman-standing-on-a-beach-looking-at-her-cell-phone-4MOMdVo4V2U?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/4MOMdVo4V2U/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww",
+   "thumb": "https://images.unsplash.com/photo-1721160666769-d07805b69a63?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1610500796626-3363840d6ebc",
+   "src": "https://images.unsplash.com/photo-1610500796626-3363840d6ebc?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0",
+   "alt": "Group of people standing on street during daytime; a stock image",
+   "name": "Ismail Salad Osman Hajji dirir",
+   "profile": "https://unsplash.com/@hajjidirir?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/group-of-people-standing-on-street-during-daytime-I9XP8hdXAT4?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/I9XP8hdXAT4/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww",
+   "thumb": "https://images.unsplash.com/photo-1610500796626-3363840d6ebc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1775633741123-27a20db1d75c",
+   "src": "https://images.unsplash.com/photo-1775633741123-27a20db1d75c?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0",
+   "alt": "Four men sit at a bus stop in white shirts; a stock image",
+   "name": "MOHAMED ABUKAR",
+   "profile": "https://unsplash.com/@koorwayne?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/four-men-sit-at-a-bus-stop-in-white-shirts-OgWXxWXpc6g?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/OgWXxWXpc6g/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww",
+   "thumb": "https://images.unsplash.com/photo-1775633741123-27a20db1d75c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8U29tYWxpYSUyMG1vYmlsZSUyMG1vbmV5JTIwdHJhbnNmZXJ8ZW58MXwwfHx8MTc5ODgyOTg4Mnww&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}
