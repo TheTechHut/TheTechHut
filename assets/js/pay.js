@@ -45,6 +45,7 @@
     var LINK = 'Your link shows here as soon as you pay, and we email it too. We use your WhatsApp number only if something goes wrong.',
         CHAT = 'We email your receipt and set you up on WhatsApp.',
         GROUP = 'Your link to join the group shows here and in your email. We approve you by your WhatsApp number.',
+        KIT = 'The playbook opens here as soon as you pay, and we email the link too. We send the templates and add you to the builder group on WhatsApp.',
         BOTH = 'Your list shows here as soon as you pay, and we email it too. We send the rest of the bundle on WhatsApp.';
 
     /* Display only. The Worker charges from its own list; if these ever
@@ -56,8 +57,9 @@
         'early-monthly': { name: 'Early Access — one month',    kes: 250, how: GROUP },
         'early-quarter': { name: 'Early Access — three months', kes: 600, how: GROUP },
         'early-annual':  { name: 'Early Access — one year',     kes: 2000, how: GROUP },
-        'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250, how: CHAT },
-        'communities':   { name: 'African Tech Community Database', kes: 250, how: LINK }
+        'cv-blueprint':  { name: 'The CV Blueprint',            kes: 250, how: LINK },
+        'communities':   { name: 'African Tech Community Database', kes: 250, how: LINK },
+        'seo-kit':       { name: 'SEO Automation Kit',          kes: 4500, how: KIT }
     };
 
     var configured = function () { return !!(PUBLIC_KEY && API_BASE); };

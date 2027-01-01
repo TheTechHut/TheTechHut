@@ -4,7 +4,7 @@
  * Runs against the real Worker module with fetch() stubbed, so no network and
  * no Paystack account needed:  npm test
  */
-import worker from '../src/index.js';
+import worker, { deliveryFor, receiptEmail } from '../src/index.js';
 import assert from 'node:assert';
 
 const SECRET = 'sk_test_fake_for_tests';
@@ -61,6 +61,23 @@ await t('initialize sends the catalogue price, ignoring any amount the client se
   assert.equal(r.status, 200);
   assert.equal(sentBody.amount, 150000, 'bundle must be KES 1,500 in subunits');
   assert.equal(sentBody.currency, 'KES');
+});
+
+await t('the CV Blueprint and the SEO kit go through our own checkout, and hand over what they sell', async () => {
+  for (const [product, amount, opens] of [['cv-blueprint', 25000, '/guide.html'], ['seo-kit', 450000, '/seo-guide.html']]) {
+    let sent = null;
+    stubPaystack(async (url, init) => { sent = JSON.parse(init.body); return new Response(JSON.stringify({ status: true, data: { access_code: 'ac_1', reference: 'ref_1' } }), { status: 200 }); });
+    assert.equal((await worker.fetch(post('/initialize', { product, email: 'a@b.com', whatsapp: '0712345678', amount: 1 }), env)).status, 200, product);
+    assert.equal(sent.amount, amount); assert.equal(sent.metadata.product, product);
+    stubPaystack(async () => new Response(JSON.stringify(verifyPayload({ amount, metadata: { product } })), { status: 200 }));
+    const got = await (await worker.fetch(post('/verify', { reference: 'ref_abc123' }), env)).json();
+    assert.equal(got.paid, true); assert.equal(got.delivery.url, 'https://thetechhut.co' + opens);
+    stubPaystack(async () => new Response(JSON.stringify(verifyPayload({ amount: amount - 100, metadata: { product } })), { status: 200 }));
+    assert.equal((await (await worker.fetch(post('/verify', { reference: 'ref_abc123' }), env)).json()).reason, 'underpaid');
+    restore();
+  }
+  const mail = receiptEmail('seo-kit', deliveryFor('seo-kit', env), 'REF9', 'Ann');
+  for (const body of [mail.text, mail.html]) assert(body.includes('/seo-guide.html') && /wa\.me\/254115017058\?text=[^"\s]*REF9/.test(body) && /JSON-LD templates/.test(body));
 });
 
 await t('initialize rejects an unknown product', async () => {

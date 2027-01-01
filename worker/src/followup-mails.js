@@ -274,7 +274,8 @@ export const CHECKIN = {
   'early-monthly': earlyIn, 'early-quarter': earlyIn, 'early-annual': earlyIn,
   'seo-kit': {
     about: 'the kit or your site',
-    arrived: { subject: 'Did your SEO kit open?', first: 'Thank you for buying the SEO Automation Kit. It opens straight after you pay. Did it open for you?', lost: 'If it did not, or you closed the page too soon, reply and I will send it.',
+    arrived: { subject: 'Did your SEO kit open?', first: 'Thank you for buying the SEO Automation Kit. Did the playbook open for you?', lost: 'The link is in the receipt we emailed you. If you cannot find it, reply and I will send it again.',
+      linked: 'Not had the templates, the checklist or the builder group yet? Reply and I will sort it out today.',
       then: ['Which site are you working on? Reply with its address and I will tell you which module to start with.'] },
     heard: { subject: 'Is your site moving in search yet?', first: 'It has been three weeks since you bought the SEO Automation Kit. Search is slow, so small signs count. How is it going?', li: ['**More pages indexed, or more impressions?** Tell me what you changed. I would like to hear it.', '**No change yet?** Send me the page and what Search Console says about it.', '**Not started?** Tell me what is in the way.'] },
   },

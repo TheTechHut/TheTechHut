@@ -30,7 +30,7 @@ export const AUTO_MIN_HOURS = 2, AUTO_MAX_HOURS = 72;     // remind after 2 hour
 // Where each product is bought, so the reminder takes people straight back to its button.
 export const PAGES = {
   'remote-list': '/remote/', 'ats-pass': '/ats-pass/', bundle: '/shop/#bundle', 'early-monthly': '/early-access/',
-  'early-quarter': '/early-access/', 'early-annual': '/early-access/', 'cv-blueprint': '/shop/', communities: '/communities/',
+  'early-quarter': '/early-access/', 'early-annual': '/early-access/', 'cv-blueprint': '/cv.html', communities: '/communities/', 'seo-kit': '/seo.html',
 };
 
 const events = (env, body) => env.EVENTS.get(env.EVENTS.idFromName('v1')).fetch('https://do/', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json());

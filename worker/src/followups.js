@@ -270,7 +270,8 @@ async function openBoard(now) {
   return { jobs: d.jobs, ids: new Set(d.jobs.map((j) => j.id)), pages: new Set(d.jobs.map((j) => j.page).filter(Boolean)) };
 }
 
-/** Two products are sold on Paystack's own payment pages, not through our checkout. Such a payment says which page it came from. */
+/** Until January 2027 two products were sold on Paystack's own payment pages. Those payments only say which page they came from.
+ *  The pages are retired (card testers used one), but the people who paid there are still customers. */
 const PAGES = { tpzhsf8a1w: 'cv-blueprint', '559v-00uot': 'seo-kit' };
 export function productOf(t) {
   const m = t.metadata && typeof t.metadata === 'object' ? t.metadata : {};
