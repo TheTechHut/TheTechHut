@@ -1,121 +1,7 @@
 {
- "updated": "2026-12-31T11:07:50.257Z",
- "count": 82,
+ "updated": "2027-01-01T11:15:12.141Z",
+ "count": 79,
  "hackathons": [
-  {
-   "id": "devpost-32231",
-   "title": "Zyrelyx Global AI Hackathon",
-   "host": "Zyrelyx",
-   "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-01",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "prize": "$14,375",
-   "themes": [
-    "Machine Learning/AI",
-    "Open Ended",
-    "Web"
-   ],
-   "joined": 1886,
-   "source": "Devpost",
-   "page": "zyrelyx-global-ai-hackathon-32231"
-  },
-  {
-   "id": "devpost-32134",
-   "title": "Dev Winter of Creativity",
-   "host": "Hackspire AI",
-   "url": "https://devwoc.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-02",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "themes": [
-    "Enterprise",
-    "Low/No Code",
-    "Productivity"
-   ],
-   "joined": 371,
-   "source": "Devpost",
-   "page": "dev-winter-of-creativity-32134"
-  },
-  {
-   "id": "devpost-32267",
-   "title": "Global Open source competition (Elite Coders Winter of Code)",
-   "host": "elite coders",
-   "url": "https://ecwoc.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-11-29",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "themes": [
-    "Beginner Friendly",
-    "Low/No Code",
-    "Open Ended"
-   ],
-   "joined": 229,
-   "source": "Devpost",
-   "page": "global-open-source-competition-elite-coders-winter-of-code-32267"
-  },
-  {
-   "id": "devpost-27097",
-   "title": "evensonarisnord",
-   "host": "HoustonHacks2026",
-   "url": "https://evensonarisnord.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-31",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "prize": "$150",
-   "themes": [
-    "Communication",
-    "Databases"
-   ],
-   "joined": 225,
-   "source": "Devpost",
-   "page": "evensonarisnord-27097"
-  },
-  {
-   "id": "devpost-31734",
-   "title": "305 CodeFest Edition December 2026 — 305Hackathons.vercel.app",
-   "host": "COLORSTACKatFIU",
-   "url": "https://305codefestdec2026.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-01",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "themes": [
-    "Beginner Friendly",
-    "Cybersecurity",
-    "Education"
-   ],
-   "joined": 151,
-   "source": "Devpost",
-   "page": "305-codefest-edition-december-2026-305hackathons-vercel-app-31734"
-  },
-  {
-   "id": "devpost-32350",
-   "title": "CSAI RESEARCH | WINTER 26",
-   "host": "Cal Poly San Luis Obispo",
-   "url": "https://csai-research-winter-26.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-08",
-   "ends": "2026-12-31",
-   "deadline": "2026-12-31",
-   "prize": "$1,000",
-   "themes": [
-    "Machine Learning/AI"
-   ],
-   "joined": 123,
-   "source": "Devpost",
-   "page": "csai-research-winter-26-32350"
-  },
   {
    "id": "devpost-31108",
    "title": "InnovArt 2027: Art and Technology Hack Day",
@@ -131,9 +17,28 @@
     "Beginner Friendly",
     "Open Ended"
    ],
-   "joined": 617,
+   "joined": 630,
    "source": "Devpost",
    "page": "innovart-2027-art-and-technology-hack-day-31108"
+  },
+  {
+   "id": "devpost-32134",
+   "title": "Dev Winter of Creativity",
+   "host": "Hackspire AI",
+   "url": "https://devwoc.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-12-02",
+   "ends": "2027-01-02",
+   "deadline": "2027-01-02",
+   "themes": [
+    "Enterprise",
+    "Low/No Code",
+    "Productivity"
+   ],
+   "joined": 386,
+   "source": "Devpost",
+   "page": "dev-winter-of-creativity-32134"
   },
   {
    "id": "devpost-32067",
@@ -151,7 +56,7 @@
     "Health",
     "Social Good"
    ],
-   "joined": 273,
+   "joined": 298,
    "source": "Devpost",
    "page": "hackthecure-32067"
   },
@@ -171,7 +76,7 @@
     "Gaming",
     "Web"
    ],
-   "joined": 248,
+   "joined": 269,
    "source": "Devpost",
    "page": "cracklehacks-30359"
   },
@@ -190,42 +95,9 @@
     "Low/No Code",
     "Social Good"
    ],
-   "joined": 125,
+   "joined": 141,
    "source": "Devpost",
    "page": "ventureforge-winter-break-startup-challenge-32470"
-  },
-  {
-   "id": "devpost-32483",
-   "title": "UEC BuildFest",
-   "host": "not yet",
-   "url": "https://uec-buildfest.devpost.com/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-27",
-   "ends": "2027-01-03",
-   "deadline": "2027-01-03",
-   "themes": [
-    "Blockchain",
-    "Cybersecurity",
-    "Machine Learning/AI"
-   ],
-   "joined": 25,
-   "source": "Devpost",
-   "page": "uec-buildfest-32483"
-  },
-  {
-   "id": "devfolio-342ebbc273ba4402bc850ea0f66042f5",
-   "title": "UEC BuildFest Hackathon 2027",
-   "url": "https://uec-buildfest.devfolio.co/",
-   "mode": "Online",
-   "place": "Online",
-   "starts": "2026-12-24",
-   "ends": "2027-01-15",
-   "deadline": "2027-01-03",
-   "excerpt": "24-Hour Flagship Offline Hackathon by GDG on Campus – UEC Ujjain",
-   "joined": 56,
-   "source": "Devfolio",
-   "page": "uec-buildfest-hackathon-2027-342ebbc2"
   },
   {
    "id": "devpost-32430",
@@ -242,7 +114,7 @@
     "Databases",
     "Gaming"
    ],
-   "joined": 107,
+   "joined": 119,
    "source": "Devpost",
    "page": "aqx-sports-analytics-data-bowl-5-0-32430"
   },
@@ -261,7 +133,7 @@
     "Health",
     "Beginner Friendly"
    ],
-   "joined": 258,
+   "joined": 275,
    "source": "Devpost",
    "page": "codethecure-winter-hackathon-advancing-the-future-of-oncolog-32062"
   },
@@ -280,6 +152,7 @@
     "Productivity",
     "Social Good"
    ],
+   "joined": 4,
    "source": "Devpost",
    "page": "new-years-goal-hackothon-32237"
   },
@@ -306,7 +179,7 @@
      "title": "4-10"
     }
    ],
-   "joined": 276,
+   "joined": 300,
    "source": "Devfolio",
    "page": "skyvex-27-752b3f24"
   },
@@ -325,7 +198,7 @@
     "Fintech",
     "Machine Learning/AI"
    ],
-   "joined": 247,
+   "joined": 268,
    "source": "Devpost",
    "page": "ai-in-finance-investing-financial-decisions-32343"
   },
@@ -345,7 +218,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 504,
+   "joined": 524,
    "source": "Devpost",
    "page": "checkpoint-1-games-for-good-31222"
   },
@@ -365,7 +238,7 @@
     "Web",
     "Social Good"
    ],
-   "joined": 11131,
+   "joined": 11383,
    "source": "Devpost",
    "page": "open-agentic-web-challenge-32026"
   },
@@ -385,7 +258,7 @@
     "Gaming",
     "Machine Learning/AI"
    ],
-   "joined": 7217,
+   "joined": 7340,
    "source": "Devpost",
    "page": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-31571"
   },
@@ -402,7 +275,7 @@
    "themes": [
     "Fintech"
    ],
-   "joined": 250,
+   "joined": 276,
    "source": "Devpost",
    "page": "nus-fintech-summit-2027-32340"
   },
@@ -434,7 +307,7 @@
     "Machine Learning/AI",
     "Robotic Process Automation"
    ],
-   "joined": 606,
+   "joined": 615,
    "source": "Devpost",
    "page": "syntax-summit-30764"
   },
@@ -453,7 +326,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 299,
+   "joined": 354,
    "source": "Devpost",
    "page": "12-days-of-ai-32296"
   },
@@ -472,7 +345,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 1422,
+   "joined": 1439,
    "source": "Devpost",
    "page": "code-for-humanity-30740"
   },
@@ -492,9 +365,23 @@
     "Health",
     "Machine Learning/AI"
    ],
-   "joined": 21,
+   "joined": 26,
    "source": "Devpost",
    "page": "steel-city-codes-healthcare-hackathon-32031"
+  },
+  {
+   "id": "devfolio-342ebbc273ba4402bc850ea0f66042f5",
+   "title": "UEC BuildFest Hackathon 2027",
+   "url": "https://uec-buildfest.devfolio.co/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-12-24",
+   "ends": "2027-01-20",
+   "deadline": "2027-01-15",
+   "excerpt": "24-Hour Flagship Offline Hackathon by GDG on Campus – UEC Ujjain",
+   "joined": 65,
+   "source": "Devfolio",
+   "page": "uec-buildfest-hackathon-2027-342ebbc2"
   },
   {
    "id": "at-703",
@@ -522,7 +409,7 @@
    "themes": [
     "Open Ended"
    ],
-   "joined": 1419,
+   "joined": 1454,
    "source": "Devpost",
    "page": "syntax-hacks-2026-32103"
   },
@@ -542,7 +429,7 @@
     "Machine Learning/AI",
     "Beginner Friendly"
    ],
-   "joined": 307,
+   "joined": 335,
    "source": "Devpost",
    "page": "frostbyte-32308"
   },
@@ -562,7 +449,7 @@
     "Open Ended",
     "Education"
    ],
-   "joined": 5177,
+   "joined": 5251,
    "source": "Devpost",
    "page": "cosmo-hacks-2026-30455"
   },
@@ -582,9 +469,28 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 152,
+   "joined": 171,
    "source": "Devpost",
    "page": "neighborhood-hacks-accessibility-challenge-2027-32455"
+  },
+  {
+   "id": "devpost-32483",
+   "title": "UEC BuildFest",
+   "host": "not yet",
+   "url": "https://uec-buildfest.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2026-12-27",
+   "ends": "2027-01-20",
+   "deadline": "2027-01-20",
+   "themes": [
+    "Blockchain",
+    "Cybersecurity",
+    "Machine Learning/AI"
+   ],
+   "joined": 27,
+   "source": "Devpost",
+   "page": "uec-buildfest-32483"
   },
   {
    "id": "devpost-32230",
@@ -602,7 +508,7 @@
     "Beginner Friendly",
     "Machine Learning/AI"
    ],
-   "joined": 983,
+   "joined": 1002,
    "source": "Devpost",
    "page": "hackthefashion-global-26-32230"
   },
@@ -622,7 +528,7 @@
     "Fintech",
     "Machine Learning/AI"
    ],
-   "joined": 225,
+   "joined": 232,
    "source": "Devpost",
    "page": "women-in-data-29914"
   },
@@ -660,7 +566,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 137,
+   "joined": 146,
    "source": "Devpost",
    "page": "csaic-hack-ai-thon-31882"
   },
@@ -699,7 +605,7 @@
     "Communication",
     "Voice skills"
    ],
-   "joined": 10012,
+   "joined": 10226,
    "source": "Devpost",
    "page": "twilio-voice-ai-hackathon-31893"
   },
@@ -719,7 +625,7 @@
     "Machine Learning/AI",
     "Design"
    ],
-   "joined": 755,
+   "joined": 786,
    "source": "Devpost",
    "page": "learn-ar-with-specs-32423"
   },
@@ -738,7 +644,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 144,
+   "joined": 151,
    "source": "Devpost",
    "page": "unihacks-32141"
   },
@@ -765,7 +671,7 @@
      "desc": "Awarded to the third-place team for their remarkable contribution and innovative solution."
     }
    ],
-   "joined": 5,
+   "joined": 9,
    "source": "Devfolio",
    "page": "curex-2k27-national-level-hackathon-e918b5a5"
   },
@@ -801,7 +707,7 @@
     "Web",
     "Design"
    ],
-   "joined": 43,
+   "joined": 48,
    "source": "Devpost",
    "page": "morocco-dev-challenge-2027-32277"
   },
@@ -821,7 +727,7 @@
     "Design",
     "Open Ended"
    ],
-   "joined": 40,
+   "joined": 46,
    "source": "Devpost",
    "page": "jerseyjam-32431"
   },
@@ -884,7 +790,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 202,
+   "joined": 213,
    "source": "Devpost",
    "page": "hackrise-26-31924"
   },
@@ -904,7 +810,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 2434,
+   "joined": 2468,
    "source": "Devpost",
    "page": "build-with-ai-pico-space-program-31886"
   },
@@ -924,7 +830,7 @@
     "Beginner Friendly",
     "Social Good"
    ],
-   "joined": 698,
+   "joined": 790,
    "source": "Devpost",
    "page": "hackout-2027-31873"
   },
@@ -943,7 +849,7 @@
     "Machine Learning/AI",
     "Productivity"
    ],
-   "joined": 474,
+   "joined": 485,
    "source": "Devpost",
    "page": "sunnyhacks-jan-2027-32213"
   },
@@ -963,7 +869,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 111,
+   "joined": 121,
    "source": "Devpost",
    "page": "students-in-ai-build-challenge-32360"
   },
@@ -982,7 +888,7 @@
     "Social Good",
     "DevOps"
    ],
-   "joined": 37,
+   "joined": 38,
    "source": "Devpost",
    "page": "africa-digital-id-hackathon-2027-32414"
   },
@@ -1000,7 +906,7 @@
     "Beginner Friendly",
     "Social Good"
    ],
-   "joined": 16,
+   "joined": 18,
    "source": "Devpost",
    "page": "hack55-32297"
   },
@@ -1040,7 +946,7 @@
     "Databases",
     "DevOps"
    ],
-   "joined": 382,
+   "joined": 388,
    "source": "Devpost",
    "page": "hacktitan-30340"
   },
@@ -1059,9 +965,28 @@
     "Gaming",
     "Web"
    ],
-   "joined": 34,
+   "joined": 37,
    "source": "Devpost",
    "page": "playzy-games-hackathon-32468"
+  },
+  {
+   "id": "devpost-32493",
+   "title": "Swift Hacks",
+   "host": "Swift Hacks",
+   "url": "https://swifthacks.devpost.com/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2027-01-15",
+   "ends": "2027-02-07",
+   "deadline": "2027-02-07",
+   "themes": [
+    "Beginner Friendly",
+    "Web",
+    "Machine Learning/AI"
+   ],
+   "joined": 8,
+   "source": "Devpost",
+   "page": "swift-hacks-32493"
   },
   {
    "id": "devpost-32499",
@@ -1073,13 +998,13 @@
    "starts": "2027-01-10",
    "ends": "2027-02-10",
    "deadline": "2027-02-10",
-   "prize": "$5,040",
+   "prize": "$23,000",
    "themes": [
     "Beginner Friendly",
     "Fintech",
     "Machine Learning/AI"
    ],
-   "joined": 23,
+   "joined": 38,
    "source": "Devpost",
    "page": "quanthacks-32499"
   },
@@ -1098,7 +1023,7 @@
     "Open Ended",
     "Productivity"
    ],
-   "joined": 144,
+   "joined": 150,
    "source": "Devpost",
    "page": "agentra-2k26-31641"
   },
@@ -1117,7 +1042,7 @@
     "Machine Learning/AI",
     "Open Ended"
    ],
-   "joined": 179,
+   "joined": 183,
    "source": "Devpost",
    "page": "burhacks-ai-for-the-little-things-32255"
   },
@@ -1137,7 +1062,7 @@
     "Machine Learning/AI",
     "Social Good"
    ],
-   "joined": 241,
+   "joined": 245,
    "source": "Devpost",
    "page": "ai-for-human-impact-31827"
   },
@@ -1161,7 +1086,7 @@
      "desc": "We're currently working on additional rewards and opportunities for participants. Stay tuned for further announcements."
     }
    ],
-   "joined": 35,
+   "joined": 36,
    "source": "Devfolio",
    "page": "medtech-innovators-challenge-77e6c4f6"
   },
@@ -1180,7 +1105,7 @@
     "Web",
     "Beginner Friendly"
    ],
-   "joined": 766,
+   "joined": 783,
    "source": "Devpost",
    "page": "teens-in-ai-global-challenge-2027-31905"
   },
@@ -1216,7 +1141,7 @@
     "Health",
     "Beginner Friendly"
    ],
-   "joined": 65,
+   "joined": 68,
    "source": "Devpost",
    "page": "mega-hackathon-2027-30110"
   },
@@ -1253,7 +1178,7 @@
     "Open Ended",
     "Social Good"
    ],
-   "joined": 96,
+   "joined": 103,
    "source": "Devpost",
    "page": "launchly-project-sprint-32166"
   },
@@ -1272,7 +1197,7 @@
     "Open Ended",
     "Web"
    ],
-   "joined": 8,
+   "joined": 13,
    "source": "Devpost",
    "page": "devsprint-32486"
   },
@@ -1291,7 +1216,7 @@
     "Design",
     "Open Ended"
    ],
-   "joined": 61,
+   "joined": 68,
    "source": "Devpost",
    "page": "janhacks-2027-32209"
   },
@@ -1330,7 +1255,7 @@
     "Beginner Friendly",
     "Robotic Process Automation"
    ],
-   "joined": 3445,
+   "joined": 3580,
    "source": "Devpost",
    "page": "nebius-ai-builder-hackathon-32197"
   },
@@ -1350,7 +1275,7 @@
     "Open Ended",
     "Productivity"
    ],
-   "joined": 264,
+   "joined": 272,
    "source": "Devpost",
    "page": "build-beyond-hackathon-31535"
   },
@@ -1367,7 +1292,7 @@
    "themes": [
     "Machine Learning/AI"
    ],
-   "joined": 17,
+   "joined": 20,
    "source": "Devpost",
    "page": "vaulthacks-32433"
   },
@@ -1387,7 +1312,7 @@
     "Design",
     "Open Ended"
    ],
-   "joined": 4,
+   "joined": 9,
    "source": "Devpost",
    "page": "marina-winter-stem-challenge-2027-32506"
   },
@@ -1407,7 +1332,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 254,
+   "joined": 262,
    "source": "Devpost",
    "page": "gnec-hackathon-2027-winter-compete-for-un-affiliated-ngo-int-31800"
   },
@@ -1425,7 +1350,7 @@
    "themes": [
     "Machine Learning/AI"
    ],
-   "joined": 565,
+   "joined": 619,
    "source": "Devpost",
    "page": "machine-age-31134"
   },
@@ -1463,7 +1388,7 @@
     "Education",
     "Social Good"
    ],
-   "joined": 32,
+   "joined": 36,
    "source": "Devpost",
    "page": "sourcehacks-v2-32447"
   },
@@ -1483,9 +1408,28 @@
     "Databases",
     "Machine Learning/AI"
    ],
-   "joined": 48,
+   "joined": 53,
    "source": "Devpost",
    "page": "knightlytics-32149"
+  },
+  {
+   "id": "devfolio-6f9981ab82194d838b37f50ed8ff07d1",
+   "title": "Susegad Sprint 2027",
+   "url": "https://susegad-sprint-1.devfolio.co/",
+   "mode": "Online",
+   "place": "Online",
+   "starts": "2027-04-21",
+   "ends": "2027-05-14",
+   "deadline": "2027-04-21",
+   "excerpt": "India's Elite Hybrid Hackathon — Where Goan Tech Meets Innovation",
+   "prizes": [
+    {
+     "title": "Swag's + Ai credits"
+    }
+   ],
+   "joined": 1,
+   "source": "Devfolio",
+   "page": "susegad-sprint-2027-6f9981ab"
   },
   {
    "id": "devpost-32425",
@@ -1521,7 +1465,7 @@
     "Health",
     "Open Ended"
    ],
-   "joined": 86,
+   "joined": 92,
    "source": "Devpost",
    "page": "phystech-2027-physical-activity-and-technology-hack-day-31974"
   },
@@ -1559,7 +1503,7 @@
     "Education",
     "Productivity"
    ],
-   "joined": 2,
+   "joined": 7,
    "source": "Devpost",
    "page": "ryze-hacks-2027-32471"
   },
@@ -1579,7 +1523,7 @@
     "Education",
     "Open Ended"
    ],
-   "joined": 44,
+   "joined": 60,
    "source": "Devpost",
    "page": "united-hacks-v10-32438"
   },
@@ -1599,7 +1543,7 @@
     "Machine Learning/AI",
     "Web"
    ],
-   "joined": 135,
+   "joined": 136,
    "source": "Devpost",
    "page": "brewing-codes-4-0-29135"
   }
@@ -1608,13 +1552,13 @@
  "sources": {
   "Devpost": {
    "ok": true,
-   "found": 72,
-   "kept": 72
+   "found": 68,
+   "kept": 68
   },
   "Devfolio": {
    "ok": true,
-   "found": 4,
-   "kept": 4
+   "found": 5,
+   "kept": 5
   },
   "lablab": {
    "ok": true,

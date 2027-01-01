@@ -1,7 +1,89 @@
 {
- "updated": "2026-12-31T11:07:50.257Z",
- "count": 128,
+ "updated": "2027-01-01T11:15:12.140Z",
+ "count": 133,
  "ended": [
+  {
+   "ended": "2027-01-01",
+   "page": "305-codefest-edition-december-2026-305hackathons-vercel-app-31734",
+   "title": "305 CodeFest Edition December 2026 — 305Hackathons.vercel.app",
+   "host": "COLORSTACKatFIU",
+   "place": "Online",
+   "starts": "2026-12-01",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-31",
+   "url": "https://305codefestdec2026.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Cybersecurity",
+    "Education"
+   ]
+  },
+  {
+   "ended": "2027-01-01",
+   "page": "csai-research-winter-26-32350",
+   "title": "CSAI RESEARCH | WINTER 26",
+   "host": "Cal Poly San Luis Obispo",
+   "place": "Online",
+   "starts": "2026-12-08",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-31",
+   "url": "https://csai-research-winter-26.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI"
+   ]
+  },
+  {
+   "ended": "2027-01-01",
+   "page": "evensonarisnord-27097",
+   "title": "evensonarisnord",
+   "host": "HoustonHacks2026",
+   "place": "Online",
+   "starts": "2026-12-31",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-31",
+   "url": "https://evensonarisnord.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Communication",
+    "Databases"
+   ]
+  },
+  {
+   "ended": "2027-01-01",
+   "page": "global-open-source-competition-elite-coders-winter-of-code-32267",
+   "title": "Global Open source competition (Elite Coders Winter of Code)",
+   "host": "elite coders",
+   "place": "Online",
+   "starts": "2026-11-29",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-31",
+   "url": "https://ecwoc.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Beginner Friendly",
+    "Low/No Code",
+    "Open Ended"
+   ]
+  },
+  {
+   "ended": "2027-01-01",
+   "page": "zyrelyx-global-ai-hackathon-32231",
+   "title": "Zyrelyx Global AI Hackathon",
+   "host": "Zyrelyx",
+   "place": "Online",
+   "starts": "2026-12-01",
+   "ends": "2026-12-31",
+   "deadline": "2026-12-31",
+   "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+   "source": "Devpost",
+   "themes": [
+    "Machine Learning/AI",
+    "Open Ended",
+    "Web"
+   ]
+  },
   {
    "ended": "2026-12-30",
    "page": "hack-mas-a95b6243",
