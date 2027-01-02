@@ -1895,5 +1895,15 @@
    "category": "Careers",
    "image": "https://images.unsplash.com/photo-1745009574837-4bd34bfb2d63?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8S2VueWElMjB2ZWhpY2xlJTIwYXNzZW1ibHklMjBwbGFudHxlbnwxfDB8fHwxNzk4ODMwMTMyfDA&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
   }
+ },
+ {
+  "slug": "kenya-bank-cybersecurity-compliance",
+  "date": "2027-02-09",
+  "card": {
+   "title": "Navigating Bank Cybersecurity and Compliance Rules in Kenya",
+   "excerpt": "Kenyan banks faced 21 cyber incidents in late 2026, prompting the Central Bank to tighten compliance rules on supplier patches, account resets, and intruder monitoring.",
+   "category": "Fintech",
+   "image": "https://images.unsplash.com/photo-1639472628910-ef02c5404b9c?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8MXx8S2VueWElMjBGaW50ZWNofGVufDF8MHx8fDE3OTg5MTA5Nzh8MA&ixlib=rb-4.1.0&q=80&w=800&auto=format&fit=crop"
+  }
  }
 ]
