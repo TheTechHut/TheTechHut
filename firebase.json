@@ -716,6 +716,11 @@
         "source": "/blog/daily/2027-01-01{,/}",
         "destination": "/blog/daily/2027-01-01-us-remittance-ban-hits-somalia-mobile-money/",
         "type": 301
+      },
+      {
+        "source": "/blog/daily/2027-01-02{,/}",
+        "destination": "/blog/daily/2027-01-02-nigeria-extends-payment-data-deadline/",
+        "type": 301
       }
     ],
     "rewrites": [

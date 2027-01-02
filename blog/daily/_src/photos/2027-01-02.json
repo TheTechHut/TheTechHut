@@ -1,0 +1,36 @@
+{
+ "query": "Lagos data center servers",
+ "options": [
+  {
+   "id": "photo-1531498860502-7c67cf02f657",
+   "src": "https://images.unsplash.com/photo-1531498860502-7c67cf02f657?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0",
+   "alt": "Person using black and red Acer laptop computer on table; a stock image",
+   "name": "X",
+   "profile": "https://unsplash.com/@disruptxn?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/person-using-black-and-red-acer-laptop-computer-on-table-YgOCJz9uGMk?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/YgOCJz9uGMk/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA",
+   "thumb": "https://images.unsplash.com/photo-1531498860502-7c67cf02f657?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8Mnx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1526735334552-daff0bd6d53f",
+   "src": "https://images.unsplash.com/photo-1526735334552-daff0bd6d53f?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0",
+   "alt": "Yellow vans on side of road; a stock image",
+   "name": "Dami Akinbode",
+   "profile": "https://unsplash.com/@darmiedr?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/yellow-vans-on-side-of-road-pwMCmK_6-OI?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/pwMCmK_6-OI/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA",
+   "thumb": "https://images.unsplash.com/photo-1526735334552-daff0bd6d53f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8M3x8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0&q=80&w=400"
+  },
+  {
+   "id": "photo-1580239808463-daf9766788a7",
+   "src": "https://images.unsplash.com/photo-1580239808463-daf9766788a7?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0",
+   "alt": "Aerial view of city buildings during daytime; a stock image",
+   "name": "Omotayo Kofoworola",
+   "profile": "https://unsplash.com/@kofoshotit?utm_source=the_tech_hut&utm_medium=referral",
+   "page": "https://unsplash.com/photos/aerial-view-of-city-buildings-during-daytime-6QbwPeoaMSg?utm_source=the_tech_hut&utm_medium=referral",
+   "download": "https://api.unsplash.com/photos/6QbwPeoaMSg/download?ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA",
+   "thumb": "https://images.unsplash.com/photo-1580239808463-daf9766788a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY3MTg2fDB8MXxzZWFyY2h8NHx8TGFnb3MlMjBkYXRhJTIwY2VudGVyJTIwc2VydmVyc3xlbnwxfDB8fHwxNzk4OTEwOTIwfDA&ixlib=rb-4.1.0&q=80&w=400"
+  }
+ ],
+ "chosen": 1
+}
