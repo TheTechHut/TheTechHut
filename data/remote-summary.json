@@ -1,9 +1,9 @@
 {
- "updated": "2027-01-01",
- "company_count": 61,
- "role_count": 456,
- "local_role_count": 163,
- "roles_scanned": 7470,
+ "updated": "2027-01-02",
+ "company_count": 60,
+ "role_count": 450,
+ "local_role_count": 167,
+ "roles_scanned": 7466,
  "sources": [
   "Himalayas",
   "Jobicy"
@@ -94,15 +94,6 @@
    ]
   },
   {
-   "company": "Spotter Labs",
-   "platform": "himalayas",
-   "eligible": 5,
-   "total": 5,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
    "company": "Oyster",
    "platform": "ashby",
    "eligible": 4,
@@ -125,15 +116,6 @@
   },
   {
    "company": "Oakode",
-   "platform": "himalayas",
-   "eligible": 3,
-   "total": 3,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "mDoc",
    "platform": "himalayas",
    "eligible": 3,
    "total": 3,
@@ -242,6 +224,15 @@
    ]
   },
   {
+   "company": "Carrot",
+   "platform": "jobicy",
+   "eligible": 2,
+   "total": 2,
+   "locations": [
+    "Anywhere"
+   ]
+  },
+  {
    "company": "RevenueCat",
    "platform": "jobicy",
    "eligible": 2,
@@ -281,7 +272,7 @@
    "company": "Stripe (Paystack)",
    "platform": "greenhouse",
    "eligible": 1,
-   "total": 717,
+   "total": 716,
    "locations": [
     "New York City, Toronto, Chicago, EMEA, or Remote"
    ]
@@ -476,6 +467,15 @@
    ]
   },
   {
+   "company": "mDoc",
+   "platform": "himalayas",
+   "eligible": 1,
+   "total": 1,
+   "locations": [
+    "Worldwide"
+   ]
+  },
+  {
    "company": "iTutorOnline",
    "platform": "himalayas",
    "eligible": 1,
@@ -522,15 +522,6 @@
   },
   {
    "company": "RevenueBase Inc",
-   "platform": "himalayas",
-   "eligible": 1,
-   "total": 1,
-   "locations": [
-    "Worldwide"
-   ]
-  },
-  {
-   "company": "EditFlow",
    "platform": "himalayas",
    "eligible": 1,
    "total": 1,
